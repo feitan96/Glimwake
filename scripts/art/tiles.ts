@@ -571,12 +571,33 @@ function outdoor(area: string): Tileset {
   };
   b.add2x2('shrine', shrine(false));
   b.add2x2('shrinelit', shrine(true));
+  if (p === PAL.wickham || p === PAL.cindermouth || p === PAL.market) for (const lit of [false, true]) b.add2x2(lit ? 'waylamplit' : 'waylamp', (c) => waylamp(c, lit));
   b.add('dark', (c, x, y) => c.fillRect(x, y, T, T, col('green', 0)));
   if (area === 'mossback') b.add2x2('rockslide', (c, x, y) => rockslide(c, p, x, y));
   if (area === 'cindermouth') forgeTown(b, p);
   if (area === 'market') marketTown(b, p);
   if (area === 'market' || area === 'wickham') ferry(b);
   return b.build();
+}
+
+/** A tall lamp on round stone steps. It stands on whatever ground is under it. */
+function waylamp(c: Canvas, lit: boolean) {
+  const t = new Canvas(32, 32);
+  t.shade(t.ellipse(16, 28, 11, 3.2), 'slate', { levels: [0, 1, 1, 2] });
+  t.shade(t.rect(11, 22, 10, 5), 'slate', { levels: [0, 1, 2, 2], round: 1 });
+  // stone pillar with a brass band
+  t.shade(t.poly([[13, 15], [19, 15], [20, 23], [12, 23]]), 'slate', { levels: [0, 1, 2, 2], round: 2 });
+  t.fillRect(13, 18, 6, 1, col('gold', 1));
+  // six-sided lantern: brass foot, glass panes, pointed roof
+  t.shade(t.rect(10, 14, 12, 2), 'gold');
+  t.shade(t.poly([[11, 6], [21, 6], [22, 14], [10, 14]]), lit ? 'gold' : 'slate', { levels: lit ? [1, 2, 2] : [0, 0, 1], round: 2 });
+  if (lit) { t.flat(t.ellipse(16, 10, 2.4, 3.4), col('ink', 5)); t.fillRect(15, 12, 2, 1, col('red', 4)); }
+  else t.line(12, 8, 13, 11, col('slate', 2));
+  t.fillRect(13, 6, 1, 8, col('brown', 1)); t.fillRect(18, 6, 1, 8, col('brown', 1));
+  t.shade(t.poly([[8, 6], [13, 2], [19, 2], [24, 6]]), 'teal', { levels: [0, 1, 2], round: 1 });
+  t.fillRect(15, 0, 2, 2, col('gold', 1));
+  t.outline();
+  c.blit(t, 0, 0);
 }
 
 function rockslide(c: Canvas, p: AreaPal, x: number, y: number) {

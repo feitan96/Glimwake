@@ -1,0 +1,25 @@
+/** A place with a marker on the travel map. */
+export interface PlaceData {
+  map: string;
+  kind: 'town' | 'wild';
+  x: number; // marker position on ui/map.png
+  y: number;
+  from?: string; // the place you have to pass through to get here
+  about: string;
+  lamp?: { x: number; y: number }; // top left of its Waylamp; travellers arrive just below it
+  proof?: string; // a flag that only someone who has been here can have, for saves older than the map
+}
+
+export const PLACE_LIST: PlaceData[] = [
+  { map: 'wickham', kind: 'town', x: 176, y: 166, about: 'A harbor village that smells of salt and fresh bread. Home.', lamp: { x: 20, y: 9 } },
+  { map: 'mossback', kind: 'wild', x: 200, y: 112, from: 'wickham', about: 'An old forest road, with a shrine where memories gather.' },
+  { map: 'cindermouth', kind: 'town', x: 172, y: 54, from: 'mossback', about: 'A forge town by a lake of lava. Wear thick boots.', lamp: { x: 25, y: 18 } },
+  { map: 'cinder_depths', kind: 'wild', x: 252, y: 50, from: 'cindermouth', about: 'Warm tunnels, and a foundry nobody finished leaving.' },
+  { map: 'drowned_market', kind: 'town', x: 66, y: 138, from: 'wickham', about: 'A city on stilts over a city under water. Everything is for sale.', lamp: { x: 24, y: 21 }, proof: 'met_ysolde' },
+  { map: 'sunken_streets', kind: 'wild', x: 62, y: 192, from: 'drowned_market', about: 'The old streets below the Market. Some only open at low tide.' },
+];
+
+export const PLACES: Record<string, PlaceData> = Object.fromEntries(PLACE_LIST.map((p) => [p.map, p]));
+
+export const lampFlag = (map: string): string => `waylamp_${map}`;
+export const foundFlag = (map: string): string => `found_${map}`;

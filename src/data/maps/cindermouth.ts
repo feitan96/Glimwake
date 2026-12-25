@@ -1,4 +1,5 @@
 import type { Cmd, MapData } from '../mapSchema';
+import { waylamp } from './waylamp';
 
 /** Grandma Ash sits by her garden vent in the day and by her hearth at night. */
 const ashScript: Cmd[] = [{
@@ -116,7 +117,7 @@ export const cindermouth: MapData = {
     { x: 5, y: 19, w: 5, h: 4, roof: 'R', door: 2, chimney: 3 },
     { x: 31, y: 19, w: 5, h: 4, roof: 'B', door: 2, chimney: 1 },
   ],
-  objects: [{ x: 20, y: 16, tile: 'anvil' }],
+  objects: [...waylamp('cindermouth').objects, { x: 20, y: 16, tile: 'anvil' }],
   warps: [
     { x: 20, y: 33, to: 'mossback', tx: 40, ty: 1, facing: 'down', sfx: 'step' },
     { x: 21, y: 33, to: 'mossback', tx: 41, ty: 1, facing: 'down', sfx: 'step' },
@@ -133,6 +134,7 @@ export const cindermouth: MapData = {
     { x: 18, y: 12, text: ['THE FORGE GUILD. Lamps, bells, bridges and one very good spoon.'] },
   ],
   interacts: [
+    ...waylamp('cindermouth').interacts,
     ...[[20, 16], [21, 16], [20, 17], [21, 17]].map(([x, y]) => ({ x, y, script: [{ say: ['The Great Anvil. A century of hammer marks, and somebody has polished every one.'] }] })),
     { x: 33, y: 22, script: [{ if: { night: true }, then: [{ say: "Old Bram's house. You can hear him telling a fish story to nobody." }], else: [{ say: "Old Bram's house. A note on the door: 'Fishing. Yes, in the lava. Mind your business.'" }] }] },
   ],

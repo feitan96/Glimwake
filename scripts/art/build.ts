@@ -7,6 +7,7 @@ import { Canvas, sheet } from './canvas';
 import { GLIM_ART } from './glims';
 import { CHARACTERS, characterSheet } from './characters';
 import { buildTilesets } from './tiles';
+import { mapClouds, mapMarks, MARK_FRAMES, worldMap } from './worldmap';
 import { buildFont } from './font';
 import { categories, daytime, frame, emotes, particles, shadow, lanterns, LANTERN_FRAMES, disguises, itemIcons, battleBg, titleBg, appIcon } from './ui';
 import { SPECIES_LIST } from '../../src/data/species';
@@ -79,6 +80,9 @@ write('ui/disguise.png', disguises(), { group: 'UI', name: 'hidden-Glim disguise
 const items = itemIcons();
 write('ui/items.png', items.canvas, { group: 'Items', name: 'item icons', frameW: 16, frameH: 16, frames: items.order.length, cols: 8 });
 writeFileSync(join(ROOT, 'ui/items.json'), JSON.stringify(items.order));
+write('ui/map.png', worldMap(), { group: 'UI', name: 'travel map' });
+write('ui/mapclouds.png', mapClouds(), { group: 'UI', name: 'travel map: places not found yet' });
+write('ui/mapmarks.png', mapMarks(), { group: 'UI', name: 'travel map markers', frameW: 16, frameH: 16, frames: MARK_FRAMES, cols: MARK_FRAMES });
 write('ui/icon.png', appIcon(), { group: 'UI', name: 'app icon' });
 
 // Backdrops

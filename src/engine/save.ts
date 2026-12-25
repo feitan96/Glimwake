@@ -2,6 +2,7 @@ import { SPECIES } from '../data/species';
 import { MOVES } from '../data/moves';
 import { ITEMS } from '../data/items';
 import { SAVE_VERSION, type GameState } from './state';
+import { fillTravelMap } from './travel';
 import type { GlimInstance } from './glim';
 
 export const SLOT_COUNT = 3;
@@ -87,6 +88,7 @@ export function deserialize(text: string): GameState {
   migrate(state);
   const errors = validateState(state);
   if (errors.length) throw new SaveError(`Save data is invalid (${errors.slice(0, 3).join(', ')}).`);
+  fillTravelMap(state);
   return state;
 }
 

@@ -64,7 +64,7 @@ describe('visiting Glims', () => {
 });
 
 describe('the followed quest', () => {
-  const quest = (id: string): QuestData => ({ id, name: id, kind: 'side', area: '', stages: [`${id}0`, `${id}1`], doneText: '' });
+  const quest = (id: string): QuestData => ({ id, name: id, kind: 'side', area: '', at: ['wickham', 'wickham'], stages: [`${id}0`, `${id}1`], doneText: '' });
   const list = [quest('a'), quest('b')];
 
   it('is the pinned one while open, then the first open one', () => {

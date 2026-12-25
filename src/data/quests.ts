@@ -4,6 +4,7 @@ export interface QuestData {
   kind: 'main' | 'side';
   area: string;
   after?: string; // starts by itself once this quest is done
+  at: string[]; // place on the travel map per stage
   stages: string[]; // objective text per stage
   doneText: string;
   onBond?: { species: string; stage: number }; // bonding with this species moves the quest to this stage
@@ -12,6 +13,7 @@ export interface QuestData {
 export const QUEST_LIST: QuestData[] = [
   {
     id: 'main', name: 'The New Lamplighter', kind: 'main', area: 'Wickham',
+    at: ['wickham', 'mossback', 'wickham'],
     stages: [
       'Meet Keeper Orlo at the Lamp House (the big green roof).',
       'Check on the Mossback Shrine, north through Mossback Trail.',
@@ -21,6 +23,7 @@ export const QUEST_LIST: QuestData[] = [
   },
   {
     id: 'embers', name: 'Embers', kind: 'main', area: 'Cindermouth', after: 'main',
+    at: ['cindermouth', 'cinder_depths', 'cindermouth', 'cindermouth'],
     stages: [
       'Meet Warden Brannoc in Cindermouth, at the end of the Cinder Road.',
       'Find out who is at the old foundry, at the far end of the Cinder Depths.',
@@ -31,17 +34,20 @@ export const QUEST_LIST: QuestData[] = [
   },
   {
     id: 'lucky_float', name: 'The Lucky Float', kind: 'side', area: 'Wickham',
+    at: ['mossback', 'wickham'],
     stages: ["Find Fisher Dunn's lucky float somewhere in Mossback Trail.", 'Bring the float back to Fisher Dunn on Wickham beach.'],
     doneText: 'Returned the float. Dunn gave you his mum\'s Brass Lanterns.',
   },
   {
     id: 'fernlight', name: 'Fernlight Survey', kind: 'side', area: 'Mossback Trail',
+    at: ['mossback', 'mossback'],
     stages: ['Bond with a Puffkin. They nap on the forest floor.', 'Show a Puffkin in your team to Forager Ivo near the rest camp.'],
     onBond: { species: 'puffkin', stage: 1 },
     doneText: 'Ivo completed the survey and shared Stamina Tonics.',
   },
   {
     id: 'midnight_paper', name: 'The Midnight Paper', kind: 'side', area: 'Wickham',
+    at: ['wickham', 'wickham'],
     stages: [
       "Find Old Gil's lost page in Wickham after dark. Ask Mara, by her street lamp.",
       'Bring the page to Old Gil at the end of the pier, after dark.',
@@ -50,11 +56,13 @@ export const QUEST_LIST: QuestData[] = [
   },
   {
     id: 'ash_bellows', name: 'Bellows for Grandma Ash', kind: 'side', area: 'Cindermouth',
+    at: ['cinder_depths', 'cindermouth'],
     stages: ['Find the old bellows in the foundry, at the far end of the Cinder Depths.', 'Bring the bellows to Grandma Ash in Cindermouth.'],
     doneText: "Grandma Ash's hearth is roaring again. She gave you a Hearth Coal.",
   },
   {
     id: 'unfinished_bell', name: 'The Unfinished Bell', kind: 'side', area: 'Cindermouth',
+    at: ['cinder_depths', 'cinder_depths', 'cindermouth'],
     stages: [
       'Find the missing clapper in the cooled lava tube, south of the vent gardens in the Cinder Depths.',
       'Hang the clapper in the bell at the old foundry.',
@@ -64,6 +72,7 @@ export const QUEST_LIST: QuestData[] = [
   },
   {
     id: 'lost_ledger', name: 'The Lost Ledger', kind: 'side', area: 'The Drowned Market',
+    at: ['sunken_streets', 'drowned_market'],
     stages: [
       "Find Ysolde's first ledger outside her old shop on Low Street. The way there is dry only at night, south of the gardens in the Sunken Streets.",
       'Bring the ledger to Ysolde. She is in the Counting House by day and in the square after dark.',
@@ -72,6 +81,7 @@ export const QUEST_LIST: QuestData[] = [
   },
   {
     id: 'haggling', name: 'Haggling Lessons', kind: 'side', area: 'The Drowned Market',
+    at: ['drowned_market', 'drowned_market', 'drowned_market'],
     stages: [
       "Swap Bibi's kettle with Net-mender Ama, in the house on the west side. Never take the first offer.",
       'Swap the net with Diver Corvin. He is by the stairs by day and at the inn after dark.',

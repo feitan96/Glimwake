@@ -13,6 +13,7 @@ import { evolutionTarget, formAtLevel } from '../../engine/progression';
 import type { BattleResult, BattleSetup, PartyRef } from '../../engine/battle';
 import { followsClock, npcNow, restTargets, restUntil } from '../../engine/daytime';
 import { claimAreas } from '../../engine/journal';
+import { arrivalAt, markFound } from '../../engine/travel';
 import { hasTide, tideIsLow } from '../../engine/tide';
 import { bondSteps, currentQuest, dueQuests } from '../../engine/quests';
 import { addItem, INFINITE_ITEMS, isInfinite, isNight, MINUTES_PER_REAL_SECOND, receiveGlim, removeItem, type Facing } from '../../engine/state';
@@ -20,7 +21,7 @@ import { Actor, DIRS, EMOTE, OPP, TILE, dirTo } from '../actor';
 import { audio } from '../audio';
 import { ClockHud } from '../clockHud';
 import { input, type Action } from '../input';
-import { evolveInto, learnMove, starterSelect, mainMenu } from '../screens';
+import { evolveInto, learnMove, starterSelect, mainMenu, mapScreen } from '../screens';
 import { shopScreen } from '../shopScreen';
 import { vaultScreen } from '../vaultScreen';
 import { check, fillText, rivalId, save, session, setStarter, usable } from '../session';
@@ -36,7 +37,7 @@ const RUN = 8;
 const ABOVE_NIGHT = 8002;
 /** Tiles that glow after dark. A tileset only has some of them. */
 const LIGHT_TILES = [
-  'lamp_top', 'campfire', 'wall_window', 'shrinelit_tr', 'i_hearth_b',
+  'lamp_top', 'waylamplit_tl', 'waylamplit_tr', 'campfire', 'wall_window', 'shrinelit_tr', 'i_hearth_b',
   'stall_fish_tr', 'stall_fruit_tr', 'stall_cloth_tr', 'stall_odds_tr', 'ferry_bow_tr',
 ];
 const ALL: Facing[] = ['up', 'down', 'left', 'right'];
@@ -129,6 +130,7 @@ export class World extends Phaser.Scene {
     this.pickups.clear();
     this.player?.destroy();
     this.map = MAPS[id];
+    markFound(session.state, id);
     const begun = dueQuests(session.state);
     for (const q of begun) session.state.quests[q] = { stage: 0, done: false };
     this.low = tideIsLow(this.map, this.tileNames(), check, x, y, isNight(session.state.clock));
@@ -165,6 +167,20 @@ export class World extends Phaser.Scene {
     await this.areaGifts();
     if (this.map.onEnter) await this.run(this.map.onEnter);
     else this.busy = false;
+  }
+
+  /** Carries the player to a town's Waylamp. */
+  private async travel(map: string): Promise<void> {
+    const cam = this.cameras.main;
+    const sparks = ui.box();
+    audio.sfx('travel');
+    ui.burst(sparks, this.player.px - cam.scrollX, this.player.py - cam.scrollY, UI.accent);
+    ui.flash(UI.accent, 600);
+    await ui.wait(450);
+    sparks.destroy();
+    const { x, y } = arrivalAt(map);
+    await this.enter(map, x, y, 'down');
+    this.autosave();
   }
 
   private song(): string {
@@ -514,7 +530,8 @@ export class World extends Phaser.Scene {
       void this.guard(async () => {
         audio.sfx('confirm');
         this.savePos();
-        await mainMenu();
+        const to = await mainMenu();
+        if (to) await this.travel(to);
       });
     } else if (a === 'ok') this.interact();
   }
@@ -819,7 +836,14 @@ export class World extends Phaser.Scene {
         this.healTeam();
       } else if ('rest' in c) await this.rest();
       else if ('shop' in c) await shopScreen(c.shop);
-      else if ('vault' in c) await vaultScreen();
+      else if ('travel' in c) {
+        this.savePos();
+        const to = await mapScreen();
+        if (to) {
+          await this.travel(to);
+          this.busy = true;
+        }
+      } else if ('vault' in c) await vaultScreen();
       else if ('battle' in c) {
         const ts = [TRAINERS[c.battle], ...(c.with ? [TRAINERS[c.with]] : [])];
         await this.lines(ts[0].intro, ts[0].name);
