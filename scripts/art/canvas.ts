@@ -2,7 +2,7 @@
 // (1..48, 0 = transparent). Shapes are filled with a colour ramp and shaded by
 // a pseudo-normal map lit from the top-left; outlines use the darkest colour of
 // the neighbouring shape's own ramp ("selective outline"), never pure black.
-import { RAMPS, type RampName } from '../../src/data/palette';
+import { ART_RAMPS, type RampName } from '../../src/data/palette';
 
 export interface ColorInfo {
   hex: string;
@@ -13,7 +13,7 @@ export interface ColorInfo {
 
 export const COLORS: ColorInfo[] = [];
 const RAMP_IDS: Record<string, number[]> = {};
-for (const [name, list] of Object.entries(RAMPS)) {
+for (const [name, list] of Object.entries(ART_RAMPS)) {
   RAMP_IDS[name] = [];
   list.forEach((hex, pos) => {
     COLORS.push({ hex, rgb: [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)], ramp: name as RampName, pos });
@@ -41,6 +41,9 @@ export interface Mask {
 
 export type Pt = [number, number];
 
+/** Light direction (from the top left, towards the viewer) and its length. */
+const LIGHT: [number[], number] = [[-1, -1.3, 1.6], Math.hypot(-1, -1.3, 1.6)];
+
 export interface ShadeOpts {
   levels?: number[]; // ramp positions dark → light
   round?: number; // bevel radius in px
@@ -48,6 +51,22 @@ export interface ShadeOpts {
   inner?: 'shadow' | 'full' | 'none';
   flat?: boolean; // no shading, uses levels[1] or base
   highlight?: boolean; // allow top level (default true)
+}
+
+export interface PaintOpts {
+  round?: number; // bevel radius in px
+  bias?: number; // + brighter / - darker
+  grad?: number; // how much the whole shape falls from light (top left) to dark (bottom right)
+  tex?: (x: number, y: number) => number; // surface detail, added to the light
+  line?: boolean; // dark contour where the shape overlaps an earlier one (default true)
+}
+
+interface Relief {
+  height: (x: number, y: number) => number;
+  cx: number;
+  cy: number;
+  bw: number;
+  bh: number;
 }
 
 export class Canvas {
@@ -197,20 +216,9 @@ export class Canvas {
     return part;
   }
 
-  /** Fill a mask with a ramp, shaded as a rounded form lit from the top-left. */
-  shade(m: Mask, ramp: RampName, o: ShadeOpts = {}): number {
-    const len = rampLen(ramp);
-    const levels = o.levels ?? (len >= 5 ? [1, 2, 3, 4] : len === 3 ? [0, 1, 2] : [0, 1]);
-    const part = this.nextPart++;
+  /** Height field of a rounded shape, with its centre and size. Null when the mask is empty. */
+  private relief(m: Mask, round?: number): Relief | null {
     const { w, h } = this;
-    if (o.flat) {
-      const c = col(ramp, levels[Math.min(levels.length - 1, Math.max(0, levels.length - 2))]);
-      for (let i = 0; i < m.d.length; i++) if (m.d[i]) {
-        this.px[i] = c;
-        this.part[i] = part;
-      }
-      return part;
-    }
     // Distance to edge (chamfer).
     const INF = 255;
     const dist = new Float32Array(w * h);
@@ -225,7 +233,7 @@ export class Canvas {
           sumX += x; sumY += y; n++;
         } else dist[i] = 0;
       }
-    if (n === 0) return part;
+    if (n === 0) return null;
     const at = (x: number, y: number) => (x < 0 || y < 0 || x >= w || y >= h ? 0 : dist[y * w + x]);
     for (let y = 0; y < h; y++)
       for (let x = 0; x < w; x++) {
@@ -241,19 +249,60 @@ export class Canvas {
       }
     let maxd = 0;
     for (let i = 0; i < dist.length; i++) maxd = Math.max(maxd, dist[i]);
-    const R = o.round ?? Math.max(1.5, Math.min(9, maxd * 0.85));
+    const R = round ?? Math.max(1.5, Math.min(9, maxd * 0.85));
     const height = (x: number, y: number) => {
       const d = at(x, y);
       if (d <= 0) return 0;
       const t = Math.min(d, R) / R;
       return R * Math.sqrt(1 - (1 - t) * (1 - t));
     };
-    const L = [-1, -1.3, 1.6];
-    const ll = Math.hypot(L[0], L[1], L[2]);
     const cx = sumX / n;
     const cy = sumY / n;
     const bw = Math.max(4, maxX - minX + 1);
     const bh = Math.max(4, maxY - minY + 1);
+    return { height, cx, cy, bw, bh };
+  }
+
+  /** Fill a mask with any number of palette ids (dark to light), for detailed 64x64 art. */
+  paint(m: Mask, tones: number[], o: PaintOpts = {}): number {
+    const part = this.nextPart++;
+    const rel = this.relief(m, o.round);
+    if (!rel) return part;
+    const { height, cx, cy, bw, bh } = rel;
+    const [L, ll] = LIGHT;
+    for (let y = 0; y < this.h; y++)
+      for (let x = 0; x < this.w; x++) {
+        const i = y * this.w + x;
+        if (!m.d[i]) continue;
+        const nx = height(x - 1, y) - height(x + 1, y);
+        const ny = height(x, y - 1) - height(x, y + 1);
+        let v = (nx * L[0] + ny * L[1] + 2 * L[2]) / (Math.hypot(nx, ny, 2) * ll);
+        v += (-((x - cx) / bw) - (y - cy) / bh) * (o.grad ?? 0.3) + (o.bias ?? 0) + (o.tex?.(x, y) ?? 0);
+        this.px[i] = tones[Math.max(0, Math.min(tones.length - 1, Math.floor(v * tones.length * 0.92)))];
+        this.part[i] = part;
+      }
+    if (o.line !== false) this.innerLine(m, part, tones[0], false);
+    return part;
+  }
+
+  /** Fill a mask with a ramp, shaded as a rounded form lit from the top-left. */
+  shade(m: Mask, ramp: RampName, o: ShadeOpts = {}): number {
+    const len = rampLen(ramp);
+    const levels = o.levels ?? (len >= 5 ? [1, 2, 3, 4] : len === 3 ? [0, 1, 2] : [0, 1]);
+    const part = this.nextPart++;
+    const { w, h } = this;
+    if (o.flat) {
+      const c = col(ramp, levels[Math.min(levels.length - 1, Math.max(0, levels.length - 2))]);
+      for (let i = 0; i < m.d.length; i++) if (m.d[i]) {
+        this.px[i] = c;
+        this.part[i] = part;
+      }
+      return part;
+    }
+    const rel = this.relief(m, o.round);
+    if (!rel) return part;
+    const { height, cx, cy, bw, bh } = rel;
+    const [L, ll] = LIGHT;
     const thresholds = [0.42, 0.62, 0.93];
     const allowHi = o.highlight !== false;
     for (let y = 0; y < h; y++)
@@ -276,14 +325,13 @@ export class Canvas {
         this.part[i] = part;
       }
     const inner = o.inner ?? 'shadow';
-    if (inner !== 'none') this.innerLine(m, part, ramp, levels[0], inner === 'full');
+    if (inner !== 'none') this.innerLine(m, part, col(ramp, Math.max(0, levels[0] - (rampLen(ramp) >= 5 ? 1 : 0))), inner === 'full');
     return part;
   }
 
   /** Darken this part's pixels where they meet an earlier part (shadow side by default). */
-  private innerLine(m: Mask, part: number, ramp: RampName, darkPos: number, full: boolean): void {
+  private innerLine(m: Mask, part: number, c: number, full: boolean): void {
     const { w, h } = this;
-    const c = col(ramp, Math.max(0, darkPos - (rampLen(ramp) >= 5 ? 1 : 0)));
     const marks: number[] = [];
     for (let y = 0; y < h; y++)
       for (let x = 0; x < w; x++) {

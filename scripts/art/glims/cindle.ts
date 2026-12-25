@@ -1,57 +1,14 @@
-import { Canvas, col, eye, INK, type Mask } from '../canvas';
+import { Canvas, col, INK } from '../canvas';
+import { cindleBattle } from './detailed';
 import type { GlimArt } from './types';
 import { os } from './util';
 
 const WAX = { levels: [3, 4, 5, 5] };
 const WAX_DARK = { levels: [2, 3, 4, 4] };
 
-/** Diagonal birthday-candle stripes painted inside a shape. */
-function stripes(c: Canvas, m: Mask, gap: number, wide: number): void {
-  for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
-    if (!m.d[y * m.w + x]) continue;
-    const k = (x + y * 2) % gap;
-    if (k < wide) c.set(x, y, col('pink', k === 0 ? 2 : 1));
-  }
-}
-
 // Cindle — a wax pup with a lit wick on its head (birthday candle memory).
 export const cindle: GlimArt = {
-  battle(t) {
-    const c = new Canvas(64, 64);
-    const b = t;
-    // drip tail and far feet
-    c.shade(c.curve([44, 50], [55, 50 - b], [54, 40 - b], 3.6, 2.4), 'brown', WAX_DARK);
-    c.shade(c.ellipse(43, 56, 6.5, 3.2), 'brown', WAX_DARK);
-    c.shade(c.capsule(33, 46 + b, 34, 56, 3.4, 3.2), 'brown', WAX_DARK);
-    // striped candle body, sitting
-    const body = c.ellipse(35, 46 + b, 11.5, 11);
-    c.shade(body, 'brown', WAX);
-    stripes(c, body, 9, 3);
-    // near front leg, haunch
-    c.shade(c.ellipse(41, 53, 7, 5.5), 'brown', WAX);
-    c.shade(c.capsule(27, 45 + b, 25, 56, 3.8, 3.6), 'brown', WAX);
-    for (const [x, y] of [[23, 58], [26, 58], [32, 58], [38, 58], [41, 58]] as const) c.set(x, y, col('brown', 2));
-    // far ear, head, melted cap, near ear
-    c.shade(c.curve([15, 21 + b], [7, 24 + b], [8, 36 + b], 3.4, 2.8), 'brown', WAX_DARK);
-    c.shade(c.ellipse(25, 28 + b, 14, 11.5), 'brown', WAX);
-    c.shade(c.ellipse(16, 33 + b, 6.5, 4.6), 'brown', { levels: [4, 5, 5, 5], inner: 'none' });
-    c.shade(c.curve([34, 21 + b], [44, 25 + b], [41, 40 + b], 4.6, 3.8), 'brown', WAX_DARK);
-    c.shade(c.ellipse(26, 18.5 + b, 9.5, 3.4), 'pink');
-    for (const [x, y] of [[18, 24], [23, 22], [29, 25], [34, 22]] as const) c.shade(c.capsule(x, 19 + b, x, y + b, 1.8, 1.8), 'pink', { inner: 'none' });
-    // face
-    eye(c, 13, 25 + b, { w: 3, h: 5, look: -1 });
-    eye(c, 23, 26 + b, { w: 4, h: 6, look: -1 });
-    c.fillRect(11, 31 + b, 3, 2, INK(0)); c.set(11, 31 + b, INK(3));
-    for (const [x, y] of [[13, 35], [14, 36], [15, 36], [16, 35], [17, 36], [18, 36], [19, 35]] as const) c.set(x, y + b, col('brown', 1));
-    c.fillRect(28, 33 + b, 3, 2, col('pink', 2));
-    // wick and flame
-    c.fillRect(26, 13 + b, 2, 4, INK(1));
-    const f = t ? [27, 8, 3.6, 6.6] : [26.5, 9, 4.2, 6];
-    c.shade(c.ellipse(f[0], f[1] + 1, f[2], f[3]), 'red', { levels: [2, 3, 3, 4], inner: 'none' });
-    c.shade(c.ellipse(f[0], f[1] + 3, 2, 3.2), 'gold', { levels: [1, 2, 2], inner: 'none' });
-    c.outline();
-    return c;
-  },
+  battle: cindleBattle,
   ow(dir, t) {
     const c = new Canvas(16, 16);
     const b = t;
