@@ -45,6 +45,8 @@ export interface MenuOpts {
   allowDisabled?: boolean;
 }
 
+/** Height of one line of the game font. */
+const LINE_H = 11;
 export const SIDE_LEFT = -2;
 export const SIDE_RIGHT = -3;
 
@@ -427,18 +429,34 @@ export class UiScene extends Phaser.Scene {
   }
 
   toast(s: string, icon?: { key: string; frame: number }): void {
-    this.toastBox?.destroy();
-    const b = (this.toastBox = this.box(250));
     const w = this.measure(clean(s)) + 22 + (icon ? 18 : 0);
-    this.panel(b, 0, 0, w, 22, 'dark');
+    const b = this.dropIn(w, 22, 2200);
     if (icon) this.image(b, 8, 3, icon.key, icon.frame);
     this.text(b, icon ? 28 : 11, 8, s);
-    b.setPosition(Math.round((W - w) / 2), -24);
+  }
+
+  /** Shows where the player has arrived and what they are there to do. */
+  arrivalToast(place: string, objective: string): void {
+    // Narrow enough to stay clear of the clock in the corner.
+    const lines = this.wrap(objective, 270);
+    const w = Math.max(this.measure(clean(place)), ...lines.map((l) => this.measure(l))) + 22;
+    const b = this.dropIn(w, 25 + lines.length * LINE_H, 4000);
+    this.text(b, 11, 8, place, UI.accent);
+    this.text(b, 11, 21, lines.join('\n'));
+  }
+
+  /** An empty notice that slides in at the top, replacing the last one, and leaves by itself. */
+  private dropIn(w: number, h: number, ms: number): Box {
+    this.toastBox?.destroy();
+    const b = (this.toastBox = this.box(250));
+    this.panel(b, 0, 0, w, h, 'dark');
+    b.setPosition(Math.round((W - w) / 2), -h - 2);
     this.tweens.add({ targets: b, y: 8, duration: 220, ease: 'Back.out' });
-    this.time.delayedCall(2200, () => {
+    this.time.delayedCall(ms, () => {
       if (!b.active) return;
-      this.tweens.add({ targets: b, y: -26, duration: 200, onComplete: () => b.destroy() });
+      this.tweens.add({ targets: b, y: -h - 4, duration: 200, onComplete: () => b.destroy() });
     });
+    return b;
   }
 
   fade(to: 0 | 1, ms = 220, color: string = UI.bg): Promise<void> {

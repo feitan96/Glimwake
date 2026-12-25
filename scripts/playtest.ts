@@ -142,8 +142,12 @@ async function partOne(): Promise<void> {
   }
   await log('Talked to everyone');
 
-  await b.goTo(8, 0, { run: true });
-  await b.settle();
+  // A lost battle on the way ends in the Lamp House, so allow a few tries.
+  for (let i = 0; i < 4 && (await b.st()).map !== 'mossback'; i++) {
+    await backToTrail();
+    if ((await b.st()).map === 'wickham') await b.goTo(8, 0, { run: true });
+    await b.settle();
+  }
   check((await b.st()).map === 'mossback', 'reached Mossback Trail');
   await b.goTo(6, 34);
   await d.wait(1200);
@@ -237,7 +241,7 @@ async function partTwo(): Promise<void> {
     await d.press('z', 450);
     await d.shot(`22_${pages[i]}`);
     if (pages[i] === 'journal') {
-      for (let t = 0; t < 4; t++) {
+      for (let t = 0; t < 5; t++) {
         for (let k = 0; k < (t ? 1 : 0); k++) await d.press('ArrowDown', 60);
         await d.press('z', 400);
         await d.shot(`23_journal${t}`);
@@ -430,6 +434,7 @@ try {
   if (part === 'all' || part === '3') await partThree();
 } catch (e) {
   console.log('FAILED:', e);
+  process.exitCode = 1;
   await log('state').catch(() => {});
   await d.shot('fail');
 }

@@ -110,6 +110,7 @@ export interface ItemPickup {
   item: string;
   n?: number;
   hidden?: boolean; // only found by pressing Z on the tile
+  shines?: boolean; // stays bright at night
   cond?: Cond;
   onPick?: Cmd[];
 }

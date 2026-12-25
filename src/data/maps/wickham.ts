@@ -22,6 +22,32 @@ export const dunnScript: Cmd[] = [
   },
 ];
 
+const gilScript: Cmd[] = [
+  {
+    if: { night: true },
+    then: [{
+      if: { quest: 'midnight_paper', done: true },
+      then: [{ say: ['I read it every night now. Same page, same weather. Never gets old.', 'I bring a chair, too. Just in case the light comes back.'], who: 'Old Gil' }],
+      else: [{
+        if: { item: 'glowing_page' },
+        then: [
+          { say: ["That's it! Still bright enough to read by. Let's see... 'Fog by dawn. The keeper's little girl waved at every boat.'", 'Huh. I never knew the keeper had a little girl.', "Here, my gran's own salve. Thank you for sitting with me."], who: 'Old Gil' },
+          { take: 'glowing_page' }, { give: 'big_salve', n: 3 }, { quest: 'midnight_paper', done: true }, { sfx: 'jingle' },
+        ],
+        else: [
+          { say: ['My grandfather could read a newspaper out here at midnight, the light was that strong.', 'I kept his last one. The light soaked right into it. Then the wind took a page, and it only shows after dark.', 'My eyes are no good for hunting around at night. Yours look sharp, though.'], who: 'Old Gil' },
+          { quest: 'midnight_paper', stage: 0 },
+        ],
+      }],
+    }],
+    else: [{
+      if: { item: 'glowing_page' },
+      then: [{ say: ["You found my page? Can't see a thing on it in daylight.", "Bring it to the end of the pier after dark. We'll read it together."], who: 'Old Gil' }],
+      else: [{ say: ['Every Glim is a memory that is still warm.', "Treat 'em kindly. Somebody loved whatever they used to be.", "I sit at the end of the pier after dark, if you'd like some company."], who: 'Old Gil' }],
+    }],
+  },
+];
+
 // Legend: . grass  , flowers  " fern  : path  s sand  ~ sea  d dock  D dock end  P loose plank
 // T tree  b bush  h secret hedge  l lamp  S sign  B building  c crate  k barrel  n nets  p tidepool  e shell
 export const wickham: MapData = {
@@ -91,6 +117,7 @@ export const wickham: MapData = {
     { id: 'wk_plank', x: 31, y: 28, item: 'stamina_tonic', n: 2, hidden: true },
     { id: 'wk_lookout', x: 35, y: 3, item: 'rekindle' },
     { id: 'wk_beach', x: 2, y: 21, item: 'salve', hidden: true },
+    { id: 'wk_page', x: 3, y: 5, item: 'glowing_page', shines: true, cond: { all: [{ quest: 'midnight_paper' }, { night: true }] }, onPick: [{ quest: 'midnight_paper', stage: 1 }] },
   ],
   npcs: [
     {
@@ -99,11 +126,11 @@ export const wickham: MapData = {
     },
     {
       id: 'mara', sprite: 'mara', name: 'Mara', x: 13, y: 8, facing: 'down', wander: 2, night: { x: 12, y: 11, facing: 'down' },
-      script: [{ if: { night: true }, then: [{ say: ['Hear that? The street lamps hum at night.', "Filamite come and sit under them. I think they're waiting for somebody."], who: 'Mara' }], else: [{ say: ["My gran says the lighthouse kept the memories safe. Now they just... wander off and turn into Glims.", 'Honestly? The Glims are cuter than most memories.'], who: 'Mara' }] }],
+      script: [{ if: { night: true }, then: [{ if: { quest: 'midnight_paper', stage: 0, done: false }, then: [{ say: ["A page that glows? There's something shining by the lamp near the Mossback road.", "It hums, too, just like the lamps do. I think it's waiting for somebody."], who: 'Mara' }], else: [{ say: ['Hear that? The street lamps hum at night.', "Filamite come and sit under them. I think they're waiting for somebody."], who: 'Mara' }] }], else: [{ say: ["My gran says the lighthouse kept the memories safe. Now they just... wander off and turn into Glims.", 'Honestly? The Glims are cuter than most memories.'], who: 'Mara' }] }],
     },
     {
       id: 'gil', sprite: 'gil', name: 'Old Gil', x: 24, y: 20, facing: 'down', night: { x: 19, y: 29, facing: 'down' },
-      script: [{ if: { night: true }, then: [{ say: ['My grandfather could read a newspaper out here at midnight, the light was that strong.', 'I bring a chair some nights. Just in case it comes back.'], who: 'Old Gil' }], else: [{ say: ['Every Glim is a memory that is still warm.', "Treat 'em kindly. Somebody loved whatever they used to be."], who: 'Old Gil' }] }],
+      script: gilScript,
     },
     {
       id: 'nell', sprite: 'nell', name: 'Nell', x: 24, y: 13, facing: 'down',

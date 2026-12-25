@@ -9,3 +9,10 @@ export function bondSteps(s: Pick<GameState, 'quests'>, species: string, list: Q
     return [{ id: q.id, stage: q.onBond.stage }];
   });
 }
+
+/** The quest to show in the menu and on arrival: the pinned one while it is open, or else the first open one. */
+export function currentQuest(s: Pick<GameState, 'quests' | 'pinned'>, list: QuestData[] = QUEST_LIST): { quest: QuestData; objective: string } | null {
+  const open = list.filter((q) => s.quests[q.id] && !s.quests[q.id].done);
+  const quest = open.find((q) => q.id === s.pinned) ?? open[0];
+  return quest ? { quest, objective: quest.stages[s.quests[quest.id].stage] } : null;
+}

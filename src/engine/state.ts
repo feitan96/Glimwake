@@ -22,6 +22,7 @@ export interface GameState {
   playTime: number; // seconds
   journal: { seen: string[]; bonded: string[] };
   quests: Record<string, QuestState>;
+  pinned: string | null; // quest the player chose to follow
   defeated: string[]; // trainer ids
   picked: string[]; // one-time item pickups
   difficulty: Difficulty;
@@ -47,6 +48,7 @@ export function newGameState(name: string, look: number, difficulty: Difficulty 
     playTime: 0,
     journal: { seen: [], bonded: [] },
     quests: {},
+    pinned: null,
     defeated: [],
     picked: [],
     difficulty,

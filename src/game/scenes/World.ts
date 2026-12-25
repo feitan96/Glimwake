@@ -12,7 +12,8 @@ import { createGlim, healFull, type GlimInstance } from '../../engine/glim';
 import { evolutionTarget } from '../../engine/progression';
 import type { BattleResult, BattleSetup, PartyRef } from '../../engine/battle';
 import { followsClock, npcNow, restTargets, restUntil } from '../../engine/daytime';
-import { bondSteps } from '../../engine/quests';
+import { claimAreas } from '../../engine/journal';
+import { bondSteps, currentQuest } from '../../engine/quests';
 import { addItem, INFINITE_ITEMS, isInfinite, isNight, MINUTES_PER_REAL_SECOND, receiveGlim, removeItem, type Facing } from '../../engine/state';
 import { Actor, DIRS, EMOTE, OPP, TILE, dirTo } from '../actor';
 import { audio } from '../audio';
@@ -30,6 +31,8 @@ import type { BattleData } from './Battle';
 
 const WALK = 4.6;
 const RUN = 8;
+/** Drawn over the night tint (8000) and the lamp glows (8001). */
+const ABOVE_NIGHT = 8002;
 const ALL: Facing[] = ['up', 'down', 'left', 'right'];
 
 interface Npc extends Actor {
@@ -107,7 +110,7 @@ export class World extends Phaser.Scene {
 
   async enter(id: string, x: number, y: number, facing: Facing, first = false): Promise<void> {
     this.busy = true;
-    const before = this.map?.name;
+    const before = this.map;
     if (!first) await ui.fade(1);
     this.wild.clear();
     for (const n of this.npcs.values()) n.destroy();
@@ -139,7 +142,13 @@ export class World extends Phaser.Scene {
     this.safe = Math.max(this.safe, 1);
     audio.music(this.song());
     await ui.fade(0);
-    if (!this.map.indoor && before !== this.map.name) ui.toast(this.map.name);
+    if (!this.map.indoor && before?.id !== this.map.id) {
+      const next = currentQuest(session.state);
+      // Stepping out of a house is not arriving somewhere new.
+      if (next && before?.area !== this.map.area) ui.arrivalToast(this.map.name, next.objective);
+      else ui.toast(this.map.name);
+    }
+    await this.areaGifts();
     if (this.map.onEnter) await this.run(this.map.onEnter);
     else this.busy = false;
   }
@@ -155,6 +164,7 @@ export class World extends Phaser.Scene {
       this.night = night;
       this.npcsDue = true;
       audio.music(this.song());
+      this.refreshPickups();
       if (!this.map.indoor) ui.toast(night ? 'Night falls.' : 'The sun is coming up.');
     }
     if (this.npcsDue) this.npcsDue = !this.moveNpcs(false);
@@ -192,6 +202,7 @@ export class World extends Phaser.Scene {
     this.healTeam();
     this.night = isNight(s.clock);
     this.npcsDue = !this.moveNpcs(true);
+    this.refreshPickups();
     this.wild.clear();
     this.wild.fill(true);
     this.updateTint();
@@ -246,7 +257,7 @@ export class World extends Phaser.Scene {
       const have = this.pickups.get(it.id);
       if (want && !have) {
         const ic = itemIcon(it.item);
-        const img = this.add.image(it.x * TILE + 8, it.y * TILE + 6, ic.key, ic.frame).setDepth(9 + it.y * 1.6);
+        const img = this.add.image(it.x * TILE + 8, it.y * TILE + 6, ic.key, ic.frame).setDepth(it.shines ? ABOVE_NIGHT : 9 + it.y * 1.6);
         this.tweens.add({ targets: img, y: img.y - 3, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
         this.pickups.set(it.id, img);
       } else if (!want && have) {
@@ -651,6 +662,7 @@ export class World extends Phaser.Scene {
         for (const q of group) q.calm = 20;
       } else for (const q of group) this.wild.remove(q);
       this.safe = 2;
+      await this.areaGifts();
     } finally {
       this.busy = false;
     }
@@ -708,6 +720,15 @@ export class World extends Phaser.Scene {
     if ((await ui.ask(`Give ${name} a nickname?`)) === 0) g.nickname = (await ui.textField(`${name}'s nickname`, '', 10, true)) ?? undefined;
     if (receiveGlim(session.state, g) === 'vault') await ui.say(`Your team is full, so ${g.nickname ?? name} went to Orlo's Vault. Visit his desk in the Lamp House to swap.`);
     for (const q of bondSteps(session.state, g.species)) this.quest(q.id, q.stage);
+  }
+
+  /** Thanks the player for each area whose journal page is now full. */
+  private async areaGifts(): Promise<void> {
+    for (const { map, reward } of claimAreas(session.state)) {
+      audio.fanfare('victory');
+      const gift = `${reward.n} x ${ITEMS[reward.item].name}`;
+      await ui.say([`You have bonded with every wild Glim in ${MAPS[map].name}! That journal page is full.`, `There is a note from Orlo tucked inside. "Marvelous work! These are for you." You received ${gift}!`]);
+    }
   }
 
   private async blackout(): Promise<void> {
