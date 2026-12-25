@@ -3149,6 +3149,101 @@
   "name": "brannoc"
  },
  {
+  "path": "assets/people/hush.png",
+  "group": "People — battle (64x64, 2-frame idle)",
+  "name": "hush",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/portraits/hush.png",
+  "group": "People — portraits (64x64)",
+  "name": "hush"
+ },
+ {
+  "path": "assets/people/hush2.png",
+  "group": "People — battle (64x64, 2-frame idle)",
+  "name": "hush2",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/people/pip.png",
+  "group": "People — battle (64x64, 2-frame idle)",
+  "name": "pip",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/portraits/pip.png",
+  "group": "People — portraits (64x64)",
+  "name": "pip"
+ },
+ {
+  "path": "assets/people/tamsin.png",
+  "group": "People — battle (64x64, 2-frame idle)",
+  "name": "tamsin",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/portraits/tamsin.png",
+  "group": "People — portraits (64x64)",
+  "name": "tamsin"
+ },
+ {
+  "path": "assets/people/ysolde.png",
+  "group": "People — battle (64x64, 2-frame idle)",
+  "name": "ysolde",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/portraits/ysolde.png",
+  "group": "People — portraits (64x64)",
+  "name": "ysolde"
+ },
+ {
   "path": "assets/tiles/wickham.png",
   "group": "Tilesets (16x16)",
   "name": "wickham"
