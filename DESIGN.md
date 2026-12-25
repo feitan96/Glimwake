@@ -384,13 +384,13 @@ BST = base stat total.
 ### Starter lines (9)
 | # | Name | Type | Concept | Evolution | Behaviour |
 |---|---|---|---|---|---|
-| 1 | **Cindle** ✅ | Ember | wax pup with a lit wick on its head; memory of a birthday candle | → Wickhound at 14 | starter |
+| 1 | **Cindle** ✅ | Ember | wax pup with a lit wick on its head; memory of a birthday candle | → Wickhound at 12 | starter |
 | 2 | **Wickhound** ✅ | Ember | lanky hound whose ribcage is a lantern cage; loyal guard | → Hearthorn at 32 | — |
 | 3 | **Hearthorn** ⬜[M3] | Ember/Stone | great elk with a fireplace-mantel crown of antlers; solemn | final | — |
-| 4 | **Corkle** ✅ | Tide | round seal pup with a cork on its head; memory of a message in a bottle | → Dispatter at 14 | starter |
+| 4 | **Corkle** ✅ | Tide | round seal pup with a cork on its head; memory of a message in a bottle | → Dispatter at 12 | starter |
 | 5 | **Dispatter** ✅ | Tide | upright otter courier with a kelp satchel; chatty | → Moorwhal at 32 | — |
 | 6 | **Moorwhal** ⬜[M3] | Tide/Stone | whale carrying a moored jetty on its back; memory of homecoming | final | — |
-| 7 | **Pressprig** ✅ | Grove | hedgehog with pressed-leaf quills and a ribbon-bookmark tail; memory of flowers kept in a diary | → Thornquill at 14 | starter |
+| 7 | **Pressprig** ✅ | Grove | hedgehog with pressed-leaf quills and a ribbon-bookmark tail; memory of flowers kept in a diary | → Thornquill at 12 | starter |
 | 8 | **Thornquill** ✅ | Grove | wiry porcupine-fox with quill-pen thorns; prickly scholar | → Verdantome at 32 | — |
 | 9 | **Verdantome** ⬜[M3] | Grove/Gale | owl-like tree spirit with open-book leaf wings; wise | final | — |
 
