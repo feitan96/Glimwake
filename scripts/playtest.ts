@@ -4,8 +4,9 @@
 // 4: Milestone 3, from a finished Milestone 2 save in tests/fixtures.
 // 5: the road to Cindermouth and its houses, from the same kind of save.
 // 6: Cindermouth at night, from the same save.
-// 7: the Cinder Depths by day, up to the foundry. 9: the rest of it, finishing both quests. 8: the Depths at night, a bond and the coal. Default: all.
-// Parts 1 and 4 to 9 need nothing from each other, so they can run side by side in separate folders.
+// 7: the Cinder Depths by day, up to the foundry. 9: the rest of it, finishing both quests.
+// 10: Act 2 up to Tamsin. 11: Warden Brannoc, the end of the chapter and Hollowstag. 8: the Depths at night, a bond and the coal. Default: all.
+// Parts 1 and 4 to 11 need nothing from each other, so they can run side by side in separate folders.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { Driver } from './driver';
 import { Bot } from './bot';
@@ -761,6 +762,93 @@ async function partEight(): Promise<void> {
   await log('Coal done');
 }
 
+async function partTen(): Promise<void> {
+  await resume('m2-chapter1-done', 'tests/fixtures');
+  await strongTeam();
+  await setHour(10);
+  check((await quest('embers'))?.stage === 0, 'Act 2 starts by itself in an old save');
+  await d.eval(`void ${world}.enter('cindermouth', 21, 13, 'up')`);
+  await d.wait(1500);
+  await d.shot('100_chapter_card');
+  await b.settle();
+  check(await flag('chapter2_card'), 'the chapter card played');
+  await enter('cinder_smithy', 6, 6, 'up');
+  await b.use(6, 3);
+  await d.wait(900);
+  await d.shot('101_brannoc_day');
+  await b.settle();
+  check((await quest('embers'))?.stage === 1, 'Brannoc sends you to the foundry');
+
+  await d.eval(`glimwake.session.state.flags.beat_haul_crew = true`);
+  await enter('cinder_depths', 38, 14, 'up');
+  await b.goTo(38, 10);
+  await d.shot('102_hush_at_foundry');
+  b.shots = { command: '103_hush_battle' };
+  await b.goTo(38, 8);
+  await b.settle();
+  check((await flag('beat_hush_c')) && (await quest('embers'))?.stage === 2, 'the Hush are beaten');
+  await log('Foundry');
+
+  await enter('cindermouth', 26, 15, 'left');
+  await d.shot('104_tamsin_waiting');
+  b.shots = { command: '105_tamsin_battle' };
+  await b.use(23, 16);
+  await b.settle();
+  check((await quest('embers'))?.stage === 3, 'Tamsin moves the story on, win or lose');
+  await log('Tamsin');
+}
+
+async function partEleven(): Promise<void> {
+  await resume('m2-chapter1-done', 'tests/fixtures');
+  await strongTeam();
+  await setHour(10);
+  await d.eval(`(() => { const s = glimwake.session.state; s.quests.embers = { stage: 3, done: false }; for (const f of ['chapter2_card', 'beat_haul_crew', 'beat_hush_c', 'beat_tamsin_2']) s.flags[f] = true; })()`);
+  // Losing to a Warden sends you back to rest, and he remembers you.
+  await d.eval(`(() => { const s = glimwake.session.state; s.lastHeal = { map: 'cinder_inn', x: 5, y: 4 }; s.party.forEach((g) => { g.level = 5; g.hp = 1; }); })()`);
+  await enter('cinder_smithy', 6, 6, 'up');
+  await b.use(6, 3);
+  await arrive('cinder_inn');
+  check((await flag('brannoc_told')) && !(await flag('chapter2')), 'losing to Brannoc is not the end');
+  await strongTeam();
+  await setHour(22);
+  await enter('cindermouth', 19, 20, 'up');
+  await d.shot('106_brannoc_night');
+  b.shots = { command: '107_brannoc_battle' };
+  await b.use(19, 17);
+  for (let i = 0; i < 4000 && !(await flag('beat_brannoc')); i++) {
+    const s = await b.st();
+    if (s.battle) await b.battleStep(s);
+    else await d.press('z', 120);
+  }
+  await d.wait(700);
+  await d.shot('108_forge_awake');
+  await b.settle();
+  check((await flag('chapter2')) && !!(await quest('embers'))?.done && (await bag('ferry_ticket')) === 1, 'Chapter 2 is complete');
+  await d.shot('109_after');
+  // The save that later chapters start from, with a team at a normal level.
+  await d.eval(`glimwake.session.state.party.forEach((g, i) => { g.level = 21 - i; g.xp = Math.floor(0.8 * g.level ** 3); g.hp = 40; }); glimwake.session.saves.save(1, glimwake.session.state)`);
+  writeFileSync(`${dir}/chapter2.json`, await d.eval<string>(`localStorage.getItem('glimwake.save.1')`));
+  await strongTeam();
+  await log('Brannoc');
+
+  // Hollowstag only comes back after the chapter, at dusk.
+  const seen = async (h: number) => {
+    await setHour(h);
+    await enter('mossback', 6, 8);
+    return d.eval<boolean>(`(() => { const w = ${world}; for (let i = 0; i < 300; i++) { w.wild.clear(); w.wild.fill(true); if (w.wild.list.some((g) => g.species === 'hollowstag')) return true; } return false; })()`);
+  };
+  check(!(await seen(12)), 'no Hollowstag by day');
+  check(await seen(18), 'Hollowstag comes at dusk');
+  await d.eval(`(() => { const w = ${world}; w.wild.clear(); w.safe = 60; for (const [x, f] of [[-2, 'down'], [2, 'left']]) { const g = w.debugSpawn('hollowstag', 20, x, 0); g.calm = 60; g.mode = 'idle'; g.wait = 60; g.face(f); } })()`);
+  await d.wait(300);
+  await d.shot('110_hollowstag_map');
+  await d.eval(`(() => { const w = ${world}; w.wild.clear(); w.safe = 0; const g = w.debugSpawn('hollowstag', 20, 1, 0); void w.engage(g, true, 'right'); })()`);
+  await d.until(`${world.replace('World', 'Battle')}.scene.isActive()`);
+  b.shots = { command: '111_hollowstag_battle' };
+  await b.settle();
+  await log('Hollowstag');
+}
+
 try {
   if (part === 'all' || part === '1') await partOne();
   if (part === 'all' || part === '2') await partTwo();
@@ -771,6 +859,8 @@ try {
   if (part === 'all' || part === '7') await partSeven();
   if (part === 'all' || part === '8') await partEight();
   if (part === 'all' || part === '9') await partNine();
+  if (part === 'all' || part === '10') await partTen();
+  if (part === 'all' || part === '11') await partEleven();
 } catch (e) {
   console.log('FAILED:', e);
   process.exitCode = 1;

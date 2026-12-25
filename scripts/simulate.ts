@@ -3,7 +3,7 @@
 import { Battle, type BattleSetup, type PartyRef, type Action, type AiLevel, type Difficulty } from '../src/engine/battle';
 import { createGlim, healFull, wildLevel, type GlimInstance } from '../src/engine/glim';
 import { Rng } from '../src/engine/rng';
-import { evolutionTarget, evolve } from '../src/engine/progression';
+import { evolutionTarget, evolve, formAtLevel } from '../src/engine/progression';
 import { SPECIES } from '../src/data/species';
 import { TRAINERS, RIVAL_PICK } from '../src/data/trainers';
 
@@ -76,14 +76,14 @@ interface Stat { w: number; n: number; turns: number; re: number; lv: number }
 /** Beats needed in story order; wild numbers are how many a typical player meets first. */
 const ROUTE: Array<{ wild?: number; first?: boolean; depths?: boolean; id?: string; with?: string; ally?: string }> = [
   { id: 'tamsin_1' }, { wild: 1, first: true }, { wild: 3 }, { id: 'pip' }, { wild: 3 }, { id: 'lyle' }, { wild: 2 }, { id: 'jory', with: 'sel' }, { wild: 2 }, { id: 'twins' }, { id: 'hush_a', with: 'hush_b', ally: 'tamsin_ally' },
-  { wild: 3, depths: true }, { id: 'dell' }, { wild: 2, depths: true }, { id: 'torv' }, { id: 'vera' }, { wild: 2, depths: true }, { id: 'isolde' }, { wild: 2, depths: true }, { id: 'haul_crew' },
+  { wild: 3, depths: true }, { id: 'dell' }, { wild: 2, depths: true }, { id: 'torv' }, { id: 'vera' }, { wild: 2, depths: true }, { id: 'isolde' }, { wild: 2, depths: true }, { id: 'haul_crew' }, { wild: 1, depths: true }, { id: 'hush_c' }, { wild: 1, depths: true }, { id: 'tamsin_2' }, { id: 'brannoc' },
 ];
 const wildPool = ['filamite', 'puffkin', 'kitefinch', 'scarfox', 'rivetoad'];
 const depthsPool = ['teakit', 'rivetoad', 'cocoil', 'mimicrate', 'buzzbat'];
 
 function journey(starter: string, difficulty: Difficulty, policy: AiLevel, out: Record<string, Stat>): GlimInstance[] {
   const party = [createGlim(starter, 5, rng)];
-  const foeTeam = (id: string) => side(TRAINERS[id].name, TRAINERS[id].team.map((t) => createGlim(t.species === '$rival' ? RIVAL_PICK[starter] : t.species, t.level, rng, { moves: t.moves })), TRAINERS[id].ai);
+  const foeTeam = (id: string) => side(TRAINERS[id].name, TRAINERS[id].team.map((t) => createGlim(t.species === '$rival' ? formAtLevel(RIVAL_PICK[starter], t.level) : t.species, t.level, rng, { moves: t.moves })), TRAINERS[id].ai);
   const after = () => {
     for (const g of party) {
       const into = evolutionTarget(g, { area: 'mossback', time: 'day' });
@@ -129,7 +129,7 @@ for (const [difficulty, policy, label] of [['normal', 'trainer', 'Normal, though
       const a = (all[k] ??= { w: 0, n: 0, turns: 0, re: 0, lv: 0 });
       for (const f of ['w', 'n', 'turns', 're', 'lv'] as const) a[f] += v[f];
     }
-    byStarter.push(`${st}: ${['tamsin_1', 'first_wild', 'pip', 'lyle', 'jory', 'twins', 'hush_a', 'dell', 'torv', 'vera', 'isolde', 'haul_crew'].map((k) => `${k} ${pct(mine[k].w, mine[k].n)}`).join('  ')}`);
+    byStarter.push(`${st}: ${['tamsin_1', 'first_wild', 'pip', 'lyle', 'jory', 'twins', 'hush_a', 'dell', 'torv', 'vera', 'isolde', 'haul_crew', 'hush_c', 'tamsin_2', 'brannoc'].map((k) => `${k} ${pct(mine[k].w, mine[k].n)}`).join('  ')}`);
   }
   for (const [k, v] of Object.entries(all)) console.log(`  ${k.padEnd(9)} ${pct(v.w, v.n)}  ${(v.turns / v.n).toFixed(1).padStart(5)}  ${(v.re / v.n).toFixed(1)}  L${(v.lv / v.n).toFixed(1)}`);
   console.log(`  ends at level ${(endLv / 300).toFixed(1)}`);

@@ -9,11 +9,11 @@ import type { TrainerData } from '../../data/schema';
 import { RAMPS, UI } from '../../data/palette';
 import { buildMap, type BuiltMap } from '../../engine/mapgrid';
 import { createGlim, healFull, type GlimInstance } from '../../engine/glim';
-import { evolutionTarget } from '../../engine/progression';
+import { evolutionTarget, formAtLevel } from '../../engine/progression';
 import type { BattleResult, BattleSetup, PartyRef } from '../../engine/battle';
 import { followsClock, npcNow, restTargets, restUntil } from '../../engine/daytime';
 import { claimAreas } from '../../engine/journal';
-import { bondSteps, currentQuest } from '../../engine/quests';
+import { bondSteps, currentQuest, dueQuests } from '../../engine/quests';
 import { addItem, INFINITE_ITEMS, isInfinite, isNight, MINUTES_PER_REAL_SECOND, receiveGlim, removeItem, type Facing } from '../../engine/state';
 import { Actor, DIRS, EMOTE, OPP, TILE, dirTo } from '../actor';
 import { audio } from '../audio';
@@ -119,6 +119,8 @@ export class World extends Phaser.Scene {
     this.pickups.clear();
     this.player?.destroy();
     this.map = MAPS[id];
+    const begun = dueQuests(session.state);
+    for (const q of begun) session.state.quests[q] = { stage: 0, done: false };
     this.rebuildTiles();
     this.player = new Actor(this, `chars/player${session.state.player.look}`, x, y, facing, 3);
     this.night = isNight(session.state.clock);
@@ -146,7 +148,7 @@ export class World extends Phaser.Scene {
       const next = currentQuest(session.state);
       // Stepping out of a house is not arriving somewhere new.
       if (next && before?.area !== this.map.area) ui.arrivalToast(this.map.name, next.objective);
-      else ui.toast(this.map.name);
+      else ui.toast(begun.length ? `New quest: ${QUESTS[begun[0]].name}` : this.map.name);
     }
     await this.areaGifts();
     if (this.map.onEnter) await this.run(this.map.onEnter);
@@ -595,7 +597,7 @@ export class World extends Phaser.Scene {
   }
 
   private party(t: TrainerData): PartyRef {
-    const glims = t.team.map((g) => createGlim(g.species === '$rival' ? rivalId() : g.species, g.level, session.rng, { moves: g.moves, alt: false, metAt: 'trainer' }));
+    const glims = t.team.map((g) => createGlim(g.species === '$rival' ? formAtLevel(rivalId(), g.level) : g.species, g.level, session.rng, { moves: g.moves, alt: false, metAt: 'trainer' }));
     return { name: t.name, glims, controller: 'ai', ai: t.ai };
   }
 

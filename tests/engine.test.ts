@@ -222,6 +222,33 @@ describe('battle flow', () => {
     expect(b.canBond()).toBe(true);
   });
 
+  it('a Warden fighting alone leaves an Echo for its own next move', () => {
+    const reactions = (ai: PartyRef['ai']) => {
+      let n = 0;
+      for (let seed = 1; seed <= 60; seed++) {
+        // Headbutt hits hardest right now, so only a planner opens with Stone or Gale.
+        const b = battle({ seed, player: party('P', [['scarfox', 30, ['glare']]], 'player'), enemies: [party('E', [['bellowtoad', 20, ['pebble_toss', 'bellows_blast', 'headbutt']]], 'ai', ai)] });
+        for (let t = 0; t < 4 && !b.result; t++) for (const e of b.submitTurn(new Map<string, Action>([['0-0', { kind: 'rest' }]]))) if (e.t === 'reaction') n++;
+      }
+      return n;
+    };
+    expect(reactions('warden')).toBeGreaterThan(reactions('trainer') + 10);
+  });
+
+  it('a Warden swaps out of a bad matchup, but not back and forth, and keeps a wall it has built', () => {
+    let swapped = 0;
+    for (let seed = 1; seed <= 40; seed++) {
+      const b = battle({ seed, player: party('P', [['thornquill', 30, ['glare']]], 'player'), enemies: [party('E', [['rivetoad', 20, ['rivet_ram']], ['samovarr', 20]], 'ai', 'warden')] });
+      let n = 0;
+      for (let t = 0; t < 8; t++) for (const e of b.submitTurn(new Map<string, Action>([['0-0', { kind: 'rest' }]]))) if (e.t === 'recall') n++;
+      expect(n).toBeLessThanOrEqual(1);
+      swapped += n;
+    }
+    expect(swapped).toBeGreaterThan(20);
+    const walled = battle({ player: party('P', [['thornquill', 30, ['glare']]], 'player'), enemies: [party('E', [['rivetoad', 20, ['iron_hide']], ['samovarr', 20]], 'ai', 'warden')] });
+    for (let t = 0; t < 8; t++) expect(walled.submitTurn(new Map<string, Action>([['0-0', { kind: 'rest' }]])).some((e) => e.t === 'recall')).toBe(false);
+  });
+
   it('High Tea heals the whole side, and only the user in a single battle', () => {
     const tea = (partner: boolean) => {
       const b = battle({ format: partner ? 'double' : 'single', player: party('P', [['samovarr', 20, ['high_tea']], ['snailor', 20, ['salt_mist']]], 'player'), enemies: [party('E', [['snailor', 20, ['glare']], ['snailor', 20, ['glare']]])] });

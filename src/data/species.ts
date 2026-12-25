@@ -207,7 +207,7 @@ export const SPECIES_LIST: SpeciesData[] = [
     concept: 'A toad whose throat is a forge bellows. Boastful, loud and rather warm.',
     base: { hp: 68, atk: 78, def: 74, mag: 50, spi: 52, spe: 48 },
     ability: 'rally',
-    learnset: [[1, 'bump'], [1, 'pebble_toss'], [1, 'iron_hide'], [11, 'rivet_ram'], [16, 'slag_spit'], [19, 'rockfall'], [23, 'warm_up'], [27, 'quake']],
+    learnset: [[1, 'bump'], [1, 'pebble_toss'], [1, 'iron_hide'], [11, 'rivet_ram'], [16, 'slag_spit'], [19, 'rockfall'], [23, 'warm_up'], [27, 'quake'], [30, 'bellows_blast']],
     habitat: 'Evolves from Rivetoad.',
     catchRate: 90, baseXp: 140,
     evolutions: [],
@@ -263,6 +263,20 @@ export const SPECIES_LIST: SpeciesData[] = [
     evolutions: [],
     journal: 'Samovarr always sets one cup too many, in case somebody comes home late. No quarrel has ever lasted longer than its second pot.',
     overworld: { behavior: 'curious', size: 24, speed: 2, sight: 4 },
+  },
+
+  // ── Glims that come back with the story ──────────────────
+  {
+    id: 'hollowstag', num: 36, name: 'Hollowstag', types: ['grove', 'shade'], rarity: 'rare',
+    concept: 'A deer whose body is a hollow log full of fireflies — the memory of a summer evening.',
+    base: { hp: 68, atk: 74, def: 58, mag: 62, spi: 62, spe: 80 },
+    ability: 'skittish',
+    learnset: [[1, 'bump'], [1, 'glare'], [1, 'leaf_nick'], [8, 'gloom_bite'], [14, 'quick_dash'], [18, 'thorn_lash'], [22, 'dusk_charge'], [26, 'mend_pulse'], [31, 'night_peal'], [36, 'page_cut']],
+    habitat: 'A hidden glade, at dusk.',
+    catchRate: 70, baseXp: 170,
+    evolutions: [],
+    journal: 'The fireflies inside a Hollowstag are the last evening of somebody\'s best summer. When it stands still you can hear them, and people talking far away.',
+    overworld: { behavior: 'timid', size: 32, speed: 5, sight: 5 },
   },
 ];
 

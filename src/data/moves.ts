@@ -140,12 +140,16 @@ export const MOVE_LIST: MoveData[] = [
     effects: [{ kind: 'gustLane', turns: 3 }], description: "A tailwind for your side: Speed x1.5 for 3 turns." }),
   m({ id: 'kite_string', name: 'Kite String', type: 'gale', category: 'magic', power: 70, accuracy: 100, cost: 3, anim: 'projectile',
     description: 'A ribbon of wind cuts like taut string.' }),
+  m({ id: 'bellows_blast', name: 'Bellows Blast', type: 'gale', category: 'physical', power: 60, accuracy: 100, cost: 3, anim: 'wave',
+    description: 'A great forge breath. After a Stone Echo it becomes a Sandblast.' }),
   m({ id: 'moth_dust', name: 'Moth Dust', type: 'gale', category: 'magic', power: 60, accuracy: 100, cost: 3, anim: 'wave',
     effects: [{ kind: 'stage', stat: 'acc', amount: -1, who: 'target', chance: 0.3 }], description: "Beats out glittering dust. 30% chance to lower accuracy." }),
 
   // ── Shade ────────────────────────────────────────────────
   m({ id: 'gloom_bite', name: 'Gloom Bite', type: 'shade', category: 'physical', power: 55, accuracy: 100, cost: 2, anim: 'strike',
     effects: [{ kind: 'status', status: 'daze', chance: 0.1 }], description: 'Bites from the shadows. 10% chance to Daze.' }),
+  m({ id: 'dusk_charge', name: 'Dusk Charge', type: 'shade', category: 'physical', power: 75, accuracy: 95, cost: 4, anim: 'strike',
+    description: 'Gallops out of the half-light, antlers first.' }),
   m({ id: 'hex_whisper', name: 'Hex Whisper', type: 'shade', category: 'status', power: 0, accuracy: 85, cost: 2, anim: 'buff',
     effects: [{ kind: 'status', status: 'daze', chance: 1 }], description: 'Whispers a forgotten name. Dazes the foe.' }),
   m({ id: 'night_peal', name: 'Night Peal', type: 'shade', category: 'magic', power: 65, accuracy: 100, cost: 3, anim: 'wave',

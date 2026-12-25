@@ -90,7 +90,7 @@ side. A tip explains this near the first wild Glim, and Journal > Sneaking keeps
 |---|---|---|---|---|---|
 | 1 | Wickham ✅ | warm sand, teal sea, brick-red roofs | "Kettle on the Sill" (6/8 shanty-lullaby) | 2–5 | — |
 | 2 | Mossback Trail ✅ | deep greens, moss teal, mushroom pink | "Under the Fernlight" (modal, woodsy) | 4–10 | — |
-| 3 | Cindermouth ✅ (Act 2 story ⬜[M3]) | ember red, basalt grey, brass | "Anvil Heartbeat" (driving 4/4) | 10–17 | Brannoc |
+| 3 | Cindermouth ✅ | ember red, basalt grey, brass | "Anvil Heartbeat" (driving 4/4) | 10–17 | Brannoc |
 | 4 | Drowned Market ⬜[M3] | blue-green, rust, lantern gold | "Coins Under Water" (swung) | 16–23 | Ysolde |
 | 5 | Galehook Cliffs ⬜[M4] | pale sky, slate, straw yellow | "Kites at the Edge" (bright, fast) | 22–30 | Kestra |
 | 6 | Palefrost ⬜[M4] | white, ice blue, lavender shade | "What Was Her Name" (sparse waltz) | 29–37 | Edda |
@@ -191,10 +191,21 @@ Main cast:
 9. Back in Wickham, Orlo goes quiet at the word "Hush". He suggests Cindermouth.
    *Chapter 1 complete.*
 
-### Act 2 — Embers [M3]
-Cindermouth's forge is cooling because the town is forgetting the Cinderfall (an
-old eruption that killed many). The Hush offer to erase it entirely. Warden
-**Brannoc** knew Orlo "back when". Tamsin battle 2. Ferry ticket earned.
+### Act 2 — Embers ✅ (Milestone 3)
+Cindermouth's forge burns on remembering, and it is cooling because the town stopped
+talking about the Cinderfall (an old eruption that took eleven people).
+1. The quest starts by itself once Chapter 1 is done (`after` in `quests.ts`), so older
+   saves get it too. Brannoc sends you to the old foundry.
+2. Two **Hush** agents stand at the unfinished bell. **Battle.** "Ask your Warden who
+   invited us. Rowan is waiting." Tamsin overhears.
+3. **Tamsin battle 2** at the Great Anvil (her starter has evolved). Win or lose, it goes on.
+4. Brannoc admits he asked the Hush to come: his father was one of the eleven. **Warden
+   battle.** Losing sends you to your last healing spot.
+5. He strikes the anvil once for every name and the forge wakes. He mentions that Orlo
+   once asked him for "a lamp that makes things go quiet". Ferry ticket. *Chapter 2 complete.*
+
+Afterwards the townspeople have new lines, and Hollowstag appears in Mossback's glade at
+dusk. The ferry itself opens in the next branch; until then fog keeps it in port.
 
 ### Act 3 — Low Tide [M3]
 The Drowned Market. Warden **Ysolde** runs it like a shop. The Hush recruit
@@ -230,7 +241,7 @@ Market's deepest tide at night, Warden rematches, Tamsin's final battle.
 
 | Warden | Area | Personality | Story role | Strategy (beyond one type) |
 |---|---|---|---|---|
-| **Brannoc** | Cindermouth | gruff smith, proud, soft spot for apprentices | knew Orlo; first hint about the Hush's founder | *Slow burn*: Iron Hide / Shield Wall setups, Burn spreading, swaps his wall in against strong hits, sets Stone→Gale "Sandblast". Singles. |
+| **Brannoc** | Cindermouth | gruff smith, proud, soft spot for apprentices | knew Orlo; first hint about the Hush's founder | ✅ *Slow burn*: Cocoil walls up with Iron Hide, Samovarr burns and heals with High Tea, Bellowtoad sets a Stone Echo and answers it with Bellows Blast (Stone→Gale "Sandblast"). Swaps out of bad matchups. Singles. |
 | **Ysolde** | Drowned Market | charming merchant queen, haggles mid-battle | funds the ferry; trades info about Rowan | **Doubles.** Tide setter + Volt reactor for repeated *Surge*; Beckon to protect her reactor. |
 | **Kestra** | Galehook | daredevil, laughs into storms | lost her nerve after a fall; regains it | **Doubles.** Gust Lane on turn 1, priority moves, Firewhirl spread pressure, swaps to reset Gust Lane. |
 | **Edda** | Palefrost | elderly, kind, forgetting | sympathises with the Hush; gives the twist clue | Status lockdown: Sleep/Chill, Frost→Shade *Hollow* to drain Stamina, then Rest-punish. |
@@ -365,7 +376,8 @@ Abilities (6): Bulwark, Kindred, Chorus, Decoy, Warmhearth, Rally.
 | Mossback mid | 7–8 |
 | Pell Twins | 8–9 (their Glims 8, 9) |
 | Hush tag battle | 11–12 (agents 8–9; Tamsin L11 fights beside you) |
-| Brannoc | 17 |
+| Tamsin 2 | 19-20 (hers 17, 17, 19) |
+| Brannoc | 20-21 (his 20, 18, 20) |
 | Ysolde | 23 |
 | Kestra | 30 |
 | Edda | 37 |
@@ -418,7 +430,7 @@ the end of Act 1. Filamite → Cocoil at 9 comes earlier.
 ## 11. Glim roster (40)
 
 Columns: # · name · type · concept · stage/evolution · habitat & map behaviour.
-BST = base stat total. Built so far: 21. Milestone 3 ends with 27; the four forms that
+BST = base stat total. Built so far: 22. Milestone 3 ends with 27; the four forms that
 need level 30 or more moved to M4, because players cannot reach them before that.
 
 ### Starter lines (9)
@@ -471,7 +483,7 @@ need level 30 or more moved to M4, because players cannot reach them before that
 ### Rares (3) & legendaries (2)
 | # | Name | Type | Concept | Where |
 |---|---|---|---|---|
-| 36 | **Hollowstag** ⬜[M3] | Grove/Shade | deer whose body is a hollow log full of fireflies | Mossback hidden glade, dusk, after Act 2 · Timid |
+| 36 | **Hollowstag** ✅ | Grove/Shade | deer whose body is a hollow log full of fireflies | Mossback hidden glade, dusk, after Act 2 · Timid |
 | 37 | **Lampret** ⬜[M3] | Volt/Tide | lamprey of drowned lamplight | Drowned Market deep water · Hidden (ripple) |
 | 38 | **Bellwether** ⬜[M4] | Gale/Plain | cloud-sheep with a storm bell | Galehook summit · Sleepy |
 | 39 | **Phaross** ⬜[M5] | Ember/Gale | the lighthouse's own light, a winged beacon bird | Lighthouse crown, post-game |
@@ -563,10 +575,10 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
 
 - `npm test`: rules (damage, types, capture, XP, evolution, saves) and data
   references (every move, item, map, script and sprite id must exist).
-- `npm run simulate`: about 42,000 battles. Even matrices at levels 9, 16 and 24 (evolved),
-  then whole journeys through Act 1 and the Cinder Depths for each starter, difficulty and skill level. Fails
+- `npm run simulate`: about 49,000 battles. Even matrices at levels 9, 16 and 24 (evolved),
+  then whole journeys through Acts 1 and 2 for each starter, difficulty and skill level. Fails
   on engine errors or stalemates.
-- `tests/fixtures/`: real saves recorded from the finished Milestone 2 build. They must
+- `tests/fixtures/`: real saves from the end of Milestone 2 and of Chapter 2. They must
   always load and be able to continue.
 - `npm run playtest` (needs `npm run dev` and Microsoft Edge): a bot plays the
   chapter with real key presses, takes screenshots and fails on console errors.
@@ -579,7 +591,11 @@ losing is allowed).
 Cinder Depths trainers (Normal, careful / careless): Dell 98% / 91%, Torv 93% / 74%, Vera
 99% / 88%, Isolde 99% / 82%, Haul Crew 89% / 69%; Hard, careful: 77-93%. Players leave
 at about level 18-19.
-Species in the even matrix at level 9: 30% (Puffkin) to 61% (Pressprig, Teakit). Evolved Glims
-against each other: 29% to 72% at level 16, 30% to 67% at level 24. Thornquill is lowest
-and Bellowtoad highest; both are for the final balance pass. Kitefinch, Buzzbat,
-Scarfox and Snailor fall behind from level 16 (19-40%) until their later forms arrive.
+Act 2 (Normal, careful / careless): Hush agent 98% / 76%, Tamsin 94% / 74%, Brannoc 76% /
+45%. Brannoc on Story (careless) 98%, on Hard (careful) 49%. By starter on Normal: Cindle
+68%, Corkle 87%, Pressprig 74%; the gap is for the final balance pass.
+Species in the even matrix at level 9: 30% (Puffkin) to 64% (Teakit), leaving
+out Hollowstag, which is only met from level 18. Fully grown Glims score 54% to 74% at level
+16 and 43% to 80% at level 24. Bellowtoad and Porchmoth are too strong there, which is for
+the final balance pass. Kitefinch, Buzzbat, Scarfox and Snailor fall behind from level 16
+(24-34%) until their later forms arrive.

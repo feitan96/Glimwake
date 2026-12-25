@@ -1,4 +1,4 @@
-// Real saves recorded from the finished Milestone 2 build. They must keep loading and moving forward.
+// Real saves: two from the finished Milestone 2 build, one from the end of Chapter 2. They must keep loading and moving forward.
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -9,15 +9,16 @@ import { SPECIES } from '../src/data/species';
 import { createGlim, xpForLevel } from '../src/engine/glim';
 import { areaProgress, claimAreas, glimsOf } from '../src/engine/journal';
 import { buildMap, reachable } from '../src/engine/mapgrid';
-import { evolutionTarget, evolve, gainXp } from '../src/engine/progression';
+import { evolutionTarget, evolve, formAtLevel, gainXp } from '../src/engine/progression';
+import { dueQuests } from '../src/engine/quests';
 import { Rng } from '../src/engine/rng';
 import { deserialize, serialize } from '../src/engine/save';
 import { markBonded } from '../src/engine/state';
 
 const load = (name: string) => deserialize(readFileSync(join(process.cwd(), 'tests', 'fixtures', `${name}.json`), 'utf8'));
 
-describe('saves from Milestone 2', () => {
-  for (const name of ['m2-mid-chapter1', 'm2-chapter1-done'])
+describe('older saves', () => {
+  for (const name of ['m2-mid-chapter1', 'm2-chapter1-done', 'm3-chapter2-done'])
     it(`${name} loads and survives another save`, () => {
       const s = load(name);
       expect(MAPS[s.pos.map]).toBeDefined();
@@ -31,6 +32,10 @@ describe('saves from Milestone 2', () => {
     const done = load('m2-chapter1-done');
     expect(done.flags.chapter1).toBe(true);
     expect(done.quests.main.done).toBe(true);
+    const next = load('m3-chapter2-done');
+    expect(next.flags.chapter2).toBe(true);
+    expect(next.quests.embers.done).toBe(true);
+    expect(next.bag.ferry_ticket).toBe(1);
   });
 
   it('keep a full journal page full, and paid only once', () => {
@@ -56,6 +61,25 @@ describe('saves from Milestone 2', () => {
     expect(roadOpen('m2-mid-chapter1')).toBe(false);
     expect(roadOpen('m2-chapter1-done')).toBe(true);
     expect(MAPS.mossback.warps.filter((w) => w.to === 'cindermouth').map((w) => [w.x, w.y])).toEqual([[40, 0], [41, 0]]);
+  });
+
+  it('begin Act 2 once Chapter 1 is done, and only once', () => {
+    expect(dueQuests(load('m2-mid-chapter1'))).toEqual([]);
+    const s = load('m2-chapter1-done');
+    expect(dueQuests(s)).toEqual(['embers']);
+    s.quests.embers = { stage: 0, done: false };
+    expect(dueQuests(s)).toEqual([]);
+    s.quests.embers = { stage: 3, done: true };
+    expect(dueQuests(s)).not.toContain('embers');
+  });
+
+  it('meet Tamsin with a starter grown to its level', () => {
+    for (const [first, second] of [['cindle', 'wickhound'], ['corkle', 'dispatter'], ['pressprig', 'thornquill']]) {
+      expect(formAtLevel(first, 5)).toBe(first);
+      expect(formAtLevel(first, 11)).toBe(first);
+      expect(formAtLevel(first, 19)).toBe(second);
+    }
+    expect(formAtLevel('teakit', 40)).toBe('teakit'); // needs an item
   });
 
   it('evolve by item only with the right Glim and the right item', () => {

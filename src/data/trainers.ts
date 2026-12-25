@@ -102,6 +102,33 @@ export const TRAINER_LIST: TrainerData[] = [
     after: ['BO: The foundry is all yours. Watch the crates. Some of them watch back.'],
     waitForTwo: ['BO: This is a two-person job.', 'TANSY: Come back with two Glims that can fight!'],
   },
+
+  // ── Act 2: Embers ────────────────────────────────────────
+  {
+    id: 'hush_c', name: 'Hush Agent', title: 'The Hush', sprite: 'hush', ai: 'trainer', reward: 600, music: 'hush',
+    team: [{ species: 'buzzbat', level: 19 }, { species: 'mimicrate', level: 19 }, { species: 'scarfox', level: 20, moves: ['gloom_bite', 'nip', 'headbutt', 'quick_dash'] }],
+    intro: ['You would keep them cold, and grieving? Then we must insist.'],
+    defeat: ['You fight so hard to keep something that hurts.'],
+    after: ['...'],
+  },
+  {
+    id: 'tamsin_2', name: 'Tamsin', title: 'Rival', sprite: 'tamsin', ai: 'trainer', reward: 700, music: 'rival',
+    team: [{ species: 'kitefinch', level: 17 }, { species: 'scarfox', level: 17 }, { species: '$rival', level: 19 }],
+    intro: ['This one counts! ...They all count. But THIS one!'],
+    defeat: ['Okay. That was two out of three hundred.'],
+    after: ['Go. I need to shout at the sea for a bit.'],
+  },
+  {
+    id: 'brannoc', name: 'Warden Brannoc', title: 'Warden of Cindermouth', sprite: 'brannoc', ai: 'warden', reward: 1500, music: 'warden',
+    team: [
+      { species: 'cocoil', level: 20, moves: ['iron_hide', 'static_nip', 'pebble_toss', 'zap'] },
+      { species: 'samovarr', level: 18, moves: ['kettle_shriek', 'ember_spray', 'high_tea', 'warm_up'] },
+      { species: 'bellowtoad', level: 20, moves: ['iron_hide', 'rivet_ram', 'bellows_blast', 'slag_spit'] },
+    ],
+    intro: ['Wardens do not argue with words. Show me what is worth keeping.'],
+    defeat: ['Hah! ...Hot enough. Hot enough.'],
+    after: ['The forge is loud again. Good.'],
+  },
 ];
 
 export const TRAINERS: Record<string, TrainerData> = Object.fromEntries(TRAINER_LIST.map((t) => [t.id, t]));
