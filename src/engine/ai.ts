@@ -21,9 +21,20 @@ function projectedEcho(b: Battle, c: Combatant, planned: Map<string, Action>, mv
 
 /** Score for leaving an Echo that this Glim can react to itself next turn. */
 const SELF_SETUP = 14;
+/** Score for leaving an Echo that a faster partner can react to next turn. */
+const NEXT_TURN_SETUP = 14;
+/** Score for drawing attacks away from a hurt partner that is about to react. */
+const GUARD_REACTOR = 65;
+const HURT = 0.8;
 
 function reactsTo(c: Combatant, echo: TypeId): boolean {
   return c.glim.moves.some((m) => MOVES[m] && MOVES[m].category !== 'status' && !!findReaction(echo, MOVES[m].type));
+}
+
+/** Whether a partner that has already planned its move will set off an Echo reaction with it. */
+function aboutToReact(b: Battle, ally: Combatant, planned: Map<string, Action>): boolean {
+  const plan = planned.get(ally.id);
+  return plan?.kind === 'move' && !!b.previewReaction(ally, plan.move, planned).reaction;
 }
 
 function scoreMove(b: Battle, c: Combatant, mv: MoveData, targetId: string | undefined, planned: Map<string, Action>, smart: boolean): number {
@@ -62,6 +73,7 @@ function scoreMove(b: Battle, c: Combatant, mv: MoveData, targetId: string | und
     if (smart && ally && ally.party.controller === 'ai' && !reaction && mv.type !== 'plain') {
       const allyFaster = b.effectiveSpeed(ally) > b.effectiveSpeed(c);
       if (!allyFaster && reactsTo(ally, mv.type)) score += 12;
+      else if (allyFaster && c.party.ai === 'warden' && reactsTo(ally, mv.type)) score += NEXT_TURN_SETUP;
     }
     // Wardens fighting alone set up their own reaction for the next turn.
     if (c.party.ai === 'warden' && !ally && !reaction && mv.type !== 'plain' && reactsTo(c, mv.type)) score += SELF_SETUP;
@@ -103,6 +115,7 @@ function scoreMove(b: Battle, c: Combatant, mv: MoveData, targetId: string | und
         }
         case 'beckon':
           if (ally && ally.glim.hp / ally.stats.hp < 0.4 && hpFrac > 0.5) score += 45;
+          else if (ally && c.party.ai === 'warden' && hpFrac > 0.4 && ally.glim.hp / ally.stats.hp < HURT && aboutToReact(b, ally, planned)) score += GUARD_REACTOR;
           break;
         case 'spur':
           if (ally && planned.get(ally.id)?.kind === 'move') score += 30;
@@ -146,8 +159,11 @@ function moveOptions(b: Battle, c: Combatant, planned: Map<string, Action>, smar
   return opts;
 }
 
-function bestSwap(b: Battle, c: Combatant): { index: number; gain: number } | null {
-  const bench = b.benchFor(c.side, c.slot);
+function bestSwap(b: Battle, c: Combatant, planned: Map<string, Action>): { index: number; gain: number } | null {
+  // A bench Glim the partner has already called is taken.
+  const ally = b.allyOf(c);
+  const plan = ally && ally.party === c.party ? planned.get(ally.id) : undefined;
+  const bench = b.benchFor(c.side, c.slot).filter((i) => !(plan?.kind === 'swap' && plan.partyIndex === i));
   if (!bench.length) return null;
   const foes = b.foesOf(c);
   const matchup = (types: readonly string[]) => {
@@ -186,12 +202,12 @@ export function chooseAiAction(b: Battle, c: Combatant, planned: Map<string, Act
   }
 
   if (level === 'warden') {
-    const sw = bestSwap(b, c);
+    const sw = bestSwap(b, c, planned);
     // Leaving would throw away a wall that has just been built.
     const walled = c.stages.def + c.stages.spi >= 2;
     if (sw && sw.gain > (walled ? 2 : 0.9) && c.turnsOut > 0 && b.rng.chance(0.45)) return { kind: 'swap', partyIndex: sw.index };
   } else if (level === 'trainer') {
-    const sw = bestSwap(b, c);
+    const sw = bestSwap(b, c, planned);
     if (sw && sw.gain > 2 && c.turnsOut > 1 && b.rng.chance(0.2)) return { kind: 'swap', partyIndex: sw.index };
   }
 

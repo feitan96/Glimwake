@@ -319,7 +319,7 @@ export const SPECIES_LIST: SpeciesData[] = [
     concept: 'A conch that plays sea-shanties. The promise in the knot has turned into a song.',
     base: { hp: 78, atk: 44, def: 88, mag: 72, spi: 82, spe: 34 },
     ability: 'chorus',
-    learnset: [[1, 'bump'], [1, 'salt_mist'], [1, 'splash_shot'], [1, 'bubble_veil'], [10, 'brine_slap'], [14, 'shelter'], [16, 'sea_shanty'], [18, 'tidal_ring'], [23, 'undertow'], [29, 'bottle_rocket']],
+    learnset: [[1, 'bump'], [1, 'salt_mist'], [1, 'splash_shot'], [1, 'bubble_veil'], [10, 'brine_slap'], [14, 'shelter'], [16, 'sea_shanty'], [18, 'tidal_ring'], [21, 'beckon'], [23, 'undertow'], [29, 'bottle_rocket']],
     habitat: 'Evolves from Snailor.',
     catchRate: 60, baseXp: 165,
     evolutions: [],

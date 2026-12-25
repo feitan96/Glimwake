@@ -1,4 +1,6 @@
-import type { MapData } from '../mapSchema';
+import type { Cond, MapData } from '../mapSchema';
+
+const hushHere: Cond = { quest: 'low_tide', stage: 1, done: false };
 
 // Legend: . moss  , flowers  " reeds  _ old hall floor  m mushrooms  : street  ~ deep water  w shallows (you can wade)
 // t street under deep water, open at low tide  s sand  e shell  p tidepool  d deck  D its edge  R ship's rail  P loose plank
@@ -85,6 +87,20 @@ export const sunkenStreets: MapData = {
   ],
   items: [
     { id: 'ss_ledger', x: 9, y: 35, item: 'lost_ledger', shines: true, cond: { quest: 'lost_ledger' }, onPick: [{ quest: 'lost_ledger', stage: 1 }] },
+    {
+      id: 'ss_scarf', x: 24, y: 33, item: 'striped_scarf', shines: true, cond: { quest: 'low_tide', stage: 2, done: false },
+      onPick: [
+        { show: 'tamsin' }, { move: 'tamsin', path: 'LLLL', speed: 7 }, { emote: 'tamsin', icon: 'alert' },
+        { say: "Found you! I sort of hid in the ferry. Is that... I KNITTED that. I dropped a stitch, there, and cried. Rowan said it was the best bit.", who: 'Tamsin' },
+        { take: 'striped_scarf' },
+        { say: "A note is pinned inside, in neat writing: 'Do not come back for this. You will only remember.'" },
+        { emote: 'tamsin', icon: 'dots' },
+        { say: "He wrote that to HIMSELF. He's forgetting us on purpose. ...I'm keeping the scarf. That merchant knows every boat. Ask her where he went, {player}.", who: 'Tamsin' },
+        { heal: true }, { sfx: 'heal' },
+        { move: 'tamsin', path: 'RRRR', speed: 5 }, { hide: 'tamsin' },
+        { quest: 'low_tide', stage: 3 }, { autosave: true },
+      ],
+    },
     { id: 'ss_shop', x: 14, y: 30, item: 'silver_lantern', n: 2 },
     { id: 'ss_garden', x: 32, y: 40, item: 'rekindle', n: 2 },
     { id: 'ss_wall', x: 44, y: 31, item: 'forge_tonic', n: 2 },
@@ -101,6 +117,10 @@ export const sunkenStreets: MapData = {
         { heal: true }, { sfx: 'heal' },
       ],
     },
+    { id: 'hushE', sprite: 'hush', name: 'Hush Agent', x: 42, y: 17, facing: 'down', cond: hushHere, script: [{ say: 'Shh.', who: 'Hush Agent' }] },
+    { id: 'hushF', sprite: 'hush2', name: 'Hush Agent', x: 44, y: 17, facing: 'down', cond: hushHere, script: [{ say: '...', who: 'Hush Agent' }] },
+    { id: 'maren', sprite: 'maren', name: 'Maren', x: 43, y: 18, facing: 'up', cond: hushHere, script: [{ say: "Four in the morning. That's when I always wake up. I think I'll go home and do that. Thank you.", who: 'Maren' }] },
+    { id: 'tamsin', sprite: 'tamsin', name: 'Tamsin', x: 31, y: 33, facing: 'left', cond: { flag: '__never__' } },
     { id: 'clem', sprite: 'clem', name: 'Clem', x: 28, y: 8, facing: 'left', trainer: 'clem', sight: 4 },
     { id: 'sedge', sprite: 'sedge', name: 'Sedge', x: 10, y: 14, facing: 'up', trainer: 'sedge', sight: 2 },
     { id: 'odo', sprite: 'odo', name: 'Odo', x: 42, y: 12, facing: 'left', trainer: 'odo', sight: 4 },
@@ -109,6 +129,24 @@ export const sunkenStreets: MapData = {
     {
       id: 'tull', sprite: 'tull', name: 'Tull', x: 33, y: 32, facing: 'up',
       script: [{ if: { flag: 'beat_lamp_patrol' }, then: [{ say: 'Sometimes a hood goes by up on the rail. No face. Ines waves at it. I think it likes that.', who: 'Tull' }], else: [{ say: 'Ines asks the questions on this patrol. I hold the lamp.', who: 'Tull' }] }],
+    },
+  ],
+  triggers: [
+    {
+      // The whole width of the hall, so nobody walks past them.
+      x: 39, y: 15, w: 9, h: 1, cond: hushHere,
+      script: [
+        { music: 'hush' },
+        { say: 'You tell the sea the news every day, Maren. It never answers. We can make the waiting stop. You would not even miss it.', who: 'Hush Agent' },
+        { emote: 'hushE', icon: 'alert' }, { face: 'hushE', dir: 'up' }, { face: 'hushF', dir: 'up' },
+        { battle: 'hush_d' },
+        { say: 'Come away. We will wait for Rowan where he left his things, on the wreck. He asked us to be gentle here. He always asks.', who: 'Hush Agent' },
+        { move: 'hushF', path: 'RR', speed: 6 }, { hide: 'hushF' }, { hide: 'hushE' }, { sfx: 'splash' },
+        { music: 'sunken_streets' },
+        { emote: 'maren', icon: 'dots' },
+        { say: ["They said I'd stop waking up at four. It sounded so nice.", "But then who would tell him about the fish? ...I didn't sign it. I didn't. I'm going home."], who: 'Maren' },
+        { quest: 'low_tide', stage: 2 }, { autosave: true },
+      ],
     },
   ],
   spawns: [

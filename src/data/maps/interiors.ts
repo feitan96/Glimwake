@@ -104,12 +104,16 @@ export const lampHouse: MapData = {
               if: { night: true },
               then: [{ say: ["Can't sleep either? I never do, much. The dark is very loud at my age.", 'Sit by the hearth as long as you like. It is good to have footsteps in here at night.'], who: 'Keeper Orlo' }],
               else: [{
+              if: { flag: 'chapter3' },
+              then: [{ say: ["Old silver, with a lamp on it? ...There was a lot of that about, once. Every keeper had a drawer full.", 'Sit down, {player}. You look tired. Everybody looks so tired lately.'], who: 'Keeper Orlo' }],
+              else: [{
               if: { flag: 'chapter2' },
               then: [{ say: ['Brannoc asked after me? Ha. He makes a fine lamp, and he asks too many questions.', 'The fog has lifted at last. Skipper Juno will take you to the Drowned Market from the pier. Mind the edges.'], who: 'Keeper Orlo' }],
               else: [{
               if: { flag: 'chapter1' },
               then: [{ say: ['The hearth will patch you up any time. And {player}... thank you for checking on the shrine.', 'The Cinder Road starts past it, at the north end of Mossback. Cindermouth is worth the walk.'], who: 'Keeper Orlo' }],
               else: [{ say: ['The shrine is north, through Mossback Trail. Walk softly near Glims; run, and they hear you.', 'If your team gets hurt, the hearth here will warm them right up.'], who: 'Keeper Orlo' }],
+              }],
               }],
               }],
             }],

@@ -18,7 +18,7 @@ import { markBonded, type GameState } from '../src/engine/state';
 const load = (name: string) => deserialize(readFileSync(join(process.cwd(), 'tests', 'fixtures', `${name}.json`), 'utf8'));
 
 describe('older saves', () => {
-  for (const name of ['m2-mid-chapter1', 'm2-chapter1-done', 'm3-chapter2-done'])
+  for (const name of ['m2-mid-chapter1', 'm2-chapter1-done', 'm3-chapter2-done', 'm3-chapter3-done'])
     it(`${name} loads and survives another save`, () => {
       const s = load(name);
       expect(MAPS[s.pos.map]).toBeDefined();
@@ -93,6 +93,17 @@ describe('older saves', () => {
     expect(dueQuests(s)).toEqual([]);
     s.quests.embers = { stage: 3, done: true };
     expect(dueQuests(s)).not.toContain('embers');
+  });
+
+  it('begin Act 3 once Chapter 2 is done', () => {
+    expect(dueQuests(load('m2-chapter1-done'))).not.toContain('low_tide');
+    const s = load('m3-chapter2-done');
+    expect(dueQuests(s)).toEqual(['low_tide']);
+    s.quests.low_tide = { stage: 0, done: false };
+    expect(dueQuests(s)).toEqual([]);
+    const done = load('m3-chapter3-done');
+    expect(done.flags.chapter3).toBe(true);
+    expect(dueQuests(done)).toEqual([]);
   });
 
   it('meet Tamsin with a starter grown to its level', () => {

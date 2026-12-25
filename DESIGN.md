@@ -242,9 +242,21 @@ talking about the Cinderfall (an old eruption that took eleven people).
 Afterwards the townspeople have new lines, and Hollowstag appears in Mossback's glade at
 dusk, and Orlo and Brannoc point the way to the ferry.
 
-### Act 3 — Low Tide [M3]
-The Drowned Market. Warden **Ysolde** runs it like a shop. The Hush recruit
-grieving sailors. A clue: Rowan's scarf in the wreck.
+### Act 3 — Low Tide ✅ (Milestone 3)
+The Drowned Market. Warden **Ysolde** runs it like a shop, and rented the Hush a hall
+without asking what for.
+1. The quest starts by itself once Act 2 is done. Ysolde asks who is talking to the
+   sailors' families in the old market hall.
+2. The hall, in the Sunken Streets: two **Hush** agents offer to make Maren stop waiting for
+   her lost brother. **Battle.** She does not sign.
+3. On the wreck: a striped scarf that Tamsin knitted for Rowan, with a note in his own hand:
+   "Do not come back for this. You will only remember." Tamsin keeps it.
+4. Ysolde trades what she knows for a **Warden battle** (doubles). Rowan sailed north, one
+   way, and had to look up his own name. The fare was paid from Wickham, in old silver with
+   a keeper's lamp on it (that is Orlo). *Chapter 3 complete.*
+
+Afterwards Maren teaches Lark the words of an old song, and Orlo does not like being asked
+about silver.
 
 ### Act 4 — The Wind and the Snow [M4]
 Galehook: Warden **Kestra** races the wind. Palefrost: people forget names.
@@ -386,6 +398,8 @@ Tin Lanterns are endless on Story and Normal (shown as ∞) and counted on Hard.
   heals).
 - **Warden**: everything above, plus switches out of bad matchups and sets up
   Echo reactions deliberately (setter acts first, reactor second).
+  In doubles a Warden also leaves an Echo for a faster partner to use next turn, uses Beckon
+  to cover a hurt partner that is about to react, and never calls one bench Glim twice.
 
 ### Doubles-designed content (✅)
 Moves (14): Shelter, Beckon, Pincer, Cheer, Spur, Hearth Glow, Mend Pulse,
@@ -413,7 +427,7 @@ Abilities (6): Bulwark, Kindred, Chorus, Decoy, Warmhearth, Rally.
 | Hush tag battle | 11–12 (agents 8–9; Tamsin L11 fights beside you) |
 | Tamsin 2 | 19-20 (hers 17, 17, 19) |
 | Brannoc | 20-21 (his 20, 18, 20) |
-| Ysolde | 23 |
+| Ysolde | 24-28 (hers 24, 23, 23, 23) |
 | Kestra | 30 |
 | Edda | 37 |
 | Rowan / Orlo | 45 / 47 |
@@ -613,10 +627,10 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
 
 - `npm test`: rules (damage, types, capture, XP, evolution, saves) and data
   references (every move, item, map, script and sprite id must exist).
-- `npm run simulate`: about 64,000 battles. Even matrices at levels 9, 16 and 24 (evolved),
-  then whole journeys through Acts 1 and 2 and the Sunken Streets for each starter, difficulty and skill level. Fails
+- `npm run simulate`: about 66,000 battles. Even matrices at levels 9, 16 and 24 (evolved),
+  then whole journeys through Acts 1 to 3 for each starter, difficulty and skill level. Fails
   on engine errors or stalemates. Parts 1 to 5 can run side by side (`npm run simulate -- 2`).
-- `tests/fixtures/`: real saves from the end of Milestone 2 and of Chapter 2. They must
+- `tests/fixtures/`: real saves from the end of Milestone 2 and of Chapters 2 and 3. They must
   always load and be able to continue.
 - `npm run playtest` (needs `npm run dev` and Microsoft Edge): a bot plays the
   chapter with real key presses, takes screenshots and fails on console errors.
@@ -633,9 +647,11 @@ Act 2 (Normal, careful / careless): Hush agent 98% / 76%, Tamsin 94% / 74%, Bran
 45%. Brannoc on Story (careless) 98%, on Hard (careful) 49%. By starter on Normal: Cindle
 68%, Corkle 87%, Pressprig 74%; the gap is for the final balance pass.
 Sunken Streets trainers (Normal, careful / careless): Clem 100% / 85%, Sedge 100% / 91%, Odo
-99% / 87%, Perla 91% / 73%, Lamp Patrol 96% / 77%; Hard, careful: 79-94%. The simulated player
-arrives at level 22 and leaves at 26, above the planned 23, which the final balance pass
-should look at.
+99% / 87%, Perla 91% / 73%, Lamp Patrol 96% / 77%; Hard, careful: 79-94%.
+Act 3 (Normal, careful / careless): Hush agent 92% / 65%, Ysolde 72% / 27%. Ysolde on Story
+(careless) 93%, on Hard (careful) 51%. By starter on Normal: Cindle 62%, Corkle 61%,
+Pressprig 92%; the gap is for the final balance pass. The simulated player meets her at
+level 28 after every trainer. Skipping the three optional ones means level 27 and about 49%.
 Species in the even matrix at level 9: 30% (Puffkin) to 64% (Teakit), leaving
 out Hollowstag, which is only met from level 18. Fully grown Glims score 54% to 74% at level
 16 and 43% to 80% at level 24. Bellowtoad and Porchmoth are too strong there, which is for

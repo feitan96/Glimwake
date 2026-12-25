@@ -3,6 +3,7 @@ import { typeMultiplier, typeMultiplierSingle, findReaction, STRONG, RESIST } fr
 import { STRONG_AGAINST, TYPES, REACTIONS } from '../src/data/types';
 import { Rng } from '../src/engine/rng';
 import { createGlim, wildLevel, calcStats, xpForLevel, maxHp } from '../src/engine/glim';
+import { TRAINERS } from '../src/data/trainers';
 import { Battle, type Action, type BattleSetup, type PartyRef } from '../src/engine/battle';
 import { MOVES } from '../src/data/moves';
 import { SPECIES } from '../src/data/species';
@@ -247,6 +248,63 @@ describe('battle flow', () => {
     expect(swapped).toBeGreaterThan(20);
     const walled = battle({ player: party('P', [['thornquill', 30, ['glare']]], 'player'), enemies: [party('E', [['rivetoad', 20, ['iron_hide']], ['samovarr', 20]], 'ai', 'warden')] });
     for (let t = 0; t < 8; t++) expect(walled.submitTurn(new Map<string, Action>([['0-0', { kind: 'rest' }]])).some((e) => e.t === 'recall')).toBe(false);
+  });
+
+  it('two Glims of one Warden never call the same bench Glim', () => {
+    let both = 0;
+    for (let seed = 1; seed <= 200; seed++) {
+      // Both hate Grove, and the same bench Glim is the best answer for either.
+      const b = battle({ seed, format: 'double', player: party('P', [['thornquill', 30, ['glare']], ['thornquill', 30, ['glare']]], 'player'), enemies: [party('E', [['rivetoad', 20, ['rivet_ram']], ['rivetoad', 20, ['rivet_ram']], ['samovarr', 20], ['cindle', 20]], 'ai', 'warden')] });
+      for (let t = 0; t < 5 && !b.result; t++) {
+        const plans = new Set<string>();
+        let swaps = 0;
+        b.submitTurn(new Map<string, Action>([['0-0', { kind: 'rest' }], ['0-1', { kind: 'rest' }]]));
+        for (const id of ['1-0', '1-1']) {
+          const plan = b.turnActions.get(id);
+          if (plan?.kind !== 'swap') continue;
+          swaps++;
+          plans.add(String(plan.partyIndex));
+        }
+        expect(plans.size).toBe(swaps);
+        if (swaps === 2) both++;
+      }
+    }
+    expect(both).toBeGreaterThan(0);
+  });
+
+  it('Ysolde sets up Surge again and again', () => {
+    const team = TRAINERS.ysolde.team.map((g): [string, number, string[]] => [g.species, g.level, g.moves!]);
+    let surges = 0;
+    let turns = 0;
+    for (let seed = 1; seed <= 40; seed++) {
+      const b = battle({ seed, format: 'double', player: party('P', [['cargolem', 30, ['glare']], ['cargolem', 30, ['glare']]], 'player'), enemies: [party('E', team, 'ai', 'warden')] });
+      for (let t = 0; t < 6 && !b.result; t++) {
+        const ev = b.submitTurn(new Map<string, Action>([['0-0', { kind: 'rest' }], ['0-1', { kind: 'rest' }]]));
+        turns++;
+        if (ev.some((e) => e.t === 'reaction' && e.reaction === 'surge')) surges++;
+      }
+    }
+    expect(surges / turns).toBeGreaterThan(0.4);
+  });
+
+  it('a Warden uses Beckon to cover a hurt partner that is about to react', () => {
+    const beckons = (ai: PartyRef['ai'], hurt: boolean, echo: boolean) => {
+      let n = 0;
+      for (let seed = 1; seed <= 40; seed++) {
+        const b = battle({ seed, format: 'double', player: party('P', [['cargolem', 26, ['glare']], ['cargolem', 26, ['glare']]], 'player'), enemies: [party('E', [['lampret', 24, ['arc_lash']], ['conchord', 23, ['splash_shot', 'beckon']]], 'ai', ai)] });
+        const reactor = b.active[1][0]!;
+        if (hurt) reactor.glim.hp = Math.floor(reactor.stats.hp * 0.6);
+        if (echo) b.echo = { type: 'tide', turns: 3 } as never;
+        b.submitTurn(new Map<string, Action>([['0-0', { kind: 'rest' }], ['0-1', { kind: 'rest' }]]));
+        const plan = b.turnActions.get('1-1');
+        if (plan?.kind === 'move' && plan.move === 'beckon') n++;
+      }
+      return n;
+    };
+    expect(beckons('warden', true, true)).toBeGreaterThan(25);
+    expect(beckons('warden', false, true)).toBeLessThan(5);
+    expect(beckons('warden', true, false)).toBeLessThan(5);
+    expect(beckons('trainer', true, true)).toBeLessThan(5);
   });
 
   it('High Tea heals the whole side, and only the user in a single battle', () => {

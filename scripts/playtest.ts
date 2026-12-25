@@ -9,8 +9,9 @@
 // 12: the ferry and the Drowned Market by day. 13: the Market at night, its secrets and a Silver Lantern.
 // 14: the Sunken Streets by day, with the haggling quest. 15: low tide, the ledger, and dawn on the wrong side.
 // 16: night in the shallows and on the wreck, a bond with Riggle, and Riggle in Wickham.
-// 17: the travel map, lighting a Waylamp, and travelling between towns. Default: all.
-// Parts 1 and 4 to 17 need nothing from each other, so they can run side by side in separate folders.
+// 17: the travel map, lighting a Waylamp, and travelling between towns.
+// 18: Act 3 from the ferry to the scarf. 19: Warden Ysolde, the end of the chapter and what people say after. Default: all.
+// Parts 1 and 4 to 19 need nothing from each other, so they can run side by side in separate folders.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { Driver } from './driver';
 import { Bot } from './bot';
@@ -195,8 +196,9 @@ async function partOne(): Promise<void> {
   await log('Fought a wild pair');
   await heal();
 
-  // Pip may already have walked up during the hunt and be standing on this very tile.
-  if (!(await flag('beat_pip'))) await b.goTo(12, 24);
+  // Two tiles in front of Pip: in sight, and never the tile Pip walks to.
+  if (!(await flag('beat_pip'))) await b.goTo(12, 25);
+  await d.wait(400);
   await b.settle();
   check(await flag('beat_pip'), 'beat Pip');
   await log('Pip done');
@@ -627,6 +629,22 @@ const strongTeam = () => d.eval(`glimwake.session.state.party.forEach((g) => { g
 const quest = (id: string) => d.eval<{ stage: number; done: boolean } | undefined>(`glimwake.session.state.quests['${id}']`);
 const bag = (id: string) => d.eval<number>(`glimwake.session.state.bag['${id}'] ?? 0`);
 
+/** A team far above any Warden: these parts check the story, and the simulator checks the balance. */
+const surelyWins = () => d.eval(`glimwake.session.state.party.forEach((g) => { g.level = 45; g.xp = Math.floor(0.8 * 45 ** 3); g.hp = 90; })`);
+
+/** Fights a Warden to the end. Fails with the state on a loss or a standstill, instead of pressing Z at an inn forever. */
+async function winAgainst(id: string, ms = 240000): Promise<void> {
+  const start = (await b.st()).map;
+  const end = Date.now() + ms;
+  while (!(await flag(`beat_${id}`))) {
+    const s = await b.st();
+    if (s.map && s.map !== start) throw new Error(`Lost to ${id}: ${JSON.stringify(s)}`);
+    if (Date.now() > end) throw new Error(`No end to the battle with ${id}: ${JSON.stringify(s)}`);
+    if (s.battle) await b.battleStep(s);
+    else await d.press('z', 120);
+  }
+}
+
 async function partSeven(): Promise<void> {
   await resume('m2-chapter1-done', 'tests/fixtures');
   await strongTeam();
@@ -816,17 +834,13 @@ async function partEleven(): Promise<void> {
   await b.use(6, 3);
   await arrive('cinder_inn');
   check((await flag('brannoc_told')) && !(await flag('chapter2')), 'losing to Brannoc is not the end');
-  await strongTeam();
+  await surelyWins();
   await setHour(22);
   await enter('cindermouth', 19, 20, 'up');
   await d.shot('106_brannoc_night');
   b.shots = { command: '107_brannoc_battle' };
   await b.use(19, 17);
-  for (let i = 0; i < 4000 && !(await flag('beat_brannoc')); i++) {
-    const s = await b.st();
-    if (s.battle) await b.battleStep(s);
-    else await d.press('z', 120);
-  }
+  await winAgainst('brannoc');
   await d.wait(700);
   await d.shot('108_forge_awake');
   await b.settle();
@@ -1231,6 +1245,102 @@ async function partSeventeen(): Promise<void> {
   await log('Travelled from the Sunken Streets');
 }
 
+async function partEighteen(): Promise<void> {
+  await resume('m3-chapter2-done', 'tests/fixtures');
+  await strongTeam();
+  await setHour(12);
+  check((await quest('low_tide'))?.stage === 0, 'Act 3 starts by itself in an old save');
+  await d.eval(`void ${world}.enter('drowned_market', 21, 24, 'up')`);
+  await d.wait(1600);
+  await d.shot('201_chapter_card');
+  await b.settle();
+  check(await flag('chapter3_card'), 'the chapter card played');
+  await enter('counting_house', 6, 6, 'up');
+  await b.use(6, 4);
+  await b.settle();
+  check((await quest('low_tide'))?.stage === 1, 'Ysolde sends you to the old market hall');
+
+  await enter('drowned_market', 9, 27, 'down');
+  check(!(await d.eval<boolean>(`${world}.npcs.has('maren')`)), 'Maren has left the jetty');
+  await d.eval(`glimwake.session.state.flags.beat_odo = true`);
+  await enter('sunken_streets', 43, 12, 'down');
+  await d.shot('202_hush_in_the_hall');
+  b.shots = { command: '203_hush_battle' };
+  await b.goTo(43, 15);
+  await b.settle();
+  check((await flag('beat_hush_d')) && (await quest('low_tide'))?.stage === 2, 'the Hush are beaten');
+  await d.shot('204_maren');
+  await b.use(43, 18);
+  await b.settle();
+  await log('Market hall');
+
+  await d.eval(`glimwake.session.state.flags.beat_lamp_patrol = true`);
+  await enter('sunken_streets', 28, 33, 'left');
+  await d.eval(`(() => { const w = ${world}; w.safe = 99; w.wild.clear(); })()`);
+  await d.shot('205_scarf');
+  await b.goTo(25, 33);
+  await d.hold('ArrowLeft', 300);
+  await d.until(uiShows('KNITTED'), 15000, () => d.press('z', 300));
+  await d.shot('206_tamsin');
+  await d.until(uiShows('Do not come back'), 15000, () => d.press('z', 300));
+  await d.wait(900);
+  await d.shot('207_note');
+  await b.settle();
+  check((await quest('low_tide'))?.stage === 3 && (await bag('striped_scarf')) === 0, 'Tamsin keeps the scarf');
+  check(!(await d.eval<boolean>(`${world}.npcs.has('tamsin')`)), 'Tamsin has gone');
+  await log('Scarf');
+}
+
+async function partNineteen(): Promise<void> {
+  await resume('m3-chapter2-done', 'tests/fixtures');
+  await setHour(12);
+  await d.eval(`(() => { const s = glimwake.session.state; s.quests.low_tide = { stage: 3, done: false }; for (const f of ['met_ysolde', 'chapter3_card', 'beat_hush_d']) s.flags[f] = true; s.lastHeal = { map: 'market_inn', x: 5, y: 4 }; })()`);
+  // With one usable Glim she waits.
+  await d.eval(`glimwake.session.state.party.forEach((g, i) => { g.hp = i ? 0 : 30; })`);
+  await enter('counting_house', 6, 6, 'up');
+  await b.use(6, 4);
+  await d.until(uiShows('only deal in pairs'), 15000, () => d.press('z', 300));
+  await d.shot('211_waits_for_two');
+  await b.settle();
+  check((await b.st()).map === 'counting_house' && !(await flag('beat_ysolde')), 'no battle with a single Glim');
+  // Losing sends you back to rest.
+  await d.eval(`glimwake.session.state.party.forEach((g) => { g.level = 5; g.hp = 1; })`);
+  await b.use(6, 4);
+  await arrive('market_inn');
+  check((await flag('ysolde_told')) && !(await flag('chapter3')), 'losing to Ysolde is not the end');
+  await log('Lost once');
+
+  await surelyWins();
+  await setHour(22);
+  await enter('drowned_market', 23, 18, 'left');
+  b.shots = { command: '212_ysolde_battle' };
+  await b.use(22, 18);
+  await winAgainst('ysolde');
+  await d.until(uiShows('tears the Hush'), 15000, () => d.press('z', 300));
+  await d.wait(900);
+  await d.shot('213_page_torn');
+  await b.settle();
+  check((await flag('chapter3')) && !!(await quest('low_tide'))?.done && (await bag('silver_lantern')) === 5, 'Chapter 3 is complete');
+  await d.shot('214_after');
+  // The save that later chapters start from, with a team at a normal level.
+  await d.eval(`glimwake.session.state.party.forEach((g, i) => { g.level = 26 - i; g.xp = Math.floor(0.8 * g.level ** 3); g.hp = 50; }); glimwake.session.saves.save(1, glimwake.session.state)`);
+  writeFileSync(`${dir}/chapter3.json`, await d.eval<string>(`localStorage.getItem('glimwake.save.1')`));
+  await log('Ysolde');
+
+  // The story goes on in what people say, and nothing is left hanging.
+  await setHour(12);
+  await d.eval(`glimwake.session.state.quests.lost_ledger = { stage: 1, done: true }`); // or she would offer that job first
+  for (const [map, x, y, tx, ty, words, shot] of [['drowned_market', 9, 30, 8, 30, 'the price of eels', '215_maren_after'], ['drowned_market', 25, 19, 25, 18, 'a goose', '216_lark_after'], ['counting_house', 6, 6, 6, 4, 'every harbor', '217_ysolde_after'], ['lamp_house', 6, 6, 6, 4, 'Old silver', '218_orlo_after']] as const) {
+    await enter(map, x, y, 'up');
+    const at = map === 'lamp_house' ? await d.eval<{ x: number; y: number }>(`(({ x, y }) => ({ x, y }))(${world}.npcs.get('orlo'))`) : { x: tx, y: ty };
+    await b.use(at.x, at.y);
+    await d.until(uiShows(words), 12000, () => d.press('z', 300));
+    await d.shot(shot);
+    await b.settle();
+  }
+  await log('Afterwards');
+}
+
 try {
   if (part === 'all' || part === '1') await partOne();
   if (part === 'all' || part === '2') await partTwo();
@@ -1249,6 +1359,8 @@ try {
   if (part === 'all' || part === '15') await partFifteen();
   if (part === 'all' || part === '16') await partSixteen();
   if (part === 'all' || part === '17') await partSeventeen();
+  if (part === 'all' || part === '18') await partEighteen();
+  if (part === 'all' || part === '19') await partNineteen();
 } catch (e) {
   console.log('FAILED:', e);
   process.exitCode = 1;
