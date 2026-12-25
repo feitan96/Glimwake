@@ -1,6 +1,7 @@
 // Plays the whole vertical slice in a real browser with real key presses.
 // Usage: npm run dev (in another terminal), then: npm run playtest [screenshot folder] [part]
-// Part 1: village and trail. 2: the rest of the chapter. 3: shop, Vault, ambushes, save files. Default: all.
+// Part 1: village and trail. 2: the rest of the chapter. 3: shop, Vault, ambushes, save files.
+// 4: Milestone 3, from a finished Milestone 2 save in tests/fixtures. Default: all.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { Driver } from './driver';
 import { Bot } from './bot';
@@ -212,8 +213,8 @@ async function partOne(): Promise<void> {
 }
 
 /** Reloads the page and continues from a stored save, which also proves saving works. */
-async function resume(name: string): Promise<void> {
-  const text = readFileSync(`${dir}/${name}.json`, 'utf8');
+async function resume(name: string, from = dir): Promise<void> {
+  const text = readFileSync(`${from}/${name}.json`, 'utf8');
   await d.until(`!!window.glimwake`);
   await d.eval(`localStorage.setItem('glimwake.save.1', ${JSON.stringify(text)})`);
   await d.page.reload();
@@ -435,10 +436,57 @@ async function partThree(): Promise<void> {
   console.log('Save files done');
 }
 
+async function partFour(): Promise<void> {
+  await resume('m2-chapter1-done', 'tests/fixtures');
+  check(await flag('chapter1'), 'a Milestone 2 save loads');
+  const world = `glimwake.game.scene.getScene('World')`;
+
+  // Four Glims, each one XP short of a level past its evolution, share the XP of one real battle.
+  await d.eval(`(() => { const s = glimwake.session.state; const lead = s.party[0];
+    const make = (species, level) => ({ ...structuredClone(lead), uid: lead.uid + species, species, level, xp: Math.floor(0.8 * (level + 1) ** 3) - 1, hp: 60, nickname: undefined, moves: ['bump'] });
+    s.party = [{ ...lead, level: 30, xp: Math.floor(0.8 * 30 ** 3), hp: 90 }, make('puffkin', 12), make('rivetoad', 16), make('cocoil', 23), make('mimicrate', 26)];
+    ${world}.debugSpawn('filamite', 12, 0, 3); })()`);
+  b.bondWanted.clear();
+  await hunt((w) => w.species === 'filamite');
+  const party = (await b.st()).party;
+  for (const into of ['toadstoic', 'bellowtoad', 'porchmoth', 'cargolem']) check(party.includes(into), `${into} evolved: ${party}`);
+  await log('Four evolutions');
+  for (const [i, name] of ['toadstoic', 'bellowtoad', 'porchmoth', 'cargolem'].entries()) {
+    await d.press('m', 350);
+    await d.press('z', 450);
+    for (let k = 0; k <= i; k++) await d.press('ArrowDown', 80);
+    await d.press('z', 300);
+    await d.press('z', 500);
+    await d.shot(`40_${name}`);
+    for (let k = 0; k < 8 && (await b.st()).captured; k++) await d.press('x', 250);
+  }
+
+  // Night visitors, and what the new Glims look like on the map and in battle.
+  await d.eval(`glimwake.session.state.clock = 1440 * 9 + 22 * 60; ${world}.enter('mossback', 8, 18, 'down')`);
+  await d.wait(900);
+  await b.settle();
+  const known = await d.eval<boolean>(`(() => { const w = ${world}; for (let i = 0; i < 400; i++) { w.wild.clear(); w.wild.fill(true); if (w.wild.list.some(g => g.species === 'toadstoic')) return true; } return false; })()`);
+  check(known, 'Toadstoic visits Mossback at night');
+  await d.eval(`(() => { const w = ${world}; w.wild.clear(); w.safe = 60; [['toadstoic', -3, 0], ['bellowtoad', 3, 0], ['porchmoth', -2, -2], ['cargolem', 2, -2]].forEach(([n, x, y]) => { const g = w.debugSpawn(n, 14, x, y); g.calm = 60; g.mode = 'idle'; g.wait = 60; g.face('down'); }); })()`);
+  await d.wait(300);
+  await d.shot('41_map_night');
+  await d.eval(`glimwake.session.state.clock = 1440 * 10 + 12 * 60`);
+  await d.wait(300);
+  await d.shot('42_map_day');
+  for (const n of ['toadstoic', 'cargolem']) {
+    await d.eval(`(() => { const w = ${world}; w.wild.clear(); w.safe = 0; const g = w.debugSpawn('${n}', 14, 1, 0); void w.engage(g, true, 'right'); })()`);
+    await d.until(`${world.replace('World', 'Battle')}.scene.isActive()`);
+    b.shots = { command: `43_battle_${n}`, fight: `44_moves_${n}` };
+    await b.settle();
+  }
+  await log('Night and battles done');
+}
+
 try {
   if (part === 'all' || part === '1') await partOne();
   if (part === 'all' || part === '2') await partTwo();
   if (part === 'all' || part === '3') await partThree();
+  if (part === 'all' || part === '4') await partFour();
 } catch (e) {
   console.log('FAILED:', e);
   process.exitCode = 1;

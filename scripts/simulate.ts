@@ -36,26 +36,37 @@ function run(setup: BattleSetup): { win: boolean; turns: number; reactions: numb
 const pct = (n: number, d: number) => `${((100 * n) / Math.max(1, d)).toFixed(0)}%`.padStart(4);
 
 // ── 1. Every species against every other, evenly matched ────
-console.log('\nEven 1v1 at level 9 (first forms), smart AI on both sides');
-const ids = Object.keys(SPECIES).filter((id) => !Object.values(SPECIES).some((s) => s.evolutions.some((e) => e.into === id)));
-const tally: Record<string, { w: number; n: number }> = Object.fromEntries(ids.map((i) => [i, { w: 0, n: 0 }]));
-let turns = 0;
-let n1 = 0;
-let first = 0;
-for (const a of ids) for (const z of ids) {
-  if (a === z) continue;
-  for (let k = 0; k < 12; k++) {
-    const r = run({ kind: 'trainer', format: 'single', player: side('A', [createGlim(a, 9, rng)], 'trainer'), enemies: [side('B', [createGlim(z, 9, rng)], 'trainer')] });
-    tally[a].n++;
-    tally[z].n++;
-    tally[r.win ? a : z].w++;
-    turns += r.turns;
-    n1++;
-    if (r.win) first++;
+const firstForms = Object.keys(SPECIES).filter((id) => !Object.values(SPECIES).some((s) => s.evolutions.some((e) => e.into === id)));
+/** The form a Glim has reached by a level, following level evolutions only. */
+const formAt = (id: string, level: number): string => {
+  const e = SPECIES[id].evolutions.find((q) => q.trigger.kind === 'level' && q.trigger.level <= level);
+  return e ? formAt(e.into, level) : id;
+};
+
+function evenMatrix(ids: string[], level: number, label: string): void {
+  console.log(`\nEven 1v1 at level ${level} (${label}), smart AI on both sides`);
+  const tally: Record<string, { w: number; n: number }> = Object.fromEntries(ids.map((i) => [i, { w: 0, n: 0 }]));
+  let turns = 0;
+  let n1 = 0;
+  let first = 0;
+  for (const a of ids) for (const z of ids) {
+    if (a === z) continue;
+    for (let k = 0; k < 12; k++) {
+      const r = run({ kind: 'trainer', format: 'single', player: side('A', [createGlim(a, level, rng)], 'trainer'), enemies: [side('B', [createGlim(z, level, rng)], 'trainer')] });
+      tally[a].n++;
+      tally[z].n++;
+      tally[r.win ? a : z].w++;
+      turns += r.turns;
+      n1++;
+      if (r.win) first++;
+    }
   }
+  for (const id of [...ids].sort((a, b) => tally[b].w / tally[b].n - tally[a].w / tally[a].n)) console.log(`  ${SPECIES[id].name.padEnd(11)} ${pct(tally[id].w, tally[id].n)}  ${'#'.repeat(Math.round((30 * tally[id].w) / tally[id].n))}`);
+  console.log(`  average length ${(turns / n1).toFixed(1)} turns, side A wins ${pct(first, n1)}`);
 }
-for (const id of ids.sort((a, b) => tally[b].w / tally[b].n - tally[a].w / tally[a].n)) console.log(`  ${SPECIES[id].name.padEnd(11)} ${pct(tally[id].w, tally[id].n)}  ${'#'.repeat(Math.round((30 * tally[id].w) / tally[id].n))}`);
-console.log(`  average length ${(turns / n1).toFixed(1)} turns, side A wins ${pct(first, n1)}`);
+
+evenMatrix(firstForms, 9, 'first forms');
+for (const level of [16, 24]) evenMatrix([...new Set(firstForms.map((id) => formAt(id, level)))], level, 'evolved where possible');
 
 // ── 2. The whole slice, played as a journey ─────────────────
 interface Stat { w: number; n: number; turns: number; re: number; lv: number }

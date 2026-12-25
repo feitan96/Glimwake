@@ -90,6 +90,7 @@ export interface SpawnRule {
   cond?: Cond;
   pair?: number; // chance this spawn travels with a partner
   region?: { x: number; y: number; w: number; h: number };
+  visitor?: boolean; // roams here but does not count toward the area's journal page
 }
 
 export interface BuildingDef {
