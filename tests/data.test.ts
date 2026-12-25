@@ -63,6 +63,13 @@ function maxBoxes(cmds: Cmd[], run = 0): number {
   return worst;
 }
 
+describe('item data', () => {
+  it('items usable outside battle do something there', () => {
+    // Statuses and Stamina reset after every battle, so restoring them on the map has no effect.
+    for (const i of Object.values(ITEMS)) if (i.usableInField) expect(['heal', 'healFull', 'revive', 'evolve'], i.id).toContain(i.use?.kind);
+  });
+});
+
 describe('species data', () => {
   it('has unique ids and journal numbers', () => {
     expect(new Set(SPECIES_LIST.map((s) => s.id)).size).toBe(SPECIES_LIST.length);

@@ -290,7 +290,7 @@ each other).
 | Daze | 33% chance to stumble (lose the turn, 1/12 HP) | 2 turns |
 | Sleep | Cannot act; wakes after 1–2 turns, then immune to Sleep for 2 turns | ≤2 turns |
 
-All statuses clear at the end of battle.
+All statuses clear at the end of battle, so Clear Tea can only be used in battle.
 
 ### Learning moves
 Team > a Glim > **Learn moves**, always available, free, on every difficulty. It lists
