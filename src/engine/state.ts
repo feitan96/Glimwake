@@ -110,10 +110,12 @@ export function markBonded(s: GameState, species: string): void {
   if (!s.journal.bonded.includes(species)) s.journal.bonded.push(species);
 }
 
+export const TEAM_SIZE = 6;
+
 /** Adds a bonded Glim to the party, or Orlo's Vault if the party is full. */
 export function receiveGlim(s: GameState, g: GlimInstance): 'party' | 'vault' {
   markBonded(s, g.species);
-  if (s.party.length < 6) {
+  if (s.party.length < TEAM_SIZE) {
     s.party.push(g);
     return 'party';
   }

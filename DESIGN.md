@@ -469,7 +469,8 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
 | Shared XP, level-up moves, evolution scene | ✅ M1 |
 | Party, Bag, Quests (basic), Save, Options menu | ✅ M1 |
 | Day/night: map clock, resting, dawn and dusk spawns, night villagers and music | ✅ M2 |
-| Storage Vault, Nell's shop, journal, quest log, options | 🟡 M1 working, polish M2 |
+| Storage Vault: team and Vault on one screen, sorting, type filter, release | ✅ M2 |
+| Nell's shop, journal, quest log, options | 🟡 M1 working, polish M2 |
 | Areas 3–7, Wardens, endings, legendaries, post-game | ⬜ M3–M5 |
 
 ---
@@ -498,7 +499,10 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
   choice since Hollow drains Stamina.
 - **Statuses clear after battle** to keep exploration snappy.
 - **Sleepy Glims** always count as touched from behind.
-- **Overflow bonds** go to Orlo's Vault (his desk in the Lamp House).
+- **Overflow bonds** go to Orlo's Vault (his desk in the Lamp House). The team and
+  the Vault share one screen: store, take, trade or reorder. Stored Glims are healed.
+- **Releasing** a Glim is final and asks first. The starter (and its evolutions)
+  never leaves, and the team always keeps a Glim that can battle.
 - **Frost and Shade** are strong against each other; strength beats resistance.
 - **Tamsin's first Glim** knows only Plain moves, so the tutorial fight is never
   decided by types. Losing it continues the story.

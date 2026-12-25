@@ -20,6 +20,8 @@ export const STAT_KEYS: StatKey[] = ['hp', 'atk', 'def', 'mag', 'spi', 'spe'];
 export const MAX_LEVEL = 60;
 export const ALT_PALETTE_ODDS = 500;
 
+/** Date.now() in base 36 stays 8 characters long until the year 2059. */
+const UID_TIME_LENGTH = 8;
 let uidCounter = 0;
 export function newUid(rng: Rng): string {
   uidCounter = (uidCounter + 1) % 1e6;
@@ -30,6 +32,11 @@ export function speciesOf(g: GlimInstance): SpeciesData {
   const s = SPECIES[g.species];
   if (!s) throw new Error(`Unknown species ${g.species}`);
   return s;
+}
+
+/** When a Glim appeared (ms). Ids start with the time, so this works for old saves too. */
+export function createdAt(g: GlimInstance): number {
+  return parseInt(g.uid.slice(0, UID_TIME_LENGTH), 36) || 0;
 }
 
 export function displayName(g: GlimInstance): string {

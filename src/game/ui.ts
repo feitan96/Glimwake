@@ -156,11 +156,12 @@ export class UiScene extends Phaser.Scene {
     return new Promise((r) => this.tweens.add({ ...cfg, onComplete: () => r() }));
   }
 
-  /** Waits for a key. */
-  key(accept: Action[] = ['ok', 'back']): Promise<Action> {
+  /** Waits for a key. With `repeat`, holding a direction counts as pressing it again. */
+  key(accept: Action[] = ['ok', 'back'], repeat = false): Promise<Action> {
     return new Promise((res) => {
       const h: Handler = (a, rep) => {
-        if (rep || !accept.includes(a)) return;
+        const again = repeat && a !== 'ok' && a !== 'back';
+        if ((rep && !again) || !accept.includes(a)) return;
         input.remove(h);
         res(a);
       };
@@ -340,7 +341,7 @@ export class UiScene extends Phaser.Scene {
     });
   }
 
-  async ask(question: string, options = ['Yes', 'No'], who?: string): Promise<number> {
+  async ask(question: string, options = ['Yes', 'No'], who?: string, cursor = 0): Promise<number> {
     const b = this.box(300);
     this.panel(b, 20, 200, W - 40, 62, 'dark');
     if (who) {
@@ -350,7 +351,7 @@ export class UiScene extends Phaser.Scene {
     const t = this.text(b, 34, 213, '');
     await this.type(t, this.wrap(question, W - 76).slice(0, 3).join('\n'));
     const w = Math.max(60, ...options.map((s) => this.measure(clean(s)) + 34));
-    const r = await this.menu({ x: W - 20 - w, y: 196 - options.length * 14 - 14, w, items: options.map((label) => ({ label })), parent: b });
+    const r = await this.menu({ x: W - 20 - w, y: 196 - options.length * 14 - 14, w, cursor, items: options.map((label) => ({ label })), parent: b });
     b.destroy();
     return r === -1 ? options.length - 1 : r;
   }
