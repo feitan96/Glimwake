@@ -40,9 +40,9 @@ export function placesOf(species: string, maps: MapData[] = Object.values(MAPS))
   });
 }
 
-/** Wild Glims of a map, in journal order. */
+/** Glims that count toward a map's journal page, in journal order. Visitors do not. */
 export function glimsOf(map: MapData): string[] {
-  return SPECIES_LIST.filter((sp) => map.spawns?.some((r) => r.species === sp.id)).sort((a, b) => a.num - b.num).map((sp) => sp.id);
+  return SPECIES_LIST.filter((sp) => map.spawns?.some((r) => r.species === sp.id && !r.visitor)).sort((a, b) => a.num - b.num).map((sp) => sp.id);
 }
 
 const rewardFlag = (a: AreaData) => `area_done_${a.map}`;

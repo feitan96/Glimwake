@@ -175,6 +175,7 @@ export const mossback: MapData = {
     { species: 'rivetoad', habitat: ['rock', 'shore'], levels: [4, 8], weight: 18 },
     { species: 'buzzbat', habitat: ['grass', 'fern', 'floor'], levels: [4, 8], weight: 26, time: ['night'], pair: 0.2 },
     { species: 'cocoil', habitat: ['fern', 'floor'], levels: [9, 10], weight: 40, region: { x: 2, y: 2, w: 8, h: 8 } },
+    { species: 'toadstoic', habitat: ['floor'], levels: [13, 15], weight: 14, time: ['night'], cond: { flag: 'shrine_done' }, visitor: true },
   ],
   maxWild: 8,
 };

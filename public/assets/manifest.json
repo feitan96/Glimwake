@@ -630,6 +630,174 @@
   ]
  },
  {
+  "path": "assets/glims/porchmoth.png",
+  "group": "Glims — battle (64x64, 2-frame idle)",
+  "name": "Porchmoth",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/porchmoth_ow.png",
+  "group": "Glims — overworld (4 directions)",
+  "name": "Porchmoth",
+  "frameW": 24,
+  "frameH": 24,
+  "frames": 8,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    6,
+    7
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/bellowtoad.png",
+  "group": "Glims — battle (64x64, 2-frame idle)",
+  "name": "Bellowtoad",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/bellowtoad_ow.png",
+  "group": "Glims — overworld (4 directions)",
+  "name": "Bellowtoad",
+  "frameW": 24,
+  "frameH": 24,
+  "frames": 8,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    6,
+    7
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/toadstoic.png",
+  "group": "Glims — battle (64x64, 2-frame idle)",
+  "name": "Toadstoic",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/toadstoic_ow.png",
+  "group": "Glims — overworld (4 directions)",
+  "name": "Toadstoic",
+  "frameW": 24,
+  "frameH": 24,
+  "frames": 8,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    6,
+    7
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/cargolem.png",
+  "group": "Glims — battle (64x64, 2-frame idle)",
+  "name": "Cargolem",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/cargolem_ow.png",
+  "group": "Glims — overworld (4 directions)",
+  "name": "Cargolem",
+  "frameW": 32,
+  "frameH": 32,
+  "frames": 8,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    6,
+    7
+   ]
+  ]
+ },
+ {
   "path": "assets/chars/player0.png",
   "group": "Characters (16x24, 4-direction walk)",
   "name": "player0",

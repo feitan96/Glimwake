@@ -389,7 +389,10 @@ the end of Act 1. Filamite → Cocoil at 9 comes earlier.
   stops chasing. Defeated / bonded Glims vanish; new ones spawn off-screen.
 - Wild levels are a roll in the area's range, capped at your strongest Glim +1,
   or −1 while you have only one Glim, so first encounters are fair.
-- Glims 8+ levels below your strongest Glim become timid and avoid you.
+- Glims 6+ levels below your strongest Glim become timid and avoid you.
+- **Visitors** (`visitor` on a spawn rule) roam an area without counting toward its journal
+  page, so new Glims never reopen a page that was already full. Toadstoic visits
+  Mossback at night once the shrine is lit.
 - Wild pairs travel together and start a double battle — or a single battle
   against the leader if you only have one usable Glim.
 
@@ -398,30 +401,31 @@ the end of Act 1. Filamite → Cocoil at 9 comes earlier.
 ## 11. Glim roster (40)
 
 Columns: # · name · type · concept · stage/evolution · habitat & map behaviour.
-BST = base stat total.
+BST = base stat total. Built so far: 19. Milestone 3 ends with 27; the four forms that
+need level 30 or more moved to M4, because players cannot reach them before that.
 
 ### Starter lines (9)
 | # | Name | Type | Concept | Evolution | Behaviour |
 |---|---|---|---|---|---|
 | 1 | **Cindle** ✅ | Ember | wax pup with a lit wick on its head; memory of a birthday candle | → Wickhound at 12 | starter |
 | 2 | **Wickhound** ✅ | Ember | lanky hound whose ribcage is a lantern cage; loyal guard | → Hearthorn at 32 | — |
-| 3 | **Hearthorn** ⬜[M3] | Ember/Stone | great elk with a fireplace-mantel crown of antlers; solemn | final | — |
+| 3 | **Hearthorn** ⬜[M4] | Ember/Stone | great elk with a fireplace-mantel crown of antlers; solemn | final | — |
 | 4 | **Corkle** ✅ | Tide | round seal pup with a cork on its head; memory of a message in a bottle | → Dispatter at 12 | starter |
 | 5 | **Dispatter** ✅ | Tide | upright otter courier with a kelp satchel; chatty | → Moorwhal at 32 | — |
-| 6 | **Moorwhal** ⬜[M3] | Tide/Stone | whale carrying a moored jetty on its back; memory of homecoming | final | — |
+| 6 | **Moorwhal** ⬜[M4] | Tide/Stone | whale carrying a moored jetty on its back; memory of homecoming | final | — |
 | 7 | **Pressprig** ✅ | Grove | hedgehog with pressed-leaf quills and a ribbon-bookmark tail; memory of flowers kept in a diary | → Thornquill at 12 | starter |
 | 8 | **Thornquill** ✅ | Grove | wiry porcupine-fox with quill-pen thorns; prickly scholar | → Verdantome at 32 | — |
-| 9 | **Verdantome** ⬜[M3] | Grove/Gale | owl-like tree spirit with open-book leaf wings; wise | final | — |
+| 9 | **Verdantome** ⬜[M4] | Grove/Gale | owl-like tree spirit with open-book leaf wings; wise | final | — |
 
 ### Three-stage lines (12)
 | # | Name | Type | Concept | Evolution | Habitat · behaviour |
 |---|---|---|---|---|---|
 | 10 | **Filamite** ✅ | Volt | caterpillar with a glowing bulb filament; porch-light memory | → Cocoil at 9 | Mossback ferns, Wickham lawns at night · Curious |
 | 11 | **Cocoil** ✅ | Volt/Stone | copper-coil cocoon that hums; stubborn | → Porchmoth at 22 | Mossback ferns (rare) · Sleepy |
-| 12 | **Porchmoth** ⬜[M3] | Volt/Gale | great moth carrying a lamp in its legs; dreamy | final | Galehook night · Curious |
+| 12 | **Porchmoth** ✅ | Volt/Gale | great moth carrying a lamp in its legs; dreamy | final | Galehook night · Curious |
 | 13 | **Rivetoad** ✅ | Stone | toad studded with rivets, strayed from the forge | → Bellowtoad at 16 | Mossback stream rocks · Aggressive |
-| 14 | **Bellowtoad** ⬜[M3] | Stone/Ember | toad whose throat is a forge bellows; boastful | → Foundrake at 30 | Cindermouth · Aggressive |
-| 15 | **Foundrake** ⬜[M3] | Stone/Ember | squat dragon of cooling slag; proud | final | Cindermouth depths |
+| 14 | **Bellowtoad** ✅ | Stone/Ember | toad whose throat is a forge bellows; boastful | → Foundrake at 30 | Cindermouth · Aggressive |
+| 15 | **Foundrake** ⬜[M4] | Stone/Ember | squat dragon of cooling slag; proud | final | Cindermouth depths |
 | 16 | **Riggle** ⬜[M3] | Shade | ghost jellyfish tangled in ship rope | → Shroudsail at 18 | Wickham/Market water night · Hidden (ripple) |
 | 17 | **Shroudsail** ⬜[M3] | Shade/Tide | hooded ghost of barnacled sailcloth | → Figurehaunt with Old Compass | Drowned Market wreck · Timid |
 | 18 | **Figurehaunt** ⬜[M3] | Shade/Tide | ship's figurehead come to mournful life | final | — |
@@ -433,7 +437,7 @@ BST = base stat total.
 | # | Name | Type | Concept | Evolution | Habitat · behaviour |
 |---|---|---|---|---|---|
 | 22 | **Puffkin** ✅ | Grove | tiny mushroom with a puffball cap; memory of a fairy ring | → Toadstoic at 13 | Mossback forest floor · Sleepy |
-| 23 | **Toadstoic** ⬜[M3] | Grove/Shade | stoic toadstool hermit with a lantern-gill hat | final | Mossback night |
+| 23 | **Toadstoic** ✅ | Grove/Shade | stoic toadstool hermit with a lantern-gill hat | final | Mossback night |
 | 24 | **Kitefinch** ✅ | Gale | finch with a ribboned kite tail; memory of a kite-flying day | → Gustrel when levelled at Galehook (18+) | Wickham beach, Mossback clearings, by day · Timid |
 | 25 | **Gustrel** ⬜[M4] | Gale/Volt | storm kestrel | final (location) | Galehook · Aggressive |
 | 26 | **Snailor** ✅ | Tide | snail whose shell is a sailor's knot | → Conchord with Song Shell | Wickham shore · Curious |
@@ -445,7 +449,7 @@ BST = base stat total.
 | 32 | **Buzzbat** ✅ | Volt | bat made of telegraph wire and a bell clapper | → Belfright at 20 at night | Mossback at night · Aggressive |
 | 33 | **Belfright** ⬜[M4] | Volt/Shade | belfry ghoul-bat that rings at midnight | final (time) | Galehook night |
 | 34 | **Mimicrate** ✅ | Stone | shy crab living in a cargo crate | → Cargolem at 24 | Wickham docks · Hidden (crate) |
-| 35 | **Cargolem** ⬜[M3] | Stone/Tide | golem of stacked cargo and nets | final | Drowned Market |
+| 35 | **Cargolem** ✅ | Stone/Tide | golem of stacked cargo and nets | final | Drowned Market |
 
 ### Rares (3) & legendaries (2)
 | # | Name | Type | Concept | Where |
@@ -540,9 +544,11 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
 
 - `npm test`: rules (damage, types, capture, XP, evolution, saves) and data
   references (every move, item, map, script and sprite id must exist).
-- `npm run simulate`: about 21,700 battles. An even level-9 matrix of all species,
+- `npm run simulate`: about 24,400 battles. Even matrices at levels 9, 16 and 24 (evolved),
   then whole Act 1 journeys for each starter, difficulty and skill level. Fails
   on engine errors or stalemates.
+- `tests/fixtures/`: real saves recorded from the finished Milestone 2 build. They must
+  always load and be able to continue.
 - `npm run playtest` (needs `npm run dev` and Microsoft Edge): a bot plays the
   chapter with real key presses, takes screenshots and fails on console errors.
 
@@ -551,4 +557,6 @@ first wild battle alone 92% / 92%, Hush finale 99% / 84%. Hard, careful: Tamsin
 23%, finale 95%. Story, careless: 100% / 99%. Weakest spots: Pressprig in the
 finale for careless players (67%), and Pressprig against Tamsin on Hard (9%, but
 losing is allowed).
-Species in the even matrix: 38% (Puffkin) to 67% (Pressprig).
+Species in the even matrix at level 9: 38% (Puffkin) to 67% (Pressprig). Evolved Glims
+against each other: 34% to 64% at level 16, 35% to 62% at level 24. Kitefinch, Buzzbat,
+Scarfox and Snailor fall behind from level 16 (19-40%) until their later forms arrive.

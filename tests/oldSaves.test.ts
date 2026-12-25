@@ -1,0 +1,56 @@
+// Real saves recorded from the finished Milestone 2 build. They must keep loading and moving forward.
+import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { AREA_LIST } from '../src/data/areas';
+import { MAPS } from '../src/data/maps';
+import { SPECIES } from '../src/data/species';
+import { createGlim, xpForLevel } from '../src/engine/glim';
+import { areaProgress, claimAreas, glimsOf } from '../src/engine/journal';
+import { evolutionTarget, evolve, gainXp } from '../src/engine/progression';
+import { Rng } from '../src/engine/rng';
+import { deserialize, serialize } from '../src/engine/save';
+import { markBonded } from '../src/engine/state';
+
+const load = (name: string) => deserialize(readFileSync(join(process.cwd(), 'tests', 'fixtures', `${name}.json`), 'utf8'));
+
+describe('saves from Milestone 2', () => {
+  for (const name of ['m2-mid-chapter1', 'm2-chapter1-done'])
+    it(`${name} loads and survives another save`, () => {
+      const s = load(name);
+      expect(MAPS[s.pos.map]).toBeDefined();
+      expect(MAPS[s.lastHeal.map]).toBeDefined();
+      expect(s.party.length).toBeGreaterThan(1);
+      expect(deserialize(serialize(s))).toEqual(s);
+    });
+
+  it('stand where the names say in the story', () => {
+    expect(load('m2-mid-chapter1').flags.chapter1).toBeUndefined();
+    const done = load('m2-chapter1-done');
+    expect(done.flags.chapter1).toBe(true);
+    expect(done.quests.main.done).toBe(true);
+  });
+
+  it('keep a full journal page full, and paid only once', () => {
+    const s = load('m2-chapter1-done');
+    const area = AREA_LIST.find((a) => a.map === 'mossback')!;
+    // The Glims that filled this page in Milestone 2.
+    const m2 = ['filamite', 'cocoil', 'rivetoad', 'puffkin', 'kitefinch', 'scarfox', 'buzzbat'];
+    expect(glimsOf(MAPS.mossback)).toEqual(m2);
+    for (const id of m2) markBonded(s, id);
+    s.flags.area_done_mossback = true;
+    expect(areaProgress(s, area)).toEqual({ bonded: m2.length, total: m2.length, rewarded: true });
+    expect(claimAreas(s).map((a) => a.map)).not.toContain('mossback');
+  });
+
+  it('let a Glim already past its new evolution level evolve at the next level-up', () => {
+    for (const [from, into, level] of [['puffkin', 'toadstoic', 20], ['rivetoad', 'bellowtoad', 20], ['cocoil', 'porchmoth', 25], ['mimicrate', 'cargolem', 30]] as const) {
+      const g = createGlim(from, level, new Rng(1));
+      expect(gainXp(g, xpForLevel(level + 1) - g.xp).levelsGained).toEqual([level + 1]);
+      expect(evolutionTarget(g, { area: 'mossback', time: 'day' })).toBe(into);
+      const moves = [...g.moves];
+      evolve(g, into, SPECIES);
+      expect(g.moves).toEqual(moves);
+    }
+  });
+});

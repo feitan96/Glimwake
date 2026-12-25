@@ -2,8 +2,10 @@ import type { GlimArt } from './types';
 import { cindle } from './cindle';
 import { wickhound, corkle, dispatter, pressprig, thornquill } from './starters';
 import { filamite, cocoil, rivetoad, puffkin, kitefinch, snailor, scarfox, buzzbat, mimicrate } from './wild';
+import { toadstoic, bellowtoad, porchmoth, cargolem } from './evolved';
 
 export const GLIM_ART: Record<string, GlimArt> = {
   cindle, wickhound, corkle, dispatter, pressprig, thornquill,
   filamite, cocoil, rivetoad, puffkin, kitefinch, snailor, scarfox, buzzbat, mimicrate,
+  toadstoic, bellowtoad, porchmoth, cargolem,
 };

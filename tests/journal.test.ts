@@ -52,6 +52,17 @@ describe('finishing an area', () => {
   });
 });
 
+describe('visiting Glims', () => {
+  it('show where they live but do not count toward the area page', () => {
+    const map = { ...MAPS.mossback, spawns: [rule('puffkin', 5), { ...rule('toadstoic', 5, ['night']), visitor: true }] };
+    expect(glimsOf(map)).toEqual(['puffkin']);
+    expect(placesOf('toadstoic', [map])).toEqual([{ name: map.name, when: 'At night' }]);
+  });
+  it('still count where another rule makes them residents', () => {
+    expect(glimsOf({ ...MAPS.mossback, spawns: [rule('puffkin', 5), { ...rule('puffkin', 5), visitor: true }] })).toEqual(['puffkin']);
+  });
+});
+
 describe('the followed quest', () => {
   const quest = (id: string): QuestData => ({ id, name: id, kind: 'side', area: '', stages: [`${id}0`, `${id}1`], doneText: '' });
   const list = [quest('a'), quest('b')];
