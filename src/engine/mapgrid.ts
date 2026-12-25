@@ -101,7 +101,7 @@ export function charDefs(map: MapData): Record<string, CharDef> {
 }
 
 const PATH_SAME = new Set([':', 'l', 'B', 's', 'e', 'x', '=', 'd', 'S']);
-const SAND_SAME = new Set(['s', 'e', 'p', '~', 'd', 'D', 'P', 'c', 'k', 'n', '=', 'O', ':', 'S']);
+const SAND_SAME = new Set(['s', 'e', 'p', '~', 'd', 'D', 'P', 'c', 'k', 'n', '=', 'O', ':', 'S', 'r']);
 const WATER_SAME = new Set(['~', 'd', 'D', 'P', '=', 'O']);
 
 function hash(x: number, y: number, s = 0): number {

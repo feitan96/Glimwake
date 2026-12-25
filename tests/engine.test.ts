@@ -222,6 +222,18 @@ describe('battle flow', () => {
     expect(b.canBond()).toBe(true);
   });
 
+  it('High Tea heals the whole side, and only the user in a single battle', () => {
+    const tea = (partner: boolean) => {
+      const b = battle({ format: partner ? 'double' : 'single', player: party('P', [['samovarr', 20, ['high_tea']], ['snailor', 20, ['salt_mist']]], 'player'), enemies: [party('E', [['snailor', 20, ['glare']], ['snailor', 20, ['glare']]])] });
+      const mine = b.active[0].filter((c) => c !== null);
+      for (const c of mine) c!.glim.hp = 5;
+      b.submitTurn(new Map<string, Action>([['0-0', { kind: 'move', move: 'high_tea', target: '0-0' }], ['0-1', { kind: 'move', move: 'salt_mist', target: '1-0' }]]));
+      return mine.map((c) => c!.glim.hp - 5 === Math.floor(c!.stats.hp * 0.25));
+    };
+    expect(tea(true)).toEqual([true, true]);
+    expect(tea(false)).toEqual([true]);
+  });
+
   it('Stamina: Rest restores half, and a tired Glim rests instead of failing', () => {
     const b = battle({ player: party('P', [['cindle', 12, ['kiln_breath']]], 'player'), enemies: [party('E', [['snailor', 30, ['glare']]])] });
     const me = b.active[0][0]!;

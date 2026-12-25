@@ -2,9 +2,23 @@ import type { Cmd, MapData } from '../mapSchema';
 
 /** Grandma Ash sits by her garden vent in the day and by her hearth at night. */
 const ashScript: Cmd[] = [{
-  if: { night: true },
-  then: [{ say: ['The mountain snores at night. Quietest snoring you ever heard.', 'When I was small it was louder. We used to fall asleep to it.'], who: 'Grandma Ash' }],
-  else: [{ say: ['Warm ground, warm feet, warm heart. That is what we say here.', "The ground is a little cooler this year. I wear two pairs of socks and tell nobody."], who: 'Grandma Ash' }],
+  if: { quest: 'ash_bellows', done: true },
+  then: [{
+    if: { night: true },
+    then: [{ say: ['The mountain snores at night. Quietest snoring you ever heard.', 'When I was small it was louder. We used to fall asleep to it.'], who: 'Grandma Ash' }],
+    else: [{ say: ['Hearth is roaring, thanks to you. I am down to one pair of socks.', 'Marl found more of those coals, if you know another cold paw.'], who: 'Grandma Ash' }],
+  }],
+  else: [{
+    if: { item: 'old_bellows' },
+    then: [
+      { say: ["My Joss's bellows! He pumped these every morning, singing. Terribly.", 'Listen, they still wheeze in his key. Here, dear. A coal from our first fire. A Teakit would treasure it.'], who: 'Grandma Ash' },
+      { take: 'old_bellows' }, { give: 'hearth_coal' }, { quest: 'ash_bellows', done: true }, { sfx: 'jingle' },
+    ],
+    else: [
+      { say: ['The ground is cooler this year, and my hearth keeps dying. It wants proper bellows.', "My husband left a pair in the old foundry, at the far end of the Cinder Depths. My knees won't go. Would yours?"], who: 'Grandma Ash' },
+      { quest: 'ash_bellows', stage: 0 },
+    ],
+  }],
 }];
 
 // Legend: . basalt  , ember flowers  : cobbles  ~ lava  = bridge  T crag (2x2)  b bush  h secret hedge
@@ -32,9 +46,9 @@ export const cindermouth: MapData = {
     'TT...BBBBBBB..aaBBBBBBBBB.G...BBBBBB....TT',
     'TT...BBBBBBB........:.........BBBBBB.r..TT',
     'TT...BBBBBBB..l...S.:......l.aBBBBBB....TT',
-    'TT....::::::::::::::::::::::::::::::....TT',
-    'TT..a.::::::::::::::::::::::::::::::....TT',
-    'TT.............::::::::::::.............TT',
+    'TT....::::::::::::::::::::::::::::::..S.TT',
+    'TT..a.::::::::::::::::::::::::::::::::::::',
+    'TT.............::::::::::::.......::::::::',
     'TT..,.r........::::::::::::..r.,,..~~~~.TT',
     'TT..,,....,.v..::::::::::::.....,..~~~~.TT',
     'TT.............::::::::::::.G...........TT',
@@ -65,6 +79,8 @@ export const cindermouth: MapData = {
   warps: [
     { x: 20, y: 33, to: 'mossback', tx: 40, ty: 1, facing: 'down', sfx: 'step' },
     { x: 21, y: 33, to: 'mossback', tx: 41, ty: 1, facing: 'down', sfx: 'step' },
+    { x: 41, y: 14, to: 'cinder_depths', tx: 1, ty: 20, facing: 'right', sfx: 'step' },
+    { x: 41, y: 15, to: 'cinder_depths', tx: 1, ty: 21, facing: 'right', sfx: 'step' },
     { x: 20, y: 10, to: 'cinder_smithy', tx: 6, ty: 7, facing: 'up', sfx: 'door' },
     { x: 8, y: 12, to: 'cinder_inn', tx: 6, ty: 7, facing: 'up', sfx: 'door' },
     { x: 32, y: 12, to: 'cinder_shop', tx: 4, ty: 6, facing: 'up', sfx: 'door' },
@@ -72,6 +88,7 @@ export const cindermouth: MapData = {
   ],
   signs: [
     { x: 23, y: 30, text: ['CINDERMOUTH. Built in a volcano. It is asleep. Please do not shout.', 'South: Mossback Trail.'] },
+    { x: 38, y: 13, text: ['EAST: The Cinder Depths. Wild Glims, falling rocks, good company.'] },
     { x: 18, y: 12, text: ['THE FORGE GUILD. Lamps, bells, bridges and one very good spoon.'] },
   ],
   interacts: [
@@ -90,7 +107,21 @@ export const cindermouth: MapData = {
     },
     {
       id: 'flint', sprite: 'flint', name: 'Flint', x: 18, y: 16, facing: 'right', night: 'home',
-      script: [{ say: ["I'm the Warden's apprentice. Today I get to hold the hammer. Not swing it. Hold it.", "The forge has been slow to heat lately. He says it's the coal. He keeps checking the coal."], who: 'Flint' }],
+      script: [{
+        if: { quest: 'unfinished_bell', done: true },
+        then: [{ say: ["I asked my nan who the bell was for. She talked until supper. I wrote down every name.", "The Warden read my list. He didn't say anything. He put it in his apron pocket."], who: 'Flint' }],
+        else: [{
+          if: { quest: 'unfinished_bell', stage: 2 },
+          then: [
+            { say: ['That was YOU? I felt it in my teeth! Everybody stopped. Even the Warden.', "Nobody here talks about who that bell was for. I'm going to ask. Take these, you earned them."], who: 'Flint' },
+            { give: 'big_salve', n: 3 }, { give: 'rekindle' }, { quest: 'unfinished_bell', done: true }, { sfx: 'jingle' },
+          ],
+          else: [
+            { say: ["I'm the Warden's apprentice. I get to hold the hammer. Not swing it. Hold it.", "There's a bell in the old foundry that nobody ever finished. No clapper! It rolled off down a cooled lava tube, they say.", 'If you hung it, I bet we would hear it from here.'], who: 'Flint' },
+            { if: { not: { quest: 'unfinished_bell' } }, then: [{ quest: 'unfinished_bell', stage: 0 }] },
+          ],
+        }],
+      }],
     },
     {
       id: 'cole', sprite: 'cole', name: 'Courier Cole', x: 25, y: 23, facing: 'down', wander: 2, night: { x: 10, y: 14, facing: 'up' },

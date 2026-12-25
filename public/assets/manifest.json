@@ -798,6 +798,90 @@
   ]
  },
  {
+  "path": "assets/glims/teakit.png",
+  "group": "Glims — battle (64x64, 2-frame idle)",
+  "name": "Teakit",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/teakit_ow.png",
+  "group": "Glims — overworld (4 directions)",
+  "name": "Teakit",
+  "frameW": 16,
+  "frameH": 16,
+  "frames": 8,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    6,
+    7
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/samovarr.png",
+  "group": "Glims — battle (64x64, 2-frame idle)",
+  "name": "Samovarr",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/samovarr_ow.png",
+  "group": "Glims — overworld (4 directions)",
+  "name": "Samovarr",
+  "frameW": 24,
+  "frameH": 24,
+  "frames": 8,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    6,
+    7
+   ]
+  ]
+ },
+ {
   "path": "assets/chars/player0.png",
   "group": "Characters (16x24, 4-direction walk)",
   "name": "player0",
@@ -1883,6 +1967,251 @@
   ]
  },
  {
+  "path": "assets/chars/odda.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "odda",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/dell.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "dell",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/vera.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "vera",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/torv.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "torv",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/isolde.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "isolde",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/bo.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "bo",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/tansy.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "tansy",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
   "path": "assets/chars/wenna.png",
   "group": "Characters (16x24, 4-direction walk)",
   "name": "wenna",
@@ -2027,7 +2356,7 @@
   "name": "item icons",
   "frameW": 16,
   "frameH": 16,
-  "frames": 11,
+  "frames": 14,
   "cols": 8
  },
  {

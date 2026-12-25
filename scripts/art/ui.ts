@@ -145,7 +145,7 @@ export function disguises(): Canvas {
 }
 
 export function itemIcons(): { canvas: Canvas; order: string[] } {
-  const order = ['salve', 'big_salve', 'clear_tea', 'stamina_tonic', 'forge_tonic', 'rekindle', 'tin_lantern', 'brass_lantern', 'lucky_float', 'lamplighter_badge', 'glowing_page'];
+  const order = ['salve', 'big_salve', 'clear_tea', 'stamina_tonic', 'forge_tonic', 'rekindle', 'tin_lantern', 'brass_lantern', 'lucky_float', 'lamplighter_badge', 'glowing_page', 'hearth_coal', 'old_bellows', 'bell_clapper'];
   const f: Canvas[] = [];
   const jar = (ramp: 'green' | 'teal' | 'blue' | 'red' | 'gold', big: boolean) => {
     const c = new Canvas(16, 16);
@@ -194,6 +194,23 @@ export function itemIcons(): { canvas: Canvas; order: string[] } {
   for (const y of [6, 8]) c.fillRect(8, y, 4, 1, col('brown', 3));
   for (const y of [10, 12]) c.fillRect(4, y, y === 12 ? 5 : 8, 1, col('brown', 3));
   c.fillRect(11, 12, 2, 2, col('ink', 5));
+  c.outline(); f.push(c);
+  // hearth coal: black outside, never quite out
+  c = new Canvas(16, 16);
+  c.shade(c.poly([[2, 10], [5, 4], [11, 3], [14, 9], [11, 14], [4, 14]]), 'ink', { levels: [0, 1, 2, 3], round: 3 });
+  for (const [x0, y0, x1, y1] of [[5, 7, 8, 9], [8, 9, 11, 7], [8, 9, 8, 12]]) c.line(x0, y0, x1, y1, col('red', 3));
+  c.set(8, 9, col('gold', 2)); c.set(8, 10, col('gold', 2));
+  c.outline(); f.push(c);
+  // old bellows
+  c = new Canvas(16, 16);
+  c.shade(c.poly([[2, 5], [10, 2], [11, 8], [10, 14], [2, 11]]), 'brown', { levels: [1, 2, 3, 4], round: 2 });
+  for (const x of [4, 6, 8]) c.line(x, 4, x, 12, col('red', 1));
+  c.shade(c.capsule(11, 8, 14, 8, 1.4, 1), 'gold');
+  c.outline(); f.push(c);
+  // bell clapper
+  c = new Canvas(16, 16);
+  c.shade(c.capsule(11, 3, 6, 10, 1.2), 'slate', { levels: [0, 1, 2] });
+  c.shade(c.circle(5, 11, 3.4), 'gold');
   c.outline(); f.push(c);
   return { canvas: sheet(f, 8), order };
 }

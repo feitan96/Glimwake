@@ -259,7 +259,17 @@ function crag(c: Canvas, p: AreaPal, ox: number, oy: number, variant: number) {
   c.blit(t, ox, oy);
 }
 
+/** Riveted iron plates of the old foundry. */
+function ironFloor(c: Canvas, ox: number, oy: number, v: number) {
+  c.fillRect(ox, oy, T, T, col('slate', 0));
+  c.fillRect(ox, oy, T, 1, col('slate', 1)); c.fillRect(ox, oy, 1, T, col('slate', 1));
+  c.fillRect(ox, oy + 15, T, 1, col('ink', 0)); c.fillRect(ox + 15, oy, 1, T, col('ink', 0));
+  for (const [x, y] of [[3, 3], [12, 3], [3, 12], [12, 12]] as const) { c.set(ox + x, oy + y, col('ink', 3)); c.set(ox + x, oy + y + 1, col('ink', 0)); }
+  if (v) { c.line(ox + 6, oy + 9, ox + 9, oy + 7, col('brown', 1)); c.set(ox + 8, oy + 10, col('brown', 2)); c.set(ox + 9, oy + 10, col('brown', 1)); }
+}
+
 function floorTile(c: Canvas, p: AreaPal, ox: number, oy: number, v: number) {
+  if (p.rocky) return ironFloor(c, ox, oy, v);
   for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {
     const h = hash(x, y, 31 + v);
     c.set(ox + x, oy + y, h < 0.9 ? p.path[0] : h < 0.96 ? p.path[1] : p.grass[0]);
@@ -539,6 +549,20 @@ function forgeTown(b: Builder, p: AreaPal) {
     t.shade(t.poly([[1, 7], [8, 5], [30, 5], [30, 14], [10, 15], [6, 11]]), 'slate', { levels: [0, 1, 2], round: 3 });
     t.fillRect(9, 5, 20, 1, col('ink', 5));
     t.line(14, 9, 19, 9, col('red', 3)); t.line(16, 10, 22, 10, col('red', 4));
+    t.outline();
+    c.blit(t, x, y);
+  });
+  // The bell in the foundry: still in its mould, and later hung and shining.
+  for (const done of [false, true]) b.add2x2(done ? 'bellhung' : 'bellmould', (c, x, y) => {
+    for (let i = 0; i < 4; i++) ironFloor(c, x + (i % 2) * 16, y + Math.floor(i / 2) * 16, 0);
+    const t = new Canvas(32, 32);
+    t.shade(t.rect(1, 4, 4, 27), 'brown', { levels: [0, 1, 2, 3], round: 1 });
+    t.shade(t.rect(27, 4, 4, 27), 'brown', { levels: [0, 1, 2, 3], round: 1 });
+    t.shade(t.rect(0, 1, 32, 4), 'brown', { levels: [1, 2, 3, 3], round: 1 });
+    const bell = t.poly([[13, 6], [19, 6], [22, 11], [23, 20], [26, 25], [6, 25], [9, 20], [10, 11]]);
+    t.shade(bell, done ? 'gold' : 'slate', { round: 5 });
+    if (done) { t.shade(t.circle(16, 27, 2.4), 'ink', { levels: [2, 3, 4, 5] }); t.fillRect(9, 19, 14, 1, col('gold', 0)); }
+    else { t.shade(t.rect(7, 25, 18, 6), 'ink', { levels: [1, 2, 3, 3], round: 1 }); t.line(12, 13, 15, 18, col('ink', 0)); }
     t.outline();
     c.blit(t, x, y);
   });

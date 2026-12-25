@@ -37,6 +37,20 @@ export const QUEST_LIST: QuestData[] = [
     ],
     doneText: "Read the last news from the lighthouse days with Old Gil. He shared his gran's salve.",
   },
+  {
+    id: 'ash_bellows', name: 'Bellows for Grandma Ash', kind: 'side', area: 'Cindermouth',
+    stages: ['Find the old bellows in the foundry, at the far end of the Cinder Depths.', 'Bring the bellows to Grandma Ash in Cindermouth.'],
+    doneText: "Grandma Ash's hearth is roaring again. She gave you a Hearth Coal.",
+  },
+  {
+    id: 'unfinished_bell', name: 'The Unfinished Bell', kind: 'side', area: 'Cindermouth',
+    stages: [
+      'Find the missing clapper in the cooled lava tube, south of the vent gardens in the Cinder Depths.',
+      'Hang the clapper in the bell at the old foundry.',
+      'Tell Flint about the bell. He is by the Great Anvil in the daytime.',
+    ],
+    doneText: 'The bell rang for the first time. Flint wrote down who it was for.',
+  },
 ];
 
 export const QUESTS: Record<string, QuestData> = Object.fromEntries(QUEST_LIST.map((q) => [q.id, q]));

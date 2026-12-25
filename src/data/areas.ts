@@ -7,4 +7,5 @@ export interface AreaData {
 export const AREA_LIST: AreaData[] = [
   { map: 'wickham', reward: { item: 'brass_lantern', n: 2 } },
   { map: 'mossback', reward: { item: 'rekindle', n: 2 } },
+  { map: 'cinder_depths', reward: { item: 'hearth_coal', n: 1 } },
 ];

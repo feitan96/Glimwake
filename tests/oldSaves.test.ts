@@ -58,6 +58,15 @@ describe('saves from Milestone 2', () => {
     expect(MAPS.mossback.warps.filter((w) => w.to === 'cindermouth').map((w) => [w.x, w.y])).toEqual([[40, 0], [41, 0]]);
   });
 
+  it('evolve by item only with the right Glim and the right item', () => {
+    const [kit, toad] = [createGlim('teakit', 12, new Rng(1)), createGlim('rivetoad', 12, new Rng(1))];
+    const using = (item?: string) => ({ area: 'cindermouth', time: 'day' as const, item });
+    expect(evolutionTarget(kit, using('hearth_coal'))).toBe('samovarr');
+    expect(evolutionTarget(kit, using())).toBeNull();
+    expect(evolutionTarget(kit, using('salve'))).toBeNull();
+    expect(evolutionTarget(toad, using('hearth_coal'))).toBeNull();
+  });
+
   it('let a Glim already past its new evolution level evolve at the next level-up', () => {
     for (const [from, into, level] of [['puffkin', 'toadstoic', 20], ['rivetoad', 'bellowtoad', 20], ['cocoil', 'porchmoth', 25], ['mimicrate', 'cargolem', 30]] as const) {
       const g = createGlim(from, level, new Rng(1));
