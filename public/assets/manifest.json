@@ -3129,6 +3129,26 @@
   ]
  },
  {
+  "path": "assets/people/bo.png",
+  "group": "People — battle (64x64, 2-frame idle)",
+  "name": "bo",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/portraits/bo.png",
+  "group": "People — portraits (64x64)",
+  "name": "bo"
+ },
+ {
   "path": "assets/people/brannoc.png",
   "group": "People — battle (64x64, 2-frame idle)",
   "name": "brannoc",
@@ -3147,6 +3167,26 @@
   "path": "assets/portraits/brannoc.png",
   "group": "People — portraits (64x64)",
   "name": "brannoc"
+ },
+ {
+  "path": "assets/people/clem.png",
+  "group": "People — battle (64x64, 2-frame idle)",
+  "name": "clem",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/portraits/clem.png",
+  "group": "People — portraits (64x64)",
+  "name": "clem"
  },
  {
   "path": "assets/people/dell.png",
@@ -3202,6 +3242,46 @@
     1
    ]
   ]
+ },
+ {
+  "path": "assets/people/ines.png",
+  "group": "People — battle (64x64, 2-frame idle)",
+  "name": "ines",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/portraits/ines.png",
+  "group": "People — portraits (64x64)",
+  "name": "ines"
+ },
+ {
+  "path": "assets/people/isolde.png",
+  "group": "People — battle (64x64, 2-frame idle)",
+  "name": "isolde",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/portraits/isolde.png",
+  "group": "People — portraits (64x64)",
+  "name": "isolde"
  },
  {
   "path": "assets/people/jory.png",
@@ -3284,6 +3364,46 @@
   "name": "lyle"
  },
  {
+  "path": "assets/people/odo.png",
+  "group": "People — battle (64x64, 2-frame idle)",
+  "name": "odo",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/portraits/odo.png",
+  "group": "People — portraits (64x64)",
+  "name": "odo"
+ },
+ {
+  "path": "assets/people/perla.png",
+  "group": "People — battle (64x64, 2-frame idle)",
+  "name": "perla",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/portraits/perla.png",
+  "group": "People — portraits (64x64)",
+  "name": "perla"
+ },
+ {
   "path": "assets/people/pip.png",
   "group": "People — battle (64x64, 2-frame idle)",
   "name": "pip",
@@ -3302,6 +3422,26 @@
   "path": "assets/portraits/pip.png",
   "group": "People — portraits (64x64)",
   "name": "pip"
+ },
+ {
+  "path": "assets/people/sedge.png",
+  "group": "People — battle (64x64, 2-frame idle)",
+  "name": "sedge",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/portraits/sedge.png",
+  "group": "People — portraits (64x64)",
+  "name": "sedge"
  },
  {
   "path": "assets/people/sel.png",
@@ -3344,6 +3484,26 @@
   "name": "tamsin"
  },
  {
+  "path": "assets/people/tansy.png",
+  "group": "People — battle (64x64, 2-frame idle)",
+  "name": "tansy",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/portraits/tansy.png",
+  "group": "People — portraits (64x64)",
+  "name": "tansy"
+ },
+ {
   "path": "assets/people/torv.png",
   "group": "People — battle (64x64, 2-frame idle)",
   "name": "torv",
@@ -3362,6 +3522,26 @@
   "path": "assets/portraits/torv.png",
   "group": "People — portraits (64x64)",
   "name": "torv"
+ },
+ {
+  "path": "assets/people/tull.png",
+  "group": "People — battle (64x64, 2-frame idle)",
+  "name": "tull",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/portraits/tull.png",
+  "group": "People — portraits (64x64)",
+  "name": "tull"
  },
  {
   "path": "assets/people/vera.png",
