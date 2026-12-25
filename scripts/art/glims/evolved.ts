@@ -1,4 +1,5 @@
 import { Canvas, col, eye, INK, type Pt } from '../canvas';
+import { toadstoicBattle } from './detailedWild';
 import type { GlimArt } from './types';
 import { os } from './util';
 
@@ -7,34 +8,7 @@ const CAP = { levels: [0, 1, 2, 3] };
 const ROBE = { levels: [2, 3, 4, 5] };
 
 export const toadstoic: GlimArt = {
-  battle(t) {
-    const c = new Canvas(64, 64);
-    const b = t;
-    // root staff
-    c.shade(c.curve([10, 59], [13, 44], [9, 30], 1.8, 1.6), 'brown', { levels: [0, 1, 2, 3] });
-    c.shade(c.curve([9, 31], [4, 24], [11, 24], 1.8, 1.2), 'brown', { levels: [0, 1, 2, 3] });
-    // robe-like stem, wide at the hem
-    c.shade(c.poly([[25, 30 + b], [41, 30 + b], [47, 52], [50, 59], [18, 59], [21, 50]]), 'brown', { ...ROBE, round: 6 });
-    for (const [x0, x1] of [[28, 25], [35, 36], [40, 44]] as const) c.line(x0, 46, x1, 58, col('brown', 2));
-    // moss shawl
-    c.shade(c.poly([[23, 38 + b], [43, 38 + b], [47, 47 + b], [40, 45 + b], [36, 50 + b], [31, 45 + b], [26, 49 + b], [20, 46 + b]]), 'green', { levels: [1, 2, 3, 4], round: 3 });
-    // arm holding the staff
-    c.shade(c.curve([24, 43 + b], [17, 47 + b], [12, 42], 3.2, 2.6), 'brown', ROBE);
-    // glowing gills under the hat
-    c.shade(c.ellipse(33, 27 + b, 22, 6), 'gold', { levels: t ? [1, 2, 2] : [0, 1, 2], inner: 'none' });
-    for (let x = 14; x <= 52; x += 4) c.line(33 + (x - 33) * 0.55, 23 + b, x, 30 + b, col('gold', 0));
-    // face in the shade of the hat
-    c.shade(c.ellipse(31, 34 + b, 9, 6), 'brown', { levels: [2, 3, 4, 4], inner: 'none' });
-    c.fillRect(24, 33 + b, 5, 1, INK(0)); c.fillRect(33, 33 + b, 5, 1, INK(0));
-    c.fillRect(25, 34 + b, 3, 1, col('gold', 2)); c.fillRect(34, 34 + b, 3, 1, col('gold', 2));
-    c.line(28, 38 + b, 32, 38 + b, col('brown', 1));
-    // drooping hat
-    const dome = c.poly([[4, 29 + b], [9, 19 + b], [20, 9 + b], [33, 4 + b], [46, 9 + b], [56, 19 + b], [61, 30 + b], [52, 25 + b], [33, 22 + b], [13, 25 + b]]);
-    c.shade(dome, 'purple', { ...CAP, round: 8 });
-    for (const [x, y, rx, ry] of [[22, 14, 3.4, 2.4], [37, 10, 4, 2.6], [48, 19, 2.8, 2.2], [13, 22, 2.2, 1.8], [32, 18, 2.2, 1.5]] as const) c.shade(c.ellipse(x, y + b, rx, ry), 'purple', { levels: [3, 4, 4, 4], inner: 'none' });
-    c.outline();
-    return c;
-  },
+  battle: toadstoicBattle,
   ow(dir, t) {
     const c = new Canvas(24, 24);
     const b = t;

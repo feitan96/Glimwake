@@ -8,6 +8,9 @@ const SPLINE_STEPS = 8;
 /** Palette ids from a ramp, dark to light. */
 export const tones = (ramp: RampName, ...pos: number[]): number[] => pos.map((p) => col(ramp, p));
 
+/** Polished brass, for collars, bands and buckles. */
+export const BRASS = [col('brown', 1), ...tones('gold', 0, 0, 1, 2), col('ink', 5)];
+
 /** Points along a smooth curve that passes through every given point. */
 export function smooth(pts: Pt[], closed = true): Pt[] {
   const n = pts.length;
@@ -27,6 +30,9 @@ export function smooth(pts: Pt[], closed = true): Pt[] {
 
 /** Closed organic shape through the given points. */
 export const blob = (c: Canvas, pts: Pt[]): Mask => c.poly(smooth(pts));
+
+/** The same shape filled with a single colour. */
+export const flat = (c: Canvas, pts: Pt[], color: number): number => c.flat(blob(c, pts), color);
 
 /** Smooth one-pixel stroke. With `on`, it only marks pixels inside that mask. */
 export function stroke(c: Canvas, pts: Pt[], color: number, on?: Mask): void {
