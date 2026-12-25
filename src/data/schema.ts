@@ -148,6 +148,7 @@ export interface TrainerData {
   name: string;
   title: string;
   sprite: string; // character sprite key
+  partner?: string; // sprite of the second person, when two people battle as one trainer
   team: GlimSpec[];
   ai: 'wild' | 'trainer' | 'warden';
   doublesSpecialist?: boolean;
