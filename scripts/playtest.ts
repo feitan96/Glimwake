@@ -363,13 +363,14 @@ async function partThree(): Promise<void> {
   const before = await size();
   await d.press('ArrowUp', 250);
   await d.press('z', 600);
-  for (let i = 0; i < 4; i++) await d.press('z', 500); // two text boxes, then the Vault opens
+  const vaultOpen = `JSON.stringify(glimwake.game.scene.getScene('UI').children.list.map(function t(o) { return [o.text, (o.list ?? []).map(t)]; })).includes('Stored:')`;
+  await d.until(vaultOpen, 8000, () => d.press('z', 400));
   await d.press('ArrowDown', 150);
   await d.press('z', 500);
   await d.press('ArrowDown', 150);
-  await d.press('z', 600);
+  await d.press('z', 600); // Store
   const stored = await size();
-  await d.press('ArrowUp', 150);
+  await d.press('ArrowRight', 150);
   await d.press('z', 500);
   await d.shot('32_vault');
   await d.press('z', 600);

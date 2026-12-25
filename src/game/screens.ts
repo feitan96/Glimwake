@@ -20,7 +20,7 @@ import { saveSettings, settings } from './settings';
 import { glimKey, idle, itemIcon } from './sprites';
 import { H, ui, W, type Box, type MenuItem } from './ui';
 
-function page(title: string, help = 'Z: Select   X: Back'): Box {
+export function page(title: string, help = 'Z: Select   X: Back'): Box {
   const b = ui.box(150);
   ui.rect(b, 0, 0, W, H, UI.bg);
   ui.rect(b, 0, 0, W, 22, UI.panel);
@@ -31,13 +31,13 @@ function page(title: string, help = 'Z: Select   X: Back'): Box {
 }
 
 /** A child container that can be cleared and redrawn. */
-function live(b: Box): Box {
+export function live(b: Box): Box {
   const c = ui.box();
   b.add(c);
   return c;
 }
 
-function portrait(b: Box, x: number, y: number, species: string, alt = false, dark = false, scale = 1) {
+export function portrait(b: Box, x: number, y: number, species: string, alt = false, dark = false, scale = 1) {
   const img = ui.image(b, x, y, glimKey(ui, species, alt)).setScale(scale);
   if (dark) img.setTintFill(hex(UI.panelLight));
   else idle(ui, img);
@@ -84,7 +84,7 @@ export async function mainMenu(): Promise<void> {
 
 // ── Party ────────────────────────────────────────────────────
 
-const STAT_LABEL = { atk: 'Attack', def: 'Defense', mag: 'Magic', spi: 'Spirit', spe: 'Speed' } as const;
+export const STAT_LABEL = { atk: 'Attack', def: 'Defense', mag: 'Magic', spi: 'Spirit', spe: 'Speed' } as const;
 
 function glimDetail(b: Box, g: GlimInstance): void {
   b.removeAll(true);
@@ -238,7 +238,7 @@ const STAT_HELP: Record<StatKey, [string, string]> = {
 };
 
 /** Every stat with its meaning, next-level growth and talent. Returns the Glim shown last. */
-async function statsScreen(list: GlimInstance[], cur: number): Promise<number> {
+export async function statsScreen(list: GlimInstance[], cur: number): Promise<number> {
   const b = page('Stats', list.length > 1 ? 'Left / Right: Other Glims   X: Back' : 'X: Back');
   const d = live(b);
   for (;;) {
@@ -863,45 +863,3 @@ export async function shopScreen(stock: string[]): Promise<void> {
     }
   }
 }
-
-// ── Orlo's Vault (storage) ───────────────────────────────────
-
-export async function vaultScreen(): Promise<void> {
-  const s = session.state;
-  let cur = 0;
-  for (;;) {
-    const b = page("Orlo's Vault");
-    ui.text(b, W - 12, 7, `Stored: ${s.vault.length}`, UI.text, 1);
-    const canStore = s.party.length > 1;
-    cur = await ui.menu({ x: 8, y: 28, w: 154, rowH: 18, parent: b, cursor: cur, items: [{ label: 'Take a Glim', disabled: !s.vault.length }, { label: 'Store a Glim', disabled: !canStore }, { label: 'Leave' }] });
-    b.destroy();
-    if (cur < 0 || cur === 2) return;
-    if (cur === 1) {
-      const others = (g: GlimInstance) => s.party.some((q) => q !== g && q.hp > 0);
-      const i = await pickGlim('Store which Glim?', 0, (g) => !others(g));
-      if (i < 0) continue;
-      const [g] = s.party.splice(i, 1);
-      healFull(g);
-      s.vault.push(g);
-      ui.toast(`${displayName(g)} is resting in the Vault.`);
-      continue;
-    }
-    const c = page('Take which Glim?');
-    const d = live(c);
-    const i = await ui.menu({ x: 8, y: 28, w: 154, rows: 14, parent: c, items: partyItems(s.vault), onMove: (n) => glimDetail(d, s.vault[n]) });
-    c.destroy();
-    if (i < 0) continue;
-    if (s.party.length < 6) s.party.push(...s.vault.splice(i, 1));
-    else {
-      const j = await pickGlim(`Trade places with ${displayName(s.vault[i])}`);
-      if (j < 0) continue;
-      const out = s.party[j];
-      healFull(out);
-      s.party[j] = s.vault[i];
-      s.vault[i] = out;
-    }
-    audio.sfx('confirm');
-    ui.toast('Your team has changed.');
-  }
-}
-
