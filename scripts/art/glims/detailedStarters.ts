@@ -1,14 +1,11 @@
 // Detailed 64x64 battle art for the starter families (Cindle is in detailed.ts).
 import { Canvas, col, INK, type Pt } from '../canvas';
-import { blob, stamp, streaks, stroke, tones } from '../detail';
+import { blob, BRASS, flat, stamp, streaks, stroke, tones } from '../detail';
 import type { GlimArt } from './types';
-
-const flat = (c: Canvas, pts: Pt[], color: number) => c.flat(blob(c, pts), color);
 
 // ── Wickhound: lanky guard hound with a lantern for a ribcage ──
 const COAT = tones('brown', 0, 1, 2, 2, 3, 4);
 const COAT_FAR = tones('brown', 0, 0, 1, 1, 2);
-const BRASS = [col('brown', 1), ...tones('gold', 0, 0, 1, 2), INK(5)];
 
 export const wickhoundBattle: GlimArt['battle'] = (t) => {
   const c = new Canvas(64, 64);
