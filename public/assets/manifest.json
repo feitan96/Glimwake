@@ -1603,6 +1603,286 @@
   ]
  },
  {
+  "path": "assets/chars/brannoc.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "brannoc",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/hettie.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "hettie",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/marl.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "marl",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/ash.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "ash",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/flint.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "flint",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/guildhand.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "guildhand",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/cole.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "cole",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/bram.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "bram",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
   "path": "assets/chars/wenna.png",
   "group": "Characters (16x24, 4-direction walk)",
   "name": "wenna",
@@ -1646,6 +1926,11 @@
   "path": "assets/tiles/mossback.png",
   "group": "Tilesets (16x16)",
   "name": "mossback"
+ },
+ {
+  "path": "assets/tiles/cindermouth.png",
+  "group": "Tilesets (16x16)",
+  "name": "cindermouth"
  },
  {
   "path": "assets/tiles/interior.png",
@@ -1742,7 +2027,7 @@
   "name": "item icons",
   "frameW": 16,
   "frameH": 16,
-  "frames": 10,
+  "frames": 11,
   "cols": 8
  },
  {
@@ -1759,6 +2044,11 @@
   "path": "assets/bg/battle_mossback.png",
   "group": "Backdrops",
   "name": "battle — Mossback"
+ },
+ {
+  "path": "assets/bg/battle_cindermouth.png",
+  "group": "Backdrops",
+  "name": "battle — Cindermouth"
  },
  {
   "path": "assets/bg/title.png",

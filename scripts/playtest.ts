@@ -1,7 +1,10 @@
 // Plays the whole vertical slice in a real browser with real key presses.
 // Usage: npm run dev (in another terminal), then: npm run playtest [screenshot folder] [part]
 // Part 1: village and trail. 2: the rest of the chapter. 3: shop, Vault, ambushes, save files.
-// 4: Milestone 3, from a finished Milestone 2 save in tests/fixtures. Default: all.
+// 4: Milestone 3, from a finished Milestone 2 save in tests/fixtures.
+// 5: the road to Cindermouth and its houses, from the same kind of save.
+// 6: Cindermouth at night, from the same save. Default: all.
+// Parts 1, 4, 5 and 6 need nothing from each other, so they can run side by side in separate folders.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { Driver } from './driver';
 import { Bot } from './bot';
@@ -179,7 +182,8 @@ async function partOne(): Promise<void> {
   await log('Fought a wild pair');
   await heal();
 
-  await b.goTo(12, 24);
+  // Pip may already have walked up during the hunt and be standing on this very tile.
+  if (!(await flag('beat_pip'))) await b.goTo(12, 24);
   await b.settle();
   check(await flag('beat_pip'), 'beat Pip');
   await log('Pip done');
@@ -393,7 +397,6 @@ async function partThree(): Promise<void> {
   await log('Vault done');
 
   // Ambushes and pairs.
-  const world = `glimwake.game.scene.getScene('World')`;
   const meet = async (name: string, byPlayer: boolean, usable: number, pair: boolean) => {
     await go('mossback', 40, 6);
     await d.eval(`(() => { const s = glimwake.session.state; s.party.forEach((g, i) => { g.hp = i < ${usable} ? 25 : 0; }); const w = ${world}; w.player.face('right'); const a = w.debugSpawn('kitefinch', 7, ${byPlayer ? 1 : -1}, 0); a.face('right'); if (${pair}) { const q = w.debugSpawn('puffkin', 7, ${byPlayer ? 2 : -2}, 0); a.partner = q; q.partner = a; } void w.engage(a, ${byPlayer}, 'right'); })()`);
@@ -423,11 +426,17 @@ async function partThree(): Promise<void> {
   await d.press('ArrowDown', 80);
   const [dl] = await Promise.all([d.page.waitForEvent('download'), d.press('z', 500)]);
   await dl.saveAs(`${dir}/export.json`);
-  await d.press('ArrowDown', 80);
+  // Listen early and wait for the menu, so a slow moment cannot lose the file dialog.
+  const chooser = d.page.waitForEvent('filechooser');
+  chooser.catch(() => {}); // reported by the await below
+  await d.press('ArrowDown', 200);
   await d.press('z', 400);
-  await d.press('ArrowDown', 80);
-  await d.press('ArrowDown', 80);
-  const [fc] = await Promise.all([d.page.waitForEvent('filechooser'), d.press('z', 300)]);
+  await d.until(uiShows('Import from file'), 8000);
+  await d.press('ArrowDown', 200);
+  await d.press('ArrowDown', 200);
+  await d.shot('37_import');
+  await d.press('z', 300);
+  const fc = await chooser;
   await fc.setFiles(`${dir}/export.json`);
   await d.wait(900);
   await d.shot('37_imported');
@@ -439,7 +448,6 @@ async function partThree(): Promise<void> {
 async function partFour(): Promise<void> {
   await resume('m2-chapter1-done', 'tests/fixtures');
   check(await flag('chapter1'), 'a Milestone 2 save loads');
-  const world = `glimwake.game.scene.getScene('World')`;
 
   // Four Glims, each one XP short of a level past its evolution, share the XP of one real battle.
   await d.eval(`(() => { const s = glimwake.session.state; const lead = s.party[0];
@@ -482,11 +490,134 @@ async function partFour(): Promise<void> {
   await log('Night and battles done');
 }
 
+const world = `glimwake.game.scene.getScene('World')`;
+const enter = async (map: string, x: number, y: number, facing = 'down') => {
+  await d.eval(`${world}.enter('${map}', ${x}, ${y}, '${facing}')`);
+  await d.wait(900);
+  await b.settle();
+};
+const arrive = async (map: string) => {
+  await b.settle();
+  const at = (await b.st()).map;
+  check(at === map, `expected to be in ${map}, not ${at}`);
+};
+const setHour = async (h: number) => {
+  await d.eval(`glimwake.session.state.clock = 1440 * 9 + ${h} * 60`);
+  await d.wait(1200);
+};
+
+async function partFive(): Promise<void> {
+  // Before Chapter 1 ends, the rocks are in the way.
+  await resume('m2-mid-chapter1', 'tests/fixtures');
+  await enter('mossback', 40, 3, 'up');
+  await d.eval(`${world}.wild.clear()`);
+  await d.shot('50_road_blocked');
+  const blocked = await b.goTo(40, 0).then(() => false, (e) => /No path/.test(String(e)));
+  check(blocked, 'the Cinder Road is blocked before Chapter 1 is done');
+
+  // After it, the road is open in the same old saves.
+  await resume('m2-chapter1-done', 'tests/fixtures');
+  await setHour(12);
+  await enter('mossback', 40, 3, 'up');
+  await d.eval(`(() => { ${world}.wild.clear(); ${world}.safe = 60; })()`);
+  await d.shot('51_road_open');
+  await b.goTo(40, 0);
+  await arrive('cindermouth');
+  await d.shot('52_arrival');
+  await log('Walked to Cindermouth');
+  await b.use(19, 30);
+  await b.settle();
+  await b.goTo(20, 20);
+  await d.shot('53_plaza');
+
+  // The inn heals, and becomes the place you wake up after a lost battle.
+  await b.goTo(8, 12);
+  await arrive('cinder_inn');
+  await d.shot('54_inn');
+  await d.eval(`glimwake.session.state.party.forEach((g) => { g.hp = 1; })`);
+  await b.use(4, 3);
+  await b.settle();
+  const inn = await d.eval<{ map: string; hp: number }>(`({ map: glimwake.session.state.lastHeal.map, hp: Math.min(...glimwake.session.state.party.map((g) => g.hp)) })`);
+  check(inn.map === 'cinder_inn' && inn.hp > 1, 'the inn heals the team and is remembered');
+  await b.use(11, 5);
+  const uiShows = (text: string) =>
+    `JSON.stringify(glimwake.game.scene.getScene('UI').children.list.map(function t(o) { return [o.text, (o.list ?? []).map(t)]; })).includes('${text}')`;
+  await d.until(uiShows('Stored:'), 8000, () => d.press('z', 400));
+  await d.shot('55_inn_vault');
+  for (let i = 0; i < 8 && (await b.st()).captured; i++) await d.press('x', 300);
+  await b.goTo(6, 8);
+  await arrive('cindermouth');
+
+  await b.goTo(20, 10);
+  await arrive('cinder_smithy');
+  await d.shot('56_smithy');
+  await b.use(6, 3);
+  await b.settle();
+  await b.goTo(6, 8);
+  await arrive('cindermouth');
+
+  await b.goTo(32, 12);
+  await arrive('cinder_shop');
+  await d.shot('57_shop');
+  const money = (await b.st()).money;
+  await b.use(6, 3);
+  await d.until(uiShows('In bag:'), 8000, () => d.press('z', 400));
+  for (let i = 0; i < 4; i++) await d.press('ArrowDown', 100);
+  await d.shot('58_shop_list');
+  await d.press('z', 350); // Forge Tonic
+  await d.press('z', 350); // one
+  for (let i = 0; i < 8 && (await b.st()).captured; i++) await d.press('x', 300);
+  check((await d.eval<number>(`glimwake.session.state.bag.forge_tonic ?? 0`)) === 1 && (await b.st()).money === money - 550, 'the shop sells a Forge Tonic');
+  await b.goTo(4, 7);
+  await arrive('cindermouth');
+  await log('Inn, smithy and shop done');
+}
+
+async function partSix(): Promise<void> {
+  await resume('m2-chapter1-done', 'tests/fixtures');
+
+  // Night: villagers move, and Brannoc stands by the Great Anvil.
+  await setHour(23);
+  await enter('cindermouth', 20, 20, 'up');
+  await d.shot('59_night_plaza');
+  await b.use(19, 17);
+  await b.settle();
+  await enter('cindermouth', 20, 25, 'up');
+  await d.shot('60_night_bridge');
+  await b.goTo(7, 22);
+  await arrive('ash_house');
+  await d.shot('61_ash_house');
+  await b.use(5, 3);
+  await b.settle();
+  await b.goTo(4, 7);
+  await arrive('cindermouth');
+
+  // The hidden nook, then home the way we came.
+  await b.goTo(37, 30);
+  await b.use(38, 30);
+  await b.settle();
+  check(await d.eval<boolean>(`glimwake.session.state.picked.includes('cm_nook')`), 'the nook behind the hedge can be reached');
+  await setHour(12);
+  await b.goTo(20, 33);
+  await arrive('mossback');
+  await d.eval(`(() => { const w = ${world}; w.wild.clear(); })()`);
+
+  // The new battle backdrop.
+  await enter('cindermouth', 20, 24);
+  await d.eval(`(() => { const w = ${world}; w.safe = 0; const g = w.debugSpawn('rivetoad', 11, 1, 0); void w.engage(g, true, 'right'); })()`);
+  await d.until(`${world.replace('World', 'Battle')}.scene.isActive()`);
+  b.shots = { command: '62_battle' };
+  await b.settle();
+  await log('Cindermouth done');
+}
+
 try {
   if (part === 'all' || part === '1') await partOne();
   if (part === 'all' || part === '2') await partTwo();
   if (part === 'all' || part === '3') await partThree();
   if (part === 'all' || part === '4') await partFour();
+  if (part === 'all' || part === '5') await partFive();
+  if (part === 'all' || part === '6') await partSix();
 } catch (e) {
   console.log('FAILED:', e);
   process.exitCode = 1;

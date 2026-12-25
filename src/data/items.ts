@@ -13,6 +13,7 @@ export const ITEM_LIST: ItemData[] = [
   { id: 'big_salve', name: 'Big Salve', pocket: 'heal', price: 600, description: 'Heals 70 HP.', use: { kind: 'heal', amount: 70 }, usableInBattle: true, usableInField: true },
   { id: 'clear_tea', name: 'Clear Tea', pocket: 'heal', price: 250, description: 'Cures any status condition in battle.', use: { kind: 'cure' }, usableInBattle: true },
   { id: 'stamina_tonic', name: 'Stamina Tonic', pocket: 'battle', price: 300, description: 'Restores 6 Stamina in battle.', use: { kind: 'stamina', amount: 6 }, usableInBattle: true },
+  { id: 'forge_tonic', name: 'Forge Tonic', pocket: 'battle', price: 550, description: 'A fiery miners\' drink. Restores 12 Stamina in battle.', use: { kind: 'stamina', amount: 12 }, usableInBattle: true },
   { id: 'rekindle', name: 'Rekindle', pocket: 'heal', price: 1000, description: 'Revives a fainted Glim with half its HP.', use: { kind: 'revive', fraction: 0.5 }, usableInBattle: true, usableInField: true },
   { id: 'tin_lantern', name: 'Tin Lantern', pocket: 'lantern', price: 150, description: 'A basic lantern for bonding with wild Glims.', use: { kind: 'lantern', multiplier: 1 }, usableInBattle: true },
   { id: 'brass_lantern', name: 'Brass Lantern', pocket: 'lantern', price: 500, description: 'A warm brass lantern. Bonding is 1.5x as likely.', use: { kind: 'lantern', multiplier: 1.5 }, usableInBattle: true },

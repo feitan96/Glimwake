@@ -239,8 +239,12 @@ export class World extends Phaser.Scene {
     });
     const lights = new Set(['lamp_top', 'campfire', 'wall_window', 'shrinelit_tr', 'i_hearth_b'].map((n) => names[n]).filter((n) => n !== undefined));
     for (let i = 0; i < b.w * b.h; i++) {
-      if (![b.ground[i], b.deco[i], b.over[i]].some((t) => lights.has(t))) continue;
-      this.glows.push(this.add.image((i % b.w) * TILE + 8, Math.floor(i / b.w) * TILE + 8, 'glow').setBlendMode(Phaser.BlendModes.ADD).setDepth(8001));
+      const x = i % b.w;
+      const y = Math.floor(i / b.w);
+      // Every few tiles is enough: the glows overlap into one long light.
+      const lava = this.map.glowingWater && this.map.rows[y][x] === '~' && x % 4 === 0 && y % 2 === 0;
+      if (!lava && ![b.ground[i], b.deco[i], b.over[i]].some((t) => lights.has(t))) continue;
+      this.glows.push(this.add.image(x * TILE + 8, y * TILE + 8, 'glow').setBlendMode(Phaser.BlendModes.ADD).setDepth(8001));
     }
     this.updateTint();
   }
@@ -718,7 +722,7 @@ export class World extends Phaser.Scene {
     const name = SPECIES[g.species].name;
     if (!session.state.journal.bonded.includes(g.species)) await ui.say(`${name} was added to your journal!`);
     if ((await ui.ask(`Give ${name} a nickname?`)) === 0) g.nickname = (await ui.textField(`${name}'s nickname`, '', 10, true)) ?? undefined;
-    if (receiveGlim(session.state, g) === 'vault') await ui.say(`Your team is full, so ${g.nickname ?? name} went to Orlo's Vault. Visit his desk in the Lamp House to swap.`);
+    if (receiveGlim(session.state, g) === 'vault') await ui.say(`Your team is full, so ${g.nickname ?? name} went to Orlo's Vault. Use his desk in the Lamp House, or a lantern desk at an inn, to swap.`);
     for (const q of bondSteps(session.state, g.species)) this.quest(q.id, q.stage);
   }
 

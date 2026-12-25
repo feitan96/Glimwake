@@ -22,6 +22,13 @@ export const SHOP_LIST: ShopData[] = [
       { item: 'rekindle', cond: { flag: 'shrine_done' } }, { item: 'tin_lantern' },
     ],
   },
+  {
+    id: 'marl', name: "Marl's Supplies",
+    stock: [
+      { item: 'salve' }, { item: 'big_salve' }, { item: 'clear_tea' }, { item: 'stamina_tonic' }, { item: 'forge_tonic' },
+      { item: 'rekindle' }, { item: 'tin_lantern' }, { item: 'brass_lantern' },
+    ],
+  },
 ];
 
 export const SHOPS: Record<string, ShopData> = Object.fromEntries(SHOP_LIST.map((s) => [s.id, s]));
