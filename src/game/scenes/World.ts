@@ -25,7 +25,7 @@ import { vaultScreen } from '../vaultScreen';
 import { check, fillText, rivalId, save, session, setStarter, usable } from '../session';
 import { settings } from '../settings';
 import { itemIcon } from '../sprites';
-import { ui } from '../ui';
+import { shakeScreen, ui } from '../ui';
 import { WildManager, type Wild } from '../wild';
 import type { BattleData } from './Battle';
 
@@ -819,7 +819,7 @@ export class World extends Phaser.Scene {
       else if ('autosave' in c) {
         this.savePos();
         if (save()) audio.sfx('save');
-      } else if ('shake' in c) this.cameras.main.shake(c.shake, 0.006);
+      } else if ('shake' in c) shakeScreen(this, c.shake, 0.006);
       else if ('flash' in c) ui.flash(UI.accent, 900);
     }
     this.refreshPickups();

@@ -19,7 +19,8 @@ import { clockText, countText, isNight, itemCount, markBonded, removeItem } from
 import { MAPS } from '../data/maps';
 import { audio } from './audio';
 import { areaName, save, session, STARTERS } from './session';
-import { saveSettings, settings } from './settings';
+import { canFullscreen, isFullscreen, toggleFullscreen } from './fullscreen';
+import { resetSettings, saveSettings, settings, type Settings } from './settings';
 import { glimKey, idle, itemIcon } from './sprites';
 import { H, SIDE_LEFT, SIDE_RIGHT, ui, W, type Box, type MenuItem } from './ui';
 
@@ -851,38 +852,136 @@ export const DIFF_TEXT: Record<Difficulty, string> = {
   hard: 'Hard: foes hit harder, bonding is tougher, lanterns are limited.',
 };
 
-export async function optionsScreen(inGame: boolean): Promise<void> {
-  const b = page('Options', 'Left / Right: Change   X: Back');
+/** One line of the Options page: something to change, or something to open. */
+interface OptionRow {
+  label: string;
+  help: () => string;
+  value?: () => string;
+  change?: (n: number) => void;
+  open?: () => Promise<void>;
+}
+
+const OFF_ON = ['Off', 'On'];
+const MAX_VOLUME = 10;
+
+function volumeRow(label: string, key: 'music' | 'sfx', help: string): OptionRow {
+  return {
+    label, help: () => help, value: () => `${settings[key]}`,
+    change: (n) => { settings[key] = Math.max(0, Math.min(MAX_VOLUME, settings[key] + n)); },
+  };
+}
+
+function choiceRow<K extends keyof Settings>(label: string, key: K, names: string[], help: () => string): OptionRow {
+  return {
+    label, help, value: () => names[settings[key]],
+    change: (n) => { settings[key] = ((settings[key] + n + names.length) % names.length) as Settings[K]; },
+  };
+}
+
+function optionRows(inGame: boolean): OptionRow[] {
   const s = session.state;
-  const val = (i: number) =>
-    [`${settings.music}`, `${settings.sfx}`, ['Slow', 'Normal', 'Instant'][settings.text], ['Normal', 'Fast'][settings.battle], ['Off', 'On'][settings.run], s.difficulty[0].toUpperCase() + s.difficulty.slice(1)][i];
-  const items: MenuItem[] = ['Music volume', 'Sound volume', 'Text speed', 'Battle speed', 'Always run', ...(inGame ? ['Difficulty'] : [])].map((label, i) => ({ label, right: `< ${val(i)} >` }));
+  const rows: OptionRow[] = [
+    volumeRow('Music volume', 'music', '0 turns the music off.'),
+    volumeRow('Sound volume', 'sfx', '0 turns the sounds off.'),
+    choiceRow('Text speed', 'text', ['Slow', 'Normal', 'Instant'], () => 'How fast dialogue appears.'),
+    choiceRow('Battle speed', 'battle', ['Normal', 'Fast'], () => 'Fast shortens battle animations and messages.'),
+    choiceRow('Always run', 'run', OFF_ON, () => (settings.run ? 'You run by default. Hold X or Shift to walk quietly.' : 'You walk by default. Hold X or Shift to run.')),
+    choiceRow('Clock on the map', 'clock', OFF_ON, () => 'The main menu always shows the time.'),
+    choiceRow('Screen shake', 'shake', OFF_ON, () => 'Shakes the screen on hits and rumbles.'),
+  ];
+  if (canFullscreen()) {
+    rows.push({
+      label: 'Fullscreen', help: () => (isFullscreen() ? 'Turn it off here, or hold Esc.' : 'Fills the whole screen.'), value: () => OFF_ON[Number(isFullscreen())],
+      change: () => void toggleFullscreen().then((ok) => ok || ui.toast('The browser did not allow it. Try F11.')),
+    });
+  }
+  if (inGame) {
+    rows.push({
+      label: 'Difficulty', help: () => DIFF_TEXT[s.difficulty], value: () => s.difficulty[0].toUpperCase() + s.difficulty.slice(1),
+      change: (n) => { s.difficulty = DIFFS[(DIFFS.indexOf(s.difficulty) + n + DIFFS.length) % DIFFS.length]; },
+    });
+  }
+  rows.push(
+    { label: 'Controls', help: () => 'See what every key does.', open: controlsPage },
+    {
+      label: 'Reset to defaults', help: () => (inGame ? 'Volume, speeds and switches. Difficulty stays as it is.' : 'Volume, speeds and switches.'),
+      open: async () => {
+        if ((await ui.ask('Put the options back to their defaults?', ['Reset', 'Cancel'], undefined, 1)) !== 0) return;
+        resetSettings();
+        audio.volumes();
+        saveSettings();
+        ui.toast('Options are back to their defaults.');
+      },
+    },
+  );
+  return rows;
+}
+
+export async function optionsScreen(inGame: boolean): Promise<void> {
+  const b = page('Options', 'Left / Right: Change   Z: Select   X: Back');
   const d = live(b);
+  const rows = optionRows(inGame);
+  const items: MenuItem[] = rows.map((r) => ({ label: r.label }));
+  const refresh = () => rows.forEach((r, i) => { items[i].right = r.value ? `< ${r.value()} >` : undefined; });
   const change = (i: number, n: number) => {
-    const wrap = (v: number, m: number) => (v + n + m) % m;
-    if (i === 0) settings.music = Math.max(0, Math.min(10, settings.music + n));
-    if (i === 1) settings.sfx = Math.max(0, Math.min(10, settings.sfx + n));
-    if (i === 2) settings.text = wrap(settings.text, 3) as 0;
-    if (i === 3) settings.battle = wrap(settings.battle, 2) as 0;
-    if (i === 4) settings.run = wrap(settings.run, 2) as 0;
-    if (i === 5) s.difficulty = DIFFS[wrap(DIFFS.indexOf(s.difficulty), 3)];
-    items[i].right = `< ${val(i)} >`;
+    const row = rows[i];
+    if (!row.change) return false;
+    row.change(n);
+    refresh();
     audio.volumes();
     saveSettings();
     return true;
   };
+  let redraw = () => {};
+  // Fullscreen switches a moment after the key press, and the browser can end it too.
+  const onFullscreen = () => {
+    refresh();
+    redraw();
+  };
+  document.addEventListener('fullscreenchange', onFullscreen);
   let cur = 0;
   while (cur >= 0) {
+    refresh();
     const i = await ui.menu({
-      x: 90, y: 50, w: 300, rowH: 20, cursor: cur, parent: b, items, onSide: change,
+      x: 90, y: 30, w: 300, rowH: 16, cursor: cur, parent: b, items, onSide: change, onOpen: (r) => { redraw = r; },
       onMove: (n) => {
         d.removeAll(true);
-        const help = ['', '', '', 'Fast shortens battle animations and messages.', settings.run ? 'You run by default. Hold X or Shift to walk quietly.' : 'You walk by default. Hold X or Shift to run.', DIFF_TEXT[s.difficulty]];
-        ui.text(d, 240, 200, help[n], UI.textDim, 0.5);
+        ui.text(d, 240, 236, rows[n].help(), UI.textDim, 0.5);
       },
     });
-    if (i >= 0) change(i, 1);
+    if (i >= 0 && !change(i, 1)) await rows[i].open?.();
     cur = i;
   }
+  document.removeEventListener('fullscreenchange', onFullscreen);
+  b.destroy();
+}
+
+async function controlsPage(): Promise<void> {
+  const b = page('Controls', 'X: Back');
+  const groups: Array<[string, Array<[string, string]>]> = [
+    ['Walking around', [
+      ['Move', 'Arrow keys, or W A S D'],
+      ['Talk, look, pick up', 'Z or Space'],
+      [settings.run ? 'Walk quietly' : 'Run', 'Hold X or Shift'],
+      ['Open the menu', 'Enter, M or Esc'],
+    ]],
+    ['Menus, dialogue and battles', [
+      ['Choose, or read on', 'Z, Space or Enter'],
+      ['Go back', 'X, Esc or Backspace'],
+      ['Change a page or a value', 'Left / Right'],
+    ]],
+  ];
+  let y = 34;
+  for (const [title, keys] of groups) {
+    const h = 30 + keys.length * 17;
+    ui.panel(b, 60, y, 360, h);
+    ui.text(b, 74, y + 10, title, UI.accent);
+    keys.forEach(([what, how], i) => {
+      ui.text(b, 74, y + 28 + i * 17, what);
+      ui.text(b, 240, y + 28 + i * 17, how, UI.textDim);
+    });
+    y += h + 8;
+  }
+  await ui.key();
   b.destroy();
 }

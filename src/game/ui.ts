@@ -13,6 +13,10 @@ import { settings } from './settings';
 export const W = 480;
 export const H = 270;
 export type Box = Phaser.GameObjects.Container;
+/** Shakes a scene's view, unless the player has turned that off. */
+export function shakeScreen(scene: Phaser.Scene, ms: number, strength: number): void {
+  if (settings.shake) scene.cameras.main.shake(ms, strength);
+}
 export type Frame = 'dark' | 'light' | 'select' | 'paper';
 
 export interface MenuItem {
@@ -35,6 +39,8 @@ export interface MenuOpts {
   title?: string;
   frame?: boolean; // default true
   onMove?: (i: number) => void;
+  /** Hands over a way to redraw the list when something else changes its items. */
+  onOpen?: (redraw: () => void) => void;
   /** Extra keys (left/right in one-column menus). Return true to redraw. */
   onSide?: (i: number, dir: -1 | 1) => boolean;
   /** Left/right close a one-column menu with SIDE_LEFT or SIDE_RIGHT, for tabs. */
@@ -321,6 +327,9 @@ export class UiScene extends Phaser.Scene {
       o.onMove?.(cur);
     };
     draw();
+    o.onOpen?.(() => {
+      if (b.active) draw();
+    });
     return new Promise((res) => {
       const finish = (v: number) => {
         input.remove(h);

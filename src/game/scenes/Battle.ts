@@ -17,7 +17,7 @@ import { session } from '../session';
 import { settings } from '../settings';
 import { countText } from '../../engine/state';
 import { glimKey, idle, itemIcon } from '../sprites';
-import { ui, W, type Box, type MenuItem } from '../ui';
+import { shakeScreen, ui, W, type Box, type MenuItem } from '../ui';
 
 export interface BattleData {
   intro: string;
@@ -851,7 +851,7 @@ export class BattleScene extends Phaser.Scene {
     audio.sfx(e.crit ? 'crit' : e.eff === 'strong' ? 'strong' : e.eff === 'weak' || e.source === 'status' ? 'weak' : 'hit');
     const big = e.crit || e.eff === 'strong';
     const share = e.amount / e.maxHp;
-    this.cameras.main.shake(big ? 220 : 120, Math.min(0.016, 0.003 + share * 0.014) * (big ? 1.3 : 1));
+    shakeScreen(this, big ? 220 : 120, Math.min(0.016, 0.003 + share * 0.014) * (big ? 1.3 : 1));
     this.float(m.x, m.y - 58, `${e.amount}`, big ? RAMPS.gold[2] : UI.text, big ? 2 : 1);
     const note = [e.crit ? 'Critical!' : '', e.eff === 'strong' ? 'Strong!' : e.eff === 'weak' ? 'Resisted' : ''].filter(Boolean).join(' ');
     if (note) this.float(m.x, m.y - 78, note, e.crit || e.eff === 'strong' ? UI.accent : UI.textDim);
@@ -880,7 +880,7 @@ export class BattleScene extends Phaser.Scene {
     audio.sfx('reaction');
     const [a, c] = r.pair.map((t) => TYPE_INFO[t]);
     ui.flash(a.light, 260, 0.45);
-    this.cameras.main.shake(160, 0.004);
+    shakeScreen(this, 160, 0.004);
     const b = ui.box(80);
     ui.rect(b, 0, 86, W, 34, UI.bg, 0.85);
     ui.rect(b, 0, 86, W, 2, a.color);
