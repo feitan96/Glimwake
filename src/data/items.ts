@@ -1,0 +1,15 @@
+import type { ItemData } from './schema';
+
+export const ITEM_LIST: ItemData[] = [
+  { id: 'salve', name: 'Salve', pocket: 'heal', price: 200, description: 'Heals 25 HP.', use: { kind: 'heal', amount: 25 }, usableInBattle: true, usableInField: true },
+  { id: 'big_salve', name: 'Big Salve', pocket: 'heal', price: 600, description: 'Heals 70 HP.', use: { kind: 'heal', amount: 70 }, usableInBattle: true, usableInField: true },
+  { id: 'clear_tea', name: 'Clear Tea', pocket: 'heal', price: 250, description: 'Cures any status condition.', use: { kind: 'cure' }, usableInBattle: true, usableInField: true },
+  { id: 'stamina_tonic', name: 'Stamina Tonic', pocket: 'battle', price: 300, description: 'Restores 6 Stamina in battle.', use: { kind: 'stamina', amount: 6 }, usableInBattle: true },
+  { id: 'rekindle', name: 'Rekindle', pocket: 'heal', price: 1000, description: 'Revives a fainted Glim with half its HP.', use: { kind: 'revive', fraction: 0.5 }, usableInBattle: true, usableInField: true },
+  { id: 'tin_lantern', name: 'Tin Lantern', pocket: 'lantern', price: 150, description: 'A basic lantern for bonding with wild Glims.', use: { kind: 'lantern', multiplier: 1 }, usableInBattle: true },
+  { id: 'brass_lantern', name: 'Brass Lantern', pocket: 'lantern', price: 500, description: 'A warm brass lantern. Bonding is 1.5x as likely.', use: { kind: 'lantern', multiplier: 1.5 }, usableInBattle: true },
+  { id: 'lucky_float', name: 'Lucky Float', pocket: 'key', price: 0, description: "Fisher Dunn's lucky float. Painted with a smiling fish." },
+  { id: 'lamplighter_badge', name: 'Lamplighter Pin', pocket: 'key', price: 0, description: 'A brass pin shaped like a flame. Proof you are a Lamplighter.' },
+];
+
+export const ITEMS: Record<string, ItemData> = Object.fromEntries(ITEM_LIST.map((i) => [i.id, i]));

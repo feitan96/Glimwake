@@ -1,0 +1,134 @@
+import type { Facing } from '../engine/state';
+
+export type Habitat = 'fern' | 'floor' | 'grass' | 'garden' | 'sand' | 'dock' | 'shore' | 'water' | 'rock';
+
+export type Cond =
+  | { flag: string }
+  | { not: Cond }
+  | { all: Cond[] }
+  | { any: Cond[] }
+  | { item: string }
+  | { quest: string; stage?: number; done?: boolean }
+  | { var: string; eq: string | number | boolean }
+  | { partyHas: string }
+  | { night: boolean };
+
+export type Cmd =
+  | { say: string | string[]; who?: string }
+  | { choice: string[]; into: string } // stores chosen index in a script variable
+  | { if: Cond; then: Cmd[]; else?: Cmd[] }
+  | { set: string; value?: boolean | number }
+  | { unset: string }
+  | { give: string; n?: number }
+  | { take: string; n?: number }
+  | { money: number }
+  | { heal: true }
+  | { shop: string[] } // buy items by id
+  | { vault: true } // swap Glims between the party and Orlo's Vault
+  | { battle: string; ally?: string; with?: string; lose?: 'continue' | 'blackout'; bg?: string }
+  | { starter: true }
+  | { move: string; path: string; speed?: number }
+  | { face: string; dir: Facing | 'player' }
+  | { emote: string; icon: 'alert' | 'question' | 'sleep' | 'dots' | 'heart' | 'note' }
+  | { show: string }
+  | { hide: string }
+  | { warp: string; x: number; y: number; facing?: Facing }
+  | { wait: number }
+  | { music: string }
+  | { sfx: string }
+  | { quest: string; stage?: number; done?: boolean }
+  | { chapter: string; sub?: string }
+  | { autosave: true }
+  | { shake: number }
+  | { flash: true }
+  | { requireSpace: true }; // stop if party+vault full (unused guard)
+
+export interface NpcDef {
+  id: string;
+  sprite: string;
+  name?: string;
+  x: number;
+  y: number;
+  facing: Facing;
+  script?: Cmd[];
+  trainer?: string;
+  sight?: number;
+  wander?: number; // radius
+  cond?: Cond;
+  spin?: boolean; // looks around periodically
+}
+
+export interface WarpDef {
+  x: number;
+  y: number;
+  to: string;
+  tx: number;
+  ty: number;
+  facing: Facing;
+  sfx?: 'door' | 'step';
+}
+
+export interface TriggerDef {
+  x: number;
+  y: number;
+  w?: number;
+  h?: number;
+  cond?: Cond;
+  script: Cmd[];
+  once?: string; // flag set after it runs
+}
+
+export interface SpawnRule {
+  species: string;
+  habitat: Habitat[];
+  levels: [number, number];
+  weight: number;
+  time?: 'day' | 'night' | 'any';
+  cond?: Cond;
+  pair?: number; // chance this spawn travels with a partner
+  region?: { x: number; y: number; w: number; h: number };
+}
+
+export interface BuildingDef {
+  x: number;
+  y: number;
+  w: number;
+  h: number; // total height including roof
+  roof: 'R' | 'T' | 'B';
+  door?: number; // x offset of door on bottom row
+  sign?: number; // x offset of a sign on the wall row
+  chimney?: number;
+}
+
+export interface ItemPickup {
+  id: string;
+  x: number;
+  y: number;
+  item: string;
+  n?: number;
+  hidden?: boolean; // only found by pressing Z on the tile
+  cond?: Cond;
+  onPick?: Cmd[];
+}
+
+export interface MapData {
+  id: string;
+  name: string;
+  area: string; // area id for evolution/location rules
+  tileset: 'wickham' | 'mossback' | 'interior';
+  music: string;
+  battleBg: string;
+  indoor?: boolean;
+  rows: string[];
+  buildings?: BuildingDef[];
+  objects?: Array<{ x: number; y: number; tile: string; cond?: Cond }>;
+  warps: WarpDef[];
+  npcs: NpcDef[];
+  signs?: Array<{ x: number; y: number; text: string[] }>;
+  interacts?: Array<{ x: number; y: number; script: Cmd[] }>;
+  items?: ItemPickup[];
+  triggers?: TriggerDef[];
+  spawns?: SpawnRule[];
+  maxWild?: number;
+  onEnter?: Cmd[];
+}

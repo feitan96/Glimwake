@@ -1,0 +1,134 @@
+import type { MapData } from '../mapSchema';
+
+const s = (n: number) => 's'.repeat(n);
+const w = (n: number) => '~'.repeat(n);
+
+// Legend: . grass  , flowers  " fern  : path  s sand  ~ sea  d dock  D dock end  P loose plank
+// T tree  b bush  h secret hedge  l lamp  S sign  B building  c crate  k barrel  n nets  p tidepool  e shell
+export const wickham: MapData = {
+  id: 'wickham',
+  name: 'Wickham',
+  area: 'wickham',
+  tileset: 'wickham',
+  music: 'wickham',
+  battleBg: 'wickham',
+  rows: [
+    'TTTTTTTT::TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+    'TTTTTTTT::TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+    'TT......::......BBBBBBB.......bbbbbbbbTT',
+    'TT.,,...::......BBBBBBB.......b......bTT',
+    'TT.,,...::S.....BBBBBBB.......b.S....bTT',
+    'TT......::......BBBBBBB.......b......bTT',
+    'TT..l...::......BBBBBBB...l...bbbhbbbbTT',
+    'TT......::::::::::::::::::::::::::::::TT',
+    'TT..,,.............:.......,,.........TT',
+    'TT.BBBBB...........:......BBBBB.......TT',
+    'TT.BBBBB....l......:......BBBBB.......TT',
+    'TT.BBBBB,,.........:......BBBBB,,.....TT',
+    'TT.BBBBB,,.........:......BBBBB,,.....TT',
+    'TT...:.............:........:.........TT',
+    'TT..::::::::::::::::::::::::::::::....TT',
+    'TT.,,..............:..........BBBB....TT',
+    'TT.,,....l.........:..........BBBB....TT',
+    'TT.................:..........BBBB....TT',
+    'TT.................:..........BBBB....TT',
+    'TT.................:...........:..nk..TT',
+    '...................:...........:........',
+    s(5) + 'p' + s(27) + 'e' + s(6),
+    s(16) + 'cc' + 'S' + 'dd' + s(14) + 'p' + s(4),
+    s(8) + 'e' + s(3) + 'k' + s(6) + 'dd' + s(9) + 'dd' + s(8),
+    s(2) + 'p' + s(16) + 'dd' + s(9) + 'dd' + s(8),
+    w(19) + 'dd' + w(9) + 'dd' + w(8),
+    w(19) + 'dd' + w(9) + 'dd' + w(8),
+    w(19) + 'dd' + w(9) + 'dd' + w(8),
+    w(19) + 'dd' + w(9) + 'dP' + w(8),
+    w(19) + 'dd' + w(9) + 'DD' + w(8),
+    w(19) + 'DD' + w(19),
+    w(40),
+  ],
+  buildings: [
+    { x: 16, y: 2, w: 7, h: 5, roof: 'T', door: 3, sign: 1, chimney: 5 },
+    { x: 3, y: 9, w: 5, h: 4, roof: 'R', door: 2, chimney: 3 },
+    { x: 26, y: 9, w: 5, h: 4, roof: 'B', door: 2 },
+    { x: 30, y: 15, w: 4, h: 4, roof: 'R', door: 1 },
+  ],
+  warps: [
+    { x: 8, y: 0, to: 'mossback', tx: 6, ty: 38, facing: 'up', sfx: 'step' },
+    { x: 9, y: 0, to: 'mossback', tx: 7, ty: 38, facing: 'up', sfx: 'step' },
+    { x: 19, y: 6, to: 'lamp_house', tx: 6, ty: 8, facing: 'up', sfx: 'door' },
+    { x: 5, y: 12, to: 'bree_house', tx: 4, ty: 6, facing: 'up', sfx: 'door' },
+    { x: 31, y: 18, to: 'dunn_shack', tx: 3, ty: 5, facing: 'up', sfx: 'door' },
+  ],
+  signs: [
+    { x: 10, y: 4, text: ['WICKHAM. Mind the gulls.', 'North: Mossback Trail.'] },
+    { x: 32, y: 4, text: ["LOOKOUT. On a clear night you can see the great lighthouse.", "It hasn't shone in a hundred years."] },
+    { x: 18, y: 22, text: ['WICKHAM PIER. The ferry to the Drowned Market waits for the tide-gates to reopen.'] },
+  ],
+  interacts: [
+    { x: 28, y: 12, script: [{ say: "The Halloway house. A note on the door: 'Gone fishing. Back when the fish say so.'" }] },
+  ],
+  items: [
+    { id: 'wk_plank', x: 31, y: 28, item: 'stamina_tonic', n: 2, hidden: true },
+    { id: 'wk_lookout', x: 35, y: 3, item: 'rekindle' },
+    { id: 'wk_beach', x: 2, y: 21, item: 'salve', hidden: true },
+  ],
+  npcs: [
+    {
+      id: 'tobin', sprite: 'tobin', name: 'Tobin', x: 10, y: 3, facing: 'down',
+      script: [{ if: { flag: 'got_starter' }, then: [{ say: "Bring me back a cool feather from Mossback! Or a cool rock. I'm not picky.", who: 'Tobin' }], else: [{ say: "Orlo's been waiting for you! The Lamp House is the big one with the green roof.", who: 'Tobin' }] }],
+    },
+    {
+      id: 'mara', sprite: 'mara', name: 'Mara', x: 13, y: 8, facing: 'down', wander: 2,
+      script: [{ say: ["My gran says the lighthouse kept the memories safe. Now they just... wander off and turn into Glims.", 'Honestly? The Glims are cuter than most memories.'], who: 'Mara' }],
+    },
+    {
+      id: 'gil', sprite: 'gil', name: 'Old Gil', x: 24, y: 20, facing: 'down',
+      script: [{ say: ['Every Glim is a memory that is still warm.', "Treat 'em kindly. Somebody loved whatever they used to be."], who: 'Old Gil' }],
+    },
+    {
+      id: 'nell', sprite: 'nell', name: 'Nell', x: 24, y: 13, facing: 'down',
+      script: [{ say: ['Glims hear footsteps. Walk and they barely notice you. Run and they hear you coming, even from behind.', 'Circle around and walk into its back and your team gets the jump on it! Now, need any trail supplies?'], who: 'Nell' }, { shop: ['salve', 'clear_tea', 'stamina_tonic', 'tin_lantern', 'brass_lantern', 'rekindle'] }],
+    },
+    {
+      id: 'wenna', sprite: 'wenna', name: 'Wenna', x: 4, y: 16, facing: 'right',
+      script: [{ say: ['Scarfox nap in my garden. Shy little things.', "If one bolts, don't chase it. Come back slowly. That's how my husband courted me."], who: 'Wenna' }],
+    },
+    {
+      id: 'dunn', sprite: 'dunn', name: 'Fisher Dunn', x: 34, y: 21, facing: 'left',
+      script: [
+        {
+          if: { quest: 'lucky_float', done: true },
+          then: [{ say: "The fish are biting again. Coincidence? I think not.", who: 'Fisher Dunn' }],
+          else: [{
+            if: { item: 'lucky_float' },
+            then: [
+              { say: ['My float! You found it! Look at that little painted smile.', "Here. This was my mum's lantern. It'll serve a Lamplighter better than a fisherman."], who: 'Fisher Dunn' },
+              { take: 'lucky_float' }, { give: 'brass_lantern', n: 2 }, { quest: 'lucky_float', done: true }, { sfx: 'jingle' },
+            ],
+            else: [
+              { say: ['Lost my lucky float in Mossback, chasing a Kitefinch that stole my sandwich.', "It's got a smiling fish painted on it. If you spot it, I'd be grateful."], who: 'Fisher Dunn' },
+              { quest: 'lucky_float', stage: 0 },
+            ],
+          }],
+        },
+      ],
+    },
+  ],
+  triggers: [
+    {
+      x: 8, y: 2, w: 2, h: 1, cond: { not: { flag: 'got_starter' } },
+      script: [
+        { face: 'tobin', dir: 'player' }, { emote: 'tobin', icon: 'alert' },
+        { say: "Wait! You can't go into Mossback without a Glim! Orlo's at the Lamp House.", who: 'Tobin' },
+        { move: 'player', path: 'D' },
+      ],
+    },
+  ],
+  spawns: [
+    { species: 'snailor', habitat: ['shore', 'dock'], levels: [3, 5], weight: 30, pair: 0.2, cond: { flag: 'got_starter' } },
+    { species: 'mimicrate', habitat: ['sand'], levels: [4, 5], weight: 16, cond: { flag: 'got_starter' } },
+    { species: 'kitefinch', habitat: ['sand'], levels: [3, 5], weight: 18, time: 'day', pair: 0.3, cond: { flag: 'got_starter' } },
+    { species: 'scarfox', habitat: ['garden', 'grass'], levels: [3, 5], weight: 22, cond: { flag: 'got_starter' } },
+  ],
+  maxWild: 6,
+};

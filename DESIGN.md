@@ -1,0 +1,511 @@
+# Glimwake — Design Document
+
+> Working title. Original monster-taming RPG. Genre references only; every name,
+> creature, map, line of dialogue, sprite and note of music is original.
+
+Status legend: ✅ built · 🟡 partly built · ⬜ planned (milestone in brackets)
+
+---
+
+## 1. Pitch
+
+The **Sundrel Isles** ring a colossal lighthouse that went dark one hundred years
+ago. Without its light, memories settle into places and wake up as **Glims** —
+creatures shaped by what a place remembers. An old forge dreams fiery Glims; a
+shipwreck dreams ghostly ones.
+
+You are a new **Lamplighter**: someone whose lantern lets them *bond* with Glims.
+A strange group called **the Hush** is erasing painful memories to end grief — and
+every erased memory makes Glims fade. They sincerely believe they are helping.
+
+Tone: warm, funny, a little melancholy. Dialogue is short: at most 3 text boxes
+before the player gets control back (enforced by an automated test).
+
+---
+
+## 2. Core pillars
+
+1. **Everything is visible.** No random encounters. Every wild Glim walks the map
+   with a personality, and *how* you approach it matters (sneak from behind!).
+2. **Echo.** Every damaging move leaves its type hanging in the air for one turn.
+   The next move can react with it. Partners set up reactions for each other;
+   enemies can steal them.
+3. **Singles and doubles from the start**, in the same engine.
+4. **Never grind.** XP is shared with the whole team with catch-up scaling.
+5. **Data-driven.** Glims, moves, abilities, items, maps, trainers, dialogue,
+   spawns, quests and songs live in `src/data/`. The engine never names a species.
+
+---
+
+## 3. Controls
+
+| Action | Keys |
+|---|---|
+| Move | Arrows / WASD |
+| Confirm / interact | Z / Space (Enter confirms in menus and dialogue) |
+| Cancel / back | X / Esc |
+| Run (louder!) | hold X or Shift while walking around |
+| Menu | Enter / M / Esc while walking around |
+
+**Always run** (Options, off by default) flips this: you run, and holding the
+button walks.
+
+**Sneaking** has no button of its own. Walking is silent; running is heard from
+any side. Glims only see ahead, so walk around behind one and bump into its back:
+your side gets ×2 Speed on turn 1. A sleeping Glim can be surprised from any
+side. A tip explains this near the first wild Glim, and Journal > Sneaking keeps it.
+
+---
+
+## 4. World map & connections
+
+```
+                    ┌──────────────────┐
+                    │  6 PALEFROST     │
+                    └───────┬──────────┘
+            mountain pass   │        ice causeway (night)
+ ┌────────────────┐         │       ┌──────────────────────┐
+ │ 5 GALEHOOK     ├─────────┘       │ 7 THE UNLIT          │
+ │   CLIFFS       │                 │   LIGHTHOUSE (centre)│
+ └──────┬─────────┘                 └──────────▲───────────┘
+   sky-lift                                    │ (from Palefrost)
+ ┌──────┴─────────┐   ferry   ┌───────────────┐
+ │ 4 DROWNED      │◄──────────┤ 1 WICKHAM     │
+ │   MARKET       │  (ticket  │  harbour      │
+ └────────────────┘  from 3)  └──────┬────────┘
+                                     │ north road
+                              ┌──────┴────────┐
+                              │ 2 MOSSBACK    │
+                              │   TRAIL       │
+                              └──────┬────────┘
+                                     │ Cinder Road (rockslide until M3)
+                              ┌──────┴────────┐
+                              │ 3 CINDERMOUTH │
+                              └───────────────┘
+```
+
+| # | Area | Palette | Music | Levels | Warden |
+|---|---|---|---|---|---|
+| 1 | Wickham ✅ | warm sand, teal sea, brick-red roofs | "Kettle on the Sill" (6/8 shanty-lullaby) | 2–5 | — |
+| 2 | Mossback Trail ✅ | deep greens, moss teal, mushroom pink | "Under the Fernlight" (modal, woodsy) | 4–10 | — |
+| 3 | Cindermouth ⬜[M3] | ember red, basalt grey, brass | "Anvil Heartbeat" (driving 4/4) | 10–17 | Brannoc |
+| 4 | Drowned Market ⬜[M3] | blue-green, rust, lantern gold | "Coins Under Water" (swung) | 16–23 | Ysolde |
+| 5 | Galehook Cliffs ⬜[M4] | pale sky, slate, straw yellow | "Kites at the Edge" (bright, fast) | 22–30 | Kestra |
+| 6 | Palefrost ⬜[M4] | white, ice blue, lavender shade | "What Was Her Name" (sparse waltz) | 29–37 | Edda |
+| 7 | Unlit Lighthouse ⬜[M5] | ink blue, gold light | "Hundred-Year Dark" | 37–47 | Rowan |
+
+### Area details
+
+**1. Wickham** — cozy starter harbour village.
+- Buildings: Aunt Bree's cottage (player home), the Lamp House (Keeper Orlo,
+  healing Hearth, starter choice), Fisher Dunn's shack, decorative cottages.
+- Habitats: beach sand, docks & crates, shoreline, cottage gardens.
+- Secret: a loose plank on the east pier hides a Tonic; a gap behind the
+  Lamp House leads to a lookout with a view of the dark lighthouse.
+- Side quest: **The Lucky Float** — Fisher Dunn lost his lucky float in the
+  forest. Find it in Mossback's hidden glade. Reward: Brass Lantern.
+
+**2. Mossback Trail** — forest route from Wickham's north road.
+- Ferns (tall cover), forest floor, a stream with stepping stones, a rest camp
+  (healing tent), the Mossback Shrine at the far end.
+- Hidden paths: thin hedges you can walk through (look for the lighter leaves),
+  leading to the hidden glade.
+- Trainers: Cadet Pip (single), Forager-in-training Lyle (single),
+  the Pell Twins (doubles specialists — wait politely if you only have one Glim).
+- Side quest: **Fernlight Survey** — Forager Ivo wants to see a bonded Puffkin.
+  Reward: 3 Stamina Tonics.
+- Story: Hush agents drain the shrine's memory → tag battle beside Tamsin.
+
+**3. Cindermouth** [M3] — forge town built inside a sleeping volcano. Lava-lit
+lanes, bellows lifts, the Great Anvil. Secrets: a cooled lava tube; the
+forgotten foundry. Side quests: "Bellows for Grandma Ash", "The Unfinished Bell".
+
+**4. The Drowned Market** [M3] — half-flooded city reached by ferry from Wickham.
+Boardwalk stalls, sunken streets, a wrecked galleon. Secrets: tide-only streets
+(low tide at night). Side quests: "Lost Ledger", "Haggling Lessons".
+
+**5. Galehook Cliffs** [M4] — windy peaks. Gust puzzles: wind vents push the
+player along lines; timing gusts opens new ledges. Side quests: "Kite Race",
+"Feathers for the Weathervane".
+
+**6. Palefrost** [M4] — snowy town where people are losing their memories (Hush
+experiments). Secrets: frozen echo-rooms replaying old scenes. Side quests:
+"Name the Snowman" (help an old man remember his wife), "The Last Letter".
+
+**7. The Unlit Lighthouse** [M5] — final dungeon, climbing floors of memory:
+each floor is a remembered room of Orlo's life.
+
+---
+
+## 5. Story beats
+
+Main cast:
+- **The Player** — new Lamplighter. Chooses a name and one of 4 appearances.
+- **Tamsin** — rival. Funny, loud, competitive, secretly scared. Searching for her
+  missing older brother **Rowan**. Always picks the starter strong against yours.
+- **Keeper Orlo** — mentor. Warm, old, makes terrible tea, avoids questions about
+  the past. *Twist: he founded the Hush after losing his daughter Lise, and he put
+  out the lighthouse himself.*
+- **The Hush** — grey-hooded memory-erasers. Gentle voices. Sincere.
+- **Aunt Bree** — the player's aunt. Baker. Teases you.
+
+### Act 1 — The New Lamplighter ✅ (Milestone 1)
+1. Intro: the lighthouse, the dark, the Glims (3 boxes).
+2. Wake at Aunt Bree's. "Orlo's been pacing since dawn."
+3. Lamp House: Orlo gives you a Tin Lantern and three Glims to choose from.
+4. Tamsin crashes in, picks the starter strong against yours. **Rival battle 1.**
+5. Orlo asks you to check on the Mossback Shrine; its wick has been flickering.
+6. Mossback Trail: trainers, wild Glims, the Pell Twins, the hidden glade.
+7. At the shrine: two Hush agents are draining it. Tamsin arrives.
+   **Tag battle** (you + Tamsin vs 2 Hush agents, 2v2, Tamsin AI-controlled).
+8. The Hush leave: "We're only helping it forget." The shrine relights.
+   Tamsin mentions Rowan. Glims nearby brighten.
+9. Back in Wickham, Orlo goes quiet at the word "Hush". He suggests Cindermouth.
+   *Chapter 1 complete.*
+
+### Act 2 — Embers [M3]
+Cindermouth's forge is cooling because the town is forgetting the Cinderfall (an
+old eruption that killed many). The Hush offer to erase it entirely. Warden
+**Brannoc** knew Orlo "back when". Tamsin battle 2. Ferry ticket earned.
+
+### Act 3 — Low Tide [M3]
+The Drowned Market. Warden **Ysolde** runs it like a shop. The Hush recruit
+grieving sailors. A clue: Rowan's scarf in the wreck.
+
+### Act 4 — The Wind and the Snow [M4]
+Galehook: Warden **Kestra** races the wind. Palefrost: people forget names.
+Warden **Edda** is forgetting too — and half-agrees with the Hush. In a frozen
+echo-room, the player sees a young Orlo carrying a girl's lantern. Tamsin finds
+Rowan, who chose to forget something and joined the Hush.
+
+### Act 5 — The Light [M5]
+The Lighthouse. Each floor is a memory: Orlo and Lise, Lise's illness, the night
+Orlo put out the light so no one would have to remember her. Warden **Rowan**
+blocks the stairs (Tamsin talks him down after the battle). At the top, Orlo,
+gently: "I only wanted it to stop hurting." Final battle beside the legendary.
+
+**Ending choice:**
+- **Relight fully** — every memory returns, painful ones too. Epilogue: the town
+  grieves together at the harbour; Orlo tells everyone about Lise; Glims return
+  in bright swarms; Tamsin and Rowan argue happily on a dock.
+- **Let people choose** — the light becomes a lantern of chosen memories; people
+  may set some down. Epilogue: a quieter, gentler world; some Glims become
+  guardian lights; Orlo chooses to keep Lise; Rowan keeps his too, and that is
+  the point.
+
+Post-game: legendary Phaross at the lighthouse crown, Mournwell in the Drowned
+Market's deepest tide at night, Warden rematches, Tamsin's final battle.
+
+---
+
+## 6. The five Wardens
+
+| Warden | Area | Personality | Story role | Strategy (beyond one type) |
+|---|---|---|---|---|
+| **Brannoc** | Cindermouth | gruff smith, proud, soft spot for apprentices | knew Orlo; first hint about the Hush's founder | *Slow burn*: Iron Hide / Shield Wall setups, Burn spreading, swaps his wall in against strong hits, sets Stone→Gale "Sandblast". Singles. |
+| **Ysolde** | Drowned Market | charming merchant queen, haggles mid-battle | funds the ferry; trades info about Rowan | **Doubles.** Tide setter + Volt reactor for repeated *Surge*; Beckon to protect her reactor. |
+| **Kestra** | Galehook | daredevil, laughs into storms | lost her nerve after a fall; regains it | **Doubles.** Gust Lane on turn 1, priority moves, Firewhirl spread pressure, swaps to reset Gust Lane. |
+| **Edda** | Palefrost | elderly, kind, forgetting | sympathises with the Hush; gives the twist clue | Status lockdown: Sleep/Chill, Frost→Shade *Hollow* to drain Stamina, then Rest-punish. |
+| **Rowan** | Lighthouse | Tamsin's brother; tired, earnest | Hush lieutenant; redeemed | **Doubles.** Echo stealing: deliberately goes after your setters, uses Echo Call to bait and overwrite. |
+
+---
+
+## 7. Types & Echo
+
+Strong hits ×1.5, resisted ×0.67. A type resists itself and the types it is strong
+against. Plain is neutral to everything and is not strong against anything.
+
+| Attacker | Strong vs |
+|---|---|
+| Ember | Grove, Frost |
+| Tide | Ember, Stone |
+| Grove | Tide, Stone |
+| Stone | Volt, Ember |
+| Volt | Tide, Gale |
+| Gale | Grove, Shade |
+| Frost | Gale, Shade |
+| Shade | Volt, Frost |
+
+Dual types multiply. STAB (same-type) ×1.25.
+
+**Frost vs Shade:** the brief lists each as strong against the other. Taken
+literally with the resist rule they would cancel out, so strength wins: Frost and
+Shade hit each other for ×1.5 (a mutual weakness — the cold and the dark fear
+each other).
+
+### Echo
+- A damaging move of any type except Plain leaves an **Echo** of its type on the
+  field. It lasts until the end of the *next* turn.
+- If the next damaging move's type forms a **reaction** with the Echo, the
+  reaction fires and the Echo is consumed. Otherwise the new move's type
+  overwrites the Echo.
+- Echo is shared by the whole field. In doubles your partner can set you up, and
+  the enemy can steal a reaction you planned.
+- The battle HUD shows the active Echo and the turns left; the move menu previews
+  any reaction, including from moves your partner has already queued earlier in
+  the turn order.
+
+### The 10 reactions (order-independent pairs)
+
+| Pair | Reaction | Effect |
+|---|---|---|
+| Tide + Volt | **Surge** | ×1.5 power; in doubles, 25% splash to the other foe |
+| Ember + Frost | **Steam Mist** | Mist on the target's side for 3 turns: their accuracy ×0.75 |
+| Ember + Gale | **Firewhirl** | Move hits every foe at full power (+30% in singles) |
+| Ember + Grove | **Kindle** | ×1.2 power and 60% Burn |
+| Tide + Frost | **Rime** | Target is Chilled |
+| Grove + Tide | **Bloom** | Reactor and its ally heal 12% max HP |
+| Stone + Gale | **Sandblast** | ×1.2 power, target Defense −1 |
+| Shade + Volt | **Blackout** | Target is Dazed |
+| Stone + Tide | **Mudslide** | All foes Speed −1 |
+| Frost + Shade | **Hollow** | Target loses 4 Stamina and Spirit −1 |
+
+---
+
+## 8. Battle rules
+
+- Formats: single (1v1) and double (2v2); team of up to 6.
+- Actions: **Fight** (4 moves + Rest), **Swap**, **Item**, **Bond**, **Run**.
+- Stats: HP, Attack, Defense, Magic, Spirit, Speed. Physical moves use Atk/Def,
+  magic moves use Mag/Spi. Max HP ends in `+ level + 14` (a high floor, so level
+  5 battles last about six turns instead of three). Icons mark each move as
+  physical (red burst), magic (purple swirl) or support (grey shield). A Glim's
+  Stats page explains every stat and shows its Talent (0–15, set at birth).
+- **Stamina**: each move costs 1–5 Stamina. **Rest** restores 50% of max
+  Stamina (always available, so you can never get stuck). Stamina refills after
+  battle. Max Stamina = 8 + level/4.
+- Turn order: Run → Swaps → Items/Bond → moves by priority → Speed (ties random).
+- Damage: `((2L/5+2) · Power · A/D / 50 + 2) · STAB · type · random(0.9–1) · crit(1.5, 1/24) · spread(0.75) · reaction · burn(0.75 phys)`.
+- Multi-target moves deal 75% to each target.
+- If a single target faints before a move lands, the move redirects to the other foe.
+- Doubles: choose both actions first, then resolve. Go back to change the first.
+- Bonding only when exactly one wild Glim remains.
+- Statuses (none locks a Glim out for more than 2 turns):
+
+| Status | Effect | Duration |
+|---|---|---|
+| Burn | 1/16 HP per turn, physical damage ×0.75 | 4 turns |
+| Poison | 1/10 HP per turn | 4 turns |
+| Chill | Speed ×0.5, moves cost +1 Stamina | 3 turns |
+| Daze | 33% chance to stumble (lose the turn, 1/12 HP) | 2 turns |
+| Sleep | Cannot act; wakes after 1–2 turns, then immune to Sleep for 2 turns | ≤2 turns |
+
+All statuses clear at the end of battle.
+
+### Learning moves
+Team > a Glim > **Learn moves**, always available, free, on every difficulty. It lists
+everything the Glim (or a form it evolved from) can learn; moves at or below its
+level can be learned or relearned any time outside battle, later ones show their level.
+
+### Bonding
+`chance = (1 − ⅔·hp/maxHp) · rate/255 · lantern · status · timing · difficulty`,
+clamped to 1–100%. Status: Sleep ×2, others ×1.5. Timing input: a shrinking ring;
+press Z when it meets the lantern. Perfect ×1.25, Good ×1.1, Miss ×1.0.
+Lanterns: Tin ×1.0, Brass ×1.5, Silver ×2.0 [M3], Starglass ×3.5 [M5].
+Tin Lanterns are endless on Story and Normal (shown as ∞) and counted on Hard.
+
+### Enemy AI
+- **Wild**: loose — 60% random usable move, 40% best guess.
+- **Trainer**: scores moves by expected damage with type matchups, KO chances,
+  reactions; focus-fires in doubles; never uses "everyone" moves that would hurt
+  its ally more than they help; protects a low-HP partner (Shelter / Beckon /
+  heals).
+- **Warden**: everything above, plus switches out of bad matchups and sets up
+  Echo reactions deliberately (setter acts first, reactor second).
+
+### Doubles-designed content (✅)
+Moves (14): Shelter, Beckon, Pincer, Cheer, Spur, Hearth Glow, Mend Pulse,
+Gust Lane, Echo Call, Shield Wall, Tidal Ring, Quake, Ember Spray, Pollen Burst.
+Abilities (6): Bulwark, Kindred, Chorus, Decoy, Warmhearth, Rally.
+
+---
+
+## 9. Experience & progression curve
+
+- XP to reach level `n`: `0.8 · n³`.
+- XP per defeat: `baseXp · L / 5` (×1.5 for trainers).
+- **Shared XP**: participants get 100%, the rest of the team 70%.
+- **Catch-up**: ×(1 + 0.2 per level below the foe), max ×2.5. Over-levelled by
+  5+: ×0.5.
+- Difficulty: Story (enemy damage ×0.7, bonding ×1.25), Normal, Hard (enemy damage
+  ×1.15, trainer levels +2, smarter AI).
+
+| Point | Expected team level |
+|---|---|
+| Starter | 5 |
+| Tamsin 1 | 5 (her Glim 5) |
+| Mossback mid | 7–8 |
+| Pell Twins | 8–9 (their Glims 8, 9) |
+| Hush tag battle | 11–12 (agents 8–9; Tamsin L11 fights beside you) |
+| Brannoc | 17 |
+| Ysolde | 23 |
+| Kestra | 30 |
+| Edda | 37 |
+| Rowan / Orlo | 45 / 47 |
+| Post-game | 45–60 |
+
+Starters evolve at 12 and 32, so the first starter evolution lands around
+the end of Act 1. Filamite → Cocoil at 9 comes earlier.
+
+---
+
+## 10. Overworld encounters
+
+- No random or invisible encounters. All wild Glims are visible; battles start on
+  contact only.
+- Each map has spawn tables by **habitat** (fern, forest floor, sand, dock,
+  shore, garden, water, rock), **time of day** and **story flag**.
+- 4–8 Glims are kept active near the player. They spawn off-screen, never on the
+  player, in doorways, near warps, or on narrow corridor tiles.
+- Behaviours (per species): **Curious** (approaches slowly), **Timid** (flees
+  when it notices you), **Aggressive** (alert "!" then chases), **Sleepy** (stays
+  still until touched), **Hidden** (disguised as a crate/bush, or a shadow/ripple).
+- Noticing: sight cone in the facing direction + noise radius. Standing 1 tile,
+  walking 3 tiles, running 6 tiles. Sneaking matters.
+- Touching a Glim from behind: your side gets ×2 Speed on turn 1. Getting caught
+  from behind: the wild side gets it. Sleepy Glims are always "from behind".
+- 1 in 500 wild Glims has a rare alternate palette, visible on the map with a
+  sparkle and chime.
+- After a battle: 2 seconds of safety (player blinks). If you run away, that Glim
+  stops chasing. Defeated / bonded Glims vanish; new ones spawn off-screen.
+- Wild levels are a roll in the area's range, capped at your strongest Glim +1,
+  or −1 while you have only one Glim, so first encounters are fair.
+- Glims 8+ levels below your strongest Glim become timid and avoid you.
+- Wild pairs travel together and start a double battle — or a single battle
+  against the leader if you only have one usable Glim.
+
+---
+
+## 11. Glim roster (40)
+
+Columns: # · name · type · concept · stage/evolution · habitat & map behaviour.
+BST = base stat total.
+
+### Starter lines (9)
+| # | Name | Type | Concept | Evolution | Behaviour |
+|---|---|---|---|---|---|
+| 1 | **Cindle** ✅ | Ember | wax pup with a lit wick on its head; memory of a birthday candle | → Wickhound at 14 | starter |
+| 2 | **Wickhound** ✅ | Ember | lanky hound whose ribcage is a lantern cage; loyal guard | → Hearthorn at 32 | — |
+| 3 | **Hearthorn** ⬜[M3] | Ember/Stone | great elk with a fireplace-mantel crown of antlers; solemn | final | — |
+| 4 | **Corkle** ✅ | Tide | round seal pup with a cork on its head; memory of a message in a bottle | → Dispatter at 14 | starter |
+| 5 | **Dispatter** ✅ | Tide | upright otter courier with a kelp satchel; chatty | → Moorwhal at 32 | — |
+| 6 | **Moorwhal** ⬜[M3] | Tide/Stone | whale carrying a moored jetty on its back; memory of homecoming | final | — |
+| 7 | **Pressprig** ✅ | Grove | hedgehog with pressed-leaf quills and a ribbon-bookmark tail; memory of flowers kept in a diary | → Thornquill at 14 | starter |
+| 8 | **Thornquill** ✅ | Grove | wiry porcupine-fox with quill-pen thorns; prickly scholar | → Verdantome at 32 | — |
+| 9 | **Verdantome** ⬜[M3] | Grove/Gale | owl-like tree spirit with open-book leaf wings; wise | final | — |
+
+### Three-stage lines (12)
+| # | Name | Type | Concept | Evolution | Habitat · behaviour |
+|---|---|---|---|---|---|
+| 10 | **Filamite** ✅ | Volt | caterpillar with a glowing bulb filament; porch-light memory | → Cocoil at 9 | Mossback ferns · Curious |
+| 11 | **Cocoil** ✅ | Volt/Stone | copper-coil cocoon that hums; stubborn | → Porchmoth at 22 | Mossback ferns (rare) · Sleepy |
+| 12 | **Porchmoth** ⬜[M3] | Volt/Gale | great moth carrying a lamp in its legs; dreamy | final | Galehook night · Curious |
+| 13 | **Rivetoad** ✅ | Stone | toad studded with rivets, strayed from the forge | → Bellowtoad at 16 | Mossback stream rocks · Aggressive |
+| 14 | **Bellowtoad** ⬜[M3] | Stone/Ember | toad whose throat is a forge bellows; boastful | → Foundrake at 30 | Cindermouth · Aggressive |
+| 15 | **Foundrake** ⬜[M3] | Stone/Ember | squat dragon of cooling slag; proud | final | Cindermouth depths |
+| 16 | **Riggle** ⬜[M3] | Shade | ghost jellyfish tangled in ship rope | → Shroudsail at 18 | Wickham/Market water night · Hidden (ripple) |
+| 17 | **Shroudsail** ⬜[M3] | Shade/Tide | hooded ghost of barnacled sailcloth | → Figurehaunt with Old Compass | Drowned Market wreck · Timid |
+| 18 | **Figurehaunt** ⬜[M3] | Shade/Tide | ship's figurehead come to mournful life | final | — |
+| 19 | **Globbit** ⬜[M4] | Frost | rabbit with a snow-globe dome head | → Driftlop at 26 | Palefrost · Curious |
+| 20 | **Driftlop** ⬜[M4] | Frost/Gale | lop-eared hare that rides snowdrifts | → Aurorabbit when levelled in Palefrost (34+) | Palefrost/Galehook · Timid |
+| 21 | **Aurorabbit** ⬜[M4] | Frost/Gale | tall elegant hare with aurora ribbons for ears | final (location) | — |
+
+### Two-stage lines (14)
+| # | Name | Type | Concept | Evolution | Habitat · behaviour |
+|---|---|---|---|---|---|
+| 22 | **Puffkin** ✅ | Grove | tiny mushroom with a puffball cap; memory of a fairy ring | → Toadstoic at 13 | Mossback forest floor · Sleepy |
+| 23 | **Toadstoic** ⬜[M3] | Grove/Shade | stoic toadstool hermit with a lantern-gill hat | final | Mossback night |
+| 24 | **Kitefinch** ✅ | Gale | finch with a ribboned kite tail; memory of a kite-flying day | → Gustrel when levelled at Galehook (18+) | Wickham beach, Mossback clearings · Timid |
+| 25 | **Gustrel** ⬜[M4] | Gale/Volt | storm kestrel | final (location) | Galehook · Aggressive |
+| 26 | **Snailor** ✅ | Tide | snail whose shell is a sailor's knot | → Conchord with Song Shell | Wickham shore · Curious |
+| 27 | **Conchord** ⬜[M3] | Tide/Plain | conch that plays sea-shanties | final (item) | Drowned Market |
+| 28 | **Scarfox** ✅ | Plain | fox wrapped in a grandmother's knitted scarf | → Yarnulf by friendship | Wickham gardens · Timid |
+| 29 | **Yarnulf** ⬜[M4] | Plain/Frost | wolf whose fur unravels into yarn | final (friendship) | Palefrost |
+| 30 | **Teakit** ⬜[M3] | Ember | kitten shaped like a teapot; family teatime | → Samovarr with Hearth Coal | Cindermouth homes · Curious |
+| 31 | **Samovarr** ⬜[M3] | Ember/Plain | grand samovar cat that hosts everyone | final (item) | — |
+| 32 | **Buzzbat** ✅ | Volt | bat made of telegraph wire and a bell clapper | → Belfright at 20 at night | Mossback at night · Aggressive |
+| 33 | **Belfright** ⬜[M4] | Volt/Shade | belfry ghoul-bat that rings at midnight | final (time) | Galehook night |
+| 34 | **Mimicrate** ✅ | Stone | shy crab living in a cargo crate | → Cargolem at 24 | Wickham docks · Hidden (crate) |
+| 35 | **Cargolem** ⬜[M3] | Stone/Tide | golem of stacked cargo and nets | final | Drowned Market |
+
+### Rares (3) & legendaries (2)
+| # | Name | Type | Concept | Where |
+|---|---|---|---|---|
+| 36 | **Hollowstag** ⬜[M3] | Grove/Shade | deer whose body is a hollow log full of fireflies | Mossback hidden glade, dusk, after Act 2 · Timid |
+| 37 | **Lampret** ⬜[M3] | Volt/Tide | lamprey of drowned lamplight | Drowned Market deep water · Hidden (ripple) |
+| 38 | **Bellwether** ⬜[M4] | Gale/Plain | cloud-sheep with a storm bell | Galehook summit · Sleepy |
+| 39 | **Phaross** ⬜[M5] | Ember/Gale | the lighthouse's own light, a winged beacon bird | Lighthouse crown, post-game |
+| 40 | **Mournwell** ⬜[M5] | Shade/Tide | a well of grief shaped like a drowned whale-moth | Deep tide at night, post-game |
+
+Evolution trigger mix: level (20 transitions), item (Snailor, Teakit,
+Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
+(Buzzbat).
+
+---
+
+## 12. Systems checklist
+
+| System | Status |
+|---|---|
+| Title, 3 save slots, autosave, export/import file | ✅ M1 |
+| Name entry + 4 appearances | ✅ M1 |
+| Tile maps, warps, NPCs, signs, items, script runner | ✅ M1 |
+| Visible wild Glims, 5 behaviours, noise, ambush, pairs, rare palette | ✅ M1 |
+| Trainer line of sight, doubles trainers, two-trainer spotting | ✅ M1 |
+| Battle engine 1v1 / 2v2 / tag, Echo, statuses, AI tiers | ✅ M1 |
+| Bonding with timing input | ✅ M1 |
+| Shared XP, level-up moves, evolution scene | ✅ M1 |
+| Party, Bag, Quests (basic), Save, Options menu | ✅ M1 |
+| Day/night clock (affects spawns, tint) | 🟡 M1 basic, polish M2 |
+| Storage Vault, Nell's shop, journal, quest log, options | 🟡 M1 working, polish M2 |
+| Areas 3–7, Wardens, endings, legendaries, post-game | ⬜ M3–M5 |
+
+---
+
+## 13. Art & audio direction
+
+- One shared **48-colour palette** (`src/data/palette.ts`), arranged as ramps.
+  Light from the top-left. Selective outlines: each shape is outlined with the
+  darkest shade of its own ramp, never pure black.
+- Tiles 16×16; characters 16×24 with 4-direction walk cycles; battle sprites
+  64×64 with a 2-frame idle; overworld Glims 16–32 px in 4 directions.
+- All art is generated by code (`npm run art`) into PNG sheets under
+  `public/assets/`. The game only loads PNGs, so any PNG can be replaced.
+- `/gallery` shows every asset.
+- Music and SFX are synthesized live with Web Audio (pulse, triangle, noise
+  channels); songs are note data in `src/data/music.ts`.
+
+---
+
+## 14. Decisions made where the brief was open (fun-first)
+
+- **Plain moves leave no Echo** ("Plain has no memory"), so Plain Glims are good
+  at *not* disturbing a partner's setup.
+- **Rest** is always available (no Stamina soft-locks); it's a real tactical
+  choice since Hollow drains Stamina.
+- **Statuses clear after battle** to keep exploration snappy.
+- **Sleepy Glims** always count as touched from behind.
+- **Overflow bonds** go to Orlo's Vault (his desk in the Lamp House).
+- **Frost and Shade** are strong against each other; strength beats resistance.
+- **Tamsin's first Glim** knows only Plain moves, so the tutorial fight is never
+  decided by types. Losing it continues the story.
+- **Tag battle** with Tamsin as the Act 1 climax demonstrates AI allies early.
+
+---
+
+## 15. Testing
+
+- `npm test`: rules (damage, types, capture, XP, evolution, saves) and data
+  references (every move, item, map, script and sprite id must exist).
+- `npm run simulate`: about 21,700 battles. An even level-9 matrix of all species,
+  then whole Act 1 journeys for each starter, difficulty and skill level. Fails
+  on engine errors or stalemates.
+- `npm run playtest` (needs `npm run dev` and Microsoft Edge): a bot plays the
+  chapter with real key presses, takes screenshots and fails on console errors.
+
+Latest win rates for Act 1 (Normal, careful / careless player): Tamsin 73% / 68%,
+first wild battle alone 92% / 92%, Hush finale 99% / 84%. Hard, careful: Tamsin
+23%, finale 95%. Story, careless: 100% / 99%. Weakest spots: Pressprig in the
+finale for careless players (67%), and Pressprig against Tamsin on Hard (9%, but
+losing is allowed).
+Species in the even matrix: 38% (Puffkin) to 67% (Pressprig).

@@ -1,0 +1,139 @@
+import type { MapData } from '../mapSchema';
+
+// Legend: # wall top  W wall  w window  P picture  K clock  H wall shelf  . floor  m exit mat  r rug
+// B/b bed  t/T table  c chair  S/s bookshelf  F/f hearth  p plant  C counter  k barrel  x crate
+// Q pedestal  L lantern rack  O stove  R bread counter  D desk  N nets
+
+export const breeHouse: MapData = {
+  id: 'bree_house', name: "Aunt Bree's Cottage", area: 'wickham', tileset: 'interior', music: 'home', battleBg: 'wickham', indoor: true,
+  rows: [
+    '##########',
+    '#WwWKWwWS#',
+    '#BOR.p..s#',
+    '#b.......#',
+    '#...tT...#',
+    '#...c....#',
+    '#.......p#',
+    '####m#####',
+  ],
+  warps: [{ x: 4, y: 7, to: 'wickham', tx: 5, ty: 13, facing: 'down', sfx: 'door' }],
+  npcs: [
+    {
+      id: 'bree', sprite: 'bree', name: 'Aunt Bree', x: 6, y: 3, facing: 'down',
+      script: [
+        {
+          if: { flag: 'got_starter' },
+          then: [{ say: ['A real Lamplighter! Come here, let me fuss over you.', '...There. Fussed. Now eat something. You look peaky.'], who: 'Aunt Bree' }, { heal: true }, { sfx: 'heal' }],
+          else: [{ say: "Orlo's at the Lamp House. Big green roof, smells of burnt tea. Off you go!", who: 'Aunt Bree' }],
+        },
+      ],
+    },
+  ],
+  interacts: [
+    { x: 3, y: 2, script: [{ say: "Fresh bread. Aunt Bree's famous 'mostly not burnt' loaf." }] },
+    { x: 8, y: 2, script: [{ say: "Books about the old lighthouse. One is titled 'Why Is It Dark: A Guess'." }] },
+    { x: 1, y: 3, script: [{ say: 'Your bed. Still warm. Tempting.' }] },
+  ],
+  onEnter: [
+    {
+      if: { not: { flag: 'intro_done' } },
+      then: [
+        { chapter: 'Chapter 1', sub: 'The New Lamplighter' },
+        { face: 'bree', dir: 'player' },
+        { say: ["You're up! Orlo has been by twice already.", 'He says today is the day. Lamp House, big green roof. Shoo!'], who: 'Aunt Bree' },
+        { set: 'intro_done' }, { quest: 'main', stage: 0 },
+      ],
+    },
+  ],
+};
+
+export const lampHouse: MapData = {
+  id: 'lamp_house', name: 'The Lamp House', area: 'wickham', tileset: 'interior', music: 'home', battleBg: 'wickham', indoor: true,
+  rows: [
+    '##############',
+    '#WSWwWFWwWWSW#',
+    '#.s...f....s.#',
+    '#............#',
+    '#L...QQQ...D.#',
+    '#............#',
+    '#p...rrrr...p#',
+    '#....rrrr....#',
+    '#k..........x#',
+    '######m#######',
+  ],
+  warps: [{ x: 6, y: 9, to: 'wickham', tx: 19, ty: 7, facing: 'down', sfx: 'door' }],
+  npcs: [
+    {
+      id: 'orlo', sprite: 'orlo', name: 'Keeper Orlo', x: 9, y: 3, facing: 'down',
+      script: [
+        {
+          if: { not: { flag: 'got_starter' } },
+          then: [
+            { face: 'orlo', dir: 'player' },
+            { say: ['Ah, {player}! Good timing. The tea is terrible, but the timing is perfect.', 'Every Lamplighter starts with a friend. Three Glims slept by the hearth last night. Choose one.'], who: 'Keeper Orlo' },
+            { starter: true },
+            { say: '{starter}! A fine match. It already likes you, I can tell.', who: 'Keeper Orlo' },
+            { show: 'tamsin' }, { sfx: 'door' }, { move: 'tamsin', path: 'UUU', speed: 6 },
+            { emote: 'tamsin', icon: 'alert' },
+            { say: ['ORLO! Did I miss it?! ...I missed it. Fine. Then I pick THAT one. The {rival}. Strong against yours. Strategy!'], who: 'Tamsin' },
+            { battle: 'tamsin_1', lose: 'continue' },
+            { heal: true },
+            { say: ["Okay, that was a warm-up. I'm going to find my brother, and I'm going to be the best Lamplighter on the Isles. In that order.", "See you around, {player}!"], who: 'Tamsin' },
+            { move: 'tamsin', path: 'DDD', speed: 6 }, { hide: 'tamsin' }, { sfx: 'door' },
+            { face: 'orlo', dir: 'player' },
+            { say: "The Mossback Shrine's wick has been flickering. Would you look in on it? Take these lanterns. Raise one at a weakened wild Glim to bond with it.", who: 'Keeper Orlo' },
+            { give: 'tin_lantern', n: 8 }, { give: 'lamplighter_badge' },
+            { set: 'got_starter' }, { quest: 'main', stage: 1 }, { autosave: true },
+          ],
+          else: [{
+            if: { all: [{ flag: 'shrine_done' }, { not: { flag: 'chapter1' } }] },
+            then: [
+              { face: 'orlo', dir: 'player' },
+              { say: ["The Hush? Grey hoods, soft voices...", '...Old stories. Nothing for you to worry about. You did well today, {player}. Truly.'], who: 'Keeper Orlo' },
+              { emote: 'orlo', icon: 'dots' },
+              { say: 'When the crews clear the rockslide, the Cinder Road will take you to Cindermouth. Rest first. That is an order from a very old man.', who: 'Keeper Orlo' },
+              { give: 'big_salve', n: 2 },
+              { set: 'chapter1' }, { quest: 'main', done: true }, { chapter: 'Chapter 1 complete', sub: 'Thank you for playing the Glimwake vertical slice!' }, { autosave: true },
+            ],
+            else: [{
+              if: { flag: 'chapter1' },
+              then: [{ say: ['The hearth will patch you up any time.', 'And {player}... thank you for checking on the shrine.'], who: 'Keeper Orlo' }],
+              else: [{ say: ['The shrine is north, through Mossback Trail. Walk softly near Glims; run, and they hear you.', 'If your team gets hurt, the hearth here will warm them right up.'], who: 'Keeper Orlo' }],
+            }],
+          }],
+        },
+      ],
+    },
+    { id: 'tamsin', sprite: 'tamsin', name: 'Tamsin', x: 6, y: 8, facing: 'up', cond: { flag: '__never__' } },
+  ],
+  interacts: [
+    { x: 6, y: 2, script: [{ say: 'The hearth crackles. Your Glims feel warm and rested.' }, { heal: true }, { sfx: 'heal' }] },
+    { x: 5, y: 4, script: [{ say: 'An empty pedestal. A little warm still.' }] },
+    { x: 6, y: 4, script: [{ say: 'An empty pedestal. A little warm still.' }] },
+    { x: 7, y: 4, script: [{ say: 'An empty pedestal. A little warm still.' }] },
+    { x: 11, y: 4, script: [{ if: { flag: 'got_starter' }, then: [{ say: "Orlo's desk, and the lantern Vault beneath it. Glims you store rest easy here. A photo of a girl is turned face-down." }, { vault: true }], else: [{ say: "Orlo's desk. A photo of a girl with a lantern is turned face-down." }] }] },
+    { x: 1, y: 4, script: [{ say: 'A rack of old lanterns, each with a name tag. One tag just says "Lise".' }] },
+    { x: 2, y: 2, script: [{ say: "Logbooks of the lighthouse keepers. The last entry is a hundred years old." }] },
+    { x: 11, y: 2, script: [{ say: "A book called 'Glims and Where They Come From'. Someone has underlined: memories need a place to land." }] },
+  ],
+};
+
+export const dunnShack: MapData = {
+  id: 'dunn_shack', name: "Dunn's Shack", area: 'wickham', tileset: 'interior', music: 'home', battleBg: 'wickham', indoor: true,
+  rows: [
+    '########',
+    '#WwWWKW#',
+    '#N....k#',
+    '#......#',
+    '#.tT..x#',
+    '#.c....#',
+    '###m####',
+  ],
+  warps: [{ x: 3, y: 6, to: 'wickham', tx: 31, ty: 19, facing: 'down', sfx: 'door' }],
+  npcs: [],
+  interacts: [
+    { x: 2, y: 4, script: [{ say: 'A photo of Fisher Dunn holding a fish bigger than himself. The fish looks smug.' }] },
+    { x: 1, y: 2, script: [{ say: 'Fishing nets, carefully mended. Some knots look like Snailor shells.' }] },
+  ],
+  items: [{ id: 'dunn_shack_tea', x: 6, y: 4, item: 'clear_tea', hidden: true }],
+};

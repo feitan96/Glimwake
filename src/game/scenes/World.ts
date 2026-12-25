@@ -1,0 +1,746 @@
+import Phaser from 'phaser';
+import { MAPS } from '../../data/maps';
+import { ITEMS } from '../../data/items';
+import { QUESTS } from '../../data/quests';
+import { TRAINERS } from '../../data/trainers';
+import { SPECIES } from '../../data/species';
+import type { Cmd, MapData, NpcDef } from '../../data/mapSchema';
+import type { TrainerData } from '../../data/schema';
+import { RAMPS, UI } from '../../data/palette';
+import { buildMap, type BuiltMap } from '../../engine/mapgrid';
+import { createGlim, healFull, type GlimInstance } from '../../engine/glim';
+import { evolutionTarget } from '../../engine/progression';
+import type { BattleResult, BattleSetup, PartyRef } from '../../engine/battle';
+import { addItem, INFINITE_ITEMS, isInfinite, isNight, MINUTES_PER_REAL_SECOND, receiveGlim, removeItem, type Facing } from '../../engine/state';
+import { Actor, DIRS, EMOTE, OPP, TILE, dirTo } from '../actor';
+import { audio } from '../audio';
+import { input, type Action } from '../input';
+import { evolveInto, learnMove, shopScreen, starterSelect, vaultScreen, mainMenu } from '../screens';
+import { check, fillText, rivalId, save, session, setStarter, usable } from '../session';
+import { settings } from '../settings';
+import { itemIcon } from '../sprites';
+import { ui } from '../ui';
+import { WildManager, type Wild } from '../wild';
+import type { BattleData } from './Battle';
+
+const WALK = 4.6;
+const RUN = 8;
+const ALL: Facing[] = ['up', 'down', 'left', 'right'];
+
+interface Npc extends Actor {
+  def: NpcDef;
+}
+
+type FightOpts = Pick<BattleSetup, 'kind' | 'format' | 'enemies' | 'ambush' | 'ally'> & {
+  music: string;
+  bg?: string;
+  intro: string;
+  trainers?: string[];
+};
+
+export class World extends Phaser.Scene {
+  map!: MapData;
+  built!: BuiltMap;
+  player!: Actor;
+  wild!: WildManager;
+  busy = false;
+  running = false;
+  /** Seconds of protection left after a battle. */
+  safe = 0;
+  npcs = new Map<string, Npc>();
+  private pickups = new Map<string, Phaser.GameObjects.Image>();
+  private layers: Phaser.Tilemaps.Tilemap[] = [];
+  private glows: Phaser.GameObjects.Image[] = [];
+  private tint!: Phaser.GameObjects.Rectangle;
+  private animT = 0;
+  private turnDelay = 0;
+  private standing = 1; // seconds since the last step ended
+  private bumpT = 0;
+  private npcTimer = new Map<string, number>();
+  private autoT = 0;
+
+  constructor() {
+    super('World');
+  }
+
+  create(): void {
+    this.npcs.clear();
+    this.pickups.clear();
+    this.layers = [];
+    this.glows = [];
+    this.player = undefined as unknown as Actor;
+    this.map = undefined as unknown as MapData;
+    this.safe = 0;
+    this.wild = new WildManager(this);
+    this.tint = this.add.rectangle(0, 0, 480, 270, 0xffffff).setOrigin(0).setScrollFactor(0).setDepth(8000).setBlendMode(Phaser.BlendModes.MULTIPLY);
+    if (!this.textures.exists('glow')) {
+      const t = this.textures.createCanvas('glow', 80, 80)!;
+      const c = t.getContext();
+      c.fillStyle = RAMPS.gold[1];
+      for (const [r, a] of [[38, 0.12], [28, 0.14], [18, 0.18], [9, 0.22]] as const) {
+        c.globalAlpha = a;
+        for (let y = -r; y <= r; y++) {
+          const w = Math.floor(Math.sqrt(r * r - y * y));
+          c.fillRect(40 - w, 40 + y, w * 2, 1);
+        }
+      }
+      t.refresh();
+    }
+    input.base = (a, rep) => {
+      if (!rep) this.onKey(a);
+    };
+    const p = session.state.pos;
+    void this.enter(p.map, p.x, p.y, p.facing, true);
+  }
+
+  // ── map loading ──────────────────────────────────────────
+
+  async enter(id: string, x: number, y: number, facing: Facing, first = false): Promise<void> {
+    this.busy = true;
+    const before = this.map?.name;
+    if (!first) await ui.fade(1);
+    this.wild.clear();
+    for (const n of this.npcs.values()) n.destroy();
+    this.npcs.clear();
+    for (const p of this.pickups.values()) p.destroy();
+    this.pickups.clear();
+    this.player?.destroy();
+    this.map = MAPS[id];
+    this.rebuildTiles();
+    this.player = new Actor(this, `chars/player${session.state.player.look}`, x, y, facing, 3);
+    for (const n of this.map.npcs) if (check(n.cond)) this.addNpc(n);
+    this.refreshPickups();
+    const cam = this.cameras.main;
+    const mw = this.built.w * TILE;
+    const mh = this.built.h * TILE;
+    // Small rooms are centred; large maps scroll inside their edges.
+    cam.setBounds(Math.min(0, (mw - 480) / 2), Math.min(0, (mh - 270) / 2), Math.max(480, mw), Math.max(270, mh));
+    cam.setBackgroundColor(UI.bg);
+    this.follow();
+    cam.preRender();
+    this.savePos();
+    this.wild.fill(true);
+    this.safe = Math.max(this.safe, 1);
+    audio.music(this.map.music);
+    await ui.fade(0);
+    if (!this.map.indoor && before !== this.map.name) ui.toast(this.map.name);
+    if (this.map.onEnter) await this.run(this.map.onEnter);
+    else this.busy = false;
+  }
+
+  private rebuildTiles(): void {
+    for (const l of this.layers) l.destroy();
+    for (const g of this.glows) g.destroy();
+    this.layers = [];
+    this.glows = [];
+    const names = this.cache.json.get(`tiles/${this.map.tileset}`) as Record<string, number>;
+    const b = (this.built = buildMap(this.map, names, check));
+    ([[b.ground, 0], [b.deco, 1], [b.over, 5000]] as const).forEach(([arr, depth]) => {
+      const data: number[][] = [];
+      for (let y = 0; y < b.h; y++) data.push(Array.from(arr.slice(y * b.w, (y + 1) * b.w)));
+      const tm = this.make.tilemap({ data, tileWidth: TILE, tileHeight: TILE });
+      const ts = tm.addTilesetImage('t', `tiles/${this.map.tileset}`, TILE, TILE, 0, 0)!;
+      tm.createLayer(0, ts, 0, 0)!.setDepth(depth);
+      this.layers.push(tm);
+    });
+    const lights = new Set(['lamp_top', 'campfire', 'wall_window', 'shrinelit_tr', 'i_hearth_b'].map((n) => names[n]).filter((n) => n !== undefined));
+    for (let i = 0; i < b.w * b.h; i++) {
+      if (![b.ground[i], b.deco[i], b.over[i]].some((t) => lights.has(t))) continue;
+      this.glows.push(this.add.image((i % b.w) * TILE + 8, Math.floor(i / b.w) * TILE + 8, 'glow').setBlendMode(Phaser.BlendModes.ADD).setDepth(8001));
+    }
+    this.updateTint();
+  }
+
+  private addNpc(def: NpcDef): void {
+    const a = new Actor(this, `chars/${def.sprite}`, def.x, def.y, def.facing, 3) as Npc;
+    a.def = def;
+    this.npcs.set(def.id, a);
+  }
+
+  private refreshPickups(): void {
+    for (const it of this.map.items ?? []) {
+      const want = !it.hidden && !session.state.picked.includes(it.id) && check(it.cond);
+      const have = this.pickups.get(it.id);
+      if (want && !have) {
+        const ic = itemIcon(it.item);
+        const img = this.add.image(it.x * TILE + 8, it.y * TILE + 6, ic.key, ic.frame).setDepth(9 + it.y * 1.6);
+        this.tweens.add({ targets: img, y: img.y - 3, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+        this.pickups.set(it.id, img);
+      } else if (!want && have) {
+        have.destroy();
+        this.pickups.delete(it.id);
+      }
+    }
+  }
+
+  // ── queries ──────────────────────────────────────────────
+
+  solid(x: number, y: number): boolean {
+    const b = this.built;
+    return x < 0 || y < 0 || x >= b.w || y >= b.h || !!b.solid[y * b.w + x];
+  }
+
+  npcAt(x: number, y: number): Npc | undefined {
+    for (const n of this.npcs.values()) if (n.x === x && n.y === y) return n;
+    return undefined;
+  }
+
+  blocked(x: number, y: number): boolean {
+    return this.solid(x, y) || !!this.npcAt(x, y);
+  }
+
+  onScreen(x: number, y: number): boolean {
+    const v = this.cameras.main;
+    const px = x * TILE;
+    const py = y * TILE;
+    return px > v.scrollX - 24 && px < v.scrollX + 488 && py > v.scrollY - 24 && py < v.scrollY + 288;
+  }
+
+  // ── frame update ─────────────────────────────────────────
+
+  override update(_t: number, ms: number): void {
+    if (!this.player) return;
+    const dt = Math.min(0.05, ms / 1000);
+    const s = session.state;
+    this.animT += dt;
+    if (this.animT > 0.32) {
+      this.animT = 0;
+      this.animateTiles();
+    }
+    this.standing += dt;
+    this.player.update(dt);
+    for (const n of this.npcs.values()) n.update(dt);
+    for (const g of this.wild.list) g.update(dt);
+    const free = !this.busy && !input.captured;
+    if (free) {
+      s.clock += dt * MINUTES_PER_REAL_SECOND;
+      this.safe = Math.max(0, this.safe - dt);
+      this.autoT += dt;
+      if (!this.player.moving && !this.sneakTip()) this.walk(dt);
+      if (!this.busy) {
+        this.wild.update(dt);
+        this.npcIdle(dt);
+      }
+      this.updateTint();
+    }
+    this.player.sprite.setAlpha(free && this.safe > 0 && Math.floor(this.time.now / 90) % 2 ? 0.45 : 1);
+    this.follow();
+  }
+
+  /** The first time a wild Glim is close by, explain how to sneak. */
+  private sneakTip(): boolean {
+    const s = session.state;
+    const p = this.player;
+    if (s.flags.sneak_tip || !usable() || !this.wild.list.some((g) => g.mode !== 'hidden' && Math.abs(g.x - p.x) + Math.abs(g.y - p.y) <= 6 && this.onScreen(g.x, g.y))) return false;
+    s.flags.sneak_tip = true;
+    void this.guard(async () => {
+      await ui.say([
+        'A wild Glim! It only sees what is in front of it, but it hears running from any side.',
+        'To sneak up: walk, circle behind it, then bump into its back. Your team gets double Speed on the first turn!',
+        'You can read this again in the Journal, under Sneaking.',
+      ]);
+      this.safe = 2;
+    });
+    return true;
+  }
+
+  private follow(): void {
+    this.cameras.main.centerOn(Math.round(this.player.px), Math.round(this.player.py - 8));
+  }
+
+  private animateTiles(): void {
+    const n = Math.floor(this.time.now / 320);
+    const { built } = this;
+    for (const a of built.anims) {
+      const x = a.i % built.w;
+      const y = Math.floor(a.i / built.w);
+      if (!this.onScreen(x, y)) continue;
+      const t = this.layers[a.layer === 'ground' ? 0 : 1].getTileAt(x, y);
+      if (t) t.index = a.frames[n % a.frames.length];
+    }
+  }
+
+  private updateTint(): void {
+    if (this.map.indoor) {
+      this.tint.setVisible(false);
+      for (const g of this.glows) g.setAlpha(0.35);
+      return;
+    }
+    const h = (session.state.clock % 1440) / 60;
+    // hour, r, g, b, lamp glow
+    const keys = [[0, 105, 115, 190, 1], [4.5, 105, 115, 190, 1], [6.5, 255, 214, 190, 0.3], [9, 255, 255, 255, 0], [16.5, 255, 255, 255, 0], [18.5, 255, 190, 150, 0.6], [20.5, 105, 115, 190, 1], [24, 105, 115, 190, 1]];
+    let i = 0;
+    while (i < keys.length - 2 && h >= keys[i + 1][0]) i++;
+    const f = (h - keys[i][0]) / (keys[i + 1][0] - keys[i][0]);
+    const v = (k: number) => keys[i][k] + (keys[i + 1][k] - keys[i][k]) * f;
+    this.tint.setVisible(true).setFillStyle((Math.round(v(1)) << 16) | (Math.round(v(2)) << 8) | Math.round(v(3)));
+    const flick = 0.92 + 0.08 * Math.sin(this.time.now / 180);
+    for (const g of this.glows) g.setAlpha(v(4) * flick);
+  }
+
+  private walk(dt: number): void {
+    const d = input.dir();
+    const p = this.player;
+    this.running = false;
+    if (!d) {
+      this.turnDelay = 0;
+      return;
+    }
+    if (p.facing !== d && this.standing > 0.06 && this.turnDelay === 0) {
+      // A quick tap only turns.
+      p.face(d);
+      this.turnDelay = 0.08;
+      return;
+    }
+    if (this.turnDelay > 0) {
+      this.turnDelay -= dt;
+      if (this.turnDelay > 0) return;
+      this.turnDelay = 0;
+    }
+    p.face(d);
+    const x = p.x + DIRS[d][0];
+    const y = p.y + DIRS[d][1];
+    const g = this.wild.at(x, y);
+    if (g && this.safe <= 0 && usable() > 0) {
+      void this.engage(g, true, d);
+      return;
+    }
+    if (g || this.blocked(x, y)) {
+      this.standing = 1;
+      if (this.time.now - this.bumpT > 350) {
+        this.bumpT = this.time.now;
+        audio.sfx('bump');
+      }
+      return;
+    }
+    this.running = input.held.has('run') !== !!settings.run;
+    p.step(d, this.running ? RUN : WALK, () => this.arrive());
+  }
+
+  private arrive(): void {
+    const p = this.player;
+    this.standing = 0;
+    if (this.busy) return;
+    this.savePos();
+    const i = p.y * this.built.w + p.x;
+    if (this.built.habitats[i].includes('fern')) audio.sfx('rustle');
+    const item = (this.map.items ?? []).find((it) => it.x === p.x && it.y === p.y && this.pickups.has(it.id));
+    if (item) return void this.guard(() => this.pick(item.id));
+    const warp = this.map.warps.find((w) => w.x === p.x && w.y === p.y);
+    if (warp) {
+      audio.sfx(warp.sfx ?? 'step');
+      void this.enter(warp.to, warp.tx, warp.ty, warp.facing).then(() => this.autosave());
+      return;
+    }
+    const tr = (this.map.triggers ?? []).find((t) => p.x >= t.x && p.x < t.x + (t.w ?? 1) && p.y >= t.y && p.y < t.y + (t.h ?? 1) && check(t.cond) && !(t.once && session.state.flags[t.once]));
+    if (tr) {
+      if (tr.once) session.state.flags[tr.once] = true;
+      return void this.run(tr.script);
+    }
+    this.checkTrainers();
+  }
+
+  private autosave(): void {
+    if (this.autoT < 20 || session.state.party.length === 0) return;
+    this.autoT = 0;
+    save();
+  }
+
+  private savePos(): void {
+    session.state.pos = { map: this.map.id, x: this.player.x, y: this.player.y, facing: this.player.facing };
+  }
+
+  private npcIdle(dt: number): void {
+    for (const n of this.npcs.values()) {
+      if (n.moving || (!n.def.wander && !n.def.spin)) continue;
+      const t = (this.npcTimer.get(n.def.id) ?? 1 + Math.random() * 3) - dt;
+      this.npcTimer.set(n.def.id, t <= 0 ? 1.2 + Math.random() * 3 : t);
+      if (t > 0) continue;
+      const d = ALL[Math.floor(Math.random() * 4)];
+      const x = n.x + DIRS[d][0];
+      const y = n.y + DIRS[d][1];
+      const r = n.def.wander ?? 0;
+      const ok = r && Math.abs(x - n.def.x) <= r && Math.abs(y - n.def.y) <= r && !this.blocked(x, y) && !this.built.door[y * this.built.w + x] && !this.wild.at(x, y) && !(this.player.x === x && this.player.y === y);
+      if (ok && Math.random() < 0.6) n.step(d, 2.5);
+      else n.face(d);
+    }
+  }
+
+  // ── keys & interaction ───────────────────────────────────
+
+  private onKey(a: Action): void {
+    if (this.busy || !this.player || this.player.moving || !this.scene.isActive()) return;
+    // Enter confirms inside menus, but opens the menu out here. X is the run button.
+    if (a === 'menu' || input.code === 'Enter' || (a === 'back' && input.code !== 'KeyX')) {
+      void this.guard(async () => {
+        audio.sfx('confirm');
+        this.savePos();
+        await mainMenu();
+      });
+    } else if (a === 'ok') this.interact();
+  }
+
+  private async guard(fn: () => Promise<unknown>): Promise<void> {
+    this.busy = true;
+    try {
+      await fn();
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  private interact(): void {
+    const p = this.player;
+    const x = p.x + DIRS[p.facing][0];
+    const y = p.y + DIRS[p.facing][1];
+    const n = this.npcAt(x, y);
+    if (n) {
+      if (!n.moving) void this.guard(() => this.talk(n));
+      return;
+    }
+    const g = this.wild.at(x, y);
+    if (g && usable() > 0) return void this.engage(g, true, p.facing);
+    const items = (this.map.items ?? []).filter((it) => !session.state.picked.includes(it.id) && check(it.cond));
+    const it = items.find((q) => q.x === x && q.y === y) ?? items.find((q) => q.hidden && q.x === p.x && q.y === p.y);
+    if (it) return void this.guard(() => this.pick(it.id));
+    const sign = this.map.signs?.find((q) => q.x === x && q.y === y);
+    if (sign) return void this.guard(() => ui.say(sign.text));
+    const act = this.map.interacts?.find((q) => q.x === x && q.y === y);
+    if (act) void this.run(act.script);
+  }
+
+  private async pick(id: string): Promise<void> {
+    const it = this.map.items!.find((q) => q.id === id)!;
+    session.state.picked.push(id);
+    this.pickups.get(id)?.destroy();
+    this.pickups.delete(id);
+    await this.give(it.item, it.n ?? 1, true);
+    if (it.onPick) await this.exec(it.onPick);
+  }
+
+  private async give(item: string, n: number, found = false): Promise<void> {
+    addItem(session.state, item, n);
+    audio.sfx('item');
+    const name = ITEMS[item].name;
+    if (isInfinite(session.state, item)) return ui.say(`${found ? 'You found' : 'You received'} ${name}s! They never run out.`);
+    await ui.say(`${found ? 'You found' : 'You received'} ${n > 1 ? `${n} x ${name}` : `a ${name}`}!`);
+  }
+
+  private async talk(n: Npc): Promise<void> {
+    const back = n.facing;
+    n.face(OPP[this.player.facing]);
+    const t = n.def.trainer ? TRAINERS[n.def.trainer] : undefined;
+    if (t) {
+      if (session.state.flags[`beat_${t.id}`]) await this.lines(t.after, t.name);
+      else await this.trainerFight([n]);
+    } else if (n.def.script) await this.exec(n.def.script);
+    if (!t && !n.def.wander) n.face(back);
+  }
+
+  /** "KIT: hello" lines carry their own speaker tag. */
+  private async lines(ls: string[], who: string): Promise<void> {
+    for (const l of ls) {
+      const m = /^([A-Z]{2,}): (.*)$/.exec(l);
+      await ui.say(fillText(m ? m[2] : l), m ? m[1][0] + m[1].slice(1).toLowerCase() : who);
+    }
+  }
+
+  // ── trainers ─────────────────────────────────────────────
+
+  private sees(n: Npc): boolean {
+    const t = n.def.trainer;
+    if (!t || !n.def.sight || session.state.flags[`beat_${t}`] || n.moving) return false;
+    if (TRAINERS[t].doublesSpecialist && usable() < 2) return false;
+    const [dx, dy] = DIRS[n.facing];
+    for (let i = 1; i <= n.def.sight; i++) {
+      const x = n.x + dx * i;
+      const y = n.y + dy * i;
+      if (x === this.player.x && y === this.player.y) return true;
+      if (this.blocked(x, y)) return false;
+    }
+    return false;
+  }
+
+  private checkTrainers(): void {
+    if (usable() === 0 || this.safe > 0) return;
+    const seen = [...this.npcs.values()].filter((n) => this.sees(n));
+    if (!seen.length) return;
+    void this.guard(async () => {
+      const team = usable() >= 2 && !seen.some((n) => TRAINERS[n.def.trainer!].doublesSpecialist);
+      const group = seen.slice(0, team ? 2 : 1);
+      audio.sfx('alert');
+      for (const n of group) n.showEmote(EMOTE.alert, 700);
+      await ui.wait(650);
+      for (const n of group) {
+        while (Math.abs(n.x - this.player.x) + Math.abs(n.y - this.player.y) > 1) {
+          const d = dirTo(n.x, n.y, this.player.x, this.player.y);
+          const g = this.wild.at(n.x + DIRS[d][0], n.y + DIRS[d][1]);
+          if (g) this.wild.remove(g);
+          await this.stepP(n, d, 5);
+        }
+      }
+      this.player.face(dirTo(this.player.x, this.player.y, group[0].x, group[0].y));
+      await this.trainerFight(group);
+    });
+  }
+
+  private async trainerFight(group: Npc[]): Promise<void> {
+    const ts = group.map((n) => TRAINERS[n.def.trainer!]);
+    if (usable() === 0) return ui.say('None of your Glims can battle right now.');
+    if (ts[0].doublesSpecialist && usable() < 2) return this.lines(ts[0].waitForTwo ?? ['Come back with two Glims that can fight!'], ts[0].name);
+    for (const t of ts) await this.lines(t.intro, t.name);
+    const res = await this.fightTrainers(ts, undefined);
+    if (res.winner !== 0) await this.blackout();
+  }
+
+  private party(t: TrainerData): PartyRef {
+    const glims = t.team.map((g) => createGlim(g.species === '$rival' ? rivalId() : g.species, g.level, session.rng, { moves: g.moves, alt: false, metAt: 'trainer' }));
+    return { name: t.name, glims, controller: 'ai', ai: t.ai };
+  }
+
+  private async fightTrainers(ts: TrainerData[], ally: TrainerData | undefined, bg?: string): Promise<BattleResult> {
+    const double = ts.length > 1 || !!ts[0].doublesSpecialist || !!ally;
+    const same = ts.length > 1 && ts[0].name === ts[1].name;
+    const enemies = ts.map((t) => this.party(t));
+    // Two unnamed agents need telling apart in battle text.
+    if (same) enemies[1].name = `Other ${ts[1].name}`;
+    const many = ts.length > 1 || !!ts[0].doublesSpecialist;
+    const res = await this.fight({
+      kind: 'trainer', format: double ? 'double' : 'single', enemies, ally: ally && this.party(ally), bg,
+      music: ts[0].music ?? 'trainer', trainers: ts.map((t) => t.sprite),
+      intro: `${same ? `Two ${ts[0].name}s` : ts.map((t) => t.name).join(' and ')} ${many ? 'want' : 'wants'} to battle!`,
+    });
+    if (res.winner !== 0) return res;
+    let money = 0;
+    for (const t of ts) {
+      session.state.flags[`beat_${t.id}`] = true;
+      if (!session.state.defeated.includes(t.id)) session.state.defeated.push(t.id);
+      money += t.reward;
+      if (t.defeat.some((l) => l !== '...')) await this.lines(t.defeat, t.name);
+    }
+    if (money) {
+      session.state.money += money;
+      audio.sfx('coin');
+      ui.toast(`Earned ${money} @`);
+    }
+    return res;
+  }
+
+  // ── wild encounters ──────────────────────────────────────
+
+  async engage(g: Wild, byPlayer: boolean, dir: Facing): Promise<void> {
+    if (this.busy || usable() === 0) return;
+    this.busy = true;
+    try {
+      const p = this.player;
+      let ambush: 0 | 1 | null = null;
+      if (g.mode === 'hidden') {
+        g.reveal();
+        audio.sfx('alert');
+        await ui.wait(380);
+      } else if (byPlayer && (g.facing === dir || g.mode === 'sleep')) ambush = 0;
+      else if (!byPlayer && p.facing === dir) ambush = 1;
+      while (p.moving || g.moving) await ui.wait(16);
+      if (ambush === null) {
+        if (byPlayer) g.face(OPP[dir]);
+        else p.face(OPP[dir]);
+      }
+      if (ambush !== null) {
+        p.showEmote(ambush === 0 ? EMOTE.note : EMOTE.alert, 450);
+        await ui.wait(260);
+      }
+      const near = g.partner && Math.abs(g.partner.x - g.x) + Math.abs(g.partner.y - g.y) <= 5 ? g.partner : null;
+      const pal = usable() >= 2 ? near : null;
+      const group = pal ? [g, pal] : [g];
+      const glims = group.map((q) => createGlim(q.species, q.level, session.rng, { alt: q.alt, metAt: this.map.name }));
+      const name = SPECIES[g.species].name;
+      const res = await this.fight({
+        kind: 'wild', format: pal ? 'double' : 'single', ambush, music: 'battle',
+        enemies: [{ name: 'Wild', glims, controller: 'ai', ai: 'wild' }],
+        intro: pal ? `Two wild ${pal.species === g.species ? `${name} are` : 'Glims are'} travelling together!` : `A wild ${name} appeared!`,
+      });
+      if (res.winner === 1) return await this.blackout();
+      if (res.reason === 'run') {
+        this.wild.calmAll(6);
+        for (const q of group) q.calm = 20;
+      } else for (const q of group) this.wild.remove(q);
+      this.safe = 2;
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  // ── battles ──────────────────────────────────────────────
+
+  private async fight(o: FightOpts): Promise<BattleResult> {
+    const s = session.state;
+    audio.music(o.music);
+    audio.sfx('battle');
+    await ui.battleWipe();
+    const levels = new Map(s.party.map((g) => [g.uid, g.level]));
+    const result = await new Promise<BattleResult>((resolve) => {
+      const data: BattleData = {
+        intro: o.intro,
+        trainers: o.trainers ?? [],
+        bg: `bg/battle_${o.bg ?? this.map.battleBg}`,
+        done: resolve,
+        setup: {
+          kind: o.kind, format: o.format, enemies: o.enemies, ally: o.ally, ambush: o.ambush,
+          player: { name: s.player.name, glims: s.party, controller: 'player', ai: 'trainer' },
+          difficulty: s.difficulty, seed: Math.floor(Math.random() * 2 ** 31), night: isNight(s.clock), bag: s.bag, infinite: INFINITE_ITEMS.filter((i) => isInfinite(s, i)),
+        },
+      };
+      this.scene.launch('Battle', data);
+      this.scene.sleep();
+    });
+    for (const k of Object.keys(s.bag)) if (s.bag[k] <= 0) delete s.bag[k];
+    if (result.winner === 0) {
+      for (const { uid, move } of result.pendingLearns) {
+        const g = s.party.find((q) => q.uid === uid);
+        if (g) await learnMove(g, move);
+      }
+      for (const g of s.party) if (result.participants.includes(g.uid)) g.friendship = Math.min(255, g.friendship + 2);
+      if (result.bonded) await this.bonded(result.bonded);
+      for (const g of s.party) {
+        if (g.hp <= 0 || (levels.get(g.uid) ?? 99) >= g.level) continue;
+        const into = evolutionTarget(g, { area: this.map.area, time: isNight(s.clock) ? 'night' : 'day' });
+        if (into) await evolveInto(g, into);
+      }
+    }
+    await ui.fade(1, 180);
+    this.scene.stop('Battle');
+    this.scene.wake();
+    this.follow();
+    audio.music(this.map.music);
+    await ui.fade(0);
+    return result;
+  }
+
+  private async bonded(g: GlimInstance): Promise<void> {
+    const name = SPECIES[g.species].name;
+    if (!session.state.journal.bonded.includes(g.species)) await ui.say(`${name} was added to your journal!`);
+    if ((await ui.ask(`Give ${name} a nickname?`)) === 0) g.nickname = (await ui.textField(`${name}'s nickname`, '', 10, true)) ?? undefined;
+    if (receiveGlim(session.state, g) === 'vault') await ui.say(`Your team is full, so ${g.nickname ?? name} went to Orlo's Vault. Visit his desk in the Lamp House to swap.`);
+  }
+
+  private async blackout(): Promise<void> {
+    this.busy = true;
+    await ui.fade(1, 500);
+    await ui.say('Your lantern gutters low, and someone kind leads you home...');
+    for (const g of session.state.party) healFull(g);
+    const h = session.state.lastHeal;
+    this.safe = 2;
+    await this.enter(h.map, h.x, h.y, 'down');
+    audio.sfx('heal');
+    ui.toast('Your team is fully rested.');
+    save();
+  }
+
+  // ── scripts ──────────────────────────────────────────────
+
+  async run(script: Cmd[]): Promise<void> {
+    await this.guard(() => this.exec(script));
+  }
+
+  private who(id: string): Actor | undefined {
+    return id === 'player' ? this.player : this.npcs.get(id);
+  }
+
+  private stepP(a: Actor, d: Facing, speed: number): Promise<void> {
+    return new Promise((r) => a.step(d, speed, r));
+  }
+
+  /** Runs commands in order. Returns false if a lost battle cut the script short. */
+  private async exec(cmds: Cmd[]): Promise<boolean> {
+    const s = session.state;
+    for (const c of cmds) {
+      if ('say' in c) await ui.say((Array.isArray(c.say) ? c.say : [c.say]).map(fillText), c.who);
+      else if ('choice' in c) s.flags[c.into] = await ui.ask('What will you do?', c.choice);
+      else if ('if' in c) {
+        if (!(await this.exec((check(c.if) ? c.then : c.else) ?? []))) return false;
+      } else if ('set' in c) {
+        s.flags[c.set] = c.value ?? true;
+        if (this.map.objects?.some((o) => o.cond)) this.rebuildTiles();
+      } else if ('unset' in c) delete s.flags[c.unset];
+      else if ('give' in c) await this.give(c.give, c.n ?? 1);
+      else if ('take' in c) removeItem(s, c.take, c.n ?? 1);
+      else if ('money' in c) s.money += c.money;
+      else if ('heal' in c) {
+        for (const g of s.party) healFull(g);
+        s.lastHeal = { map: this.map.id, x: this.player.x, y: this.player.y };
+      } else if ('shop' in c) await shopScreen(c.shop);
+      else if ('vault' in c) await vaultScreen();
+      else if ('battle' in c) {
+        const ts = [TRAINERS[c.battle], ...(c.with ? [TRAINERS[c.with]] : [])];
+        await this.lines(ts[0].intro, ts[0].name);
+        const res = await this.fightTrainers(ts, c.ally ? TRAINERS[c.ally] : undefined, c.bg);
+        if (res.winner === 1 && c.lose !== 'continue') {
+          await this.blackout();
+          return false;
+        }
+      } else if ('starter' in c) await this.chooseStarter();
+      else if ('move' in c) {
+        const a = this.who(c.move);
+        const D = { U: 'up', D: 'down', L: 'left', R: 'right' } as const;
+        if (a) for (const ch of c.path) await this.stepP(a, D[ch as 'U'], c.speed ?? 4);
+      } else if ('face' in c) {
+        const a = this.who(c.face);
+        a?.face(c.dir === 'player' ? dirTo(a.x, a.y, this.player.x, this.player.y) : c.dir);
+      } else if ('emote' in c) {
+        this.who(c.emote)?.showEmote(EMOTE[c.icon], 800);
+        if (c.icon === 'alert') audio.sfx('alert');
+        await ui.wait(700);
+      } else if ('show' in c) {
+        const def = this.map.npcs.find((n) => n.id === c.show);
+        if (def && !this.npcs.has(def.id)) {
+          const g = this.wild.at(def.x, def.y);
+          if (g) this.wild.remove(g);
+          this.addNpc(def);
+        }
+      } else if ('hide' in c) {
+        this.npcs.get(c.hide)?.destroy();
+        this.npcs.delete(c.hide);
+      } else if ('warp' in c) {
+        await this.enter(c.warp, c.x, c.y, c.facing ?? 'down');
+        this.busy = true;
+      } else if ('wait' in c) await ui.wait(c.wait);
+      else if ('music' in c) audio.music(c.music);
+      else if ('sfx' in c) audio.sfx(c.sfx);
+      else if ('quest' in c) this.quest(c.quest, c.stage, c.done);
+      else if ('chapter' in c) await ui.chapter(c.chapter, c.sub);
+      else if ('autosave' in c) {
+        this.savePos();
+        if (save()) audio.sfx('save');
+      } else if ('shake' in c) this.cameras.main.shake(c.shake, 0.006);
+      else if ('flash' in c) ui.flash(UI.accent, 900);
+    }
+    this.refreshPickups();
+    return true;
+  }
+
+  private async chooseStarter(): Promise<void> {
+    const id = await starterSelect();
+    const name = SPECIES[id].name;
+    setStarter(id);
+    const g = createGlim(id, 5, session.rng, { metAt: this.map.name });
+    audio.fanfare('victory');
+    await ui.say(`You chose ${name}!`);
+    if ((await ui.ask(`Give ${name} a nickname?`)) === 0) g.nickname = (await ui.textField(`${name}'s nickname`, '', 10, true)) ?? undefined;
+    receiveGlim(session.state, g);
+  }
+
+  private quest(id: string, stage?: number, done?: boolean): void {
+    const q = session.state.quests;
+    const cur = q[id];
+    // Hearing about a quest again never moves it backwards.
+    if (cur?.done || (!done && cur && (stage ?? 0) <= cur.stage)) return;
+    q[id] = { stage: stage ?? cur?.stage ?? 0, done: !!done };
+    ui.toast(`${done ? 'Quest complete' : cur ? 'New objective' : 'New quest'}: ${QUESTS[id].name}`);
+    if (done) audio.fanfare('victory');
+  }
+
+  /** Playtest hook: put one specific Glim near the player. */
+  debugSpawn(species: string, level: number, dx: number, dy: number, alt = false): Wild {
+    return this.wild.create({ species, habitat: ['fern', 'grass', 'floor'], levels: [level, level], weight: 1 }, this.player.x + dx, this.player.y + dy, alt);
+  }
+}

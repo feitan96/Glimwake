@@ -1,0 +1,153 @@
+import type { MapData } from '../mapSchema';
+
+const T = (n: number) => 'T'.repeat(n);
+const P = (n: number) => ':'.repeat(n);
+const W = (n: number) => '~'.repeat(n);
+
+// Legend: . grass  , flowers  " fern  _ forest floor  m mushrooms  : trail  ~ stream  = bridge  O stepping stone
+// T tree  b bush  h secret hedge  r rock  x boulder  S sign  A tent  C campfire  Q shrine
+export const mossback: MapData = {
+  id: 'mossback',
+  name: 'Mossback Trail',
+  area: 'mossback',
+  tileset: 'mossback',
+  music: 'mossback',
+  battleBg: 'mossback',
+  rows: [
+    T(40) + 'xx' + T(6),
+    T(40) + 'xx' + T(6),
+    'TT' + '________' + 'bb' + T(20) + ',.......::...,' + 'TT',
+    'TT' + '_""""""_' + 'bb' + T(20) + '.....QQ.::,..,' + 'TT',
+    'TT' + '_""m"""_' + 'bb' + T(20) + '.,...QQ.::....' + 'TT',
+    'TT' + '__""""__' + 'bb' + T(20) + '.....:::::....' + 'TT',
+    'TT' + '_m____m_' + 'bb' + T(20) + '..,.....::..,.' + 'TT',
+    'TT' + '__"""""_' + 'bb' + T(20) + '........::....' + 'TT',
+    'TT' + '_"""""__' + 'bb' + T(20) + '..,.....::.,..' + 'TT',
+    'TT' + '________' + 'bb' + T(20) + '........::....' + 'TT',
+    'TT' + 'bbbbhbbbbb' + T(20) + '........::....' + 'TT',
+    'TT' + '__________' + T(20) + '........::....' + 'TT',
+    'TT' + '__m_______""___m______' + P(18) + '""""' + 'TT',
+    'TT' + '___""""____________m__' + P(18) + '""""' + 'TT',
+    'TT' + '__________' + 'TTTT' + '________' + '::' + '""""....""""""..""""' + 'TT',
+    'TT' + '_"""______' + 'TTTT' + '_____m__' + '::' + '""".......""""""..""' + 'TT',
+    'TT' + '_"""__m___' + 'TTTT' + '________' + '::' + '""""""....""""""""..' + 'TT',
+    'TT' + '__________' + 'TTTT' + '___m____' + '::' + '""""""........""""""' + 'TT',
+    'TT' + '__________r___________' + '::' + '...r.........r......' + 'TT',
+    'TT' + '_____________r____r___' + '::' + '..r.....r......r....' + 'TT',
+    'TT' + '____________' + W(10) + '==' + W(14) + 'O' + W(5) + '~~',
+    'TT' + '____________' + W(10) + '==' + W(14) + 'O' + W(5) + '~~',
+    'TT' + '_____r______' + 'r....r....' + '::' + T(8) + '..r...:.....' + 'TT',
+    'TT' + '__""""______' + '..........' + '::' + T(8) + '.,......,...' + 'TT',
+    'TT' + '____' + P(20) + T(8) + '....,.......' + 'TT',
+    'TT' + '____' + P(20) + T(8) + '..........,.' + 'TT',
+    'TT' + '_""_' + '::' + '........' + '.AA.....' + '..' + T(8) + '....""""....' + 'TT',
+    'TT' + '_""_' + '::' + '........' + '.AA.C...' + '..' + T(8) + '...""""""...' + 'TT',
+    'TT' + '____' + '::' + '..""....' + '........' + '..' + T(8) + '....""""....' + 'TT',
+    'TT' + '_""_' + '::' + '..""....' + '........' + '..' + T(8) + '............' + 'TT',
+    'TT' + '""""' + P(32) + '........' + 'TT',
+    'TT' + '""""' + '::' + '""""""""' + '........' + '........' + '......' + '........' + 'TT',
+    'TT' + '""""' + '::' + '""""""..""""""' + T(24) + 'TT',
+    'TT' + '."".' + '::' + '..""""""......' + T(24) + 'TT',
+    'TT' + '....' + '::' + '.S....""""""..' + T(24) + 'TT',
+    'TT' + '""..' + '::' + '..........""..' + T(24) + 'TT',
+    'TT' + '""""' + '::' + '""""..........' + T(24) + 'TT',
+    'TT' + '."".' + '::' + '..............' + T(24) + 'TT',
+    'TTTTTT' + '::' + T(40),
+    'TTTTTT' + '::' + T(40),
+  ],
+  objects: [
+    { x: 17, y: 26, tile: 'tent' },
+    { x: 37, y: 3, tile: 'shrine', cond: { not: { flag: 'shrine_done' } } },
+    { x: 37, y: 3, tile: 'shrinelit', cond: { flag: 'shrine_done' } },
+  ],
+  warps: [
+    { x: 6, y: 39, to: 'wickham', tx: 8, ty: 1, facing: 'down', sfx: 'step' },
+    { x: 7, y: 39, to: 'wickham', tx: 9, ty: 1, facing: 'down', sfx: 'step' },
+  ],
+  signs: [
+    { x: 9, y: 34, text: ['MOSSBACK TRAIL. Shrine: follow the trail north, over the bridge.', 'Please do not lick the mushrooms.'] },
+  ],
+  interacts: [
+    { x: 40, y: 1, script: [{ say: ['Boulders block the Cinder Road. A note is pinned to one:', '"Rockslide. Crews clearing it from the Cindermouth side. Patience! — The Forge Guild"'] }] },
+    { x: 41, y: 1, script: [{ say: 'The boulders are warm, as if something inside the mountain is dreaming.' }] },
+    { x: 37, y: 4, script: [{ if: { flag: 'shrine_done' }, then: [{ say: 'The shrine wick burns bright and steady. The air feels like a good memory.' }], else: [{ say: "The shrine's wick is guttering, almost out." }] }] },
+    { x: 38, y: 4, script: [{ if: { flag: 'shrine_done' }, then: [{ say: 'The shrine wick burns bright and steady. The air feels like a good memory.' }], else: [{ say: "The shrine's wick is guttering, almost out." }] }] },
+    { x: 20, y: 27, script: [{ say: 'The campfire pops and crackles.' }] },
+  ],
+  items: [
+    { id: 'mb_float', x: 5, y: 5, item: 'lucky_float', cond: { quest: 'lucky_float' }, onPick: [{ quest: 'lucky_float', stage: 1 }] },
+    { id: 'mb_glade', x: 8, y: 3, item: 'brass_lantern' },
+    { id: 'mb_twins', x: 44, y: 22, item: 'big_salve' },
+    { id: 'mb_stump', x: 3, y: 12, item: 'salve', n: 2, hidden: true },
+    { id: 'mb_meadow', x: 45, y: 14, item: 'clear_tea' },
+    { id: 'mb_south', x: 3, y: 37, item: 'brass_lantern' },
+  ],
+  npcs: [
+    { id: 'pip', sprite: 'pip', name: 'Cadet Pip', x: 12, y: 23, facing: 'down', trainer: 'pip', sight: 2 },
+    { id: 'lyle', sprite: 'lyle', name: 'Lyle', x: 8, y: 16, facing: 'right', trainer: 'lyle', sight: 4 },
+    { id: 'jory', sprite: 'jory', name: 'Jory', x: 29, y: 16, facing: 'right', trainer: 'jory', sight: 7 },
+    { id: 'sel', sprite: 'sel', name: 'Sel', x: 37, y: 16, facing: 'left', trainer: 'sel', sight: 7 },
+    { id: 'twins', sprite: 'kit', name: 'Kit', x: 39, y: 24, facing: 'down', trainer: 'twins', sight: 5 },
+    {
+      id: 'kay', sprite: 'kay', name: 'Kay', x: 40, y: 24, facing: 'down',
+      script: [{ if: { flag: 'beat_twins' }, then: [{ say: 'Kit hit the Tide Echo first, then I reacted with Volt. That was a Surge!', who: 'Kay' }], else: [{ say: 'Talk to Kit. We battle together or not at all!', who: 'Kay' }] }],
+    },
+    {
+      id: 'camper', sprite: 'camper', name: 'Camper Bryn', x: 19, y: 28, facing: 'down',
+      script: [{ say: "Sit by the fire a while. There. Everyone's warm again.", who: 'Camper Bryn' }, { heal: true }, { sfx: 'heal' }],
+    },
+    {
+      id: 'ivo', sprite: 'ivo', name: 'Forager Ivo', x: 21, y: 23, facing: 'down',
+      script: [
+        {
+          if: { quest: 'fernlight', done: true },
+          then: [{ say: 'My survey is complete! Fourteen Puffkin, one sneeze, total chaos.', who: 'Forager Ivo' }],
+          else: [{
+            if: { partyHas: 'puffkin' },
+            then: [
+              { say: ["A bonded Puffkin! Look at its little cap. Hold still... and done.", 'Take these Stamina Tonics. Field research is exhausting.'], who: 'Forager Ivo' },
+              { give: 'stamina_tonic', n: 3 }, { quest: 'fernlight', done: true }, { sfx: 'jingle' },
+            ],
+            else: [
+              { say: ["I'm surveying Puffkin for the Fernlight Survey. Could you bond with one and bring it to me?", 'They nap on the forest floor. Sneak up and they never wake until you touch them.'], who: 'Forager Ivo' },
+              { quest: 'fernlight', stage: 0 },
+            ],
+          }],
+        },
+      ],
+    },
+    { id: 'hushA', sprite: 'hush', name: 'Hush Agent', x: 37, y: 5, facing: 'up', cond: { not: { flag: 'shrine_done' } }, script: [{ say: 'Shh.', who: 'Hush Agent' }] },
+    { id: 'hushB', sprite: 'hush2', name: 'Hush Agent', x: 38, y: 5, facing: 'up', cond: { not: { flag: 'shrine_done' } }, script: [{ say: '...', who: 'Hush Agent' }] },
+    { id: 'tamsin', sprite: 'tamsin', name: 'Tamsin', x: 40, y: 12, facing: 'up', cond: { flag: '__never__' } },
+  ],
+  triggers: [
+    {
+      x: 40, y: 9, w: 2, h: 1, cond: { all: [{ flag: 'got_starter' }, { not: { flag: 'shrine_done' } }] },
+      script: [
+        { music: 'hush' },
+        { emote: 'hushA', icon: 'alert' }, { face: 'hushA', dir: 'down' }, { face: 'hushB', dir: 'down' },
+        { say: "Shh. Don't be frightened. We're only helping this place forget something sad.", who: 'Hush Agent' },
+        { show: 'tamsin' }, { move: 'tamsin', path: 'UU', speed: 7 }, { emote: 'tamsin', icon: 'alert' },
+        { say: ["Hey! Get away from that shrine! {player}, you take the left one. I'll take... also the left one. GO!"], who: 'Tamsin' },
+        { battle: 'hush_a', with: 'hush_b', ally: 'tamsin_ally', lose: 'continue' },
+        { heal: true },
+        { say: 'You would rather it hurt? ...We will meet again, Lamplighter.', who: 'Hush Agent' },
+        { move: 'hushA', path: 'RRRR', speed: 6 }, { move: 'hushB', path: 'RRRR', speed: 6 }, { hide: 'hushA' }, { hide: 'hushB' },
+        { set: 'shrine_done' }, { flash: true }, { sfx: 'relight' }, { music: 'mossback' },
+        { say: ["My brother Rowan used to talk about people in grey. He's been gone a year. That's... not a coincidence.", "Tell Orlo what happened. I'm following them! Bye!"], who: 'Tamsin' },
+        { move: 'tamsin', path: 'DDDDDD', speed: 7 }, { hide: 'tamsin' },
+        { quest: 'main', stage: 2 }, { autosave: true },
+      ],
+    },
+  ],
+  spawns: [
+    { species: 'filamite', habitat: ['fern'], levels: [3, 7], weight: 30, pair: 0.15 },
+    { species: 'puffkin', habitat: ['floor'], levels: [3, 7], weight: 30, pair: 0.35 },
+    { species: 'kitefinch', habitat: ['fern', 'grass'], levels: [3, 8], weight: 20, time: 'day', pair: 0.35 },
+    { species: 'scarfox', habitat: ['grass', 'fern'], levels: [3, 7], weight: 12, time: 'day' },
+    { species: 'rivetoad', habitat: ['rock', 'shore'], levels: [4, 8], weight: 18 },
+    { species: 'buzzbat', habitat: ['grass', 'fern', 'floor'], levels: [4, 8], weight: 26, time: 'night', pair: 0.2 },
+    { species: 'cocoil', habitat: ['fern', 'floor'], levels: [9, 10], weight: 40, region: { x: 2, y: 2, w: 8, h: 8 } },
+  ],
+  maxWild: 8,
+};

@@ -1,0 +1,435 @@
+// Plays the whole vertical slice in a real browser with real key presses.
+// Usage: npm run dev (in another terminal), then: npm run playtest [screenshot folder] [part]
+// Part 1: village and trail. 2: the rest of the chapter. 3: shop, Vault, ambushes, save files. Default: all.
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { Driver } from './driver';
+import { Bot } from './bot';
+
+const dir = process.argv[2] ?? 'playtest-shots';
+const part = process.argv[3] ?? 'all';
+mkdirSync(dir, { recursive: true });
+const d = await Driver.open(dir);
+const b = new Bot(d);
+const t0 = Date.now();
+const log = async (m: string) => {
+  const s = await b.st();
+  console.log(`[${((Date.now() - t0) / 1000).toFixed(0)}s] ${m} | ${s.map} ${s.x},${s.y} | battles ${b.battles} | ${s.party} | ${s.money}@`);
+};
+let evo = false;
+const flag = (f: string) => d.eval<boolean>(`!!glimwake.session.state.flags['${f}']`);
+const check = (ok: boolean, m: string) => {
+  if (!ok) throw new Error(`Check failed: ${m}`);
+};
+interface W { species: string; x: number; y: number; mode: string; pair: boolean }
+const wilds = () => d.eval<W[]>(`glimwake.game.scene.getScene('World').wild.list.map(g => ({ species: g.species, x: g.x, y: g.y, mode: g.mode, pair: !!g.partner }))`);
+
+/** Follows the nearest matching wild Glim until a battle happens. */
+async function hunt(match: (w: W) => boolean, run = false, tries = 40): Promise<boolean> {
+  const before = b.battles;
+  for (let i = 0; i < tries && b.battles === before; i++) {
+    await b.settle();
+    if (b.battles !== before) break;
+    const s = await b.st();
+    const list = (await wilds()).filter(match).sort((p, q) => Math.abs(p.x - s.x) + Math.abs(p.y - s.y) - Math.abs(q.x - s.x) - Math.abs(q.y - s.y));
+    if (!list.length) {
+      await d.wait(400);
+      continue;
+    }
+    const w = list[0];
+    try {
+      if (Math.abs(w.x - s.x) + Math.abs(w.y - s.y) > 1) await b.goTo(w.x, w.y, { near: true, run, bump: true });
+      else {
+        const k = s.x < w.x ? 'ArrowRight' : s.x > w.x ? 'ArrowLeft' : s.y < w.y ? 'ArrowDown' : 'ArrowUp';
+        await d.hold(k, 260);
+      }
+    } catch (e) {
+      if (!/No path/.test(String(e))) throw e;
+      await d.wait(300);
+    }
+  }
+  if (evo) {
+    while ((await b.st()).battle && !(await d.eval<boolean>(`!!glimwake.game.scene.getScene('Battle').engine.result`))) await b.battleStep(await b.st());
+    for (let i = 0; i < 5; i++) {
+      await d.wait(700);
+      await d.shot(`evo${i}`);
+      await d.press('z', 100);
+    }
+  }
+  await b.settle();
+  return b.battles > before;
+}
+const level = () => d.eval<number>(`Math.max(...glimwake.session.state.party.map(g => g.level))`);
+const heal = async () => {
+  await b.use(19, 28);
+  await b.settle();
+};
+
+/** After a blackout you wake in the Lamp House; walk back to the trail like a player would. */
+const backToTrail = async () => {
+  if ((await b.st()).map !== 'lamp_house') return;
+  console.log('Lost a battle: walking back to the trail');
+  await b.goTo(6, 9);
+  await b.settle();
+  await b.goTo(8, 0, { run: true });
+  await b.settle();
+};
+
+/** Saves through the menu and returns the stored text. */
+async function saveNow(): Promise<string> {
+  await b.settle();
+  await d.press('m', 400);
+  for (let i = 0; i < 4; i++) await d.press('ArrowDown', 60);
+  await d.press('z', 400);
+  await d.shot('s_save');
+  await d.press('z', 700);
+  await b.settle();
+  return d.eval<string>(`localStorage.getItem('glimwake.save.' + glimwake.session.slot)`);
+}
+
+async function partOne(): Promise<void> {
+  await d.until(`window.glimwake?.game?.scene?.isActive('Title')`, 20000);
+  await d.wait(900);
+  await d.shot('01_title');
+  await d.press('z', 400);
+  await d.press('z', 500);
+  await d.shot('02_look');
+  await d.press('ArrowRight', 200);
+  await d.press('z', 400);
+  await d.page.keyboard.type('Wren');
+  await d.press('Enter', 500);
+  await d.shot('03_difficulty');
+  await d.press('z', 800);
+  await d.until(`glimwake.game.scene.isActive('World')`, 20000, () => d.press('z', 200));
+  await b.settle();
+  await log('Woke up at home');
+  await b.goTo(4, 7);
+  await b.settle();
+  await b.goTo(19, 6, { run: true });
+  await b.settle();
+  check((await b.st()).map === 'lamp_house', 'entered the Lamp House');
+  await b.use(9, 3);
+  // Two text boxes, then the choice. STARTER=0, 1 or 2 picks a different Glim.
+  await d.wait(6000);
+  await d.press('z', 6000);
+  await d.press('z', 900);
+  for (let i = 0; i < Number(process.env.STARTER ?? 0); i++) await d.press('ArrowRight', 300);
+  await d.shot('04_starter');
+  await d.press('z', 500);
+  await d.shot('04_starter_ask');
+  b.shots = { command: '05_command', fight: '06_moves' };
+  await b.settle();
+  check(await flag('got_starter'), 'got a starter');
+  await log('Starter chosen, Tamsin met');
+  await b.goTo(6, 9);
+  await b.settle();
+  await b.goTo(14, 9, { run: true });
+  await d.shot('07_wickham');
+
+  // Every resident talks.
+  for (const [n, x, y] of await d.eval<[string, number, number][]>(`[...glimwake.game.scene.getScene('World').npcs.values()].filter(n => n.visible !== false).map(n => [n.id ?? n.def?.id, n.x, n.y])`)) {
+    try {
+      await b.use(x, y);
+      const talked = (await b.st()).captured;
+      if (talked) await d.wait(700);
+      if (n === 'nell') await d.shot('08_nell');
+      let guard = 0;
+      while ((await b.st()).captured && guard++ < 60) await d.press(guard > 8 ? 'x' : 'z', 120);
+      await b.settle();
+      if (!talked) console.log(`  ${n} said nothing`);
+    } catch (e) {
+      console.log(`  could not reach ${n}: ${(e as Error).message}`);
+    }
+  }
+  await log('Talked to everyone');
+
+  await b.goTo(8, 0, { run: true });
+  await b.settle();
+  check((await b.st()).map === 'mossback', 'reached Mossback Trail');
+  await b.goTo(6, 34);
+  await d.wait(1200);
+  await d.shot('09_mossback');
+  await b.goTo(3, 37, { near: true });
+  await b.use(3, 37);
+  await b.settle();
+  await log('On the trail');
+
+  // Bond with a partner.
+  b.bondWanted = new Set(['filamite', 'kitefinch', 'scarfox', 'puffkin']);
+  b.shots = { command: '10_wild', ring: '11_ring' };
+  for (let i = 0; i < 6 && (await b.st()).party.split(' ').length < 2; i++) {
+    await hunt((w) => !w.pair);
+    await backToTrail();
+  }
+  await log('Bonded');
+  check((await b.st()).party.split(' ').length >= 2, 'bonded with a wild Glim');
+  await heal();
+
+  // A travelling pair, forced so every run covers it.
+  const pairBefore = b.battles;
+  await b.goTo(12, 28);
+  b.shots = { command: '12_double', fight: '13_double_moves', target: '14_target' };
+  await d.eval(`(() => { const w = glimwake.game.scene.getScene('World'); const a = w.debugSpawn('puffkin', 5, 3, 0), c = w.debugSpawn('filamite', 5, 4, 0); a.partner = c; c.partner = a; })()`);
+  await hunt((w) => w.pair);
+  check(b.battles > pairBefore, 'fought a wild pair');
+  await log('Fought a wild pair');
+  await heal();
+
+  await b.goTo(12, 24);
+  await b.settle();
+  check(await flag('beat_pip'), 'beat Pip');
+  await log('Pip done');
+  await heal();
+  for (let i = 0; i < 16 && (await level()) < 9; i++) {
+    await hunt((w) => w.species !== 'mimicrate', i % 2 === 0);
+    await b.settle();
+    if ((await b.st()).map !== 'mossback') {
+      await log('Blacked out');
+      break;
+    }
+    if (i % 2) await heal();
+  }
+  await log('Trained');
+  await b.use(21, 23);
+  await b.settle();
+  b.shots = { command: '15_twins' };
+  await b.goTo(39, 25);
+  await b.settle();
+  if (!(await flag('beat_twins'))) {
+    await b.use(39, 24);
+    await b.settle();
+  }
+  await log(`Twins ${await flag('beat_twins') ? 'beaten' : 'won'}`);
+  await b.settle();
+  if ((await b.st()).map === 'mossback') await heal();
+  await d.shot('16_after_twins');
+  check(await flag('sneak_tip'), 'the sneaking tip was shown on the trail');
+  await log('Side path done');
+  writeFileSync(`${dir}/part1.json`, await saveNow());
+}
+
+/** Reloads the page and continues from a stored save, which also proves saving works. */
+async function resume(name: string): Promise<void> {
+  const text = readFileSync(`${dir}/${name}.json`, 'utf8');
+  await d.until(`!!window.glimwake`);
+  await d.eval(`localStorage.setItem('glimwake.save.1', ${JSON.stringify(text)})`);
+  await d.page.reload();
+  await d.until(`window.glimwake?.game?.scene?.isActive('Title')`, 20000);
+  await d.wait(900);
+  await d.press('z', 500);
+  await d.shot('20_title_continue');
+  await d.press('z', 1500);
+  await d.until(`glimwake.game.scene.isActive('World')`);
+  await b.settle();
+}
+
+async function partTwo(): Promise<void> {
+  await resume('part1');
+  const st = await b.st();
+  check(st.map === 'mossback' && st.party.split(' ').length >= 2, 'the journey continued after a reload');
+  await log('Continued from the save');
+
+  // Every menu page.
+  const pages = ['party', 'bag', 'journal', 'quests', 'save', 'options'];
+  for (let i = 0; i < pages.length; i++) {
+    await d.press('m', 350);
+    if (i === 0) await d.shot('21_menu');
+    for (let k = 0; k < i; k++) await d.press('ArrowDown', 50);
+    await d.press('z', 450);
+    await d.shot(`22_${pages[i]}`);
+    if (pages[i] === 'journal') {
+      for (let t = 0; t < 4; t++) {
+        for (let k = 0; k < (t ? 1 : 0); k++) await d.press('ArrowDown', 60);
+        await d.press('z', 400);
+        await d.shot(`23_journal${t}`);
+        await d.press('x', 300);
+      }
+    }
+    if (pages[i] === 'party') {
+      await d.press('z', 300);
+      await d.shot('23_party_actions');
+    }
+    for (let k = 0; k < 8 && (await b.st()).captured; k++) await d.press('x', 250);
+    check(!(await b.st()).captured, `${pages[i]} closes with X`);
+  }
+  await log('Menus done');
+
+  await b.use(21, 23);
+  await b.settle();
+  await b.use(21, 23);
+  await b.settle();
+  await heal();
+  await b.goTo(9, 16);
+  await b.settle();
+  if (!(await flag('beat_lyle'))) {
+    await b.use(8, 16);
+    await b.settle();
+  }
+  await log(`Lyle ${await flag('beat_lyle')}`);
+  await heal();
+
+  // Jory and Sel spot the player together.
+  b.shots = { command: '24_two_trainers' };
+  const n = b.battles;
+  await b.goTo(33, 15);
+  await b.goTo(33, 17);
+  await b.settle();
+  check(b.battles > n, 'Jory and Sel started a battle');
+  await log(`Jory ${await flag('beat_jory')} Sel ${await flag('beat_sel')}`);
+  if ((await b.st()).map !== 'mossback') {
+    await b.goTo(6, 9);
+    await b.settle();
+    await b.goTo(8, 0, { run: true });
+    await b.settle();
+  }
+  await heal();
+  b.shots = { command: '25_hush', fight: '26_hush_moves' };
+  await b.goTo(40, 9, { run: true });
+  await b.settle();
+  check(await flag('shrine_done'), 'the shrine was relit');
+  await d.shot('27_shrine');
+  await log('Hush done');
+
+  // Evolution through real XP: the last level comes from one wild battle.
+  await d.eval(`(() => { const g = glimwake.session.state.party.find(q => ['cindle', 'corkle', 'pressprig'].includes(q.species)); if (!g) return; g.level = 11; g.xp = Math.floor(0.8 * 12 ** 3) - 1; g.hp = 30; const w = glimwake.game.scene.getScene('World'); w.debugSpawn('filamite', 5, 0, 3); })()`);
+  b.bondWanted.clear();
+  evo = true;
+  await hunt((w) => w.species === 'filamite');
+  evo = false;
+  await log('Evolution');
+  check(/wickhound|dispatter|thornquill/.test((await b.st()).party), 'the starter evolved');
+
+  // Night.
+  await d.eval(`glimwake.session.state.clock = Math.floor(glimwake.session.state.clock / 1440) * 1440 + 23 * 60`);
+  await d.wait(1500);
+  await d.shot('28_night');
+
+  // Back to Orlo.
+  await b.goTo(6, 38, { run: true });
+  await b.goTo(6, 39);
+  await b.settle();
+  await d.shot('29_wickham_night');
+  await b.goTo(19, 6, { run: true });
+  await b.settle();
+  await b.use(9, 3);
+  await b.settle();
+  check(await flag('chapter1'), 'Chapter 1 finished');
+  await log('Chapter complete');
+
+  // Losing sends you to the last healing spot instead of ending the game.
+  await b.goTo(6, 9);
+  await b.settle();
+  await b.goTo(8, 0, { run: true });
+  await b.settle();
+  await d.eval(`(() => { const s = glimwake.session.state; s.party.forEach((g, i) => { g.hp = i ? 0 : 1; }); const w = glimwake.game.scene.getScene('World'); w.debugSpawn('rivetoad', 30, 0, -3); })()`);
+  const m0 = (await b.st()).money;
+  await hunt((w) => w.species === 'rivetoad');
+  await b.settle();
+  const after = await b.st();
+  const home = await d.eval<{ map: string; x: number; y: number }>(`glimwake.session.state.lastHeal`);
+  check(after.map === home.map && after.x === home.x && after.y === home.y && !/:0( |$)/.test(after.party), 'a blackout returned the player to the last healing spot, healed');
+  check(after.money === m0, 'a blackout costs no money');
+  await log('Blackout done');
+  writeFileSync(`${dir}/part2.json`, await saveNow());
+}
+
+async function partThree(): Promise<void> {
+  await resume('part2');
+  const go = async (map: string, x: number, y: number) => {
+    await d.eval(`glimwake.game.scene.getScene('World').enter('${map}', ${x}, ${y}, 'down')`);
+    await d.wait(900);
+    await b.settle();
+  };
+  // Shop: buy one salve with real keys.
+  await go('wickham', 23, 14);
+  const salves = () => d.eval<number>(`glimwake.session.state.bag.salve ?? 0`);
+  const [n0, m0] = [await salves(), (await b.st()).money];
+  await d.hold('ArrowRight', 60);
+  await b.goTo(24, 13, { near: true });
+  const w = await d.eval<{ x: number; y: number }>(`(({ x, y }) => ({ x, y }))(glimwake.game.scene.getScene('World').npcs.get('nell'))`);
+  const p = await b.st();
+  await d.press(p.x < w.x ? 'ArrowRight' : p.x > w.x ? 'ArrowLeft' : p.y < w.y ? 'ArrowDown' : 'ArrowUp', 200);
+  await d.press('z', 1500);
+  for (let i = 0; i < 6; i++) await d.press('z', 500);
+  await d.shot('30_shop');
+  for (let i = 0; i < 4; i++) await d.press('z', 350);
+  await d.shot('31_shop_after');
+  for (let i = 0; i < 8 && (await b.st()).captured; i++) await d.press('x', 300);
+  check((await salves()) > n0 && (await b.st()).money < m0, 'buying a salve costs money');
+  await log('Shop done');
+
+  // Vault: store a Glim, then take it back.
+  await go('lamp_house', 11, 5);
+  const size = () => d.eval<number>(`glimwake.session.state.party.length`);
+  const before = await size();
+  await d.press('ArrowUp', 250);
+  await d.press('z', 600);
+  for (let i = 0; i < 4; i++) await d.press('z', 500); // two text boxes, then the Vault opens
+  await d.press('ArrowDown', 150);
+  await d.press('z', 500);
+  await d.press('ArrowDown', 150);
+  await d.press('z', 600);
+  const stored = await size();
+  await d.press('ArrowUp', 150);
+  await d.press('z', 500);
+  await d.shot('32_vault');
+  await d.press('z', 600);
+  for (let i = 0; i < 8 && (await b.st()).captured; i++) await d.press('x', 300);
+  check(stored === before - 1 && (await size()) === before, 'the Vault stores and returns a Glim');
+  await log('Vault done');
+
+  // Ambushes and pairs.
+  const world = `glimwake.game.scene.getScene('World')`;
+  const meet = async (name: string, byPlayer: boolean, usable: number, pair: boolean) => {
+    await go('mossback', 40, 6);
+    await d.eval(`(() => { const s = glimwake.session.state; s.party.forEach((g, i) => { g.hp = i < ${usable} ? 25 : 0; }); const w = ${world}; w.player.face('right'); const a = w.debugSpawn('kitefinch', 7, ${byPlayer ? 1 : -1}, 0); a.face('right'); if (${pair}) { const q = w.debugSpawn('puffkin', 7, ${byPlayer ? 2 : -2}, 0); a.partner = q; q.partner = a; } void w.engage(a, ${byPlayer}, 'right'); })()`);
+    await d.until(`${world.replace('World', 'Battle')}.scene.isActive()`);
+    await d.wait(2300);
+    await d.shot(name);
+    const q = await d.eval<{ slots: number; ambush: number | null }>(`(() => { const e = ${world.replace('World', 'Battle')}.engine; return { slots: e.slots, ambush: e.setup.ambush }; })()`);
+    console.log(name, JSON.stringify(q));
+    await b.settle();
+    return q;
+  };
+  check((await meet('33_behind', true, 9, false)).ambush === 0, 'touching from behind gives you Speed');
+  check((await meet('34_caught', false, 9, false)).ambush === 1, 'being caught from behind gives the wild Glim Speed');
+  check((await meet('35_pair', true, 9, true)).slots === 2, 'a pair is a double battle');
+  check((await meet('36_pair_one_left', true, 1, true)).slots === 1, 'with one Glim left, a pair is a single battle');
+  await log('Ambushes done');
+
+  // Export slot 1, then import it into slot 2.
+  await d.page.reload();
+  await d.until(`window.glimwake?.game?.scene?.isActive('Title')`, 20000);
+  await d.wait(900);
+  await d.press('z', 500);
+  await d.press('ArrowDown', 80);
+  await d.press('ArrowDown', 80);
+  await d.press('z', 500);
+  await d.press('z', 400);
+  await d.press('ArrowDown', 80);
+  const [dl] = await Promise.all([d.page.waitForEvent('download'), d.press('z', 500)]);
+  await dl.saveAs(`${dir}/export.json`);
+  await d.press('ArrowDown', 80);
+  await d.press('z', 400);
+  await d.press('ArrowDown', 80);
+  await d.press('ArrowDown', 80);
+  const [fc] = await Promise.all([d.page.waitForEvent('filechooser'), d.press('z', 300)]);
+  await fc.setFiles(`${dir}/export.json`);
+  await d.wait(900);
+  await d.shot('37_imported');
+  const same = await d.eval<boolean>(`localStorage.getItem('glimwake.save.2') !== null && glimwake.session.saves.load(2).name === glimwake.session.saves.load(1).name`);
+  check(same, 'an exported save can be imported');
+  console.log('Save files done');
+}
+
+try {
+  if (part === 'all' || part === '1') await partOne();
+  if (part === 'all' || part === '2') await partTwo();
+  if (part === 'all' || part === '3') await partThree();
+} catch (e) {
+  console.log('FAILED:', e);
+  await log('state').catch(() => {});
+  await d.shot('fail');
+}
+await d.eval(`localStorage.getItem('glimwake.save.1')`).then((v) => console.log('save size', String(v).length));
+console.log('Console errors:', d.errors.length, d.errors.slice(0, 5));
+await d.browser.close();

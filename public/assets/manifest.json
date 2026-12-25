@@ -1,0 +1,1556 @@
+[
+ {
+  "path": "assets/glims/cindle.png",
+  "group": "Glims — battle (64x64, 2-frame idle)",
+  "name": "Cindle",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/cindle_ow.png",
+  "group": "Glims — overworld (4 directions)",
+  "name": "Cindle",
+  "frameW": 16,
+  "frameH": 16,
+  "frames": 8,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    6,
+    7
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/wickhound.png",
+  "group": "Glims — battle (64x64, 2-frame idle)",
+  "name": "Wickhound",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/wickhound_ow.png",
+  "group": "Glims — overworld (4 directions)",
+  "name": "Wickhound",
+  "frameW": 24,
+  "frameH": 24,
+  "frames": 8,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    6,
+    7
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/corkle.png",
+  "group": "Glims — battle (64x64, 2-frame idle)",
+  "name": "Corkle",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/corkle_ow.png",
+  "group": "Glims — overworld (4 directions)",
+  "name": "Corkle",
+  "frameW": 16,
+  "frameH": 16,
+  "frames": 8,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    6,
+    7
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/dispatter.png",
+  "group": "Glims — battle (64x64, 2-frame idle)",
+  "name": "Dispatter",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/dispatter_ow.png",
+  "group": "Glims — overworld (4 directions)",
+  "name": "Dispatter",
+  "frameW": 24,
+  "frameH": 24,
+  "frames": 8,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    6,
+    7
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/pressprig.png",
+  "group": "Glims — battle (64x64, 2-frame idle)",
+  "name": "Pressprig",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/pressprig_ow.png",
+  "group": "Glims — overworld (4 directions)",
+  "name": "Pressprig",
+  "frameW": 16,
+  "frameH": 16,
+  "frames": 8,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    6,
+    7
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/thornquill.png",
+  "group": "Glims — battle (64x64, 2-frame idle)",
+  "name": "Thornquill",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/thornquill_ow.png",
+  "group": "Glims — overworld (4 directions)",
+  "name": "Thornquill",
+  "frameW": 24,
+  "frameH": 24,
+  "frames": 8,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    6,
+    7
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/filamite.png",
+  "group": "Glims — battle (64x64, 2-frame idle)",
+  "name": "Filamite",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/filamite_ow.png",
+  "group": "Glims — overworld (4 directions)",
+  "name": "Filamite",
+  "frameW": 16,
+  "frameH": 16,
+  "frames": 8,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    6,
+    7
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/cocoil.png",
+  "group": "Glims — battle (64x64, 2-frame idle)",
+  "name": "Cocoil",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/cocoil_ow.png",
+  "group": "Glims — overworld (4 directions)",
+  "name": "Cocoil",
+  "frameW": 16,
+  "frameH": 16,
+  "frames": 8,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    6,
+    7
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/rivetoad.png",
+  "group": "Glims — battle (64x64, 2-frame idle)",
+  "name": "Rivetoad",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/rivetoad_ow.png",
+  "group": "Glims — overworld (4 directions)",
+  "name": "Rivetoad",
+  "frameW": 24,
+  "frameH": 24,
+  "frames": 8,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    6,
+    7
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/puffkin.png",
+  "group": "Glims — battle (64x64, 2-frame idle)",
+  "name": "Puffkin",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/puffkin_ow.png",
+  "group": "Glims — overworld (4 directions)",
+  "name": "Puffkin",
+  "frameW": 16,
+  "frameH": 16,
+  "frames": 8,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    6,
+    7
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/kitefinch.png",
+  "group": "Glims — battle (64x64, 2-frame idle)",
+  "name": "Kitefinch",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/kitefinch_ow.png",
+  "group": "Glims — overworld (4 directions)",
+  "name": "Kitefinch",
+  "frameW": 16,
+  "frameH": 16,
+  "frames": 8,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    6,
+    7
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/snailor.png",
+  "group": "Glims — battle (64x64, 2-frame idle)",
+  "name": "Snailor",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/snailor_ow.png",
+  "group": "Glims — overworld (4 directions)",
+  "name": "Snailor",
+  "frameW": 16,
+  "frameH": 16,
+  "frames": 8,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    6,
+    7
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/scarfox.png",
+  "group": "Glims — battle (64x64, 2-frame idle)",
+  "name": "Scarfox",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/scarfox_ow.png",
+  "group": "Glims — overworld (4 directions)",
+  "name": "Scarfox",
+  "frameW": 16,
+  "frameH": 16,
+  "frames": 8,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    6,
+    7
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/buzzbat.png",
+  "group": "Glims — battle (64x64, 2-frame idle)",
+  "name": "Buzzbat",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/buzzbat_ow.png",
+  "group": "Glims — overworld (4 directions)",
+  "name": "Buzzbat",
+  "frameW": 16,
+  "frameH": 16,
+  "frames": 8,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    6,
+    7
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/mimicrate.png",
+  "group": "Glims — battle (64x64, 2-frame idle)",
+  "name": "Mimicrate",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/mimicrate_ow.png",
+  "group": "Glims — overworld (4 directions)",
+  "name": "Mimicrate",
+  "frameW": 16,
+  "frameH": 16,
+  "frames": 8,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    6,
+    7
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/player0.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "player0",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/player1.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "player1",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/player2.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "player2",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/player3.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "player3",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/tamsin.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "tamsin",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/orlo.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "orlo",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/bree.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "bree",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/dunn.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "dunn",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/hush.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "hush",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/hush2.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "hush2",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/pip.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "pip",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/kit.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "kit",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/kay.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "kay",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/ivo.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "ivo",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/lyle.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "lyle",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/mara.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "mara",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/gil.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "gil",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/nell.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "nell",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/tobin.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "tobin",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/camper.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "camper",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/jory.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "jory",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/sel.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "sel",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/wenna.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "wenna",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/tiles/wickham.png",
+  "group": "Tilesets (16x16)",
+  "name": "wickham"
+ },
+ {
+  "path": "assets/tiles/mossback.png",
+  "group": "Tilesets (16x16)",
+  "name": "mossback"
+ },
+ {
+  "path": "assets/tiles/interior.png",
+  "group": "Tilesets (16x16)",
+  "name": "interior"
+ },
+ {
+  "path": "assets/ui/glim.png",
+  "group": "UI",
+  "name": "pixel font"
+ },
+ {
+  "path": "assets/ui/frame_light.png",
+  "group": "UI",
+  "name": "frame light"
+ },
+ {
+  "path": "assets/ui/frame_dark.png",
+  "group": "UI",
+  "name": "frame dark"
+ },
+ {
+  "path": "assets/ui/frame_select.png",
+  "group": "UI",
+  "name": "frame select"
+ },
+ {
+  "path": "assets/ui/frame_paper.png",
+  "group": "UI",
+  "name": "frame paper"
+ },
+ {
+  "path": "assets/ui/emotes.png",
+  "group": "UI",
+  "name": "emotes",
+  "frameW": 16,
+  "frameH": 16,
+  "frames": 8,
+  "cols": 8
+ },
+ {
+  "path": "assets/ui/particles.png",
+  "group": "UI",
+  "name": "particles (tinted at runtime)",
+  "frameW": 8,
+  "frameH": 8,
+  "frames": 8,
+  "cols": 8
+ },
+ {
+  "path": "assets/ui/category.png",
+  "group": "UI",
+  "name": "move category: physical, magic, support",
+  "frameW": 13,
+  "frameH": 11,
+  "frames": 3,
+  "cols": 3
+ },
+ {
+  "path": "assets/ui/shadow.png",
+  "group": "UI",
+  "name": "shadow"
+ },
+ {
+  "path": "assets/ui/lanterns.png",
+  "group": "UI",
+  "name": "bond lanterns",
+  "frameW": 16,
+  "frameH": 16,
+  "frames": 4,
+  "cols": 4
+ },
+ {
+  "path": "assets/ui/disguise.png",
+  "group": "UI",
+  "name": "hidden-Glim disguises",
+  "frameW": 16,
+  "frameH": 16,
+  "frames": 8,
+  "cols": 8
+ },
+ {
+  "path": "assets/ui/items.png",
+  "group": "Items",
+  "name": "item icons",
+  "frameW": 16,
+  "frameH": 16,
+  "frames": 9,
+  "cols": 8
+ },
+ {
+  "path": "assets/ui/icon.png",
+  "group": "UI",
+  "name": "app icon"
+ },
+ {
+  "path": "assets/bg/battle_wickham.png",
+  "group": "Backdrops",
+  "name": "battle — Wickham"
+ },
+ {
+  "path": "assets/bg/battle_mossback.png",
+  "group": "Backdrops",
+  "name": "battle — Mossback"
+ },
+ {
+  "path": "assets/bg/title.png",
+  "group": "Backdrops",
+  "name": "title"
+ }
+]

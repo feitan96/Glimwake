@@ -1,0 +1,122 @@
+// Balance simulator. Plays thousands of battles with the real engine and prints a report.
+// Usage: npm run simulate
+import { Battle, type BattleSetup, type PartyRef, type Action, type AiLevel, type Difficulty } from '../src/engine/battle';
+import { createGlim, healFull, wildLevel, type GlimInstance } from '../src/engine/glim';
+import { Rng } from '../src/engine/rng';
+import { evolutionTarget, evolve } from '../src/engine/progression';
+import { SPECIES } from '../src/data/species';
+import { TRAINERS, RIVAL_PICK } from '../src/data/trainers';
+
+const rng = new Rng(20260101);
+let battles = 0;
+let stuck = 0;
+const bugs = new Map<string, number>();
+
+const side = (name: string, glims: GlimInstance[], ai: AiLevel): PartyRef => ({ name, glims, controller: 'ai', ai });
+
+function run(setup: BattleSetup): { win: boolean; turns: number; reactions: number } {
+  battles++;
+  const b = new Battle({ ...setup, seed: rng.int(1, 2 ** 30) });
+  let reactions = 0;
+  const count = (ev: Array<{ t: string }>) => {
+    for (const e of ev) if (e.t === 'reaction') reactions++;
+  };
+  try {
+    count(b.start());
+    while (!b.result && b.turn < 100) count(b.submitTurn(new Map<string, Action>()));
+  } catch (e) {
+    const m = (e as Error).message;
+    bugs.set(m, (bugs.get(m) ?? 0) + 1);
+  }
+  if (!b.result) stuck++;
+  for (const g of [...setup.player.glims, ...setup.enemies.flatMap((p) => p.glims)]) if (g.hp < 0 || !Number.isFinite(g.hp)) bugs.set('bad hp', (bugs.get('bad hp') ?? 0) + 1);
+  return { win: b.result?.winner === 0, turns: b.turn, reactions };
+}
+
+const pct = (n: number, d: number) => `${((100 * n) / Math.max(1, d)).toFixed(0)}%`.padStart(4);
+
+// ── 1. Every species against every other, evenly matched ────
+console.log('\nEven 1v1 at level 9 (first forms), smart AI on both sides');
+const ids = Object.keys(SPECIES).filter((id) => !Object.values(SPECIES).some((s) => s.evolutions.some((e) => e.into === id)));
+const tally: Record<string, { w: number; n: number }> = Object.fromEntries(ids.map((i) => [i, { w: 0, n: 0 }]));
+let turns = 0;
+let n1 = 0;
+let first = 0;
+for (const a of ids) for (const z of ids) {
+  if (a === z) continue;
+  for (let k = 0; k < 12; k++) {
+    const r = run({ kind: 'trainer', format: 'single', player: side('A', [createGlim(a, 9, rng)], 'trainer'), enemies: [side('B', [createGlim(z, 9, rng)], 'trainer')] });
+    tally[a].n++;
+    tally[z].n++;
+    tally[r.win ? a : z].w++;
+    turns += r.turns;
+    n1++;
+    if (r.win) first++;
+  }
+}
+for (const id of ids.sort((a, b) => tally[b].w / tally[b].n - tally[a].w / tally[a].n)) console.log(`  ${SPECIES[id].name.padEnd(11)} ${pct(tally[id].w, tally[id].n)}  ${'#'.repeat(Math.round((30 * tally[id].w) / tally[id].n))}`);
+console.log(`  average length ${(turns / n1).toFixed(1)} turns, side A wins ${pct(first, n1)}`);
+
+// ── 2. The whole slice, played as a journey ─────────────────
+interface Stat { w: number; n: number; turns: number; re: number; lv: number }
+
+/** Beats needed in story order; wild numbers are how many a typical player meets first. */
+const ROUTE: Array<{ wild?: number; first?: boolean; id?: string; with?: string; ally?: string }> = [
+  { id: 'tamsin_1' }, { wild: 1, first: true }, { wild: 3 }, { id: 'pip' }, { wild: 3 }, { id: 'lyle' }, { wild: 2 }, { id: 'jory', with: 'sel' }, { wild: 2 }, { id: 'twins' }, { id: 'hush_a', with: 'hush_b', ally: 'tamsin_ally' },
+];
+const wildPool = ['filamite', 'puffkin', 'kitefinch', 'scarfox', 'rivetoad'];
+
+function journey(starter: string, difficulty: Difficulty, policy: AiLevel, out: Record<string, Stat>): GlimInstance[] {
+  const party = [createGlim(starter, 5, rng)];
+  const foeTeam = (id: string) => side(TRAINERS[id].name, TRAINERS[id].team.map((t) => createGlim(t.species === '$rival' ? RIVAL_PICK[starter] : t.species, t.level, rng, { moves: t.moves })), TRAINERS[id].ai);
+  const after = () => {
+    for (const g of party) {
+      const into = evolutionTarget(g, { area: 'mossback', time: 'day' });
+      if (into) evolve(g, into, SPECIES);
+      healFull(g);
+    }
+  };
+  for (const step of ROUTE) {
+    const key = step.first ? 'first_wild' : step.id ?? 'wild';
+    const count = step.wild ?? 1;
+    for (let i = 0; i < count; i++) {
+      // Two bonds along the way, like most players.
+      if (step.wild && !step.first && party.length < 3 && i === 0) party.push(createGlim(rng.pick(wildPool.filter((q) => !party.some((p) => p.species === q))), wildLevel([3, 7], party, rng), rng));
+      const lead = rng.int(0, party.length - 1);
+      const order = step.wild ? [party[lead], ...party.filter((_, q) => q !== lead)] : [...party].sort((a, b) => b.level - a.level);
+      const enemies = step.id ? [foeTeam(step.id), ...(step.with ? [foeTeam(step.with)] : [])] : [side('Wild', [createGlim(rng.pick(wildPool), wildLevel([3, 8], party, rng), rng)], 'wild')];
+      const double = !!step.with || !!(step.id && TRAINERS[step.id].doublesSpecialist);
+      const r = run({ kind: step.id ? 'trainer' : 'wild', format: double ? 'double' : 'single', player: side('You', order, policy), enemies, ally: step.ally ? foeTeam(step.ally) : undefined, difficulty });
+      const s = (out[key] ??= { w: 0, n: 0, turns: 0, re: 0, lv: 0 });
+      s.n++;
+      if (r.win) s.w++;
+      s.turns += r.turns;
+      s.re += r.reactions;
+      s.lv += Math.max(...party.map((g) => g.level));
+      after();
+    }
+  }
+  return party;
+}
+
+for (const [difficulty, policy, label] of [['normal', 'trainer', 'Normal, thoughtful player'], ['normal', 'wild', 'Normal, random-ish player'], ['story', 'wild', 'Story, random-ish player'], ['hard', 'trainer', 'Hard, thoughtful player']] as const) {
+  console.log(`\nJourney: ${label}   (win rate, turns, reactions per battle, top level on arrival)`);
+  const all: Record<string, Stat> = {};
+  const byStarter: string[] = [];
+  let endLv = 0;
+  for (const st of ['cindle', 'corkle', 'pressprig']) {
+    const mine: Record<string, Stat> = {};
+    for (let k = 0; k < 100; k++) endLv += Math.max(...journey(st, difficulty, policy, mine).map((g) => g.level));
+    for (const [k, v] of Object.entries(mine)) {
+      const a = (all[k] ??= { w: 0, n: 0, turns: 0, re: 0, lv: 0 });
+      for (const f of ['w', 'n', 'turns', 're', 'lv'] as const) a[f] += v[f];
+    }
+    byStarter.push(`${st}: ${['tamsin_1', 'first_wild', 'pip', 'lyle', 'jory', 'twins', 'hush_a'].map((k) => `${k} ${pct(mine[k].w, mine[k].n)}`).join('  ')}`);
+  }
+  for (const [k, v] of Object.entries(all)) console.log(`  ${k.padEnd(9)} ${pct(v.w, v.n)}  ${(v.turns / v.n).toFixed(1).padStart(5)}  ${(v.re / v.n).toFixed(1)}  L${(v.lv / v.n).toFixed(1)}`);
+  console.log(`  ends at level ${(endLv / 300).toFixed(1)}`);
+  for (const l of byStarter) console.log(`    ${l}`);
+}
+
+console.log(`\n${battles} battles, ${stuck} without a result after 100 turns, ${bugs.size ? [...bugs].map(([m, n]) => `${m} x${n}`).join('; ') : 'no engine errors'}`);
+if (stuck > battles * 0.002 || bugs.size) process.exitCode = 1;

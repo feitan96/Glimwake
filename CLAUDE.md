@@ -1,0 +1,43 @@
+# Glimwake
+
+Original pixel-art monster-taming RPG: Phaser 3 + Vite + TypeScript, offline, 480x270.
+
+- `BRIEF.md`: the user's original request, including quality rules and build order.
+- `DESIGN.md`: the living design (what is built and what is planned). Keep it updated.
+- Where the user's later feedback differs from the brief, the feedback wins (listed below).
+
+## Status (2026-12-25)
+
+- **Milestone 1 is done**, plus a feedback round.
+- **Milestone 2 (storage, shops, journal, quests, day/night, settings) has not started.**
+  The user put it on hold; start only when they say so. Working basics of each system
+  already exist from M1 (DESIGN.md marks them "polish M2"), so review them first and
+  propose what M2 adds.
+- Each milestone: finish, test, show the user, then wait for feedback.
+
+## User decisions after the brief
+
+- Difficulty feels right; the user had only seen the first area so far.
+- X or Shift runs. Options > Always run (off by default) flips it: hold to walk.
+- Enter, M and Esc open the menu while walking around; Z and Space interact there.
+  Enter still confirms in menus and dialogue.
+- Tin Lanterns are endless on Normal. Claude chose Story too; Hard counts them.
+- Glim menu has Stats and Learn moves (free, always there, all difficulties).
+- Icons mark physical, magic and support moves in move lists and in battle.
+
+## Working here
+
+- `npm run dev` (port 5173, usually the user's own server: do not stop it; use
+  `npx vite --port 5199` for tests, with `GLIMWAKE_URL=http://localhost:5199/`).
+- `npm run typecheck`, `npm test`, `npm run simulate` (balance),
+  `npm run playtest -- <shots folder> [1|2|3]` (real browser; 2 needs the save from 1, 3 the one from 2).
+- Do not edit `src/` or `public/` during a playtest: hot reload breaks the run.
+- Art is generated: edit `scripts/art/`, then `npm run art`. Do not edit PNGs in `public/assets/`.
+- Existing saves must keep loading. Content lives in `src/data/`, not in the engine.
+- Look at screenshots of any changed screen before calling it done.
+
+## Git rules (from the user, always apply)
+
+- Never commit and never push. The user does both.
+- Only stage files (`git add`) and draft commit messages for the user to use.
+- Never put Claude's name in a commit message: no "Co-Authored-By", no "Generated with" line.

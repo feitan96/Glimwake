@@ -1,0 +1,58 @@
+import Phaser from 'phaser';
+import { PALETTE } from '../data/palette';
+import { SPECIES } from '../data/species';
+import { ITEM_LIST } from '../data/items';
+
+const PAL = PALETTE.map((h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
+const remap = new Map<number, number[]>();
+
+/** Rare-palette colour: rotate the hue, then snap back onto the 48 colours. */
+function altColor(r: number, g: number, b: number): number[] {
+  const k = (r << 16) | (g << 8) | b;
+  let v = remap.get(k);
+  if (v) return v;
+  const c = Phaser.Display.Color.RGBToHSV(r, g, b) as { h: number; s: number; v: number };
+  if (c.s < 0.28) v = [r, g, b];
+  else {
+    const t = Phaser.Display.Color.HSVToRGB((c.h + 0.5) % 1, c.s, c.v) as { r: number; g: number; b: number };
+    let best = 1e9;
+    for (const p of PAL) {
+      const d = 2 * (p[0] - t.r) ** 2 + 4 * (p[1] - t.g) ** 2 + 3 * (p[2] - t.b) ** 2;
+      if (d < best) { best = d; v = p; }
+    }
+  }
+  remap.set(k, v!);
+  return v!;
+}
+
+/** Texture key for a Glim sheet, creating the rare palette on first use. */
+export function glimKey(scene: Phaser.Scene, species: string, alt: boolean, ow = false): string {
+  const base = `glims/${species}${ow ? '_ow' : ''}`;
+  if (!alt) return base;
+  const key = `${base}#alt`;
+  if (scene.textures.exists(key)) return key;
+  const src = scene.textures.get(base).getSourceImage() as HTMLImageElement;
+  const cv = document.createElement('canvas');
+  cv.width = src.width;
+  cv.height = src.height;
+  const cx = cv.getContext('2d')!;
+  cx.drawImage(src, 0, 0);
+  const d = cx.getImageData(0, 0, cv.width, cv.height);
+  for (let i = 0; i < d.data.length; i += 4) if (d.data[i + 3]) [d.data[i], d.data[i + 1], d.data[i + 2]] = altColor(d.data[i], d.data[i + 1], d.data[i + 2]);
+  cx.putImageData(d, 0, 0);
+  const size = ow ? SPECIES[species].overworld.size : 64;
+  scene.textures.addSpriteSheet(key, cv as unknown as HTMLImageElement, { frameWidth: size, frameHeight: size });
+  return key;
+}
+
+export const itemIcon = (id: string) => ({ key: 'ui/items', frame: Math.max(0, ITEM_LIST.findIndex((i) => i.id === id)) });
+
+/** Two-frame looping idle for a battle portrait. */
+export function idle(scene: Phaser.Scene, img: Phaser.GameObjects.Image | Phaser.GameObjects.Sprite, ms = 480): void {
+  let f = 0;
+  const ev = scene.time.addEvent({ delay: ms, loop: true, callback: () => {
+    if (!img.active) return void ev.remove();
+    f ^= 1;
+    img.setFrame(f);
+  } });
+}

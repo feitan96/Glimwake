@@ -1,0 +1,87 @@
+// Keyboard input. UI pushes handlers on a stack; the overworld polls `held`
+// only while nothing is on the stack.
+export type Action = 'up' | 'down' | 'left' | 'right' | 'ok' | 'back' | 'run' | 'menu';
+export type Handler = (a: Action, repeat: boolean) => void;
+
+const KEYS: Record<string, Action> = {
+  ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
+  KeyW: 'up', KeyS: 'down', KeyA: 'left', KeyD: 'right',
+  KeyZ: 'ok', Enter: 'ok', Space: 'ok', KeyX: 'back', Escape: 'back', Backspace: 'back',
+  ShiftLeft: 'run', ShiftRight: 'run', KeyM: 'menu',
+};
+
+class Input {
+  held = new Set<Action>();
+  /** Physical key behind the latest action, for keys with two jobs. */
+  code = '';
+  /** Directions in the order they were pressed; the latest wins. */
+  dirs: Action[] = [];
+  private codes = new Map<string, Action>();
+  private stack: Handler[] = [];
+  /** Receives raw keys while a text field is open. */
+  raw: ((e: KeyboardEvent) => void) | null = null;
+  base: Handler | null = null;
+  onFirst: (() => void) | null = null;
+
+  init(): void {
+    window.addEventListener('keydown', (e) => {
+      this.onFirst?.();
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (this.raw) {
+        e.preventDefault();
+        this.raw(e);
+        return;
+      }
+      const a = KEYS[e.code];
+      if (!a) return;
+      e.preventDefault();
+      this.code = e.code;
+      if (!e.repeat) {
+        this.codes.set(e.code, a);
+        this.sync();
+        if (a === 'up' || a === 'down' || a === 'left' || a === 'right') this.dirs = [...this.dirs.filter((d) => d !== a), a];
+      }
+      const top = this.stack[this.stack.length - 1] ?? this.base;
+      top?.(a, e.repeat);
+    });
+    window.addEventListener('keyup', (e) => {
+      this.codes.delete(e.code);
+      this.sync();
+    });
+    window.addEventListener('blur', () => this.clear());
+  }
+
+  private sync(): void {
+    this.held = new Set(this.codes.values());
+    // X doubles as the run button while walking around.
+    if (this.codes.has('KeyX')) this.held.add('run');
+    this.dirs = this.dirs.filter((d) => this.held.has(d));
+  }
+
+  clear(): void {
+    this.codes.clear();
+    this.sync();
+  }
+
+  push(h: Handler): void {
+    this.stack.push(h);
+  }
+
+  remove(h: Handler): void {
+    this.stack = this.stack.filter((x) => x !== h);
+  }
+
+  pop(): void {
+    this.stack.pop();
+  }
+
+  get captured(): boolean {
+    return this.stack.length > 0 || !!this.raw;
+  }
+
+  dir(): 'up' | 'down' | 'left' | 'right' | null {
+    return (this.dirs[this.dirs.length - 1] as 'up') ?? null;
+  }
+}
+
+export const input = new Input();

@@ -1,0 +1,401 @@
+import { describe, expect, it } from 'vitest';
+import { typeMultiplier, typeMultiplierSingle, findReaction, STRONG, RESIST } from '../src/engine/typechart';
+import { STRONG_AGAINST, TYPES, REACTIONS } from '../src/data/types';
+import { Rng } from '../src/engine/rng';
+import { createGlim, wildLevel, calcStats, xpForLevel, maxHp } from '../src/engine/glim';
+import { Battle, type Action, type BattleSetup, type PartyRef } from '../src/engine/battle';
+import { MOVES } from '../src/data/moves';
+import { SPECIES } from '../src/data/species';
+import { bondChance, bondShakes, catchUpFactor, evolutionTarget, evolve, gainXp, learnableMoves, xpShare, xpYield } from '../src/engine/progression';
+import { MemoryStore, SaveManager, serialize, deserialize, SaveError } from '../src/engine/save';
+import { countText, isInfinite, itemCount, newGameState } from '../src/engine/state';
+import type { TypeId } from '../src/data/schema';
+
+const rng = () => new Rng(1234);
+
+function party(name: string, specs: Array<[string, number, string[]?]>, controller: 'player' | 'ai' = 'ai', ai: PartyRef['ai'] = 'trainer'): PartyRef {
+  const r = rng();
+  return { name, controller, ai, glims: specs.map(([s, l, m]) => createGlim(s, l, r, { moves: m, ivs: { hp: 8, atk: 8, def: 8, mag: 8, spi: 8, spe: 8 } })) };
+}
+
+function battle(setup: Partial<BattleSetup> & Pick<BattleSetup, 'player' | 'enemies'>): Battle {
+  const b = new Battle({ kind: 'trainer', format: 'single', seed: 7, ...setup });
+  b.start();
+  return b;
+}
+
+describe('type matchups', () => {
+  it('strong hits are 1.5x', () => {
+    for (const a of TYPES) for (const d of STRONG_AGAINST[a]) expect(typeMultiplierSingle(a, d)).toBeCloseTo(STRONG);
+  });
+  it('a type resists itself and the types it is strong against', () => {
+    for (const t of TYPES) {
+      if (t === 'plain') continue;
+      expect(typeMultiplierSingle(t, t)).toBeCloseTo(RESIST);
+      for (const weak of STRONG_AGAINST[t]) {
+        if (STRONG_AGAINST[weak].includes(t)) continue; // mutual pair (Frost/Shade)
+        expect(typeMultiplierSingle(weak, t)).toBeCloseTo(RESIST);
+      }
+    }
+  });
+  it('plain is neutral both ways', () => {
+    for (const t of TYPES) {
+      expect(typeMultiplierSingle('plain', t)).toBe(1);
+      expect(typeMultiplierSingle(t, 'plain')).toBe(1);
+    }
+  });
+  it('matches the brief exactly', () => {
+    const brief: Record<string, TypeId[]> = {
+      ember: ['grove', 'frost'], tide: ['ember', 'stone'], grove: ['tide', 'stone'], stone: ['volt', 'ember'],
+      volt: ['tide', 'gale'], gale: ['grove', 'shade'], frost: ['gale', 'shade'], shade: ['volt', 'frost'],
+    };
+    for (const [a, list] of Object.entries(brief)) expect(STRONG_AGAINST[a as TypeId].sort()).toEqual([...list].sort());
+  });
+  it('dual types multiply', () => {
+    expect(typeMultiplier('tide', ['volt', 'stone'])).toBeCloseTo(RESIST * STRONG); // volt resists tide, stone is weak to it
+    expect(typeMultiplier('tide', ['ember', 'stone'])).toBeCloseTo(STRONG * STRONG);
+    expect(typeMultiplierSingle('frost', 'shade')).toBe(STRONG);
+    expect(typeMultiplierSingle('shade', 'frost')).toBe(STRONG);
+    expect(typeMultiplier('volt', ['volt', 'stone'])).toBeCloseTo(RESIST * RESIST);
+  });
+  it('has exactly 10 distinct order-independent reactions', () => {
+    expect(REACTIONS.length).toBe(10);
+    const keys = new Set(REACTIONS.map((r) => [...r.pair].sort().join('+')));
+    expect(keys.size).toBe(10);
+    expect(findReaction('tide', 'volt')?.id).toBe('surge');
+    expect(findReaction('volt', 'tide')?.id).toBe('surge');
+    expect(findReaction('ember', 'frost')?.id).toBe('steam_mist');
+    expect(findReaction('tide', 'tide')).toBeUndefined();
+  });
+});
+
+describe('damage', () => {
+  it('strong moves deal more than neutral, resisted less', () => {
+    const b = battle({ player: party('P', [['corkle', 20]], 'player'), enemies: [party('E', [['cindle', 20]])] });
+    const me = b.active[0][0]!;
+    const foe = b.active[1][0]!;
+    const tide = b.computeDamage(me, foe, MOVES.splash_shot, { roll: 1 }).damage;
+    const plain = b.computeDamage(me, foe, { ...MOVES.splash_shot, type: 'plain' }, { roll: 1 }).damage;
+    expect(tide).toBeGreaterThan(plain);
+    const b2 = battle({ player: party('P', [['corkle', 20]], 'player'), enemies: [party('E', [['pressprig', 20]])] });
+    const resisted = b2.computeDamage(b2.active[0][0]!, b2.active[1][0]!, MOVES.splash_shot, { roll: 1 }).damage;
+    expect(resisted).toBeLessThan(tide);
+  });
+  it('STAB, crits and spread modify damage', () => {
+    const b = battle({ player: party('P', [['cindle', 15]], 'player'), enemies: [party('E', [['scarfox', 15]])] });
+    const me = b.active[0][0]!;
+    const foe = b.active[1][0]!;
+    const base = b.computeDamage(me, foe, MOVES.cinder, { roll: 1 }).damage;
+    expect(b.computeDamage(me, foe, MOVES.cinder, { roll: 1, crit: true }).damage).toBeGreaterThan(base);
+    expect(b.computeDamage(me, foe, MOVES.cinder, { roll: 1, multi: true }).damage).toBeLessThan(base);
+    expect(b.computeDamage(me, foe, { ...MOVES.cinder, type: 'tide' }, { roll: 1 }).damage).toBeLessThan(base); // no STAB
+  });
+  it('always deals at least 1 damage', () => {
+    const b = battle({ player: party('P', [['filamite', 2]], 'player'), enemies: [party('E', [['cocoil', 50]])] });
+    expect(b.computeDamage(b.active[0][0]!, b.active[1][0]!, MOVES.zap, { roll: 0.9 }).damage).toBeGreaterThanOrEqual(1);
+  });
+  it('enemy damage scales with difficulty', () => {
+    const mk = (d: 'story' | 'hard') => battle({ difficulty: d, player: party('P', [['scarfox', 15]], 'player'), enemies: [party('E', [['scarfox', 15]])] });
+    const s = mk('story');
+    const h = mk('hard');
+    expect(s.computeDamage(s.active[1][0]!, s.active[0][0]!, MOVES.bump, { roll: 1 }).damage).toBeLessThan(
+      h.computeDamage(h.active[1][0]!, h.active[0][0]!, MOVES.bump, { roll: 1 }).damage,
+    );
+  });
+});
+
+describe('battle flow', () => {
+  it('a single battle ends with a winner', () => {
+    for (let seed = 1; seed < 30; seed++) {
+      const b = new Battle({ kind: 'trainer', format: 'single', seed, player: party('P', [['cindle', 10]], 'ai'), enemies: [party('E', [['pressprig', 8]])] });
+      b.start();
+      let n = 0;
+      while (!b.result && n++ < 200) b.submitTurn(new Map());
+      expect(b.result).not.toBeNull();
+    }
+  });
+
+  it('turn order: swaps first, then priority, then speed', () => {
+    const b = battle({
+      format: 'single',
+      player: party('P', [['snailor', 10, ['quick_dash', 'bump']], ['scarfox', 10]], 'player'),
+      enemies: [party('E', [['kitefinch', 10, ['bump']]])],
+    });
+    const events = b.submitTurn(new Map<string, Action>([['0-0', { kind: 'move', move: 'quick_dash', target: '1-0' }]]));
+    const moves = events.filter((e) => e.t === 'move');
+    expect(moves[0]).toMatchObject({ id: '0-0' }); // slow Snailor goes first with priority
+    const b2 = battle({ player: party('P', [['snailor', 10], ['scarfox', 10]], 'player'), enemies: [party('E', [['kitefinch', 10, ['quick_dash']]])] });
+    const ev2 = b2.submitTurn(new Map<string, Action>([['0-0', { kind: 'swap', partyIndex: 1 }]]));
+    const firstAct = ev2.find((e) => e.t === 'recall' || e.t === 'move');
+    expect(firstAct?.t).toBe('recall');
+  });
+
+  it('Echo: a damaging move leaves its type, next move reacts and consumes it', () => {
+    const b = battle({
+      format: 'double',
+      player: party('P', [['corkle', 15, ['splash_shot']], ['filamite', 15, ['zap']]], 'player'),
+      enemies: [party('E', [['scarfox', 30, ['glare']], ['scarfox', 30, ['glare']]])],
+    });
+    // Corkle (faster? ensure by stages) acts first with Tide, then Filamite's Volt reacts → Surge.
+    b.active[0][0]!.stages.spe = 6;
+    const ev = b.submitTurn(new Map<string, Action>([
+      ['0-0', { kind: 'move', move: 'splash_shot', target: '1-0' }],
+      ['0-1', { kind: 'move', move: 'zap', target: '1-0' }],
+    ]));
+    const reaction = ev.find((e) => e.t === 'reaction');
+    expect(reaction).toMatchObject({ reaction: 'surge', by: '0-1' });
+    expect(b.echo).toBeNull();
+  });
+
+  it('Echo lasts until the end of the next turn, then fades', () => {
+    const b = battle({ player: party('P', [['cindle', 15, ['cinder']]], 'player'), enemies: [party('E', [['snailor', 40, ['glare']]])] });
+    b.submitTurn(new Map<string, Action>([['0-0', { kind: 'move', move: 'cinder', target: '1-0' }]]));
+    expect(b.echo?.type).toBe('ember');
+    b.submitTurn(new Map<string, Action>([['0-0', { kind: 'rest' }]]));
+    expect(b.echo).toBeNull();
+  });
+
+  it('preview accounts for a partner who moves earlier this turn', () => {
+    const b = battle({
+      format: 'double',
+      player: party('P', [['corkle', 15, ['splash_shot']], ['filamite', 15, ['zap']]], 'player'),
+      enemies: [party('E', [['scarfox', 10], ['scarfox', 10]])],
+    });
+    b.active[0][0]!.stages.spe = 6;
+    const planned = new Map<string, Action>([['0-0', { kind: 'move', move: 'splash_shot', target: '1-0' }]]);
+    expect(b.previewReaction(b.active[0][1]!, 'zap', planned).reaction?.id).toBe('surge');
+    expect(b.previewReaction(b.active[0][1]!, 'zap', new Map()).reaction).toBeNull();
+  });
+
+  it('redirects to the other foe if the target fainted first', () => {
+    const b = battle({
+      format: 'double',
+      player: party('P', [['cindle', 30, ['cinder']], ['pressprig', 30, ['leaf_nick']]], 'player'),
+      enemies: [party('E', [['puffkin', 2, ['bump']], ['puffkin', 30, ['bump']]])],
+    });
+    b.active[0][0]!.stages.spe = 6;
+    const ev = b.submitTurn(new Map<string, Action>([
+      ['0-0', { kind: 'move', move: 'cinder', target: '1-0' }],
+      ['0-1', { kind: 'move', move: 'leaf_nick', target: '1-0' }],
+    ]));
+    const second = ev.filter((e) => e.t === 'move' && e.id === '0-1')[0] as { targets: string[] };
+    expect(second.targets).toEqual(['1-1']);
+  });
+
+  it('multi-target moves deal 75% to each target', () => {
+    const b = battle({ format: 'double', player: party('P', [['cindle', 20], ['scarfox', 20]], 'player'), enemies: [party('E', [['scarfox', 20], ['scarfox', 20]])] });
+    const me = b.active[0][0]!;
+    const foe = b.active[1][0]!;
+    const single = b.computeDamage(me, foe, MOVES.ember_spray, { roll: 1 }).damage;
+    const spread = b.computeDamage(me, foe, MOVES.ember_spray, { roll: 1, multi: true }).damage;
+    expect(spread / single).toBeCloseTo(0.75, 1);
+  });
+
+  it('Sleep never locks a Glim out for more than 2 turns', () => {
+    for (let seed = 1; seed < 40; seed++) {
+      const b = new Battle({ kind: 'trainer', format: 'single', seed,
+        player: party('P', [['scarfox', 20, ['bump']]], 'player'),
+        enemies: [party('E', [['puffkin', 20, ['spore_puff']]])] });
+      b.start();
+      let skipped = 0;
+      let maxSkip = 0;
+      for (let t = 0; t < 12 && !b.result; t++) {
+        const ev = b.submitTurn(new Map<string, Action>([['0-0', { kind: 'move', move: 'bump', target: '1-0' }]]));
+        const acted = ev.some((e) => e.t === 'move' && e.id === '0-0');
+        if (acted) skipped = 0;
+        else maxSkip = Math.max(maxSkip, ++skipped);
+        b.active[1][0] && (b.active[1][0]!.stamina = 99);
+        b.active[0][0] && (b.active[0][0]!.glim.hp = b.active[0][0]!.stats.hp); // keep it alive
+      }
+      expect(maxSkip).toBeLessThanOrEqual(2);
+    }
+  });
+
+  it('Bonding only when exactly one wild Glim remains', () => {
+    const b = new Battle({ kind: 'wild', format: 'double', seed: 3, player: party('P', [['cindle', 10], ['corkle', 10]], 'player'),
+      enemies: [party('Wild', [['puffkin', 5], ['puffkin', 5]], 'ai', 'wild')] });
+    b.start();
+    expect(b.canBond()).toBe(false);
+    b.setup.enemies[0].glims[1].hp = 0;
+    b.active[1][1] = null;
+    expect(b.canBond()).toBe(true);
+  });
+
+  it('Stamina: Rest restores half, and a tired Glim rests instead of failing', () => {
+    const b = battle({ player: party('P', [['cindle', 12, ['kiln_breath']]], 'player'), enemies: [party('E', [['snailor', 30, ['glare']]])] });
+    const me = b.active[0][0]!;
+    me.stamina = 1;
+    const ev = b.submitTurn(new Map<string, Action>([['0-0', { kind: 'move', move: 'kiln_breath', target: '1-0' }]]));
+    expect(ev.some((e) => e.t === 'msg' && e.text.includes('too tired'))).toBe(true);
+    expect(me.stamina).toBeGreaterThan(1);
+  });
+
+  it('tag battles: an AI ally controls slot 1', () => {
+    const b = new Battle({ kind: 'trainer', format: 'double', seed: 11,
+      player: party('You', [['cindle', 10]], 'player'),
+      ally: party('Tamsin', [['corkle', 10]], 'ai', 'trainer'),
+      enemies: [party('Hush A', [['buzzbat', 9]]), party('Hush B', [['mimicrate', 9]])] });
+    b.start();
+    expect(b.active[0][1]?.party.name).toBe('Tamsin');
+    expect(b.playerControlled().map((c) => c.id)).toEqual(['0-0']);
+    let n = 0;
+    while (!b.result && n++ < 100) {
+      const mine = b.playerControlled();
+      const acts = new Map<string, Action>();
+      for (const c of mine) acts.set(c.id, { kind: 'move', move: c.glim.moves[0], target: b.foesOf(c)[0]?.id });
+      b.submitTurn(acts);
+    }
+    expect(b.result).not.toBeNull();
+  });
+});
+
+describe('learnable moves', () => {
+  it('lists every move once, and keeps those of earlier forms after evolving', () => {
+    for (const s of Object.values(SPECIES)) {
+      const g = createGlim(s.id, 12, rng());
+      const list = learnableMoves(g).map((q) => q.move);
+      expect(new Set(list).size).toBe(list.length);
+      for (const m of g.moves) expect(list).toContain(m);
+      for (const e of s.evolutions) {
+        const next = learnableMoves({ ...g, species: e.into }).map((q) => q.move);
+        for (const m of list) expect(next).toContain(m);
+      }
+    }
+  });
+});
+
+describe('endless lanterns', () => {
+  const s = () => newGameState('Test', 1);
+  it('are endless on Story and Normal, counted on Hard', () => {
+    const g = s();
+    g.flags.got_starter = true;
+    g.bag.tin_lantern = 0;
+    for (const difficulty of ['story', 'normal'] as const) expect(itemCount({ ...g, difficulty }, 'tin_lantern')).toBe(Infinity);
+    expect(itemCount({ ...g, difficulty: 'hard' }, 'tin_lantern')).toBe(0);
+    expect(isInfinite({ difficulty: 'normal' }, 'brass_lantern')).toBe(false);
+    expect([countText(Infinity), countText(3)]).toEqual(['∞', 'x3']);
+  });
+  it('are not used up in battle unless counted', () => {
+    const run = (infinite: string[], n: number) => {
+      const bag = { tin_lantern: n };
+      const b = battle({ kind: 'wild', bag, infinite, player: party('P', [['cindle', 5]], 'player'), enemies: [party('W', [['pressprig', 5]], 'ai', 'wild')] });
+      const ev = b.submitTurn(new Map<string, Action>([[b.playerControlled()[0].id, { kind: 'bond', item: 'tin_lantern', timing: 'miss' }]]));
+      return { left: bag.tin_lantern, thrown: ev.some((e) => e.t === 'bondThrow') };
+    };
+    expect(run(['tin_lantern'], 0)).toEqual({ left: 0, thrown: true });
+    expect(run([], 2)).toEqual({ left: 1, thrown: true });
+    expect(run([], 0)).toEqual({ left: 0, thrown: false });
+  });
+});
+
+describe('bonding', () => {
+  it('is more likely at low HP, with status and better lanterns', () => {
+    const base = { hp: 30, maxHp: 30, catchRate: 190, lantern: 1, status: null, timing: 'miss' as const };
+    const full = bondChance(base);
+    expect(bondChance({ ...base, hp: 3 })).toBeGreaterThan(full);
+    expect(bondChance({ ...base, status: 'sleep' })).toBeGreaterThan(bondChance({ ...base, status: 'burn' }));
+    expect(bondChance({ ...base, lantern: 1.5 })).toBeGreaterThan(full);
+    expect(bondChance({ ...base, timing: 'perfect' })).toBeGreaterThan(bondChance({ ...base, timing: 'good' }));
+  });
+  it('is clamped between 1% and 100%', () => {
+    expect(bondChance({ hp: 100, maxHp: 100, catchRate: 1, lantern: 1, status: null, timing: 'miss' })).toBe(0.01);
+    expect(bondChance({ hp: 1, maxHp: 100, catchRate: 255, lantern: 4, status: 'sleep', timing: 'perfect' })).toBe(1);
+  });
+  it('shake rolls match the chance on average', () => {
+    const r = new Rng(99);
+    let ok = 0;
+    for (let i = 0; i < 20000; i++) if (bondShakes(0.4, () => r.next()).success) ok++;
+    expect(ok / 20000).toBeCloseTo(0.4, 1);
+  });
+});
+
+describe('XP & evolution', () => {
+  it('level curve is monotonic', () => {
+    for (let l = 2; l < 60; l++) expect(xpForLevel(l + 1)).toBeGreaterThan(xpForLevel(l));
+  });
+  it('shared XP: non-participants get 70%, catch-up boosts low levels', () => {
+    expect(xpShare(100, 10, 10, false)).toBe(70);
+    expect(xpShare(100, 10, 10, true)).toBe(100);
+    expect(catchUpFactor(5, 10)).toBe(2);
+    expect(catchUpFactor(20, 10)).toBe(0.5);
+  });
+  it('gaining XP levels up, keeps HP damage and lists new moves', () => {
+    const g = createGlim('filamite', 5, rng());
+    g.hp -= 3;
+    const missing = maxHp(g) - g.hp;
+    const r = gainXp(g, xpForLevel(8) - g.xp);
+    expect(g.level).toBe(8);
+    expect(r.levelsGained).toEqual([6, 7, 8]);
+    expect(r.newMoves).toContain('charge_up');
+    expect(maxHp(g) - g.hp).toBe(missing);
+  });
+  it('trainer battles yield more XP', () => {
+    const g = createGlim('puffkin', 10, rng());
+    expect(xpYield(g, true)).toBeGreaterThan(xpYield(g, false));
+  });
+  it('level evolution triggers and changes species', () => {
+    const g = createGlim('filamite', 8, rng());
+    expect(evolutionTarget(g, { area: 'mossback', time: 'day' })).toBeNull();
+    g.level = 9;
+    expect(evolutionTarget(g, { area: 'mossback', time: 'day' })).toBe('cocoil');
+    const before = calcStats(g);
+    evolve(g, 'cocoil', SPECIES);
+    expect(g.species).toBe('cocoil');
+    expect(calcStats(g).def).toBeGreaterThan(before.def);
+  });
+  it('wild levels stay near the team, and below a lone Glim', () => {
+    const r = rng();
+    for (let i = 0; i < 200; i++) {
+      expect(wildLevel([3, 8], [{ level: 5 }], r)).toBeLessThanOrEqual(4);
+      expect(wildLevel([3, 8], [{ level: 5 }, { level: 4 }], r)).toBeLessThanOrEqual(6);
+      expect(wildLevel([9, 10], [{ level: 5 }], r)).toBe(9);
+    }
+  });
+  it('starters evolve at 12, not before', () => {
+    for (const s of ['cindle', 'corkle', 'pressprig']) {
+      expect(evolutionTarget(createGlim(s, 11, rng()), { area: 'x', time: 'day' })).toBeFalsy();
+      const g = createGlim(s, 12, rng());
+      expect(evolutionTarget(g, { area: 'x', time: 'day' })).toBeTruthy();
+    }
+  });
+});
+
+describe('saving', () => {
+  it('round-trips a game state through a slot', () => {
+    const m = new SaveManager(new MemoryStore());
+    const s = newGameState('Wren', 2);
+    s.party.push(createGlim('cindle', 5, rng()));
+    s.flags.got_starter = true;
+    m.save(2, s);
+    const back = m.load(2)!;
+    expect(back.player.name).toBe('Wren');
+    expect(back.party[0].species).toBe('cindle');
+    expect(back.flags.got_starter).toBe(true);
+    expect(m.info(1).empty).toBe(true);
+    expect(m.info(2)).toMatchObject({ empty: false, name: 'Wren', partyCount: 1 });
+  });
+  it('3 independent slots', () => {
+    const m = new SaveManager(new MemoryStore());
+    for (const slot of [1, 2, 3]) m.save(slot, newGameState(`P${slot}`, 0));
+    expect([1, 2, 3].map((s) => m.load(s)!.player.name)).toEqual(['P1', 'P2', 'P3']);
+    m.delete(2);
+    expect(m.load(2)).toBeNull();
+  });
+  it('export/import works and rejects tampered or foreign files', () => {
+    const m = new SaveManager(new MemoryStore());
+    const s = newGameState('Ash', 1);
+    m.save(1, s);
+    const text = m.exportText(1)!;
+    expect(m.importText(3, text).player.name).toBe('Ash');
+    expect(() => deserialize('{"hello":1}')).toThrow(SaveError);
+    expect(() => deserialize('not json')).toThrow(SaveError);
+    const tampered = JSON.parse(text);
+    tampered.data = tampered.data.replace('Ash', 'Bob');
+    expect(() => deserialize(JSON.stringify(tampered))).toThrow(/damaged/);
+  });
+  it('rejects saves that reference unknown content', () => {
+    const s = newGameState('X', 0);
+    s.party.push({ ...createGlim('cindle', 5, rng()), species: 'not_a_glim' });
+    expect(() => deserialize(serialize(s))).toThrow(SaveError);
+  });
+});

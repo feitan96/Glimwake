@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Glimwake Gallery</title>
+  <style>
+    body { margin: 0; background: #1a1423; color: #ece4d8; font: 14px/1.4 system-ui, sans-serif; }
+    header { padding: 16px 24px; border-bottom: 2px solid #3b2f45; }
+    h1 { margin: 0; font-size: 20px; } h2 { margin: 28px 24px 8px; font-size: 16px; color: #ffc15e; }
+    .grid { display: flex; flex-wrap: wrap; gap: 14px; padding: 0 24px; }
+    .card { background: #2a2233; border: 1px solid #3b2f45; border-radius: 6px; padding: 8px; text-align: center; }
+    .card canvas { image-rendering: pixelated; display: block; margin: 0 auto 6px; background: #3b2f45; }
+    .card .n { font-size: 12px; } .card .s { font-size: 11px; color: #a39aa8; }
+    .sw { width: 28px; height: 28px; display: inline-block; border-radius: 3px; }
+    label { margin-left: 12px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <header><h1>Glimwake — sprite gallery</h1>
+    <label><input type="checkbox" id="light" /> light backdrop</label>
+    <label>zoom <select id="zoom"><option>2</option><option selected>3</option><option>4</option></select></label>
+  </header>
+  <main id="root"></main>
+  <script type="module" src="../src/gallery.ts"></script>
+</body>
+</html>

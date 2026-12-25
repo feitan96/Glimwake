@@ -1,0 +1,248 @@
+// Validates every data file for missing references, broken maps and dialogue rules.
+import { describe, expect, it } from 'vitest';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { SPECIES_LIST, SPECIES } from '../src/data/species';
+import { MOVES, MOVE_LIST } from '../src/data/moves';
+import { ABILITIES, ABILITY_LIST } from '../src/data/abilities';
+import { ITEMS } from '../src/data/items';
+import { TRAINERS, TRAINER_LIST, RIVAL_PICK } from '../src/data/trainers';
+import { MAPS } from '../src/data/maps';
+import { QUESTS } from '../src/data/quests';
+import { SONGS } from '../src/data/music';
+import type { Cmd, Cond, MapData } from '../src/data/mapSchema';
+import { buildMap, reachable } from '../src/engine/mapgrid';
+
+const ASSETS = join(process.cwd(), 'public', 'assets');
+const tilesetNames = (ts: string) => JSON.parse(readFileSync(join(ASSETS, 'tiles', `${ts}.json`), 'utf8')) as Record<string, number>;
+
+function walkCmds(cmds: Cmd[], fn: (c: Cmd) => void) {
+  for (const c of cmds) {
+    fn(c);
+    if ('if' in c) {
+      walkCmds(c.then, fn);
+      if (c.else) walkCmds(c.else, fn);
+    }
+  }
+}
+
+function allScripts(m: MapData): Array<{ where: string; cmds: Cmd[] }> {
+  const out: Array<{ where: string; cmds: Cmd[] }> = [];
+  for (const n of m.npcs) if (n.script) out.push({ where: `${m.id}/npc:${n.id}`, cmds: n.script });
+  for (const t of m.triggers ?? []) out.push({ where: `${m.id}/trigger@${t.x},${t.y}`, cmds: t.script });
+  for (const i of m.interacts ?? []) out.push({ where: `${m.id}/interact@${i.x},${i.y}`, cmds: i.script });
+  for (const it of m.items ?? []) if (it.onPick) out.push({ where: `${m.id}/item:${it.id}`, cmds: it.onPick });
+  if (m.onEnter) out.push({ where: `${m.id}/onEnter`, cmds: m.onEnter });
+  return out;
+}
+
+function condRefs(c: Cond, errs: string[], where: string) {
+  if ('not' in c) condRefs(c.not, errs, where);
+  else if ('all' in c) c.all.forEach((x) => condRefs(x, errs, where));
+  else if ('any' in c) c.any.forEach((x) => condRefs(x, errs, where));
+  else if ('item' in c && !ITEMS[c.item]) errs.push(`${where}: unknown item ${c.item}`);
+  else if ('quest' in c && !QUESTS[c.quest]) errs.push(`${where}: unknown quest ${c.quest}`);
+  else if ('partyHas' in c && !SPECIES[c.partyHas]) errs.push(`${where}: unknown species ${c.partyHas}`);
+}
+
+/** Every path through a script: the max number of text boxes shown before control returns. */
+const INTERACTIVE = (c: Cmd) => 'choice' in c || 'battle' in c || 'starter' in c;
+function maxBoxes(cmds: Cmd[], run = 0): number {
+  let worst = run;
+  for (let i = 0; i < cmds.length; i++) {
+    const c = cmds[i];
+    if ('say' in c) {
+      run += Array.isArray(c.say) ? c.say.length : 1;
+      worst = Math.max(worst, run);
+    } else if (INTERACTIVE(c)) run = 0;
+    else if ('if' in c) {
+      const rest = cmds.slice(i + 1);
+      return Math.max(worst, maxBoxes([...c.then, ...rest], run), maxBoxes([...(c.else ?? []), ...rest], run));
+    }
+  }
+  return worst;
+}
+
+describe('species data', () => {
+  it('has unique ids and journal numbers', () => {
+    expect(new Set(SPECIES_LIST.map((s) => s.id)).size).toBe(SPECIES_LIST.length);
+    expect(new Set(SPECIES_LIST.map((s) => s.num)).size).toBe(SPECIES_LIST.length);
+  });
+  it('every reference resolves', () => {
+    const errs: string[] = [];
+    for (const s of SPECIES_LIST) {
+      if (!ABILITIES[s.ability]) errs.push(`${s.id}: ability ${s.ability}`);
+      for (const [, mv] of s.learnset) if (!MOVES[mv]) errs.push(`${s.id}: move ${mv}`);
+      for (const e of s.evolutions) {
+        if (!SPECIES[e.into]) errs.push(`${s.id}: evolves into missing ${e.into}`);
+        if (e.trigger.kind === 'item' && !ITEMS[e.trigger.item]) errs.push(`${s.id}: evolution item ${e.trigger.item}`);
+      }
+      if (!existsSync(join(ASSETS, 'glims', `${s.id}.png`))) errs.push(`${s.id}: missing battle PNG`);
+      if (!existsSync(join(ASSETS, 'glims', `${s.id}_ow.png`))) errs.push(`${s.id}: missing overworld PNG`);
+      if (s.learnset.filter(([lv]) => lv <= 1).length < 1) errs.push(`${s.id}: needs a level-1 move`);
+      if (s.journal.split(/(?<=[.!?])\s/).length !== 2) errs.push(`${s.id}: journal must be 2 sentences`);
+      if (s.catchRate < 1 || s.catchRate > 255) errs.push(`${s.id}: catch rate`);
+    }
+    expect(errs).toEqual([]);
+  });
+  it('evolutions change the base stats meaningfully', () => {
+    for (const s of SPECIES_LIST) for (const e of s.evolutions) {
+      const total = (x: typeof s) => Object.values(x.base).reduce((a, b) => a + b, 0);
+      expect(total(SPECIES[e.into])).toBeGreaterThan(total(s) + 40);
+    }
+  });
+});
+
+describe('moves & abilities', () => {
+  it('moves are well-formed', () => {
+    for (const m of MOVE_LIST) {
+      expect(m.cost).toBeGreaterThanOrEqual(1);
+      expect(m.cost).toBeLessThanOrEqual(5);
+      if (m.category === 'status') expect(m.power).toBe(0);
+      else expect(m.power).toBeGreaterThan(0);
+    }
+  });
+  it('has at least 12 doubles moves and 6 doubles abilities', () => {
+    expect(MOVE_LIST.filter((m) => m.doubles).length).toBeGreaterThanOrEqual(12);
+    expect(ABILITY_LIST.filter((a) => a.doubles).length).toBeGreaterThanOrEqual(6);
+  });
+  it('every move is learnable by someone or explicitly special', () => {
+    const learnable = new Set(SPECIES_LIST.flatMap((s) => s.learnset.map(([, m]) => m)));
+    const trainerMoves = new Set(TRAINER_LIST.flatMap((t) => t.team.flatMap((g) => g.moves ?? [])));
+    const unused = MOVE_LIST.filter((m) => !learnable.has(m.id) && !trainerMoves.has(m.id)).map((m) => m.id);
+    // Reserved for later milestones' Glims.
+    expect(unused.filter((m) => !['frost_nip', 'night_peal', 'hex_whisper', 'cyclone', 'kite_string', 'quake', 'rockfall', 'ember_spray'].includes(m))).toEqual([]);
+  });
+});
+
+describe('trainers', () => {
+  it('reference real species, moves and sprites', () => {
+    const errs: string[] = [];
+    for (const t of TRAINER_LIST) {
+      for (const g of t.team) {
+        if (g.species !== '$rival' && !SPECIES[g.species]) errs.push(`${t.id}: ${g.species}`);
+        for (const m of g.moves ?? []) if (!MOVES[m]) errs.push(`${t.id}: move ${m}`);
+      }
+      if (!existsSync(join(ASSETS, 'chars', `${t.sprite}.png`))) errs.push(`${t.id}: sprite ${t.sprite}`);
+      if (t.music && !SONGS[t.music]) errs.push(`${t.id}: music ${t.music}`);
+    }
+    for (const [a, b] of Object.entries(RIVAL_PICK)) if (!SPECIES[a] || !SPECIES[b]) errs.push(`rival ${a}->${b}`);
+    expect(errs).toEqual([]);
+  });
+});
+
+describe('maps', () => {
+  for (const m of Object.values(MAPS)) {
+    describe(m.id, () => {
+      const names = tilesetNames(m.tileset);
+      const built = buildMap(m, names, () => false);
+      const builtAlt = buildMap(m, names, () => true);
+      const walk = (x: number, y: number) => x >= 0 && y >= 0 && x < built.w && y < built.h && !built.solid[y * built.w + x];
+
+      it('builds with consistent rows and known tiles', () => {
+        expect(built.w).toBeGreaterThan(0);
+        expect(builtAlt.w).toBe(built.w);
+      });
+
+      it('has valid music, warps and NPC placement', () => {
+        const errs: string[] = [];
+        if (!SONGS[m.music]) errs.push(`music ${m.music}`);
+        for (const w of m.warps) {
+          const t = MAPS[w.to];
+          if (!t) { errs.push(`warp to missing map ${w.to}`); continue; }
+          const tb = buildMap(t, tilesetNames(t.tileset), () => false);
+          if (tb.solid[w.ty * tb.w + w.tx]) errs.push(`warp ${w.x},${w.y} lands on a solid tile in ${w.to} (${w.tx},${w.ty})`);
+          // arriving next to a warp must not bounce you straight back
+          if (t.warps.some((b) => b.x === w.tx && b.y === w.ty)) errs.push(`warp ${w.x},${w.y} lands on another warp`);
+        }
+        for (const n of m.npcs) {
+          if (!walk(n.x, n.y)) errs.push(`npc ${n.id} on solid tile ${n.x},${n.y}`);
+          if (!existsSync(join(ASSETS, 'chars', `${n.sprite}.png`))) errs.push(`npc ${n.id} sprite ${n.sprite}`);
+          if (n.trainer && !TRAINERS[n.trainer]) errs.push(`npc ${n.id} trainer ${n.trainer}`);
+        }
+        for (const s of m.signs ?? []) if (m.rows[s.y][s.x] !== 'S') errs.push(`sign at ${s.x},${s.y} not on an S tile`);
+        for (const it of m.items ?? []) {
+          if (!ITEMS[it.item]) errs.push(`item ${it.item}`);
+          if (!it.hidden && !walk(it.x, it.y)) errs.push(`visible item ${it.id} on solid tile`);
+        }
+        for (const sp of m.spawns ?? []) {
+          if (!SPECIES[sp.species]) errs.push(`spawn species ${sp.species}`);
+          const has = built.habitats.some((h, i) => !built.solid[i] && h.some((x) => sp.habitat.includes(x)));
+          if (!has) errs.push(`spawn ${sp.species}: no tiles with habitat ${sp.habitat.join('/')}`);
+        }
+        expect(errs).toEqual([]);
+      });
+
+      it('scripts reference real content and keep dialogue short', () => {
+        const errs: string[] = [];
+        const npcIds = new Set(m.npcs.map((n) => n.id));
+        for (const { where, cmds } of allScripts(m)) {
+          walkCmds(cmds, (c) => {
+            if ('battle' in c) for (const t of [c.battle, c.ally, c.with]) if (t && !TRAINERS[t]) errs.push(`${where}: trainer ${t}`);
+            if ('give' in c && !ITEMS[c.give]) errs.push(`${where}: item ${c.give}`);
+            if ('take' in c && !ITEMS[c.take]) errs.push(`${where}: item ${c.take}`);
+            if ('quest' in c && typeof c.quest === 'string' && !QUESTS[c.quest]) errs.push(`${where}: quest ${c.quest}`);
+            if ('warp' in c && !MAPS[c.warp]) errs.push(`${where}: warp ${c.warp}`);
+            if ('music' in c && !SONGS[c.music]) errs.push(`${where}: music ${c.music}`);
+            for (const k of ['move', 'face', 'emote', 'show', 'hide'] as const) {
+              const v = (c as Record<string, unknown>)[k];
+              if (typeof v === 'string' && v !== 'player' && !npcIds.has(v)) errs.push(`${where}: ${k} unknown npc ${v}`);
+            }
+            if ('if' in c) condRefs(c.if, errs, where);
+            if ('say' in c) for (const box of Array.isArray(c.say) ? c.say : [c.say]) if (box.length > 190) errs.push(`${where}: text box too long (${box.length})`);
+          });
+          const boxes = maxBoxes(cmds);
+          if (boxes > 3) errs.push(`${where}: ${boxes} text boxes before control returns`);
+        }
+        for (const t of TRAINER_LIST) for (const k of ['intro', 'defeat', 'after', 'waitForTwo'] as const) if ((t[k]?.length ?? 0) > 3) errs.push(`trainer ${t.id}.${k} too long`);
+        expect(errs).toEqual([]);
+      });
+
+      it('has no blocked paths: every warp, NPC, item and trigger is reachable', () => {
+        const start = m.warps[0];
+        const tb = built;
+        // start from the tile you arrive on when entering via the first warp's partner
+        let sx = start.x;
+        let sy = start.y;
+        const seen = reachable(tb, sx, sy);
+        const reach = (x: number, y: number) => seen[y * tb.w + x] === 1;
+        const adjReach = (x: number, y: number) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => x + dx >= 0 && y + dy >= 0 && x + dx < tb.w && y + dy < tb.h && reach(x + dx, y + dy));
+        const errs: string[] = [];
+        for (const w of m.warps) if (!reach(w.x, w.y)) errs.push(`warp ${w.x},${w.y}`);
+        for (const n of m.npcs) if (!n.cond && !adjReach(n.x, n.y) && !reach(n.x, n.y)) errs.push(`npc ${n.id}`);
+        for (const it of m.items ?? []) if (!(it.hidden ? adjReach(it.x, it.y) || reach(it.x, it.y) : adjReach(it.x, it.y))) errs.push(`item ${it.id}`);
+        for (const t of m.triggers ?? []) if (!reach(t.x, t.y)) errs.push(`trigger ${t.x},${t.y}`);
+        for (const s of m.signs ?? []) if (!adjReach(s.x, s.y)) errs.push(`sign ${s.x},${s.y}`);
+        for (const i of m.interacts ?? []) if (!adjReach(i.x, i.y)) errs.push(`interact ${i.x},${i.y}`);
+        void sx; void sy;
+        expect(errs).toEqual([]);
+      });
+    });
+  }
+
+  it('the map graph connects every map', () => {
+    const seen = new Set(['bree_house']);
+    const q = ['bree_house'];
+    while (q.length) {
+      const id = q.shift()!;
+      for (const w of MAPS[id].warps) if (!seen.has(w.to)) { seen.add(w.to); q.push(w.to); }
+    }
+    expect([...seen].sort()).toEqual(Object.keys(MAPS).sort());
+  });
+});
+
+describe('music', () => {
+  const len = (notes: string) => notes.split(/\s+/).filter((t) => t && t !== '|').reduce((a, t) => a + (t.includes(':') ? Number(t.split(':')[1]) : 1), 0);
+  for (const [id, song] of Object.entries(SONGS)) {
+    it(`${id}: tracks line up`, () => {
+      const lens = song.tracks.map((t) => len(t.notes));
+      const max = Math.max(...lens);
+      for (const l of lens) expect(max % l, `${id} track lengths ${lens.join(',')}`).toBe(0);
+      for (const t of song.tracks) for (const tok of t.notes.split(/\s+/).filter((x) => x && x !== '|')) {
+        const name = tok.split(':')[0];
+        if (t.wave === 'noise') expect(['k', 's', 'h', '.']).toContain(name);
+        else expect(name === '.' || /^[A-G](#|b)?[0-8]$/.test(name), `${id}: bad note ${tok}`).toBe(true);
+      }
+    });
+  }
+});
