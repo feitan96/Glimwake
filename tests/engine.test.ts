@@ -8,6 +8,7 @@ import { MOVES } from '../src/data/moves';
 import { SPECIES } from '../src/data/species';
 import { bondChance, bondShakes, catchUpFactor, evolutionTarget, evolve, gainXp, learnableMoves, xpShare, xpYield } from '../src/engine/progression';
 import { MemoryStore, SaveManager, serialize, deserialize, SaveError } from '../src/engine/save';
+import { bondSteps } from '../src/engine/quests';
 import { countText, isInfinite, itemCount, newGameState } from '../src/engine/state';
 import type { TypeId } from '../src/data/schema';
 
@@ -357,6 +358,20 @@ describe('XP & evolution', () => {
       const g = createGlim(s, 12, rng());
       expect(evolutionTarget(g, { area: 'x', time: 'day' })).toBeTruthy();
     }
+  });
+});
+
+describe('quests', () => {
+  it('bonding moves an open quest on, once, and only for its species', () => {
+    const s = newGameState('Wren', 0);
+    expect(bondSteps(s, 'puffkin')).toEqual([]);
+    s.quests.fernlight = { stage: 0, done: false };
+    expect(bondSteps(s, 'filamite')).toEqual([]);
+    expect(bondSteps(s, 'puffkin')).toEqual([{ id: 'fernlight', stage: 1 }]);
+    s.quests.fernlight.stage = 1;
+    expect(bondSteps(s, 'puffkin')).toEqual([]);
+    s.quests.fernlight = { stage: 0, done: true };
+    expect(bondSteps(s, 'puffkin')).toEqual([]);
   });
 });
 

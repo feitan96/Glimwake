@@ -11,6 +11,7 @@ export type Cond =
   | { quest: string; stage?: number; done?: boolean }
   | { var: string; eq: string | number | boolean }
   | { partyHas: string }
+  | { bonded: string } // species ever bonded, even if it is in the Vault now
   | { night: boolean };
 
 export type Cmd =

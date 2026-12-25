@@ -43,6 +43,7 @@ function condRefs(c: Cond, errs: string[], where: string) {
   else if ('item' in c && !ITEMS[c.item]) errs.push(`${where}: unknown item ${c.item}`);
   else if ('quest' in c && !QUESTS[c.quest]) errs.push(`${where}: unknown quest ${c.quest}`);
   else if ('partyHas' in c && !SPECIES[c.partyHas]) errs.push(`${where}: unknown species ${c.partyHas}`);
+  else if ('bonded' in c && !SPECIES[c.bonded]) errs.push(`${where}: unknown species ${c.bonded}`);
 }
 
 /** Every path through a script: the max number of text boxes shown before control returns. */
@@ -63,7 +64,14 @@ function maxBoxes(cmds: Cmd[], run = 0): number {
   return worst;
 }
 
-describe('item data', () => {
+describe('quest and item data', () => {
+  it('bonding objectives point at a real species and stage', () => {
+    for (const q of Object.values(QUESTS)) {
+      if (!q.onBond) continue;
+      expect(SPECIES[q.onBond.species], q.id).toBeDefined();
+      expect(q.stages[q.onBond.stage], q.id).toBeDefined();
+    }
+  });
   it('items usable outside battle do something there', () => {
     // Statuses and Stamina reset after every battle, so restoring them on the map has no effect.
     for (const i of Object.values(ITEMS)) if (i.usableInField) expect(['heal', 'healFull', 'revive', 'evolve'], i.id).toContain(i.use?.kind);

@@ -5,6 +5,7 @@ export interface QuestData {
   area: string;
   stages: string[]; // objective text per stage
   doneText: string;
+  onBond?: { species: string; stage: number }; // bonding with this species moves the quest to this stage
 }
 
 export const QUEST_LIST: QuestData[] = [
@@ -24,7 +25,8 @@ export const QUEST_LIST: QuestData[] = [
   },
   {
     id: 'fernlight', name: 'Fernlight Survey', kind: 'side', area: 'Mossback Trail',
-    stages: ['Bond with a Puffkin and show it to Forager Ivo near the rest camp.'],
+    stages: ['Bond with a Puffkin. They nap on the forest floor.', 'Show a Puffkin in your team to Forager Ivo near the rest camp.'],
+    onBond: { species: 'puffkin', stage: 1 },
     doneText: 'Ivo completed the survey and shared Stamina Tonics.',
   },
 ];

@@ -108,10 +108,17 @@ export const mossback: MapData = {
               { say: ["A bonded Puffkin! Look at its little cap. Hold still... and done.", 'Take these Stamina Tonics. Field research is exhausting.'], who: 'Forager Ivo' },
               { give: 'stamina_tonic', n: 3 }, { quest: 'fernlight', done: true }, { sfx: 'jingle' },
             ],
-            else: [
-              { say: ["I'm surveying Puffkin for the Fernlight Survey. Could you bond with one and bring it to me?", 'They nap on the forest floor. Sneak up and they never wake until you touch them.'], who: 'Forager Ivo' },
-              { quest: 'fernlight', stage: 0 },
-            ],
+            else: [{
+              if: { bonded: 'puffkin' },
+              then: [
+                { say: "You've bonded with a Puffkin? Wonderful! Bring it along in your team so I can take a proper look.", who: 'Forager Ivo' },
+                { quest: 'fernlight', stage: 1 },
+              ],
+              else: [
+                { say: ["I'm surveying Puffkin for the Fernlight Survey. Could you bond with one and bring it to me?", 'They nap on the forest floor. Sneak up and they never wake until you touch them.'], who: 'Forager Ivo' },
+                { quest: 'fernlight', stage: 0 },
+              ],
+            }],
           }],
         },
       ],
