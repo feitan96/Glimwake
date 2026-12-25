@@ -3149,6 +3149,26 @@
   "name": "brannoc"
  },
  {
+  "path": "assets/people/dell.png",
+  "group": "People — battle (64x64, 2-frame idle)",
+  "name": "dell",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/portraits/dell.png",
+  "group": "People — portraits (64x64)",
+  "name": "dell"
+ },
+ {
   "path": "assets/people/hush.png",
   "group": "People — battle (64x64, 2-frame idle)",
   "name": "hush",
@@ -3184,6 +3204,86 @@
   ]
  },
  {
+  "path": "assets/people/jory.png",
+  "group": "People — battle (64x64, 2-frame idle)",
+  "name": "jory",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/portraits/jory.png",
+  "group": "People — portraits (64x64)",
+  "name": "jory"
+ },
+ {
+  "path": "assets/people/kay.png",
+  "group": "People — battle (64x64, 2-frame idle)",
+  "name": "kay",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/portraits/kay.png",
+  "group": "People — portraits (64x64)",
+  "name": "kay"
+ },
+ {
+  "path": "assets/people/kit.png",
+  "group": "People — battle (64x64, 2-frame idle)",
+  "name": "kit",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/portraits/kit.png",
+  "group": "People — portraits (64x64)",
+  "name": "kit"
+ },
+ {
+  "path": "assets/people/lyle.png",
+  "group": "People — battle (64x64, 2-frame idle)",
+  "name": "lyle",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/portraits/lyle.png",
+  "group": "People — portraits (64x64)",
+  "name": "lyle"
+ },
+ {
   "path": "assets/people/pip.png",
   "group": "People — battle (64x64, 2-frame idle)",
   "name": "pip",
@@ -3204,6 +3304,26 @@
   "name": "pip"
  },
  {
+  "path": "assets/people/sel.png",
+  "group": "People — battle (64x64, 2-frame idle)",
+  "name": "sel",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/portraits/sel.png",
+  "group": "People — portraits (64x64)",
+  "name": "sel"
+ },
+ {
   "path": "assets/people/tamsin.png",
   "group": "People — battle (64x64, 2-frame idle)",
   "name": "tamsin",
@@ -3222,6 +3342,46 @@
   "path": "assets/portraits/tamsin.png",
   "group": "People — portraits (64x64)",
   "name": "tamsin"
+ },
+ {
+  "path": "assets/people/torv.png",
+  "group": "People — battle (64x64, 2-frame idle)",
+  "name": "torv",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/portraits/torv.png",
+  "group": "People — portraits (64x64)",
+  "name": "torv"
+ },
+ {
+  "path": "assets/people/vera.png",
+  "group": "People — battle (64x64, 2-frame idle)",
+  "name": "vera",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/portraits/vera.png",
+  "group": "People — portraits (64x64)",
+  "name": "vera"
  },
  {
   "path": "assets/people/ysolde.png",
