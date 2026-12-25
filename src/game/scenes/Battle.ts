@@ -44,6 +44,8 @@ interface Mon {
 }
 
 const BACK = Symbol('back');
+/** First of the two frames (unlit, lit) in ui/lanterns; tin is 0. */
+const LANTERN_FRAME: Record<string, number> = { brass_lantern: 2, silver_lantern: 4 };
 /** Particle frame used by each type. */
 const PFRAME: Record<TypeId, number> = { ember: 2, tide: 3, grove: 2, stone: 0, volt: 4, gale: 6, frost: 1, shade: 3, plain: 4 };
 const STAGE_TAG: Record<StageKey, string> = { atk: 'ATK', def: 'DEF', mag: 'MAG', spi: 'SPI', spe: 'SPE', acc: 'ACC' };
@@ -1078,7 +1080,7 @@ export class BattleScene extends Phaser.Scene {
   private async throwLantern(e: Ev<'bondThrow'>): Promise<void> {
     const m = (this.bondMon = this.mons.get(e.target) ?? null);
     if (!m) return;
-    const base = e.item === 'brass_lantern' ? 2 : 0;
+    const base = LANTERN_FRAME[e.item] ?? 0;
     const l = (this.lantern = this.add.image(120, 150, 'ui/lanterns', base).setScale(2).setDepth(32).setOrigin(0.5, 0));
     if (base) l.setData('b', base);
     audio.sfx('throw');

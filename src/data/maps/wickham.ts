@@ -22,6 +22,25 @@ export const dunnScript: Cmd[] = [
   },
 ];
 
+/** The ferry is free, but only for people with a ticket. */
+const ferryScript: Cmd[] = [{
+  if: { item: 'ferry_ticket' },
+  then: [
+    {
+      if: { flag: 'rode_ferry' },
+      then: [{ say: 'There you are. Same seat? It is the dry one.', who: 'Skipper Juno' }],
+      else: [{ say: ["Is that Brannoc's stamp? Then you're good both ways, for life. Mine or yours.", 'Next stop, the Drowned Market. It used to be a city. It still is, from the second floor up.'], who: 'Skipper Juno' }],
+    },
+    { choice: ['Sail to the Drowned Market', 'Stay in Wickham'], into: 'ferry_choice' },
+    {
+      if: { var: 'ferry_choice', eq: 0 },
+      then: [{ unset: 'ferry_choice' }, { set: 'rode_ferry' }, { sfx: 'horn' }, { wait: 700 }, { warp: 'drowned_market', x: 21, y: 31, facing: 'up' }],
+      else: [{ unset: 'ferry_choice' }, { say: 'Suit yourself. The sea is not in a hurry, and neither am I.', who: 'Skipper Juno' }],
+    },
+  ],
+  else: [{ say: ['Sorry, no ticket, no trip. The Drowned Market is a long swim.', 'The Warden up in Cindermouth hands them out to Lamplighters who earn one.'], who: 'Skipper Juno' }],
+}];
+
 const gilScript: Cmd[] = [
   {
     if: { night: true },
@@ -92,6 +111,7 @@ export const wickham: MapData = {
     w(19) + 'DD' + w(19),
     w(40),
   ],
+  objects: [{ x: 21, y: 26, tile: 'ferry_stern' }, { x: 23, y: 26, tile: 'ferry_bow' }],
   buildings: [
     { x: 16, y: 2, w: 7, h: 5, roof: 'T', door: 3, sign: 1, chimney: 5 },
     { x: 3, y: 9, w: 5, h: 4, roof: 'R', door: 2, chimney: 3 },
@@ -108,7 +128,7 @@ export const wickham: MapData = {
   signs: [
     { x: 10, y: 4, text: ['WICKHAM. Mind the gulls.', 'North: Mossback Trail.'] },
     { x: 32, y: 4, text: ["LOOKOUT. On a clear night you can see the great lighthouse.", "It hasn't shone in a hundred years."] },
-    { x: 18, y: 22, text: ['WICKHAM PIER. The ferry to the Drowned Market waits for the tide-gates to reopen.'] },
+    { x: 18, y: 22, text: ['WICKHAM PIER. Ferry to the Drowned Market. Tickets, please.'] },
   ],
   interacts: [
     { x: 28, y: 12, script: [{ say: "The Halloway house. A note on the door: 'Gone fishing. Back when the fish say so.'" }] },
@@ -132,6 +152,7 @@ export const wickham: MapData = {
       id: 'gil', sprite: 'gil', name: 'Old Gil', x: 24, y: 20, facing: 'down', night: { x: 19, y: 29, facing: 'down' },
       script: gilScript,
     },
+    { id: 'juno', sprite: 'juno', name: 'Skipper Juno', x: 20, y: 26, facing: 'left', script: ferryScript },
     {
       id: 'nell', sprite: 'nell', name: 'Nell', x: 24, y: 13, facing: 'down',
       script: [{ if: { night: true }, then: [{ say: 'Lamplighters keep odd hours, so I do too. Need anything for the dark?', who: 'Nell' }], else: [{ say: ['Glims hear footsteps. Walk and they barely notice you. Run and they hear you coming, even from behind.', 'Circle around and walk into its back and your team gets the jump on it! Now, need any trail supplies?'], who: 'Nell' }] }, { shop: 'nell' }],

@@ -120,7 +120,7 @@ export interface MapData {
   id: string;
   name: string;
   area: string; // area id for evolution/location rules
-  tileset: 'wickham' | 'mossback' | 'cindermouth' | 'interior';
+  tileset: 'wickham' | 'mossback' | 'cindermouth' | 'market' | 'interior';
   music: string;
   nightMusic?: string;
   battleBg: string;

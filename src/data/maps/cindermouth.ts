@@ -27,7 +27,7 @@ const brannocScript: Cmd[] = [{
   then: [{
     if: { night: true },
     then: [{ say: 'Eleven names, out loud, every night. The anvil stays warm until morning now.', who: 'Warden Brannoc' }],
-    else: [{ say: ['Hear that? That is a forge. Flint swings the hammer now. The small one.', 'Your ferry ticket is good from Wickham pier, once the fog lifts. Give Orlo my regards. He will not enjoy them.'], who: 'Warden Brannoc' }],
+    else: [{ say: ['Hear that? That is a forge. Flint swings the hammer now. The small one.', 'Your ferry ticket is good from Wickham pier. Ask for Skipper Juno. Give Orlo my regards. He will not enjoy them.'], who: 'Warden Brannoc' }],
   }],
   else: [{
     if: { quest: 'embers', stage: 3 },

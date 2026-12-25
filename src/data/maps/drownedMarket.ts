@@ -1,0 +1,252 @@
+import type { Cmd, MapData } from '../mapSchema';
+
+/** Warden Ysolde keeps the Counting House by day and walks the square after dark. */
+const ysoldeScript: Cmd[] = [{
+  if: { night: true },
+  then: [{ say: ['I like the square best with the stalls shut. You can hear the old city knocking about underneath.', 'My shop was down there. Third door past the clock. I still pay rent on it. A promise is a promise.'], who: 'Warden Ysolde' }],
+  else: [{
+    if: { flag: 'met_ysolde' },
+    then: [{ say: 'Lamplighter! Lovely lantern. I would offer you forty for it. No? Good. Never take the first price.', who: 'Warden Ysolde' }],
+    else: [
+      { say: ['A Lamplighter, and with Brannoc\'s own ticket! He charged me triple for that ferry\'s engine. I admire the man.', 'Ysolde. Warden of the Market. When the sea took the streets, I sold everybody planks. On credit. They all paid me back.'], who: 'Warden Ysolde' },
+      { set: 'met_ysolde' },
+    ],
+  }],
+}];
+
+/** Corvin dives by day and dries off at the inn after dark. */
+const corvinScript: Cmd[] = [{
+  if: { night: true },
+  then: [{ say: ['Never dive after dark. Not because of anything down there. Because Posy stops serving pie at nine.', 'I found my old front door today. Knocked. Force of habit.'], who: 'Diver Corvin' }],
+  else: [{ say: ["I bring up what people left behind. Kettles, mostly. You'd be amazed how many kettles.", 'Those stairs go down to Lantern Street. I learned to ride a bicycle there. Now a crab lives in the bakery.'], who: 'Diver Corvin' }],
+}];
+
+// Legend: d boardwalk  D its edge over the water  P loose plank  : old stone square  ~ water  O stepping stone  . grass
+// , flowers  T tree (2x2)  b bush  H building on stilts  L lamp  S sign  W crate  K barrel  N nets  u planter
+export const drownedMarket: MapData = {
+  id: 'drowned_market',
+  name: 'The Drowned Market',
+  area: 'drowned_market',
+  tileset: 'market',
+  music: 'drowned_market',
+  nightMusic: 'drowned_market_night',
+  battleBg: 'market',
+  rows: [
+    '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
+    '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~b......~~',
+    '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..,..TT~~',
+    '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~.,.,.TT~~',
+    '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~b.....b~~',
+    '~~~~~~~~~~~~~~~ddHHHHHHHHHdd~~~~~~~~~~O~~~~~',
+    '~~~~~~~~~~~~~~~ddHHHHHHHHHdd~~~~~~~~~~O~~~~~',
+    '~~~ddHHHHHddN~~ddHHHHHHHHHdd~~~~~~~~~~O~~~~~',
+    '~~~ddHHHHHddu~~ddHHHHHHHHHdd~~~dHHHHHddKK~~~',
+    '~~~ddHHHHHdNd~~ddHHHHHHHHHdd~~~WHHHHHdddd~~~',
+    '~~~ddHHHHHddd~~dudddddddddud~~~dHHHHHddNd~~~',
+    '~~~ddddddddddddLdddddddddddLddddHHHHHdddd~~~',
+    '~~~LuddddddddddddddddddSddddddddddddddddd~~~',
+    '~~~ddddddddLdDddddddddddddddddDdddddddddd~~~',
+    '~~~dddddddddW~dLddddddddddddLd~LdddddddLd~~~',
+    '~~~DDDDddDDDD~dddddddddddddddd~dddddddddd~~~',
+    '~~~~~~~dd~~~~~dddddddddddddddd~DDDDddDDDD~~~',
+    '~~~ddddddddd~~ddd::::::::::ddd~~~~~dd~~~~~~~',
+    '~~~NdHHHHHHH~~udd::::::::::ddu~~HHHHHHHdd~~~',
+    '~~~ddHHHHHHH~~ddd::::::::::ddd~~HHHHHHHdW~~~',
+    '~~~duHHHHHHH~~ddd::::::::::ddd~~HHHHHHHdW~~~',
+    '~~~ddHHHHHHH~~ddd::::::::::ddd~~HHHHHHHdd~~~',
+    '~~~ddHHHHHHHddddd::::::::::dddddduddddddd~~~',
+    '~~~ddddddddddddLddddddddddddLdKdddddddddd~~~',
+    '~~~dLddddddddLdddddddddddddddddLdSddddddL~~~',
+    '~~~DDDdddddddddddddLddddLdddddddddddddDDD~~~',
+    '~~~~~~KddddDDDDDddddddddddDDDDDddddddW~~~~~~',
+    '~~~~~~KdddddddddddddSdddddddddddddddWW~~~~~~',
+    '~~~~~~DDddDDDDDDDDDDDddDDDDDDDDDDddDDD~~~~~~',
+    '~~~~~~~~dd~~~~~~~~~~~dd~~~~~~~~~~dd~~~~~~~~~',
+    '~~~~~~~~dd~~~~~~~~~~~dd~~~~~~~~~~dd~~~~~~~~~',
+    '~~~~~~~~DD~~~~~~~~~~~dd~~~~~~~~~~dP~~~~~~~~~',
+    '~~~~~~~~~~~~~~~~~~~~~dd~~~~~~~~~~DD~~~~~~~~~',
+    '~~~~~~~~~~~~~~~~~~~~~dd~~~~~~~~~~~~~~~~~~~~~',
+    '~~~~~~~~~~~~~~~~~~~~~DD~~~~~~~~~~~~~~~~~~~~~',
+    '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
+  ],
+  buildings: [
+    { x: 17, y: 5, w: 9, h: 5, roof: 'B', door: 4, sign: 2 },
+    { x: 5, y: 18, w: 7, h: 5, roof: 'R', door: 3, sign: 1, chimney: 5 },
+    { x: 32, y: 18, w: 7, h: 4, roof: 'T', door: 3, sign: 5 },
+    { x: 5, y: 7, w: 5, h: 4, roof: 'T', door: 2 },
+    { x: 32, y: 8, w: 5, h: 4, roof: 'R', door: 2 },
+  ],
+  objects: [
+    { x: 21, y: 19, tile: 'oldclock' },
+    { x: 16, y: 14, tile: 'stall_fish' }, { x: 19, y: 14, tile: 'stall_fruit' },
+    { x: 23, y: 14, tile: 'stall_cloth' }, { x: 26, y: 14, tile: 'stall_odds' },
+    { x: 23, y: 30, tile: 'ferry_stern' }, { x: 25, y: 30, tile: 'ferry_bow' },
+    { x: 37, y: 12, tile: 'stairsdown' },
+    { x: 1, y: 2, tile: 'sunkroof' }, { x: 11, y: 2, tile: 'sunkroofb' }, { x: 29, y: 2, tile: 'sunkroof' },
+    { x: 31, y: 5, tile: 'sunkroofb' }, { x: 9, y: 4, tile: 'sunkroof' }, { x: 42, y: 15, tile: 'sunkroof' },
+    { x: 14, y: 30, tile: 'sunkroofb' }, { x: 3, y: 29, tile: 'sunkroof' }, { x: 28, y: 33, tile: 'sunkroof' },
+    { x: 39, y: 29, tile: 'sunkroofb' }, { x: 0, y: 14, tile: 'sunkroofb' },
+  ],
+  warps: [
+    { x: 21, y: 9, to: 'counting_house', tx: 6, ty: 7, facing: 'up', sfx: 'door' },
+    { x: 8, y: 22, to: 'market_inn', tx: 6, ty: 7, facing: 'up', sfx: 'door' },
+    { x: 35, y: 21, to: 'lantern_shop', tx: 4, ty: 6, facing: 'up', sfx: 'door' },
+    { x: 7, y: 10, to: 'ama_house', tx: 4, ty: 6, facing: 'up', sfx: 'door' },
+  ],
+  signs: [
+    { x: 20, y: 27, text: ['THE DROWNED MARKET. Ground floor closed until further notice.', 'South: the ferry to Wickham.'] },
+    { x: 33, y: 24, text: ["LENNA'S LANTERNS. Silver made here. Fingerprints polished off for free."] },
+    { x: 23, y: 12, text: ['THE COUNTING HOUSE. Warden Ysolde. Fair prices, and she decides what is fair.'] },
+  ],
+  interacts: [
+    ...[[21, 19], [22, 19], [21, 20], [22, 20]].map(([x, y]) => ({ x, y, script: [{ say: ['The top of the old clock tower. The other six floors are underwater.', 'It stopped at ten past four. Nobody has had the heart to correct it.'] }] })),
+    ...[[37, 12], [38, 12], [37, 13], [38, 13]].map(([x, y]) => ({ x, y, script: [{ say: ['Stone stairs go down into green water. A street sign is still screwed to the wall: LANTERN STREET.'] }] })),
+    ...[16, 17].map((x) => ({ x, y: 15, script: [{ say: 'Fish, laid out in order of how surprised they look.' }] })),
+    ...[19, 20].map((x) => ({ x, y: 15, script: [{ say: 'Fruit from the roof gardens. The apples taste very slightly of the sea.' }] })),
+    ...[23, 24].map((x) => ({ x, y: 15, script: [{ say: 'Cloth in every color that does not show a water mark.' }] })),
+    ...[26, 27].map((x) => ({ x, y: 15, script: [{ say: "Odds and ends from below. A label says 'KETTLE (NO LID)'. There are eleven of those." }] })),
+    { x: 34, y: 11, script: [{ say: "A card on the door: 'Moved upstairs. If upstairs floods, moved again.'" }] },
+  ],
+  items: [
+    { id: 'dm_garden', x: 39, y: 1, item: 'silver_lantern', n: 2 },
+    { id: 'dm_plank', x: 34, y: 31, item: 'forge_tonic', hidden: true },
+    { id: 'dm_crates', x: 36, y: 26, item: 'big_salve', n: 2 },
+  ],
+  npcs: [
+    {
+      id: 'juno', sprite: 'juno', name: 'Skipper Juno', x: 22, y: 31, facing: 'left',
+      script: [
+        { say: 'Home to Wickham? The kettle is on, and the tide is as willing as it ever gets.', who: 'Skipper Juno' },
+        { choice: ['Sail to Wickham', 'Stay here'], into: 'ferry_choice' },
+        {
+          if: { var: 'ferry_choice', eq: 0 },
+          then: [{ unset: 'ferry_choice' }, { sfx: 'horn' }, { wait: 700 }, { warp: 'wickham', x: 19, y: 26, facing: 'up' }],
+          else: [{ unset: 'ferry_choice' }, { say: "Take your time. I'm not going anywhere without you.", who: 'Skipper Juno' }],
+        },
+      ],
+    },
+    {
+      id: 'bibi', sprite: 'bibi', name: 'Bibi', x: 18, y: 15, facing: 'down',
+      script: [{ if: { night: true }, then: [{ say: "Night prices are the same as day prices. I just say them more quietly.", who: 'Bibi' }], else: [{ say: 'Fresh salves! Dry socks! Slightly damp socks, half price! What do you need, love?', who: 'Bibi' }] }, { shop: 'bibi' }],
+    },
+    {
+      id: 'stig', sprite: 'stig', name: 'Porter Stig', x: 28, y: 20, facing: 'left', wander: 2, night: { x: 30, y: 25, facing: 'down' },
+      script: [{ if: { night: true }, then: [{ say: 'I count the planks at night. Four thousand and twelve. If you ever find a loose one, that one is mine to fix.', who: 'Porter Stig' }], else: [{ say: ["Mind the edges. Everybody falls in once. After that you're a local.", 'Stairs, streets, the good bakery, all under us. My gran could walk to the island from here. Imagine that.'], who: 'Porter Stig' }] }],
+    },
+    {
+      id: 'nim', sprite: 'nim', name: 'Nim', x: 19, y: 23, facing: 'down', wander: 2, night: 'home',
+      script: [{ say: ['I can hop all the way to the roof garden without getting wet! Behind the red house, over the stones.', 'I left something shiny there. Finders keepers. I already have six.'], who: 'Nim' }],
+    },
+    {
+      id: 'lark', sprite: 'lark', name: 'Lark', x: 25, y: 18, facing: 'down', night: { x: 10, y: 24, facing: 'down' },
+      script: [{ if: { night: true }, then: [{ say: 'Slow songs after dark. Posy says the fast ones make the soup slosh.', who: 'Lark' }], else: [{ say: ["This tune's older than the flood. It used to have words.", "If you ever meet somebody who knows them, tell them I've been humming the gap."], who: 'Lark' }] }],
+    },
+    {
+      id: 'maren', sprite: 'maren', name: 'Maren', x: 8, y: 30, facing: 'down', night: { x: 9, y: 26, facing: 'down' },
+      script: [{ if: { night: true }, then: [{ say: 'I leave a lamp in the window. It is silly, I know. He always said our window was the easiest one to find.', who: 'Maren' }], else: [{ say: ["My brother's boat came home without him last spring. I come here to tell him the news.", 'Today it was mostly about the price of fish. He would have had opinions.'], who: 'Maren' }] }],
+    },
+    { id: 'corvin', sprite: 'corvin', name: 'Diver Corvin', x: 37, y: 14, facing: 'up', night: 'home', script: corvinScript },
+    { id: 'ysolde', sprite: 'ysolde', name: 'Warden Ysolde', x: 22, y: 18, facing: 'up', cond: { night: true }, script: ysoldeScript },
+  ],
+};
+
+export const marketInn: MapData = {
+  id: 'market_inn', name: 'The Top Shelf Inn', area: 'drowned_market', tileset: 'interior', music: 'home', battleBg: 'market', indoor: true,
+  rows: [
+    '##############',
+    '#WPwWKFWwWHwW#',
+    '#.....f..B.B.#',
+    '#CCC.....b.b.#',
+    '#............#',
+    '#.tT..tT...D.#',
+    '#.c....c....p#',
+    '#N..rrrr...kk#',
+    '######m#######',
+  ],
+  warps: [{ x: 6, y: 8, to: 'drowned_market', tx: 8, ty: 23, facing: 'down', sfx: 'door' }],
+  npcs: [
+    {
+      id: 'posy', sprite: 'posy', name: 'Posy', x: 4, y: 3, facing: 'down',
+      script: [
+        { if: { night: true }, then: [{ say: 'Soup, bed, dry blanket. In that order. No arguments after sundown.', who: 'Posy' }], else: [{ say: ['Welcome to the Top Shelf! This was the attic. The other three floors make a lovely aquarium.', "Lamplighters stay free. The desk in the corner reaches Orlo's Vault, if it hasn't got damp."], who: 'Posy' }] },
+        { heal: true }, { sfx: 'heal' },
+      ],
+    },
+    { id: 'corvin', sprite: 'corvin', name: 'Diver Corvin', x: 5, y: 5, facing: 'left', cond: { night: true }, script: corvinScript },
+  ],
+  interacts: [
+    { x: 9, y: 3, script: [{ rest: true }] },
+    { x: 11, y: 3, script: [{ rest: true }] },
+    { x: 11, y: 5, script: [{ say: "A lantern desk. Its flame leans toward Wickham, and Orlo's Vault answers." }, { vault: true }] },
+    { x: 2, y: 1, script: [{ say: 'A painting of the city before the flood. Somebody has added a tiny boat, just in case.' }] },
+  ],
+};
+
+export const lanternShop: MapData = {
+  id: 'lantern_shop', name: "Lenna's Lanterns", area: 'drowned_market', tileset: 'interior', music: 'home', battleBg: 'market', indoor: true,
+  rows: [
+    '##########',
+    '#WHWwwWHW#',
+    '#L..L...L#',
+    '#..CCC...#',
+    '#........#',
+    '#L......A#',
+    '#x......x#',
+    '####m#####',
+  ],
+  warps: [{ x: 4, y: 7, to: 'drowned_market', tx: 35, ty: 22, facing: 'down', sfx: 'door' }],
+  npcs: [
+    {
+      id: 'lenna', sprite: 'lenna', name: 'Lenna', x: 6, y: 3, facing: 'down',
+      script: [{ if: { night: true }, then: [{ say: "I work best at night. How else would I know if they're any good?", who: 'Lenna' }], else: [{ say: "Silver holds a light more gently than brass. Shy Glims notice. They'll come to it twice as readily as to tin.", who: 'Lenna' }] }, { shop: 'lenna' }],
+    },
+  ],
+  interacts: [
+    { x: 8, y: 5, script: [{ say: "A small anvil with the Forge Guild's mark. A tag reads 'PAID IN FULL, FINALLY. B.'" }] },
+  ],
+};
+
+export const countingHouse: MapData = {
+  id: 'counting_house', name: 'The Counting House', area: 'drowned_market', tileset: 'interior', music: 'home', battleBg: 'market', indoor: true,
+  rows: [
+    '##############',
+    '#WHPWwKwWPHHW#',
+    '#S..........S#',
+    '#s...CCCC...s#',
+    '#............#',
+    '#x..rrrrrr..x#',
+    '#xx.rrrrrr..p#',
+    '#k...........#',
+    '######m#######',
+  ],
+  warps: [{ x: 6, y: 8, to: 'drowned_market', tx: 21, ty: 10, facing: 'down', sfx: 'door' }],
+  npcs: [{ id: 'ysolde', sprite: 'ysolde', name: 'Warden Ysolde', x: 6, y: 4, facing: 'down', night: 'home', script: ysoldeScript }],
+  interacts: [
+    { x: 8, y: 3, script: [{ say: "A ledger, open at 'P'. Planks, planks, planks, one parrot, planks. Every line is ticked off." }] },
+    { x: 2, y: 6, script: [{ say: "Crates of ferry parts. The label says 'KEEP DRY' and somebody has drawn a sad face under it." }] },
+  ],
+};
+
+export const amaHouse: MapData = {
+  id: 'ama_house', name: "Net-mender Ama's House", area: 'drowned_market', tileset: 'interior', music: 'home', battleBg: 'market', indoor: true,
+  rows: [
+    '##########',
+    '#WwWFWPwW#',
+    '#BO.f..N.#',
+    '#b.......#',
+    '#...tT..N#',
+    '#...c....#',
+    '#p......k#',
+    '####m#####',
+  ],
+  warps: [{ x: 4, y: 7, to: 'drowned_market', tx: 7, ty: 11, facing: 'down', sfx: 'door' }],
+  npcs: [
+    {
+      id: 'ama', sprite: 'ama', name: 'Net-mender Ama', x: 6, y: 3, facing: 'down',
+      script: [{ if: { night: true }, then: [{ say: 'Listen. Under the floor. That is the tide going through my old kitchen. It always did want more pepper.', who: 'Net-mender Ama' }], else: [{ say: ['A net is mostly holes. The trick is knowing which holes to keep.', 'People are the same. You remember the good bits and tie them tight.'], who: 'Net-mender Ama' }] }],
+    },
+  ],
+  interacts: [
+    { x: 6, y: 1, script: [{ say: 'A photograph of a dry street. Two girls sit on the steps of a clock tower, squinting at the sun.' }] },
+  ],
+};

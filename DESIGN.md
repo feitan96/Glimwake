@@ -80,7 +80,7 @@ side. A tip explains this near the first wild Glim, and Journal > Sneaking keeps
                               │ 2 MOSSBACK    │
                               │   TRAIL       │
                               └──────┬────────┘
-                                     │ Cinder Road (rockslide until M3)
+                                     │ Cinder Road (after Chapter 1)
                               ┌──────┴────────┐
                               │ 3 CINDERMOUTH │
                               └───────────────┘
@@ -91,7 +91,7 @@ side. A tip explains this near the first wild Glim, and Journal > Sneaking keeps
 | 1 | Wickham ✅ | warm sand, teal sea, brick-red roofs | "Kettle on the Sill" (6/8 shanty-lullaby) | 2–5 | — |
 | 2 | Mossback Trail ✅ | deep greens, moss teal, mushroom pink | "Under the Fernlight" (modal, woodsy) | 4–10 | — |
 | 3 | Cindermouth ✅ | ember red, basalt grey, brass | "Anvil Heartbeat" (driving 4/4) | 10–17 | Brannoc |
-| 4 | Drowned Market ⬜[M3] | blue-green, rust, lantern gold | "Coins Under Water" (swung) | 16–23 | Ysolde |
+| 4 | Drowned Market (town ✅, wild map ⬜[M3]) | blue-green, rust, lantern gold | "Coins Under Water" (swung) | 16–23 | Ysolde |
 | 5 | Galehook Cliffs ⬜[M4] | pale sky, slate, straw yellow | "Kites at the Edge" (bright, fast) | 22–30 | Kestra |
 | 6 | Palefrost ⬜[M4] | white, ice blue, lavender shade | "What Was Her Name" (sparse waltz) | 29–37 | Edda |
 | 7 | Unlit Lighthouse ⬜[M5] | ink blue, gold light | "Hundred-Year Dark" | 37–47 | Rowan |
@@ -149,8 +149,19 @@ from Mossback. Boulders block the road until Chapter 1 is done.
   that the town avoids talking about the Cinderfall. Reward: 3 Big Salves, a Rekindle.
 
 **4. The Drowned Market** [M3] — half-flooded city reached by ferry from Wickham.
-Boardwalk stalls, sunken streets, a wrecked galleon. Secrets: tide-only streets
-(low tide at night). Side quests: "Lost Ledger", "Haggling Lessons".
+- Ferry ✅: Skipper Juno waits on Wickham's west pier. It is free both ways with Brannoc's
+  ticket; without one they refuse. The way back never asks for the ticket, so nobody is stuck.
+- Town ✅: boardwalks and canals around the top of a stopped clock tower, four market stalls,
+  the Top Shelf Inn (healing, beds, a desk to Orlo's Vault), Bibi's Stall (supplies), Lenna's
+  Lanterns (the Silver Lantern), the Counting House (Warden Ysolde) and Net-mender Ama's
+  house. Nothing wild roams in town. Stone stairs lead down into the water at Lantern Street.
+- After dark: Ysolde walks the square, Diver Corvin dries off at the inn, Lark plays outside
+  it, Maren leaves the jetty for the promenade, Nim goes home. Shops and inn stay open.
+  Music: "Lamps on the Tide".
+- Secrets ✅: a roof garden over stepping stones behind the red house (Nim gives the hint),
+  and a loose plank on the east jetty.
+- Still to come [M3]: the sunken streets, a wrecked galleon, tide-only streets (low tide at
+  night). Side quests: "Lost Ledger", "Haggling Lessons".
 
 **5. Galehook Cliffs** [M4] — windy peaks. Gust puzzles: wind vents push the
 player along lines; timing gusts opens new ledges. Side quests: "Kite Race",
@@ -205,7 +216,7 @@ talking about the Cinderfall (an old eruption that took eleven people).
    once asked him for "a lamp that makes things go quiet". Ferry ticket. *Chapter 2 complete.*
 
 Afterwards the townspeople have new lines, and Hollowstag appears in Mossback's glade at
-dusk. The ferry itself opens in the next branch; until then fog keeps it in port.
+dusk, and Orlo and Brannoc point the way to the ferry.
 
 ### Act 3 — Low Tide [M3]
 The Drowned Market. Warden **Ysolde** runs it like a shop. The Hush recruit
@@ -340,7 +351,7 @@ level can be learned or relearned any time outside battle, later ones show their
 `chance = (1 − ⅔·hp/maxHp) · rate/255 · lantern · status · timing · difficulty`,
 clamped to 1–100%. Status: Sleep ×2, others ×1.5. Timing input: a shrinking ring;
 press Z when it meets the lantern. Perfect ×1.25, Good ×1.1, Miss ×1.0.
-Lanterns: Tin ×1.0, Brass ×1.5, Silver ×2.0 [M3], Starglass ×3.5 [M5].
+Lanterns: Tin ×1.0, Brass ×1.5, Silver ×2.0 (Lenna, 1000), Starglass ×3.5 [M5].
 Tin Lanterns are endless on Story and Normal (shown as ∞) and counted on Hard.
 
 ### Enemy AI

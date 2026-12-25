@@ -242,6 +242,7 @@ class Audio {
       case 'save': seq([587, 880], 0.09, 0.14, 0.1, 'triangle'); break;
       case 'battle': for (let i = 0; i < 6; i++) p(200 + i * 110, i * 0.06, 0.08, 0.17, 700 - i * 60, 'pulse50'); break;
       case 'splash': n(0, 0.25, 0.3, 1100); break;
+      case 'horn': p(147, 0, 0.6, 0.16, undefined, 'pulse50'); p(110, 0, 0.6, 0.2, undefined, 'triangle'); n(0.5, 0.5, 0.15, 900); break;
       case 'coin': seq([988, 1319], 0.06, 0.12, 0.11); break;
       case 'relight': seq([262, 330, 392, 523, 659, 784, 1047], 0.1, 0.4, 0.12, 'triangle'); n(0, 0.5, 0.2, 800); break;
       default: break;

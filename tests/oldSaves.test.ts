@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { AREA_LIST } from '../src/data/areas';
 import { MAPS } from '../src/data/maps';
-import type { Cond } from '../src/data/mapSchema';
+import type { Cmd, Cond } from '../src/data/mapSchema';
 import { SPECIES } from '../src/data/species';
 import { createGlim, xpForLevel } from '../src/engine/glim';
 import { areaProgress, claimAreas, glimsOf } from '../src/engine/journal';
@@ -13,7 +13,7 @@ import { evolutionTarget, evolve, formAtLevel, gainXp } from '../src/engine/prog
 import { dueQuests } from '../src/engine/quests';
 import { Rng } from '../src/engine/rng';
 import { deserialize, serialize } from '../src/engine/save';
-import { markBonded } from '../src/engine/state';
+import { markBonded, type GameState } from '../src/engine/state';
 
 const load = (name: string) => deserialize(readFileSync(join(process.cwd(), 'tests', 'fixtures', `${name}.json`), 'utf8'));
 
@@ -61,6 +61,28 @@ describe('older saves', () => {
     expect(roadOpen('m2-mid-chapter1')).toBe(false);
     expect(roadOpen('m2-chapter1-done')).toBe(true);
     expect(MAPS.mossback.warps.filter((w) => w.to === 'cindermouth').map((w) => [w.x, w.y])).toEqual([[40, 0], [41, 0]]);
+  });
+
+  it('can sail to the Drowned Market and back only with a ticket', () => {
+    /** Runs a script the way the game does, choosing the first option, and says where it leads. */
+    const sail = (cmds: Cmd[], s: GameState): string | null => {
+      const check = (c: Cond): boolean => ('item' in c ? !!s.bag[c.item] : 'flag' in c ? !!s.flags[c.flag] : 'var' in c ? s.flags[c.var] === c.eq : false);
+      for (const c of cmds) {
+        if ('warp' in c) return c.warp;
+        if ('choice' in c) s.flags[c.into] = 0;
+        if ('if' in c) {
+          const to = sail((check(c.if) ? c.then : c.else) ?? [], s);
+          if (to) return to;
+        }
+      }
+      return null;
+    };
+    const skipper = (map: string) => MAPS[map].npcs.find((n) => n.id === 'juno')!.script!;
+    expect(sail(skipper('wickham'), load('m2-mid-chapter1'))).toBeNull();
+    expect(sail(skipper('wickham'), load('m2-chapter1-done'))).toBeNull();
+    expect(sail(skipper('wickham'), load('m3-chapter2-done'))).toBe('drowned_market');
+    // Nobody is ever stuck on the far side, whatever is in their Bag.
+    expect(sail(skipper('drowned_market'), load('m2-mid-chapter1'))).toBe('wickham');
   });
 
   it('begin Act 2 once Chapter 1 is done, and only once', () => {

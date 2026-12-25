@@ -146,6 +146,36 @@ export const SONGS: Record<string, SongData> = {
     ],
   },
 
+  // The Drowned Market — "Coins Under Water": a swung stroll in A minor (six steps to a beat).
+  drowned_market: {
+    bpm: 112, stepsPerBeat: 6, loop: true,
+    tracks: [
+      { wave: 'pulse25', vol: 0.12, notes: [
+        'A4:4 C5:2 E5:4 G5:2 E5:6 C5:4 D5:2 | F#5:4 E5:2 D5:4 C5:2 A4:10 .:2',
+        'B4:4 D5:2 G5:4 A5:2 G5:6 D5:4 E5:2 | E5:4 D5:2 B4:4 D5:2 G#4:10 .:2',
+        'A5:4 G5:2 F5:4 E5:2 C5:6 F5:4 G5:2 | E5:4 G5:2 C6:4 B5:2 G5:10 .:2',
+        'F5:4 E5:2 D5:4 F5:2 E5:4 D5:2 B4:4 G#4:2 | A4:6 C5:4 E5:2 A4:10 .:2',
+      ].join(' ') },
+      { wave: 'pulse12', vol: 0.045, notes: ['C5', 'C5', 'B4', 'B4', 'A4', 'G4', 'A4', 'C5'].map((n, i) => `.:4 ${n}:2 .:4 ${['E4', 'F#4', 'D4', 'E4', 'F4', 'E4', 'F4', 'E4'][i]}:2 .:4 ${n}:2 .:6`).join(' ') },
+      { wave: 'triangle', vol: 0.24, notes: [
+        'A2 C3 E3 G3', 'D2 F#2 A2 C3', 'G2 B2 D3 F3', 'E2 G#2 B2 D3', 'F2 A2 C3 E3', 'C3 B2 A2 G2', 'D2 F2 E2 G#2', 'A2 E2 A2 E2',
+      ].map((bar) => bar.split(' ').map((n) => `${n}:5 .:1`).join(' ')).join(' ') },
+      { wave: 'pulse12', vol: 0.02, notes: rep('.:18 E7:1 .:1 A7:2 .:2 .:24', 4) }, // the coins
+      { wave: 'noise', vol: 0.045, notes: rep('k:4 h:2 s:4 h:2', 16) },
+    ],
+  },
+
+  // The Market at night — "Lamps on the Tide": the same stroll, half asleep.
+  drowned_market_night: {
+    bpm: 66, stepsPerBeat: 6, loop: true,
+    tracks: [
+      { wave: 'pulse12', vol: 0.085, notes: 'E5:12 C5:6 A4:6 | D5:12 A4:10 .:2 | G5:10 D5:2 B4:12 | G#4:20 .:4 | C5:12 F5:6 E5:6 | G5:16 E5:6 .:2 | F5:6 D5:6 E5:6 B4:6 | A4:20 .:4' },
+      { wave: 'pulse25', vol: 0.026, notes: ['A3 E4 C4 E4', 'A3 F#4 D4 F#4', 'G3 D4 B3 D4', 'G#3 E4 B3 E4', 'A3 F4 C4 F4', 'G3 E4 C4 E4', 'A3 F4 D4 F4', 'A3 E4 C4 E4'].map((bar) => bar.split(' ').map((n) => `${n}:4 .:2`).join(' ')).join(' ') },
+      { wave: 'triangle', vol: 0.18, notes: 'A2:24 D2:24 G2:24 E2:24 F2:24 C2:24 D2:12 E2:12 A2:24' },
+      { wave: 'noise', vol: 0.016, notes: rep('h:12 .:12', 8) },
+    ],
+  },
+
   // Houses — "Hearthside": slow and warm, F major.
   home: {
     bpm: 84, stepsPerBeat: 2, loop: true,

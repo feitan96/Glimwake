@@ -205,7 +205,15 @@ describe('maps', () => {
             if ('take' in c && !ITEMS[c.take]) errs.push(`${where}: item ${c.take}`);
             if ('quest' in c && typeof c.quest === 'string' && !QUESTS[c.quest]) errs.push(`${where}: quest ${c.quest}`);
             if ('shop' in c && !SHOPS[c.shop]) errs.push(`${where}: shop ${c.shop}`);
-            if ('warp' in c && !MAPS[c.warp]) errs.push(`${where}: warp ${c.warp}`);
+            if ('warp' in c) {
+              const to = MAPS[c.warp];
+              if (!to) errs.push(`${where}: warp ${c.warp}`);
+              else {
+                const tb = buildMap(to, tilesetNames(to.tileset), () => true);
+                const busy = to.npcs.some((n) => [false, true].some((night) => { const at = npcNow(n, night); return at?.x === c.x && at.y === c.y; }));
+                if (tb.solid[c.y * tb.w + c.x] || busy) errs.push(`${where}: warp lands on something in ${c.warp} (${c.x},${c.y})`);
+              }
+            }
             if ('music' in c && !SONGS[c.music]) errs.push(`${where}: music ${c.music}`);
             for (const k of ['move', 'face', 'emote', 'show', 'hide'] as const) {
               const v = (c as Record<string, unknown>)[k];
@@ -287,7 +295,9 @@ describe('maps', () => {
     const q = ['bree_house'];
     while (q.length) {
       const id = q.shift()!;
-      for (const w of MAPS[id].warps) if (!seen.has(w.to)) { seen.add(w.to); q.push(w.to); }
+      const next = MAPS[id].warps.map((w) => w.to);
+      for (const { cmds } of allScripts(MAPS[id])) walkCmds(cmds, (c) => { if ('warp' in c) next.push(c.warp); });
+      for (const to of next) if (!seen.has(to)) { seen.add(to); q.push(to); }
     }
     expect([...seen].sort()).toEqual(Object.keys(MAPS).sort());
   });

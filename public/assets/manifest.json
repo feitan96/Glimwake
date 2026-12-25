@@ -2254,6 +2254,391 @@
   ]
  },
  {
+  "path": "assets/chars/ysolde.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "ysolde",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/juno.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "juno",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/posy.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "posy",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/lenna.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "lenna",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/bibi.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "bibi",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/corvin.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "corvin",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/maren.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "maren",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/nim.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "nim",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/stig.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "stig",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/lark.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "lark",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/ama.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "ama",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
   "path": "assets/chars/wenna.png",
   "group": "Characters (16x24, 4-direction walk)",
   "name": "wenna",
@@ -2302,6 +2687,11 @@
   "path": "assets/tiles/cindermouth.png",
   "group": "Tilesets (16x16)",
   "name": "cindermouth"
+ },
+ {
+  "path": "assets/tiles/market.png",
+  "group": "Tilesets (16x16)",
+  "name": "market"
  },
  {
   "path": "assets/tiles/interior.png",
@@ -2380,8 +2770,8 @@
   "name": "bond lanterns",
   "frameW": 16,
   "frameH": 16,
-  "frames": 4,
-  "cols": 4
+  "frames": 6,
+  "cols": 6
  },
  {
   "path": "assets/ui/disguise.png",
@@ -2398,7 +2788,7 @@
   "name": "item icons",
   "frameW": 16,
   "frameH": 16,
-  "frames": 15,
+  "frames": 16,
   "cols": 8
  },
  {
@@ -2420,6 +2810,11 @@
   "path": "assets/bg/battle_cindermouth.png",
   "group": "Backdrops",
   "name": "battle — Cindermouth"
+ },
+ {
+  "path": "assets/bg/battle_market.png",
+  "group": "Backdrops",
+  "name": "battle — Drowned Market"
  },
  {
   "path": "assets/bg/title.png",

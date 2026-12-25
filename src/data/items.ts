@@ -17,13 +17,14 @@ export const ITEM_LIST: ItemData[] = [
   { id: 'rekindle', name: 'Rekindle', pocket: 'heal', price: 1000, description: 'Revives a fainted Glim with half its HP.', use: { kind: 'revive', fraction: 0.5 }, usableInBattle: true, usableInField: true },
   { id: 'tin_lantern', name: 'Tin Lantern', pocket: 'lantern', price: 150, description: 'A basic lantern for bonding with wild Glims.', use: { kind: 'lantern', multiplier: 1 }, usableInBattle: true },
   { id: 'brass_lantern', name: 'Brass Lantern', pocket: 'lantern', price: 500, description: 'A warm brass lantern. Bonding is 1.5x as likely.', use: { kind: 'lantern', multiplier: 1.5 }, usableInBattle: true },
+  { id: 'silver_lantern', name: 'Silver Lantern', pocket: 'lantern', price: 1000, description: 'A bright silver lantern from the Drowned Market. Bonding is twice as likely.', use: { kind: 'lantern', multiplier: 2 }, usableInBattle: true },
   { id: 'lucky_float', name: 'Lucky Float', pocket: 'key', price: 0, description: "Fisher Dunn's lucky float. Painted with a smiling fish." },
   { id: 'lamplighter_badge', name: 'Lamplighter Pin', pocket: 'key', price: 0, description: 'A brass pin shaped like a flame. Proof you are a Lamplighter.' },
   { id: 'glowing_page', name: 'Glowing Page', pocket: 'key', price: 0, description: "A page of an old newspaper. It soaked up the lighthouse's light and shines after dark." },
   { id: 'hearth_coal', name: 'Hearth Coal', pocket: 'key', price: 2000, description: 'A coal that never goes cold. Teakit would love one.', use: { kind: 'evolve' } },
   { id: 'old_bellows', name: 'Old Bellows', pocket: 'key', price: 0, description: 'Leather bellows from the old foundry. They still wheeze in tune.' },
   { id: 'bell_clapper', name: 'Bell Clapper', pocket: 'key', price: 0, description: 'A heavy brass clapper. It has been waiting a long time to hit something.' },
-  { id: 'ferry_ticket', name: 'Ferry Ticket', pocket: 'key', price: 0, description: 'A brass ticket, good both ways, for life. The ferry sails from Wickham pier once the fog lifts.' },
+  { id: 'ferry_ticket', name: 'Ferry Ticket', pocket: 'key', price: 0, description: 'A brass ticket, good both ways, for life. The ferry waits at Wickham pier.' },
 ];
 
 export const ITEMS: Record<string, ItemData> = Object.fromEntries(ITEM_LIST.map((i) => [i.id, i]));
