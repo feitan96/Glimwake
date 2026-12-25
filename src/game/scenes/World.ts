@@ -11,10 +11,12 @@ import { buildMap, type BuiltMap } from '../../engine/mapgrid';
 import { createGlim, healFull, type GlimInstance } from '../../engine/glim';
 import { evolutionTarget } from '../../engine/progression';
 import type { BattleResult, BattleSetup, PartyRef } from '../../engine/battle';
+import { followsClock, npcNow, restTargets, restUntil } from '../../engine/daytime';
 import { bondSteps } from '../../engine/quests';
 import { addItem, INFINITE_ITEMS, isInfinite, isNight, MINUTES_PER_REAL_SECOND, receiveGlim, removeItem, type Facing } from '../../engine/state';
 import { Actor, DIRS, EMOTE, OPP, TILE, dirTo } from '../actor';
 import { audio } from '../audio';
+import { ClockHud } from '../clockHud';
 import { input, type Action } from '../input';
 import { evolveInto, learnMove, shopScreen, starterSelect, vaultScreen, mainMenu } from '../screens';
 import { check, fillText, rivalId, save, session, setStarter, usable } from '../session';
@@ -53,6 +55,10 @@ export class World extends Phaser.Scene {
   private layers: Phaser.Tilemaps.Tilemap[] = [];
   private glows: Phaser.GameObjects.Image[] = [];
   private tint!: Phaser.GameObjects.Rectangle;
+  private clockHud!: ClockHud;
+  private night = false;
+  /** Villagers still have to change places for the time of day. */
+  private npcsDue = false;
   private animT = 0;
   private turnDelay = 0;
   private standing = 1; // seconds since the last step ended
@@ -74,6 +80,7 @@ export class World extends Phaser.Scene {
     this.safe = 0;
     this.wild = new WildManager(this);
     this.tint = this.add.rectangle(0, 0, 480, 270, 0xffffff).setOrigin(0).setScrollFactor(0).setDepth(8000).setBlendMode(Phaser.BlendModes.MULTIPLY);
+    this.clockHud = new ClockHud(this);
     if (!this.textures.exists('glow')) {
       const t = this.textures.createCanvas('glow', 80, 80)!;
       const c = t.getContext();
@@ -109,7 +116,13 @@ export class World extends Phaser.Scene {
     this.map = MAPS[id];
     this.rebuildTiles();
     this.player = new Actor(this, `chars/player${session.state.player.look}`, x, y, facing, 3);
-    for (const n of this.map.npcs) if (check(n.cond)) this.addNpc(n);
+    this.night = isNight(session.state.clock);
+    this.npcsDue = false;
+    for (const n of this.map.npcs) {
+      const now = check(n.cond) ? npcNow(n, this.night) : null;
+      if (now && followsClock(n) && now.x === x && now.y === y) this.npcsDue = true;
+      else if (now) this.addNpc(now);
+    }
     this.refreshPickups();
     const cam = this.cameras.main;
     const mw = this.built.w * TILE;
@@ -122,11 +135,78 @@ export class World extends Phaser.Scene {
     this.savePos();
     this.wild.fill(true);
     this.safe = Math.max(this.safe, 1);
-    audio.music(this.map.music);
+    audio.music(this.song());
     await ui.fade(0);
     if (!this.map.indoor && before !== this.map.name) ui.toast(this.map.name);
     if (this.map.onEnter) await this.run(this.map.onEnter);
     else this.busy = false;
+  }
+
+  private song(): string {
+    return (isNight(session.state.clock) && this.map.nightMusic) || this.map.music;
+  }
+
+  /** Music and villagers follow the clock when night falls or ends. */
+  private followClock(): void {
+    const night = isNight(session.state.clock);
+    if (night !== this.night) {
+      this.night = night;
+      this.npcsDue = true;
+      audio.music(this.song());
+      if (!this.map.indoor) ui.toast(night ? 'Night falls.' : 'The sun is coming up.');
+    }
+    if (this.npcsDue) this.npcsDue = !this.moveNpcs(false);
+  }
+
+  /** Puts villagers where they belong right now. Unless `all`, waits for those in view. Returns true once everyone has moved. */
+  private moveNpcs(all: boolean): boolean {
+    let done = true;
+    for (const def of this.map.npcs.filter(followsClock)) {
+      const want = check(def.cond) ? npcNow(def, this.night) : null;
+      const have = this.npcs.get(def.id);
+      if (want ? have?.def.x === want.x && have.def.y === want.y : !have) continue;
+      const seen = !all && ((have && this.onScreen(have.x, have.y)) || (want && this.onScreen(want.x, want.y)));
+      if (seen || (want && want.x === this.player.x && want.y === this.player.y)) {
+        done = false;
+        continue;
+      }
+      have?.destroy();
+      this.npcs.delete(def.id);
+      if (!want) continue;
+      const g = this.wild.at(want.x, want.y);
+      if (g) this.wild.remove(g);
+      this.addNpc(want);
+    }
+    return done;
+  }
+
+  private async rest(): Promise<void> {
+    const s = session.state;
+    const targets = restTargets(s.clock);
+    const i = await ui.ask('Rest here? Your team wakes up fully healed.', [...targets.map((t) => `Until ${t}`), 'Not now']);
+    if (i >= targets.length) return;
+    await ui.fade(1, 500);
+    s.clock = restUntil(s.clock, targets[i]);
+    this.healTeam();
+    this.night = isNight(s.clock);
+    this.npcsDue = !this.moveNpcs(true);
+    this.wild.clear();
+    this.wild.fill(true);
+    this.updateTint();
+    this.clockHud.update(s.clock);
+    audio.music(this.song());
+    audio.sfx('heal');
+    this.savePos();
+    save();
+    await ui.wait(500);
+    this.safe = 2;
+    await ui.fade(0, 500);
+    ui.toast(targets[i] === 'night' ? 'Night has fallen. Your team is rested.' : 'Good morning! Your team is rested.');
+  }
+
+  private healTeam(): void {
+    for (const g of session.state.party) healFull(g);
+    session.state.lastHeal = { map: this.map.id, x: this.player.x, y: this.player.y };
   }
 
   private rebuildTiles(): void {
@@ -214,16 +294,19 @@ export class World extends Phaser.Scene {
     for (const g of this.wild.list) g.update(dt);
     const free = !this.busy && !input.captured;
     if (free) {
-      s.clock += dt * MINUTES_PER_REAL_SECOND;
+      // Time starts with the first Glim, so the opening always happens in the morning.
+      if (s.party.length) s.clock += dt * MINUTES_PER_REAL_SECOND;
       this.safe = Math.max(0, this.safe - dt);
       this.autoT += dt;
       if (!this.player.moving && !this.sneakTip()) this.walk(dt);
       if (!this.busy) {
         this.wild.update(dt);
         this.npcIdle(dt);
+        this.followClock();
       }
       this.updateTint();
     }
+    this.clockHud.update(s.clock);
     this.player.sprite.setAlpha(free && this.safe > 0 && Math.floor(this.time.now / 90) % 2 ? 0.45 : 1);
     this.follow();
   }
@@ -612,7 +695,7 @@ export class World extends Phaser.Scene {
     this.scene.stop('Battle');
     this.scene.wake();
     this.follow();
-    audio.music(this.map.music);
+    audio.music(this.song());
     await ui.fade(0);
     return result;
   }
@@ -668,9 +751,9 @@ export class World extends Phaser.Scene {
       else if ('take' in c) removeItem(s, c.take, c.n ?? 1);
       else if ('money' in c) s.money += c.money;
       else if ('heal' in c) {
-        for (const g of s.party) healFull(g);
-        s.lastHeal = { map: this.map.id, x: this.player.x, y: this.player.y };
-      } else if ('shop' in c) await shopScreen(c.shop);
+        this.healTeam();
+      } else if ('rest' in c) await this.rest();
+      else if ('shop' in c) await shopScreen(c.shop);
       else if ('vault' in c) await vaultScreen();
       else if ('battle' in c) {
         const ts = [TRAINERS[c.battle], ...(c.with ? [TRAINERS[c.with]] : [])];
@@ -706,7 +789,7 @@ export class World extends Phaser.Scene {
         await this.enter(c.warp, c.x, c.y, c.facing ?? 'down');
         this.busy = true;
       } else if ('wait' in c) await ui.wait(c.wait);
-      else if ('music' in c) audio.music(c.music);
+      else if ('music' in c) audio.music(c.music === this.map.music ? this.song() : c.music);
       else if ('sfx' in c) audio.sfx(c.sfx);
       else if ('quest' in c) this.quest(c.quest, c.stage, c.done);
       else if ('chapter' in c) await ui.chapter(c.chapter, c.sub);

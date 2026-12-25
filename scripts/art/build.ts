@@ -8,7 +8,7 @@ import { GLIM_ART } from './glims';
 import { CHARACTERS, characterSheet } from './characters';
 import { buildTilesets } from './tiles';
 import { buildFont } from './font';
-import { categories, frame, emotes, particles, shadow, lanterns, disguises, itemIcons, battleBg, titleBg, appIcon } from './ui';
+import { categories, daytime, frame, emotes, particles, shadow, lanterns, disguises, itemIcons, battleBg, titleBg, appIcon } from './ui';
 import { SPECIES_LIST } from '../../src/data/species';
 
 const ROOT = join(process.cwd(), 'public', 'assets');
@@ -72,6 +72,7 @@ for (const k of ['light', 'dark', 'select', 'paper'] as const) write(`ui/frame_$
 write('ui/emotes.png', emotes(), { group: 'UI', name: 'emotes', frameW: 16, frameH: 16, frames: 8, cols: 8 });
 write('ui/particles.png', particles(), { group: 'UI', name: 'particles (tinted at runtime)', frameW: 8, frameH: 8, frames: 8, cols: 8 });
 write('ui/category.png', categories(), { group: 'UI', name: 'move category: physical, magic, support', frameW: 13, frameH: 11, frames: 3, cols: 3 });
+write('ui/daytime.png', daytime(), { group: 'UI', name: 'clock: sunrise, sun, sunset, moon', frameW: 13, frameH: 13, frames: 4, cols: 4 });
 write('ui/shadow.png', shadow(), { group: 'UI', name: 'shadow' });
 write('ui/lanterns.png', lanterns(), { group: 'UI', name: 'bond lanterns', frameW: 16, frameH: 16, frames: 4, cols: 4 });
 write('ui/disguise.png', disguises(), { group: 'UI', name: 'hidden-Glim disguises', frameW: 16, frameH: 16, frames: 8, cols: 8 });

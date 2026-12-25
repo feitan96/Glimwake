@@ -12,7 +12,7 @@ import type { Difficulty } from '../engine/battle';
 import { calcStat, calcStats, displayName, healFull, MAX_LEVEL, maxHp, maxStamina, speciesOf, STAT_KEYS, xpForLevel, type GlimInstance } from '../engine/glim';
 import { evolutionTarget, evolve, learnableMoves, tryLearn } from '../engine/progression';
 import { SaveError, SLOT_COUNT } from '../engine/save';
-import { addItem, clockText, countText, isInfinite, isNight, itemCount, markBonded, removeItem, timeOfDay } from '../engine/state';
+import { addItem, clockText, countText, isInfinite, isNight, itemCount, markBonded, removeItem } from '../engine/state';
 import { MAPS } from '../data/maps';
 import { audio } from './audio';
 import { areaName, save, session, STARTERS } from './session';
@@ -905,4 +905,3 @@ export async function vaultScreen(): Promise<void> {
   }
 }
 
-export const dayPart = (): string => timeOfDay(session.state.clock);

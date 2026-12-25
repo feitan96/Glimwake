@@ -4,7 +4,8 @@ import { SPECIES } from '../data/species';
 import type { Behavior } from '../data/schema';
 import type { SpawnRule } from '../data/mapSchema';
 import { ALT_PALETTE_ODDS } from '../engine/glim';
-import { isNight, type Facing } from '../engine/state';
+import { spawnsAt } from '../engine/daytime';
+import type { Facing } from '../engine/state';
 import { Actor, DIRS, EMOTE, OPP, dirTo } from './actor';
 import { audio } from './audio';
 import { check, session } from './session';
@@ -108,9 +109,8 @@ export class WildManager {
 
   private trySpawn(initial: boolean, max: number): void {
     const { map, built, player } = this.w;
-    const night = isNight(session.state.clock);
     const rng = session.rng;
-    const rules = map.spawns!.filter((r) => (!r.time || r.time === 'any' || (r.time === 'night') === night) && check(r.cond));
+    const rules = map.spawns!.filter((r) => spawnsAt(r, session.state.clock) && check(r.cond));
     if (!rules.length) return;
     const r = rng.weighted(rules, (q) => q.weight);
     if (this.list.filter((g) => g.species === r.species).length >= 3) return;

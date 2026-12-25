@@ -48,6 +48,22 @@ export const SONGS: Record<string, SongData> = {
     ],
   },
 
+  // Wickham at night — "Kettle Off the Boil": the same lullaby, half asleep.
+  wickham_night: {
+    bpm: 150, stepsPerBeat: 1, loop: true,
+    tracks: [
+      { wave: 'pulse12', vol: 0.1, notes: [
+        'D5:6 | F#5:3 E5:3 | B4:6 | .:6 | A4:3 B4:3 | D5:3 E5:3 | C#5:6 | .:6',
+        'D5:6 | A5:3 F#5:3 | G5:3 E5:3 | B4:6 | A4:3 D5:3 | E5:3 C#5:3 | D5:6 | .:6',
+      ].join(' ') },
+      { wave: 'pulse12', vol: 0.03, notes: [
+        arp('F#4 . A4 . D5 .', 6), arp('F#4 . B4 . D5 .', 6), arp('G4 . B4 . D5 .', 12), arp('F#4 . A4 . D5 .', 6), arp('F#4 . B4 . D5 .', 6), arp('E4 . A4 . C#5 .', 12),
+        arp('F#4 . A4 . D5 .', 6), arp('F#4 . A4 . C#5 .', 6), arp('G4 . B4 . E5 .', 6), arp('G4 . B4 . D5 .', 6), arp('F#4 . A4 . D5 .', 6), arp('E4 . A4 . C#5 .', 6), arp('F#4 . A4 . D5 .', 12),
+      ].join(' ') },
+      { wave: 'triangle', vol: 0.17, notes: 'D3:6 B2:6 G2:12 D3:6 B2:6 A2:12 D3:6 F#2:6 E3:6 G2:6 D3:6 A2:6 D3:12' },
+    ],
+  },
+
   // Mossback Trail — "Under the Fernlight": E dorian, flowing.
   mossback: {
     bpm: 92, stepsPerBeat: 4, loop: true,
@@ -62,6 +78,20 @@ export const SONGS: Record<string, SongData> = {
       ].join(' ') },
       { wave: 'triangle', vol: 0.22, notes: 'E2:8 B2:8 D2:8 A2:8 A2:8 E3:8 E2:8 B2:8 C3:8 G2:8 D3:8 A2:8 B2:8 F#2:8 E2:16' },
       { wave: 'noise', vol: 0.035, notes: rep('.:2 h:2 .:2 h:1 h:1', 16) },
+    ],
+  },
+
+  // Mossback at night — "Fernlight, Low": long notes and a few crickets.
+  mossback_night: {
+    bpm: 72, stepsPerBeat: 4, loop: true,
+    tracks: [
+      { wave: 'pulse12', vol: 0.09, notes: 'B4:12 .:4 | A4:6 G4:6 .:4 | F#4:12 .:4 | E4:12 .:4 | G4:6 B4:6 .:4 | D5:12 .:4 | C#5:4 B4:4 F#4:4 .:4 | E4:12 .:4' },
+      { wave: 'pulse25', vol: 0.028, notes: [
+        arp('E4 . B4 . G4 . B4 .', 16), arp('E4 . A4 . C#5 . A4 .', 16), arp('D4 . A4 . F#4 . A4 .', 16), arp('E4 . B4 . G4 . B4 .', 16),
+        arp('E4 . G4 . C5 . G4 .', 16), arp('D4 . G4 . B4 . G4 .', 16), arp('D#4 . F#4 . B4 . F#4 .', 16), arp('E4 . B4 . G4 . B4 .', 16),
+      ].join(' ') },
+      { wave: 'triangle', vol: 0.18, notes: 'E2:16 A2:16 D2:16 E2:16 C3:16 G2:16 B2:16 E2:16' },
+      { wave: 'noise', vol: 0.018, notes: rep('.:6 h:1 h:1 .:8', 8) },
     ],
   },
 

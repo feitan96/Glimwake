@@ -54,7 +54,9 @@ export function newGameState(name: string, look: number, difficulty: Difficulty 
   };
 }
 
-export function timeOfDay(clock: number): 'morning' | 'day' | 'evening' | 'night' {
+export type TimeOfDay = 'morning' | 'day' | 'evening' | 'night';
+
+export function timeOfDay(clock: number): TimeOfDay {
   const h = Math.floor((clock % 1440) / 60);
   if (h >= 5 && h < 9) return 'morning';
   if (h >= 9 && h < 17) return 'day';
