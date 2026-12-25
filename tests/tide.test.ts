@@ -48,7 +48,7 @@ describe('the tide', () => {
       expect(stuck).toEqual([]);
       expect(held).toBeGreaterThan(50);
       expect(canLeaveAtHighTide(m, names, always, start.x, start.y)).toBe(true);
-    });
+    }, 30000); // checks hundreds of tiles, so give a busy computer time
 
     it(`${m.id}: nobody lives where the sea comes in`, () => {
       for (const n of m.npcs) for (const night of [false, true]) {

@@ -26,6 +26,7 @@ export type Cmd =
   | { heal: true }
   | { rest: true } // offers to sleep until morning or night
   | { shop: string } // opens a shop from shops.ts
+  | { travel: true } // opens the travel map
   | { vault: true } // swap Glims between the party and Orlo's Vault
   | { battle: string; ally?: string; with?: string; lose?: 'continue' | 'blackout'; bg?: string }
   | { starter: true }

@@ -186,6 +186,20 @@ each floor is a remembered room of Orlo's life.
 
 ---
 
+### Travel map and Waylamps ✅
+
+- **Map** in the main menu: a drawn map with a marker for every place found, the player, and
+  where the followed quest leads. Places not found yet are under clouds.
+- **Waylamps:** one in every town (Wickham, Cindermouth, the Drowned Market; later towns get
+  one too). A lamp is dark until it is touched, then lit for good. Touching a lit one opens
+  the map.
+- **Travelling** to a lit Waylamp is free, takes no in-game time and works from any outdoor
+  place. Not from indoors, battles or story scenes. Wild areas have a marker but no lamp.
+- A town has to be reached on foot or by ferry first, so travelling never skips the story.
+- Saves from before the map are filled in once, from what they show the player has reached;
+  the towns among those start lit. Rules: `src/engine/travel.ts`, places: `src/data/places.ts`.
+  A new outdoor map needs a place there, and each quest step names its place (`at`).
+
 ## 5. Story beats
 
 Main cast:

@@ -5,6 +5,7 @@ import { AREA_LIST } from '../data/areas';
 import { ITEM_LIST, ITEMS, POCKETS } from '../data/items';
 import { MOVES } from '../data/moves';
 import { RAMPS, UI, hex } from '../data/palette';
+import { PLACE_LIST } from '../data/places';
 import { QUEST_LIST, QUESTS, type QuestData } from '../data/quests';
 import { SPECIES, SPECIES_LIST } from '../data/species';
 import { REACTIONS, STRONG_AGAINST, TYPES, TYPE_INFO } from '../data/types';
@@ -13,6 +14,7 @@ import type { Difficulty } from '../engine/battle';
 import { calcStat, calcStats, displayName, healFull, MAX_LEVEL, maxHp, maxStamina, speciesOf, STAT_KEYS, xpForLevel, type GlimInstance } from '../engine/glim';
 import { areaProgress, glimsOf, glimTimes, placesOf, timesText } from '../engine/journal';
 import { currentQuest } from '../engine/quests';
+import { isFound, isLit, nextPlace, placeOf, questPlace, travelBlock } from '../engine/travel';
 import { evolutionTarget, evolve, learnableMoves, tryLearn } from '../engine/progression';
 import { SaveError, SLOT_COUNT } from '../engine/save';
 import { clockText, countText, isNight, itemCount, markBonded, removeItem } from '../engine/state';
@@ -50,7 +52,8 @@ export function portrait(b: Box, x: number, y: number, species: string, alt = fa
 
 // ── Main menu ────────────────────────────────────────────────
 
-export async function mainMenu(): Promise<void> {
+/** The menu while walking around. Returns a town to travel to, or null. */
+export async function mainMenu(): Promise<string | null> {
   ui.clearToast();
   const s = session.state;
   let cur = 0;
@@ -65,23 +68,26 @@ export async function mainMenu(): Promise<void> {
     ui.text(side, 246, 32, `${s.money} @`, RAMPS.gold[1], 1);
     const next = currentQuest(s);
     ui.para(side, 20, 48, next ? `Next: ${next.objective}` : 'No open quests. Explore!', 226, UI.textDim);
-    const labels = ['Glims', 'Bag', 'Journal', 'Quests', 'Save', 'Options', 'Title screen', 'Close'];
+    const labels = ['Glims', 'Bag', 'Journal', 'Quests', 'Map', 'Save', 'Options', 'Title screen', 'Close'];
     const i = await ui.menu({ x: 362, y: 8, w: 110, cursor: cur, parent: b, items: labels.map((label, n) => ({ label, disabled: n === 0 && !s.party.length })) });
     b.destroy();
-    if (i === -1 || i === 7) return;
+    if (i === -1 || i === 8) return null;
     cur = i;
     if (i === 0) await partyScreen();
     else if (i === 1) await bagScreen();
     else if (i === 2) await journalScreen();
     else if (i === 3) await questScreen();
     else if (i === 4) {
-      if (await saveScreen()) return;
-    } else if (i === 5) await optionsScreen(true);
+      const to = await mapScreen();
+      if (to) return to;
+    } else if (i === 5) {
+      if (await saveScreen()) return null;
+    } else if (i === 6) await optionsScreen(true);
     else if ((await ui.ask('Return to the title screen? Unsaved progress will be lost.', ['Yes', 'No'])) === 0) {
       await ui.fade(1);
       ui.scene.stop('World');
       ui.scene.launch('Title');
-      return;
+      return null;
     }
   }
 }
@@ -721,6 +727,81 @@ export async function questScreen(): Promise<void> {
   });
   while ((cur = await pick()) >= 0) session.state.pinned = list[cur].id;
   b.destroy();
+}
+
+// ── Travel map ───────────────────────────────────────────────
+
+const MAP_AT = { x: 8, y: 27, w: 304, h: 226 };
+const MARK = { lit: 0, dark: 1, wild: 2, quest: 3 };
+
+/** The travel map. Returns the town to travel to, or null. */
+export async function mapScreen(): Promise<string | null> {
+  const s = session.state;
+  const found = PLACE_LIST.filter((p) => isFound(s, p.map));
+  const here = placeOf(s.pos.map);
+  const goal = questPlace(s);
+  const indoors = !!MAPS[s.pos.map].indoor;
+  const b = page('Map', 'Arrows: Look around   Z: Travel   X: Back');
+  ui.rect(b, MAP_AT.x - 1, MAP_AT.y - 1, MAP_AT.w + 2, MAP_AT.h + 2, UI.accent);
+  ui.image(b, MAP_AT.x, MAP_AT.y, 'ui/map').setOrigin(0);
+  const at = (x: number, y: number) => [MAP_AT.x + x, MAP_AT.y + y] as const;
+  for (const p of PLACE_LIST) {
+    const [x, y] = at(p.x, p.y);
+    if (!found.includes(p)) ui.image(b, x, y, 'ui/mapclouds').setOrigin(0.5);
+    else {
+      ui.image(b, x, y, 'ui/mapmarks', !p.lamp ? MARK.wild : isLit(s, p.map) ? MARK.lit : MARK.dark).setOrigin(0.5);
+      const name = MAPS[p.map].name.replace(/^The /, '');
+      const w = ui.measure(name);
+      ui.rect(b, x - Math.ceil(w / 2) - 3, y + 10, w + 6, 11, UI.bg, 0.75);
+      ui.text(b, x, y + 12, name, UI.text, 0.5);
+    }
+    if (p.map === goal) {
+      const star = ui.image(b, x + 14, y - 10, 'ui/mapmarks', MARK.quest).setOrigin(0.5);
+      ui.tweens.add({ targets: star, y: y - 13, duration: 500, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    }
+    if (p === here) ui.image(b, x - 15, y - 6, `chars/player${s.player.look}`).setOrigin(0.5);
+  }
+  const d = live(b);
+  let cur = here && found.includes(here) ? here : found[0];
+  for (;;) {
+    d.removeAll(true);
+    const [x, y] = at(cur.x, cur.y);
+    for (const [cx, cy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) {
+      ui.rect(d, x + cx * 11 - (cx > 0 ? 4 : 0), y + cy * 10, 5, 1, UI.accent);
+      ui.rect(d, x + cx * 11, y + cy * 10 - (cy > 0 ? 4 : 0), 1, 5, UI.accent);
+    }
+    const block = travelBlock(s, cur.map, indoors);
+    ui.panel(d, 318, 26, 154, 228);
+    let ty = 38;
+    const add = (t: string, color: string = UI.text, gap = 8) => { ty += ui.para(d, 330, ty, t, 132, color).height + gap; };
+    add(MAPS[cur.map].name, UI.accent, 3);
+    add(`${cur.kind === 'town' ? 'Town' : 'Wild area'}${cur === here ? ', you are here' : ''}`, UI.textDim);
+    add(cur.about);
+    const area = AREA_LIST.find((a) => a.map === cur.map);
+    if (area) {
+      const { bonded, total } = areaProgress(s, area);
+      add(`Glims bonded: ${bonded}/${total}`, UI.textDim);
+    }
+    if (cur.map === goal) add(`Quest: ${currentQuest(s)!.objective}`, RAMPS.red[4]);
+    if (block === 'no_lamp') add('No Waylamp here. You can only walk in.', UI.textDim);
+    else if (block === 'dark') add('The Waylamp here is dark. Touch it to light it.', UI.textDim);
+    else if (block === 'indoors') add('Step outside to travel.', UI.textDim);
+    else add('The Waylamp is lit. Press Z to travel.', RAMPS.green[4]);
+    const k = await ui.key(['up', 'down', 'left', 'right', 'ok', 'back'], true);
+    if (k === 'back') break;
+    if (k !== 'ok') {
+      const next = nextPlace(cur, k as 'up' | 'down' | 'left' | 'right', found);
+      if (next !== cur) audio.sfx('blip');
+      cur = next;
+    } else if (block) audio.sfx('deny');
+    else if ((await ui.ask(`Travel to ${MAPS[cur.map].name}?`)) === 0) {
+      b.destroy();
+      return cur.map;
+    }
+  }
+  audio.sfx('cancel');
+  b.destroy();
+  return null;
 }
 
 // ── Saves ────────────────────────────────────────────────────

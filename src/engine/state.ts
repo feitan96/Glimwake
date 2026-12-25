@@ -41,7 +41,7 @@ export function newGameState(name: string, look: number, difficulty: Difficulty 
     vault: [],
     bag: { salve: 3 },
     money: 500,
-    flags: {},
+    flags: { travel_map: true }, // see travel.ts: only older saves need their map filled in
     pos: { map: 'bree_house', x: 4, y: 3, facing: 'down' },
     lastHeal: { map: 'lamp_house', x: 6, y: 6 },
     clock: START_CLOCK,

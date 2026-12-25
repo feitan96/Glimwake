@@ -1,4 +1,5 @@
 import type { Cmd, MapData } from '../mapSchema';
+import { waylamp } from './waylamp';
 
 const s = (n: number) => 's'.repeat(n);
 const w = (n: number) => '~'.repeat(n);
@@ -111,7 +112,7 @@ export const wickham: MapData = {
     w(19) + 'DD' + w(19),
     w(40),
   ],
-  objects: [{ x: 21, y: 26, tile: 'ferry_stern' }, { x: 23, y: 26, tile: 'ferry_bow' }],
+  objects: [...waylamp('wickham').objects, { x: 21, y: 26, tile: 'ferry_stern' }, { x: 23, y: 26, tile: 'ferry_bow' }],
   buildings: [
     { x: 16, y: 2, w: 7, h: 5, roof: 'T', door: 3, sign: 1, chimney: 5 },
     { x: 3, y: 9, w: 5, h: 4, roof: 'R', door: 2, chimney: 3 },
@@ -131,6 +132,7 @@ export const wickham: MapData = {
     { x: 18, y: 22, text: ['WICKHAM PIER. Ferry to the Drowned Market. Tickets, please.'] },
   ],
   interacts: [
+    ...waylamp('wickham').interacts,
     { x: 28, y: 12, script: [{ say: "The Halloway house. A note on the door: 'Gone fishing. Back when the fish say so.'" }] },
   ],
   items: [

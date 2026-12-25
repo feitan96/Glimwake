@@ -1,4 +1,5 @@
 import type { Cmd, MapData } from '../mapSchema';
+import { waylamp } from './waylamp';
 
 const ysoldeTalk: Cmd[] = [{
   if: { night: true },
@@ -167,7 +168,7 @@ export const drownedMarket: MapData = {
     { x: 5, y: 7, w: 5, h: 4, roof: 'T', door: 2 },
     { x: 32, y: 8, w: 5, h: 4, roof: 'R', door: 2 },
   ],
-  objects: [
+  objects: [...waylamp('drowned_market').objects,
     { x: 21, y: 19, tile: 'oldclock' },
     { x: 16, y: 14, tile: 'stall_fish' }, { x: 19, y: 14, tile: 'stall_fruit' },
     { x: 23, y: 14, tile: 'stall_cloth' }, { x: 26, y: 14, tile: 'stall_odds' },
@@ -193,6 +194,7 @@ export const drownedMarket: MapData = {
     { x: 36, y: 13, text: ['LANTERN STREET, and the Sunken Streets below. Wild Glims. Wet feet guaranteed.'] },
   ],
   interacts: [
+    ...waylamp('drowned_market').interacts,
     ...[[21, 19], [22, 19], [21, 20], [22, 20]].map(([x, y]) => ({ x, y, script: [{ say: ['The top of the old clock tower. The other six floors are underwater.', 'It stopped at ten past four. Nobody has had the heart to correct it.'] }] })),
     ...[16, 17].map((x) => ({ x, y: 15, script: [{ say: 'Fish, laid out in order of how surprised they look.' }] })),
     ...[19, 20].map((x) => ({ x, y: 15, script: [{ say: 'Fruit from the roof gardens. The apples taste very slightly of the sea.' }] })),

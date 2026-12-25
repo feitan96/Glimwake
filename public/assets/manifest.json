@@ -3247,6 +3247,25 @@
   "cols": 8
  },
  {
+  "path": "assets/ui/map.png",
+  "group": "UI",
+  "name": "travel map"
+ },
+ {
+  "path": "assets/ui/mapclouds.png",
+  "group": "UI",
+  "name": "travel map: places not found yet"
+ },
+ {
+  "path": "assets/ui/mapmarks.png",
+  "group": "UI",
+  "name": "travel map markers",
+  "frameW": 16,
+  "frameH": 16,
+  "frames": 4,
+  "cols": 4
+ },
+ {
   "path": "assets/ui/icon.png",
   "group": "UI",
   "name": "app icon"

@@ -8,8 +8,9 @@
 // 10: Act 2 up to Tamsin. 11: Warden Brannoc, the end of the chapter and Hollowstag. 8: the Depths at night, a bond and the coal.
 // 12: the ferry and the Drowned Market by day. 13: the Market at night, its secrets and a Silver Lantern.
 // 14: the Sunken Streets by day, with the haggling quest. 15: low tide, the ledger, and dawn on the wrong side.
-// 16: night in the shallows and on the wreck, a bond with Riggle, and Riggle in Wickham. Default: all.
-// Parts 1 and 4 to 16 need nothing from each other, so they can run side by side in separate folders.
+// 16: night in the shallows and on the wreck, a bond with Riggle, and Riggle in Wickham.
+// 17: the travel map, lighting a Waylamp, and travelling between towns. Default: all.
+// Parts 1 and 4 to 17 need nothing from each other, so they can run side by side in separate folders.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { Driver } from './driver';
 import { Bot } from './bot';
@@ -94,7 +95,7 @@ const backToTrail = async () => {
 async function saveNow(): Promise<string> {
   await b.settle();
   await d.press('m', 400);
-  for (let i = 0; i < 4; i++) await d.press('ArrowDown', 60);
+  for (let i = 0; i < 5; i++) await d.press('ArrowDown', 60);
   await d.press('z', 400);
   await d.shot('s_save');
   await d.press('z', 700);
@@ -250,7 +251,7 @@ async function partTwo(): Promise<void> {
   await log('Continued from the save');
 
   // Every menu page.
-  const pages = ['party', 'bag', 'journal', 'quests', 'save', 'options'];
+  const pages = ['party', 'bag', 'journal', 'quests', 'map', 'save', 'options'];
   for (let i = 0; i < pages.length; i++) {
     await d.press('m', 350);
     if (i === 0) await d.shot('21_menu');
@@ -639,7 +640,10 @@ async function partSeven(): Promise<void> {
   await b.goTo(41, 14, { run: true });
   await arrive('cinder_depths');
   await d.shot('70_depths');
-  await b.goTo(9, 16, { run: true });
+  // Dell may stop on the very tile we walk to, so next to it is close enough once they have battled.
+  await b.goTo(9, 16, { run: true, near: true });
+  await b.settle();
+  if (!(await flag('beat_dell'))) await b.goTo(9, 16);
   await b.settle();
   check(await flag('beat_dell'), 'beat Dell');
   await b.use(6, 25);
@@ -1153,6 +1157,80 @@ async function partSixteen(): Promise<void> {
   await log('Riggle in Wickham');
 }
 
+async function partSeventeen(): Promise<void> {
+  await resume('m3-chapter2-done', 'tests/fixtures');
+  const close = async () => { for (let i = 0; i < 10 && (await b.st()).captured; i++) await d.press('x', 250); };
+  const openMap = async () => {
+    await d.press('m', 400);
+    for (let i = 0; i < 4; i++) await d.press('ArrowDown', 80);
+    await d.press('z', 500);
+    await d.until(uiShows('Arrows: Look around'), 5000);
+  };
+  await setHour(12);
+  await enter('cindermouth', 24, 21, 'up');
+  await d.shot('171_cindermouth_lamp');
+  await openMap();
+  await d.shot('172_map_old_save');
+  await d.press('ArrowRight', 250);
+  await d.shot('173_map_wild');
+  await d.press('z', 400);
+  check(await d.eval<boolean>(uiShows('Arrows: Look around')) && !(await d.eval<boolean>(uiShows('Travel to'))), 'a wild area cannot be picked');
+  await d.press('ArrowLeft', 250);
+  await d.press('ArrowDown', 250);
+  await d.press('ArrowDown', 250);
+  await d.press('z', 400);
+  check(await d.eval<boolean>(uiShows('Travel to Wickham')), 'Wickham can be picked');
+  await d.shot('174_ask');
+  const clock = await d.eval<number>('glimwake.session.state.clock');
+  await d.press('z', 300);
+  await d.shot('175_leaving');
+  await d.until(`${world}.map.id === 'wickham' && !${world}.busy`, 8000);
+  await d.wait(500);
+  await d.shot('176_wickham_lamp');
+  const s = await b.st();
+  check(s.x === 20 && s.y === 11, 'arrived below the Waylamp');
+  check((await d.eval<number>('glimwake.session.state.clock')) - clock < 10, 'travelling takes no time');
+  await b.goTo(22, 12);
+  await log('Travelled to Wickham');
+
+  // Indoors the map opens, but nobody travels.
+  await enter('lamp_house', 6, 6, 'up');
+  await openMap();
+  check(await d.eval<boolean>(uiShows('Step outside')), 'no travelling from indoors');
+  await d.press('z', 300);
+  await d.shot('177_indoors');
+  await close();
+  check((await b.st()).map === 'lamp_house', 'still indoors');
+
+  // A town reached for the first time: the lamp is dark until it is touched.
+  await setHour(22);
+  await enter('drowned_market', 24, 24, 'up');
+  await d.wait(2500);
+  await d.shot('178_market_dark');
+  await openMap();
+  check(await d.eval<boolean>(uiShows('lamp here is dark')), 'the Market lamp is dark');
+  await d.shot('179_map_dark_lamp');
+  await close();
+  await b.use(24, 22);
+  await b.settle();
+  check(await flag('waylamp_drowned_market'), 'the lamp is lit');
+  await d.wait(1200);
+  await d.shot('180_market_lit');
+  await b.use(24, 22);
+  await d.until(uiShows('Arrows: Look around'), 5000);
+  await close();
+  await enter('sunken_streets', 25, 8, 'down');
+  await openMap();
+  await d.shot('181_full_map');
+  await d.press('ArrowUp', 250);
+  await d.press('z', 400);
+  await d.press('z', 300);
+  await d.until(`${world}.map.id === 'drowned_market' && !${world}.busy`, 8000);
+  await b.settle();
+  check((await b.st()).y === 23, 'back at the Market lamp from the wild');
+  await log('Travelled from the Sunken Streets');
+}
+
 try {
   if (part === 'all' || part === '1') await partOne();
   if (part === 'all' || part === '2') await partTwo();
@@ -1170,6 +1248,7 @@ try {
   if (part === 'all' || part === '14') await partFourteen();
   if (part === 'all' || part === '15') await partFifteen();
   if (part === 'all' || part === '16') await partSixteen();
+  if (part === 'all' || part === '17') await partSeventeen();
 } catch (e) {
   console.log('FAILED:', e);
   process.exitCode = 1;
