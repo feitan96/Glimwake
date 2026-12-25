@@ -98,7 +98,7 @@ export const mossback: MapData = {
     },
     {
       id: 'camper', sprite: 'camper', name: 'Camper Bryn', x: 19, y: 28, facing: 'down',
-      script: [{ if: { night: true }, then: [{ say: "Buzzbat are out, and they don't take no for an answer. You can sleep by the fire until morning.", who: 'Camper Bryn' }], else: [{ say: "Sit by the fire a while. There. Everyone's warm again. You can sleep by it too, if you like.", who: 'Camper Bryn' }] }, { heal: true }, { sfx: 'heal' }],
+      script: [{ if: { night: true }, then: [{ say: "Buzzbat are out, and they don't take no for an answer. You can sleep by the fire until morning.", who: 'Camper Bryn' }], else: [{ if: { flag: 'chapter2' }, then: [{ say: "I saw it at sunset! Antlers, all hollow, full of fireflies. It went into the glade behind the thin hedge. Walk softly, it's shy.", who: 'Camper Bryn' }], else: [{ say: "Sit by the fire a while. There. Everyone's warm again. You can sleep by it too, if you like.", who: 'Camper Bryn' }] }] }, { heal: true }, { sfx: 'heal' }],
     },
     {
       id: 'hob', sprite: 'hob', name: 'Hob', x: 22, y: 26, facing: 'down',
@@ -179,6 +179,7 @@ export const mossback: MapData = {
     { species: 'buzzbat', habitat: ['grass', 'fern', 'floor'], levels: [4, 8], weight: 26, time: ['night'], pair: 0.2 },
     { species: 'cocoil', habitat: ['fern', 'floor'], levels: [9, 10], weight: 40, region: { x: 2, y: 2, w: 8, h: 8 } },
     { species: 'toadstoic', habitat: ['floor'], levels: [13, 15], weight: 14, time: ['night'], cond: { flag: 'shrine_done' }, visitor: true },
+    { species: 'hollowstag', habitat: ['fern', 'floor'], levels: [18, 21], weight: 26, time: ['evening'], cond: { flag: 'chapter2' }, region: { x: 2, y: 2, w: 8, h: 8 }, visitor: true },
   ],
   maxWild: 8,
 };

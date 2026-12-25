@@ -21,6 +21,47 @@ const ashScript: Cmd[] = [{
   }],
 }];
 
+/** Brannoc keeps the smithy by day and the Great Anvil after dark. His story continues in both places. */
+const brannocScript: Cmd[] = [{
+  if: { quest: 'embers', done: true },
+  then: [{
+    if: { night: true },
+    then: [{ say: 'Eleven names, out loud, every night. The anvil stays warm until morning now.', who: 'Warden Brannoc' }],
+    else: [{ say: ['Hear that? That is a forge. Flint swings the hammer now. The small one.', 'Your ferry ticket is good from Wickham pier, once the fog lifts. Give Orlo my regards. He will not enjoy them.'], who: 'Warden Brannoc' }],
+  }],
+  else: [{
+    if: { quest: 'embers', stage: 3 },
+    then: [
+      {
+        if: { flag: 'brannoc_told' },
+        then: [{ say: 'Back again. Good. Iron is not made in one heat.', who: 'Warden Brannoc' }],
+        else: [
+          { say: ['Yes. I asked the Hush here. The Cinderfall took eleven people. My father was one of them.', 'A town that forgot it might sleep better. So I stopped saying the names, and the fire went out of the place.'], who: 'Warden Brannoc' },
+          { set: 'brannoc_told' },
+        ],
+      },
+      { battle: 'brannoc' },
+      { sfx: 'relight' }, { shake: 400 }, { flash: true },
+      { say: 'Brannoc takes up his hammer and strikes once for every name. At the eleventh blow, the forge roars awake.' },
+      { say: ['I will not need the Hush. Forgetting my father was never the same as missing him less.', 'You are from Wickham. Is Orlo still keeper? He once asked me for a lamp that makes things go quiet. I never asked him why.'], who: 'Warden Brannoc' },
+      { heal: true }, { give: 'ferry_ticket' },
+      { set: 'chapter2' }, { quest: 'embers', done: true }, { chapter: 'Chapter 2 complete', sub: 'Cindermouth remembers' }, { autosave: true },
+    ],
+    else: [{
+      if: { quest: 'embers', stage: 2 },
+      then: [{ say: 'There is a red-haired girl by the Great Anvil, asking for you. Loudly. See to her first. I am not going anywhere.', who: 'Warden Brannoc' }],
+      else: [{
+        if: { quest: 'embers', stage: 1 },
+        then: [{ say: 'The old foundry. East gate, over the lava, then north. Tell me what you find. ...Or do not.', who: 'Warden Brannoc' }],
+        else: [
+          { say: ['Hm. You are the one who relit Mossback. Good. Somebody should. I am Brannoc, Warden here.', 'The forge is cooling, and no bellows will help it. Somebody in grey was seen at the old foundry, past the Depths. Go and look.'], who: 'Warden Brannoc' },
+          { quest: 'embers', stage: 1 },
+        ],
+      }],
+    }],
+  }],
+}];
+
 // Legend: . basalt  , ember flowers  : cobbles  ~ lava  = bridge  T crag (2x2)  b bush  h secret hedge
 // l lamp  S sign  B building  r rock  a coal  G gears  v steam vent
 export const cindermouth: MapData = {
@@ -109,7 +150,7 @@ export const cindermouth: MapData = {
       id: 'flint', sprite: 'flint', name: 'Flint', x: 18, y: 16, facing: 'right', night: 'home',
       script: [{
         if: { quest: 'unfinished_bell', done: true },
-        then: [{ say: ["I asked my nan who the bell was for. She talked until supper. I wrote down every name.", "The Warden read my list. He didn't say anything. He put it in his apron pocket."], who: 'Flint' }],
+        then: [{ if: { flag: 'chapter2' }, then: [{ say: ['He took my list out of his apron and read it. Out loud! Every name. Then he gave me the hammer.', 'I get to SWING it now.'], who: 'Flint' }], else: [{ say: ["I asked my nan who the bell was for. She talked until supper. I wrote down every name.", "The Warden read my list. He didn't say anything. He put it in his apron pocket."], who: 'Flint' }] }],
         else: [{
           if: { quest: 'unfinished_bell', stage: 2 },
           then: [
@@ -125,7 +166,7 @@ export const cindermouth: MapData = {
     },
     {
       id: 'cole', sprite: 'cole', name: 'Courier Cole', x: 25, y: 23, facing: 'down', wander: 2, night: { x: 10, y: 14, facing: 'up' },
-      script: [{ if: { night: true }, then: [{ say: "Hettie's stew smells better from out here. If I go in, I'll eat four bowls.", who: 'Courier Cole' }], else: [{ say: ["Letters for the smithy, letters for the inn, and one that just says 'To whoever remembers me'.", "I've carried that one for a year. Nobody has claimed it yet."], who: 'Courier Cole' }] }],
+      script: [{ if: { night: true }, then: [{ say: "Hettie's stew smells better from out here. If I go in, I'll eat four bowls.", who: 'Courier Cole' }], else: [{ if: { flag: 'chapter2' }, then: [{ say: ['Remember the letter to whoever remembers? The Warden claimed it. It was from his father, about supper.', 'He read it twice. Then he asked me how much a frame costs.'], who: 'Courier Cole' }], else: [{ say: ["Letters for the smithy, letters for the inn, and one that just says 'To whoever remembers me'.", "I've carried that one for a year. Nobody has claimed it yet."], who: 'Courier Cole' }] }] }],
     },
     {
       id: 'bram', sprite: 'bram', name: 'Old Bram', x: 28, y: 26, facing: 'down', night: 'home',
@@ -134,9 +175,22 @@ export const cindermouth: MapData = {
     { id: 'ash', sprite: 'ash', name: 'Grandma Ash', x: 5, y: 25, facing: 'left', night: 'home', script: ashScript },
     {
       id: 'brannoc', sprite: 'brannoc', name: 'Warden Brannoc', x: 19, y: 17, facing: 'right', cond: { night: true },
-      script: [{ say: ['I check the Great Anvil every night. It should be warm to the touch.', '...It is. Mostly. Go to bed, Lamplighter.'], who: 'Warden Brannoc' }],
+      script: brannocScript,
+    },
+    {
+      id: 'tamsin', sprite: 'tamsin', name: 'Tamsin', x: 23, y: 16, facing: 'left', cond: { quest: 'embers', stage: 2, done: false },
+      script: [
+        { say: ["There you are! A YEAR I looked for him, and he's been walking around in a grey hood!", "If he won't come home, I'll have to make him. So I need to be strong. Now. Here, let me patch up your team, no excuses."], who: 'Tamsin' },
+        { heal: true }, { sfx: 'heal' },
+        { battle: 'tamsin_2', lose: 'continue' },
+        { heal: true },
+        { say: ['Okay. That helped. My hands stopped shaking, anyway.', "That big smith went white when I said 'Hush'. Go and ask him why. I'm going to look for boats."], who: 'Tamsin' },
+        { quest: 'embers', stage: 3 },
+        { move: 'tamsin', path: 'DDDDDD', speed: 7 }, { hide: 'tamsin' }, { autosave: true },
+      ],
     },
   ],
+  onEnter: [{ if: { all: [{ quest: 'embers', done: false }, { not: { flag: 'chapter2_card' } }] }, then: [{ set: 'chapter2_card' }, { chapter: 'Chapter 2', sub: 'Embers' }] }],
 };
 
 export const cinderInn: MapData = {
@@ -157,7 +211,7 @@ export const cinderInn: MapData = {
     {
       id: 'hettie', sprite: 'hettie', name: 'Hettie', x: 4, y: 3, facing: 'down',
       script: [
-        { if: { night: true }, then: [{ say: "Late one, are we? Sit. Eat. Your Glims too. There's always a pot on.", who: 'Hettie' }], else: [{ say: ["Welcome to the Warm Boot! Lamplighters sleep free. House rule, older than the house.", "The desk by the wall is on Orlo's lantern line, if you want to swap Glims."], who: 'Hettie' }] },
+        { if: { night: true }, then: [{ say: "Late one, are we? Sit. Eat. Your Glims too. There's always a pot on.", who: 'Hettie' }], else: [{ if: { quest: 'embers', stage: 1, done: false }, then: [{ say: ['The Cinderfall? Hush, love. We do not say that one in here.', '...It has got cold though, hasn\'t it? I keep putting on another log.'], who: 'Hettie' }], else: [{ say: ["Welcome to the Warm Boot! Lamplighters sleep free. House rule, older than the house.", "The desk by the wall is on Orlo's lantern line, if you want to swap Glims."], who: 'Hettie' }] }] },
         { heal: true }, { sfx: 'heal' },
       ],
     },
@@ -187,12 +241,11 @@ export const cinderSmithy: MapData = {
   npcs: [
     {
       id: 'brannoc', sprite: 'brannoc', name: 'Warden Brannoc', x: 6, y: 3, facing: 'down', night: 'home',
-      script: [{ say: ['Hm. You are the one who relit Mossback. Good. Somebody should.', 'I am Brannoc, Warden here. The forge needs me today, so no matches. Mind the sparks.'], who: 'Warden Brannoc' }],
+      script: brannocScript,
     },
   ],
   interacts: [
-    { x: 5, y: 2, script: [{ say: 'The forge burns low and red. It ought to be roaring.' }] },
-    { x: 7, y: 2, script: [{ say: 'The forge burns low and red. It ought to be roaring.' }] },
+    ...[5, 7].map((x) => ({ x, y: 2, script: [{ if: { flag: 'chapter2' }, then: [{ say: 'The forge roars. You can feel it in your teeth, and it feels wonderful.' }], else: [{ say: 'The forge burns low and red. It ought to be roaring.' }] }] })),
     { x: 3, y: 4, script: [{ say: 'A half-made lamp bracket. The curls look just like Mossback ferns.' }] },
     { x: 10, y: 4, script: [{ say: "A practice anvil. 'FLINT'S. HANDS OFF.' is scratched into the side." }] },
     { x: 1, y: 6, script: [{ say: 'Mended lanterns, waiting for their owners. Some have waited a very long time.' }] },

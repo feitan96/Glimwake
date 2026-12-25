@@ -23,6 +23,7 @@ export const ITEM_LIST: ItemData[] = [
   { id: 'hearth_coal', name: 'Hearth Coal', pocket: 'key', price: 2000, description: 'A coal that never goes cold. Teakit would love one.', use: { kind: 'evolve' } },
   { id: 'old_bellows', name: 'Old Bellows', pocket: 'key', price: 0, description: 'Leather bellows from the old foundry. They still wheeze in tune.' },
   { id: 'bell_clapper', name: 'Bell Clapper', pocket: 'key', price: 0, description: 'A heavy brass clapper. It has been waiting a long time to hit something.' },
+  { id: 'ferry_ticket', name: 'Ferry Ticket', pocket: 'key', price: 0, description: 'A brass ticket, good both ways, for life. The ferry sails from Wickham pier once the fog lifts.' },
 ];
 
 export const ITEMS: Record<string, ItemData> = Object.fromEntries(ITEM_LIST.map((i) => [i.id, i]));

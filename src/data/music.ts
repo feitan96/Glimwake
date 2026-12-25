@@ -214,6 +214,22 @@ export const SONGS: Record<string, SongData> = {
     ],
   },
 
+  // Wardens — "Hold Your Ground": a heavy march that climbs a little higher each time.
+  warden: {
+    bpm: 148, stepsPerBeat: 4, loop: true,
+    tracks: [
+      { wave: 'pulse50', vol: 0.11, notes: [
+        'E4:4 G4:2 B4:2 E5:6 D5:2 | C5:4 B4:4 G4:8',
+        'E4:4 G4:2 B4:2 E5:4 F#5:4 | G5:4 F#5:2 E5:2 B4:8',
+        'C5:4 E5:2 G5:2 A5:6 G5:2 | F#5:4 D5:4 A4:4 D5:4',
+        'G5:4 F#5:2 E5:2 D#5:4 F#5:4 | E5:6 B4:2 E5:8',
+      ].join(' ') },
+      { wave: 'pulse12', vol: 0.05, notes: [arp('E3 B3 E4 G4', 16), arp('C3 G3 C4 E4', 16), arp('E3 B3 E4 G4', 16), arp('G3 B3 D4 G4', 16), arp('A3 C4 E4 A4', 16), arp('D3 A3 D4 F#4', 16), arp('B3 D#4 F#4 B4', 16), arp('E3 B3 E4 G4', 16)].join(' ') },
+      { wave: 'triangle', vol: 0.25, notes: ['E2', 'C2', 'E2', 'G2', 'A2', 'D2', 'B1', 'E2'].map((n) => rep(`${n}:3 ${n}:1 ${n}:2 .:2`, 2)).join(' ') },
+      { wave: 'noise', vol: 0.07, notes: rep('k:2 .:2 s:2 h:2 k:2 k:2 s:2 h:1 h:1', 8) },
+    ],
+  },
+
   // The Hush — "Soft Voices": whole-tone, hushed.
   hush: {
     bpm: 66, stepsPerBeat: 2, loop: true,

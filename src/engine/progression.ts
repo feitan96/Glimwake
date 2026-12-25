@@ -109,6 +109,12 @@ export function evolutionTarget(g: GlimInstance, ctx: EvoContext): string | null
   return null;
 }
 
+/** The form a Glim has grown into by a level, counting only evolutions that need nothing but levels. */
+export function formAtLevel(id: string, level: number): string {
+  const next = SPECIES[id].evolutions.find((e) => e.trigger.kind === 'level' && e.trigger.level <= level);
+  return next ? formAtLevel(next.into, level) : id;
+}
+
 /** Changes species in place, keeping HP damage, and returns moves learnable on arrival. */
 export function evolve(g: GlimInstance, into: string, speciesTable: Record<string, SpeciesData>): string[] {
   const target = speciesTable[into];

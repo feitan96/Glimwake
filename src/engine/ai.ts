@@ -1,4 +1,4 @@
-import type { MoveData } from '../data/schema';
+import type { MoveData, TypeId } from '../data/schema';
 import { MOVES } from '../data/moves';
 import type { Action, Battle, Combatant } from './battle';
 import { speciesOf, calcStats } from './glim';
@@ -17,6 +17,13 @@ function estimateDamage(b: Battle, c: Combatant, t: Combatant, mv: MoveData, mul
 /** Echo type that will be on the field when `c` acts, given partner plans. */
 function projectedEcho(b: Battle, c: Combatant, planned: Map<string, Action>, mv: MoveData) {
   return b.previewReaction(c, mv.id, planned);
+}
+
+/** Score for leaving an Echo that this Glim can react to itself next turn. */
+const SELF_SETUP = 14;
+
+function reactsTo(c: Combatant, echo: TypeId): boolean {
+  return c.glim.moves.some((m) => MOVES[m] && MOVES[m].category !== 'status' && !!findReaction(echo, MOVES[m].type));
 }
 
 function scoreMove(b: Battle, c: Combatant, mv: MoveData, targetId: string | undefined, planned: Map<string, Action>, smart: boolean): number {
@@ -54,14 +61,10 @@ function scoreMove(b: Battle, c: Combatant, mv: MoveData, targetId: string | und
     // Smart users like to set up a partner's reaction (setter first, reactor second).
     if (smart && ally && ally.party.controller === 'ai' && !reaction && mv.type !== 'plain') {
       const allyFaster = b.effectiveSpeed(ally) > b.effectiveSpeed(c);
-      if (!allyFaster) {
-        const reacts = ally.glim.moves.some((m) => {
-          const am = MOVES[m];
-          return am && am.category !== 'status' && findReaction(mv.type, am.type);
-        });
-        if (reacts) score += 12;
-      }
+      if (!allyFaster && reactsTo(ally, mv.type)) score += 12;
     }
+    // Wardens fighting alone set up their own reaction for the next turn.
+    if (c.party.ai === 'warden' && !ally && !reaction && mv.type !== 'plain' && reactsTo(c, mv.type)) score += SELF_SETUP;
   } else {
     const effects = mv.effects;
     const foe = targetId ? b.byId(targetId) : foes[0];
@@ -83,10 +86,10 @@ function scoreMove(b: Battle, c: Combatant, mv: MoveData, targetId: string | und
           break;
         }
         case 'heal': {
-          const who = ef.who === 'self' ? c : ally;
-          if (!who) break;
-          const f = who.glim.hp / who.stats.hp;
-          score += f < 0.5 ? 70 * (1 - f) : 0;
+          for (const who of ef.who === 'self' ? [c] : mv.target === 'allySide' ? [c, ally] : [ally]) {
+            const f = who && who.glim.hp > 0 ? who.glim.hp / who.stats.hp : 1;
+            score += f < 0.5 ? 70 * (1 - f) : 0;
+          }
           break;
         }
         case 'protect':
@@ -110,8 +113,7 @@ function scoreMove(b: Battle, c: Combatant, mv: MoveData, targetId: string | und
         case 'echoCall': {
           const t = speciesOf(c.glim).types[0];
           if (ally && t !== 'plain' && smart) {
-            const reacts = ally.glim.moves.some((m) => MOVES[m] && MOVES[m].category !== 'status' && findReaction(t, MOVES[m].type));
-            score += reacts ? 32 : 0;
+            score += reactsTo(ally, t) ? 32 : 0;
           }
           break;
         }
@@ -185,7 +187,9 @@ export function chooseAiAction(b: Battle, c: Combatant, planned: Map<string, Act
 
   if (level === 'warden') {
     const sw = bestSwap(b, c);
-    if (sw && sw.gain > 1.2 && c.turnsOut > 0 && b.rng.chance(0.45)) return { kind: 'swap', partyIndex: sw.index };
+    // Leaving would throw away a wall that has just been built.
+    const walled = c.stages.def + c.stages.spi >= 2;
+    if (sw && sw.gain > (walled ? 2 : 0.9) && c.turnsOut > 0 && b.rng.chance(0.45)) return { kind: 'swap', partyIndex: sw.index };
   } else if (level === 'trainer') {
     const sw = bestSwap(b, c);
     if (sw && sw.gain > 2 && c.turnsOut > 1 && b.rng.chance(0.2)) return { kind: 'swap', partyIndex: sw.index };

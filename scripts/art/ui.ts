@@ -145,7 +145,7 @@ export function disguises(): Canvas {
 }
 
 export function itemIcons(): { canvas: Canvas; order: string[] } {
-  const order = ['salve', 'big_salve', 'clear_tea', 'stamina_tonic', 'forge_tonic', 'rekindle', 'tin_lantern', 'brass_lantern', 'lucky_float', 'lamplighter_badge', 'glowing_page', 'hearth_coal', 'old_bellows', 'bell_clapper'];
+  const order = ['salve', 'big_salve', 'clear_tea', 'stamina_tonic', 'forge_tonic', 'rekindle', 'tin_lantern', 'brass_lantern', 'lucky_float', 'lamplighter_badge', 'glowing_page', 'hearth_coal', 'old_bellows', 'bell_clapper', 'ferry_ticket'];
   const f: Canvas[] = [];
   const jar = (ramp: 'green' | 'teal' | 'blue' | 'red' | 'gold', big: boolean) => {
     const c = new Canvas(16, 16);
@@ -211,6 +211,13 @@ export function itemIcons(): { canvas: Canvas; order: string[] } {
   c = new Canvas(16, 16);
   c.shade(c.capsule(11, 3, 6, 10, 1.2), 'slate', { levels: [0, 1, 2] });
   c.shade(c.circle(5, 11, 3.4), 'gold');
+  c.outline(); f.push(c);
+  // ferry ticket: a brass plate with a wave on it
+  c = new Canvas(16, 16);
+  c.shade(c.rect(1, 4, 14, 9), 'gold', { round: 1.5 });
+  for (const x of [1, 14]) c.fillRect(x, 8, 1, 1, 0);
+  for (const [x, y] of [[4, 9], [5, 8], [6, 9], [7, 10], [8, 9], [9, 8], [10, 9], [11, 10]]) c.fillRect(x, y, 1, 2, col('blue', 2));
+  c.fillRect(4, 6, 8, 1, col('gold', 0));
   c.outline(); f.push(c);
   return { canvas: sheet(f, 8), order };
 }

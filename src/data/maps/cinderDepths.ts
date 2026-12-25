@@ -96,6 +96,9 @@ export const cinderDepths: MapData = {
     { id: 'dp_gears', x: 33, y: 2, item: 'forge_tonic', hidden: true },
   ],
   npcs: [
+    { id: 'hushC', sprite: 'hush', name: 'Hush Agent', x: 36, y: 6, facing: 'up', cond: { quest: 'embers', stage: 1, done: false }, script: [{ say: 'Shh.', who: 'Hush Agent' }] },
+    { id: 'hushD', sprite: 'hush2', name: 'Hush Agent', x: 37, y: 6, facing: 'up', cond: { quest: 'embers', stage: 1, done: false }, script: [{ say: '...', who: 'Hush Agent' }] },
+    { id: 'tamsin', sprite: 'tamsin', name: 'Tamsin', x: 38, y: 11, facing: 'up', cond: { flag: '__never__' } },
     {
       id: 'odda', sprite: 'odda', name: 'Foreman Odda', x: 6, y: 25, facing: 'down',
       script: [
@@ -111,6 +114,25 @@ export const cinderDepths: MapData = {
     {
       id: 'tansy', sprite: 'tansy', name: 'Tansy', x: 40, y: 12, facing: 'down',
       script: [{ if: { flag: 'beat_haul_crew' }, then: [{ say: 'Tide first, then Stone. That makes a Mudslide, and nobody runs anywhere in mud.', who: 'Tansy' }], else: [{ say: 'Bo does the talking. I do the lifting. Ask Bo.', who: 'Tansy' }] }],
+    },
+  ],
+  triggers: [
+    {
+      // The whole width of the foundry, so nobody walks past it.
+      x: 28, y: 8, w: 18, h: 1, cond: { quest: 'embers', stage: 1, done: false },
+      script: [
+        { music: 'hush' },
+        { emote: 'hushC', icon: 'alert' }, { face: 'hushC', dir: 'down' }, { face: 'hushD', dir: 'down' },
+        { say: ['Shh. You are the light from Mossback.', 'The forge up there burns on remembering. The town has stopped, so it grows cold. We only offer to finish it, kindly.'], who: 'Hush Agent' },
+        { battle: 'hush_c' },
+        { say: 'Ask your Warden who invited us. ...Come away. Rowan is waiting.', who: 'Hush Agent' },
+        { move: 'hushD', path: 'RRRRR', speed: 6 }, { hide: 'hushD' }, { move: 'hushC', path: 'RRRRRR', speed: 6 }, { hide: 'hushC' },
+        { music: 'cinder_depths' },
+        { show: 'tamsin' }, { move: 'tamsin', path: 'UU', speed: 7 }, { emote: 'tamsin', icon: 'alert' },
+        { say: ["ROWAN?! They said Rowan! {player}, that's my BROTHER!", 'I need to think. And possibly shout. Meet me at the Great Anvil, up in town!'], who: 'Tamsin' },
+        { move: 'tamsin', path: 'DD', speed: 7 }, { hide: 'tamsin' },
+        { quest: 'embers', stage: 2 }, { autosave: true },
+      ],
     },
   ],
   spawns: [

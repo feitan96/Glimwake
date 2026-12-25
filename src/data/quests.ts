@@ -3,6 +3,7 @@ export interface QuestData {
   name: string;
   kind: 'main' | 'side';
   area: string;
+  after?: string; // starts by itself once this quest is done
   stages: string[]; // objective text per stage
   doneText: string;
   onBond?: { species: string; stage: number }; // bonding with this species moves the quest to this stage
@@ -17,6 +18,16 @@ export const QUEST_LIST: QuestData[] = [
       'Return to Wickham and tell Orlo about the Hush.',
     ],
     doneText: 'Chapter 1 complete. The Cinder Road to Cindermouth is open.',
+  },
+  {
+    id: 'embers', name: 'Embers', kind: 'main', area: 'Cindermouth', after: 'main',
+    stages: [
+      'Meet Warden Brannoc in Cindermouth, at the end of the Cinder Road.',
+      'Find out who is at the old foundry, at the far end of the Cinder Depths.',
+      'Meet Tamsin by the Great Anvil in Cindermouth.',
+      'Ask Warden Brannoc why the Hush came. He is in the smithy by day and at the anvil after dark.',
+    ],
+    doneText: 'Chapter 2 complete. The forge is roaring, and Cindermouth says the names out loud again.',
   },
   {
     id: 'lucky_float', name: 'The Lucky Float', kind: 'side', area: 'Wickham',
