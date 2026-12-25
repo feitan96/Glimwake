@@ -33,6 +33,11 @@ const WALK = 4.6;
 const RUN = 8;
 /** Drawn over the night tint (8000) and the lamp glows (8001). */
 const ABOVE_NIGHT = 8002;
+/** Tiles that glow after dark. A tileset only has some of them. */
+const LIGHT_TILES = [
+  'lamp_top', 'campfire', 'wall_window', 'shrinelit_tr', 'i_hearth_b',
+  'stall_fish_tr', 'stall_fruit_tr', 'stall_cloth_tr', 'stall_odds_tr', 'ferry_bow_tr',
+];
 const ALL: Facing[] = ['up', 'down', 'left', 'right'];
 
 interface Npc extends Actor {
@@ -239,7 +244,7 @@ export class World extends Phaser.Scene {
       tm.createLayer(0, ts, 0, 0)!.setDepth(depth);
       this.layers.push(tm);
     });
-    const lights = new Set(['lamp_top', 'campfire', 'wall_window', 'shrinelit_tr', 'i_hearth_b'].map((n) => names[n]).filter((n) => n !== undefined));
+    const lights = new Set(LIGHT_TILES.map((n) => names[n]).filter((n) => n !== undefined));
     for (let i = 0; i < b.w * b.h; i++) {
       const x = i % b.w;
       const y = Math.floor(i / b.w);

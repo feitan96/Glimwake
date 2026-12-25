@@ -67,6 +67,17 @@ const PAL: Record<string, AreaPal> = {
     tree: { ramp: 'ink', trunk: [col('ink', 0), col('ink', 1)] },
     bankKind: 'grass', bush: [0, 1, 2, 3], hedge: [1, 2, 3, 4], rocky: true, bridge: { ramp: 'slate', dark: 0, light: 1 }, wall: 'ink', roofs: { R: 'red', T: 'slate', B: 'brown' },
   },
+  market: {
+    grass: [col('teal', 0), col('green', 2), col('green', 3), col('teal', 2)],
+    path: [col('slate', 0), col('slate', 1), col('slate', 2), col('slate', 0)],
+    pathStyle: 'cobble',
+    sand: [col('brown', 2), col('brown', 3), col('brown', 4)],
+    water: [col('teal', 0), col('teal', 1), col('teal', 2), col('blue', 5)],
+    bank: [col('slate', 0), col('slate', 1)],
+    flower: [col('gold', 2), col('pink', 2), col('ink', 5)],
+    tree: { ramp: 'green', trunk: [col('brown', 0), col('brown', 1)] },
+    bankKind: 'grass', bush: [1, 2, 3, 4], hedge: [2, 3, 4, 5], bridge: WOOD_BRIDGE, wall: 'brown', roofs: { R: 'red', T: 'slate', B: 'blue' },
+  },
 };
 
 // ── Terrain painters ────────────────────────────────────────
@@ -528,6 +539,8 @@ function outdoor(area: string): Tileset {
   b.add('dark', (c, x, y) => c.fillRect(x, y, T, T, col('green', 0)));
   if (area === 'mossback') b.add2x2('rockslide', (c, x, y) => rockslide(c, p, x, y));
   if (area === 'cindermouth') forgeTown(b, p);
+  if (area === 'market') marketTown(b, p);
+  if (area === 'market' || area === 'wickham') ferry(b);
   return b.build();
 }
 
@@ -584,6 +597,91 @@ function forgeTown(b: Builder, p: AreaPal) {
   }));
 }
 
+/** The ferry: 64x32, drawn as two 2x2 blocks that sit side by side in the water. */
+function ferry(b: Builder) {
+  const t = new Canvas(64, 32);
+  t.shade(t.poly([[1, 14], [63, 14], [57, 28], [8, 28]]), 'teal', { levels: [0, 0, 1, 1], round: 3 });
+  t.fillRect(3, 14, 58, 2, col('gold', 1));
+  t.shade(t.rect(12, 6, 34, 9), 'brown', { levels: [3, 4, 5, 5], round: 1.5 });
+  for (const x of [15, 22, 29, 36]) { t.fillRect(x, 8, 5, 4, col('blue', 1)); t.fillRect(x, 8, 2, 1, col('blue', 4)); }
+  t.shade(t.rect(10, 4, 38, 3), 'red', { levels: [0, 1, 2, 2], round: 1 });
+  t.shade(t.rect(26, 0, 7, 5), 'red', { levels: [0, 1, 2, 3], round: 1 });
+  t.fillRect(26, 1, 7, 1, col('ink', 5));
+  t.fillRect(54, 4, 1, 10, col('brown', 1));
+  t.shade(t.rect(52, 4, 5, 6), 'gold', { round: 1 });
+  for (let x = 6; x < 60; x += 9) t.flat(t.circle(x + 1, 19, 1.8), col('ink', 1));
+  t.outline();
+  for (let x = 6; x < 60; x++) if (x % 5 < 3) t.set(x, 29, col('blue', 5));
+  for (const [name, ox] of [['ferry_bow', 32], ['ferry_stern', 0]] as const)
+    b.add2x2(name, (c) => { for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) c.set(x, y, t.get(ox + x, y)); });
+}
+
+/** Tiles only the Drowned Market has: stalls, planters, flooded rooftops, the old clock and the stairs into the water. */
+function marketTown(b: Builder, p: AreaPal) {
+  const stall = (cloth: RampName, goods: (t: Canvas) => void) => (c: Canvas) => {
+    const t = new Canvas(32, 32);
+    t.fillRect(2, 8, 2, 22, col('brown', 1)); t.fillRect(28, 8, 2, 22, col('brown', 1));
+    t.fillRect(4, 10, 24, 8, col('ink', 1));
+    t.shade(t.rect(1, 18, 30, 12), 'brown', { levels: [1, 2, 3, 4], round: 1 });
+    t.fillRect(1, 18, 30, 2, col('brown', 5));
+    for (let x = 6; x < 30; x += 6) t.fillRect(x, 22, 1, 7, col('brown', 1));
+    goods(t);
+    for (let x = 0; x < 32; x++) {
+      const stripe = Math.floor(x / 4) % 2 === 0;
+      const drop = 10 + (x % 4 === 1 || x % 4 === 2 ? 2 : 1);
+      for (let y = 1; y < drop; y++) t.set(x, y, stripe ? col(cloth, y < 3 ? 3 : y > 9 ? 1 : 2) : col('ink', y > 9 ? 4 : 5));
+    }
+    t.outline();
+    // a small lantern on the right post
+    t.fillRect(26, 13, 4, 4, col('gold', 2)); t.fillRect(26, 12, 4, 1, col('slate', 0)); t.set(27, 15, col('red', 3));
+    c.blit(t, 0, 0);
+  };
+  b.add2x2('stall_fish', stall('teal', (t) => { for (const [x, r] of [[6, 'blue'], [12, 'frost'], [18, 'blue']] as const) t.shade(t.ellipse(x + 1, 17, 3, 1.8), r, { round: 1 }); }));
+  b.add2x2('stall_fruit', stall('red', (t) => { for (const [x, r] of [[5, 'red'], [9, 'gold'], [13, 'green'], [17, 'red'], [21, 'gold']] as const) t.shade(t.circle(x + 1, 16, 2.2), r); }));
+  b.add2x2('stall_cloth', stall('blue', (t) => { for (const [x, r] of [[5, 'purple'], [11, 'teal'], [17, 'pink']] as const) t.shade(t.rect(x, 14, 5, 4), r, { round: 1 }); }));
+  b.add2x2('stall_odds', stall('gold', (t) => { t.shade(t.rect(5, 13, 4, 5), 'purple', { round: 1 }); t.shade(t.circle(14, 15.5, 2.4), 'gold'); t.shade(t.rect(19, 14, 5, 4), 'slate', { round: 1 }); }));
+  b.add('planter', (c, x, y) => onGrass(c, p, x, y, (t) => {
+    t.shade(Canvas.union(t.circle(5, 6, 3.4), t.circle(11, 6, 3.4), t.circle(8, 4, 3.4)), 'green', { levels: [1, 2, 3, 4] });
+    for (const [fx, fy, r] of [[4, 5, 'pink'], [8, 3, 'gold'], [12, 6, 'pink'], [8, 7, 'gold']] as const) t.set(fx, fy, col(r, 2));
+    t.shade(t.rect(2, 9, 12, 6), 'brown', { levels: [0, 1, 2, 3], round: 1 });
+  }));
+  const foam = (t: Canvas, x0: number, x1: number, y: number) => { for (let x = x0; x < x1; x++) if ((x * 7) % 5 < 3) t.set(x, y + ((x >> 2) % 2), p.water[3]); };
+  // Roofs of the old city that still stand above the water.
+  for (const [name, ramp] of [['sunkroof', 'red'], ['sunkroofb', 'slate']] as const) b.add2x2(name, (c) => {
+    const t = new Canvas(32, 32);
+    const slope = t.poly([[8, 8], [25, 5], [31, 25], [1, 25]]);
+    t.shade(slope, ramp, { levels: [0, 1, 1, 2], round: 2 });
+    for (let y = 9; y < 25; y += 4) for (let x = 0; x < 32; x++) if (t.get(x, y)) t.set(x, y, col(ramp, 0));
+    t.shade(t.rect(20, 1, 5, 9), 'brown', { levels: [0, 1, 2, 3], round: 1 });
+    t.shade(t.ellipse(8, 22, 5, 2.5), 'green', { levels: [1, 2, 3, 3], inner: 'none' });
+    t.outline();
+    foam(t, 0, 32, 25);
+    c.blit(t, 0, 0);
+  });
+  b.add2x2('oldclock', (c) => {
+    const t = new Canvas(32, 32);
+    t.shade(t.rect(5, 12, 22, 18), 'slate', { levels: [0, 1, 2], round: 1.5 });
+    t.shade(t.poly([[16, 0], [29, 13], [3, 13]]), 'teal', { levels: [0, 0, 1, 2], round: 2 });
+    t.flat(t.circle(16, 20, 6.5), col('gold', 0));
+    t.flat(t.circle(16, 20, 5.2), col('ink', 5));
+    t.line(16, 20, 18, 21, col('ink', 0)); t.line(16, 20, 16, 16, col('ink', 0)); t.line(16, 20, 19, 18, col('ink', 0));
+    t.shade(t.ellipse(8, 28, 4, 2), 'green', { levels: [1, 2, 3, 3], inner: 'none' });
+    t.outline();
+    c.blit(t, 0, 0);
+  });
+  b.add2x2('stairsdown', (c) => {
+    for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
+      const edge = x < 3 || x > 28 || y < 2;
+      const step = Math.floor((y - 2) / 5);
+      const lip = (y - 2) % 5 === 0;
+      const stone = [col('slate', 2), col('slate', 1), col('slate', 0)][step];
+      let v = stone === undefined ? ((x + y * 2) % 11 < 3 ? p.water[2] : p.water[1]) : lip ? col('ink', 4) : stone;
+      if (step === 2 && (x * 5 + y) % 7 < 3) v = p.water[2];
+      c.set(x, y, edge ? col('ink', x === 0 || x === 31 || y === 0 ? 1 : 3) : v);
+    }
+  });
+}
+
 function interiorSet(): Tileset {
   const b = new Builder();
   const names = ['i_floor', 'i_void', 'i_wall_top', 'i_wall', 'i_wall_window', 'i_wall_shelf', 'i_wall_picture', 'i_wall_clock', 'i_mat', 'i_rug', 'i_bed_t', 'i_bed_b', 'i_table_l', 'i_table_r', 'i_chair', 'i_shelf_t', 'i_shelf_b', 'i_hearth_t', 'i_hearth_b', 'i_hearth_b2', 'i_plant', 'i_counter', 'i_barrel', 'i_crate', 'i_pedestal', 'i_lantern_rack', 'i_stove', 'i_bread', 'i_desk', 'i_nets', 'i_anvil'];
@@ -592,5 +690,5 @@ function interiorSet(): Tileset {
 }
 
 export function buildTilesets(): Record<string, Tileset> {
-  return { wickham: outdoor('wickham'), mossback: outdoor('mossback'), cindermouth: outdoor('cindermouth'), interior: interiorSet() };
+  return { wickham: outdoor('wickham'), mossback: outdoor('mossback'), cindermouth: outdoor('cindermouth'), market: outdoor('market'), interior: interiorSet() };
 }

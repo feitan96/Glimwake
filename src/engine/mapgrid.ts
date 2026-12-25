@@ -58,6 +58,13 @@ const OUT: Record<string, CharDef> = {
   a: { kind: 'inherit', deco: 'coal', solid: true },
   G: { kind: 'inherit', deco: 'gears', solid: true },
   v: { kind: 'inherit', deco: 'vent', solid: true, anim: ['vent', 'vent2'] },
+  // The same things standing on a boardwalk instead of on the ground.
+  L: { kind: 'dock', deco: 'lamp_base', solid: true },
+  W: { kind: 'dock', deco: 'crate', solid: true },
+  K: { kind: 'dock', deco: 'barrel', solid: true },
+  N: { kind: 'dock', deco: 'nets', solid: true },
+  u: { kind: 'dock', deco: 'planter', solid: true },
+  H: { kind: 'dock', solid: true },
   B: { kind: 'grass', solid: true },
   A: { kind: 'grass', solid: true },
   Q: { kind: 'grass', solid: true },
@@ -102,7 +109,7 @@ export function charDefs(map: MapData): Record<string, CharDef> {
 
 const PATH_SAME = new Set([':', 'l', 'B', 's', 'e', 'x', '=', 'd', 'S']);
 const SAND_SAME = new Set(['s', 'e', 'p', '~', 'd', 'D', 'P', 'c', 'k', 'n', '=', 'O', ':', 'S', 'r']);
-const WATER_SAME = new Set(['~', 'd', 'D', 'P', '=', 'O']);
+const WATER_SAME = new Set(['~', 'd', 'D', 'P', '=', 'O', 'L', 'W', 'K', 'N', 'u', 'H']);
 
 function hash(x: number, y: number, s = 0): number {
   let h = (x * 374761393 + y * 668265263 + s * 974711) | 0;
@@ -144,7 +151,7 @@ export function buildMap(map: MapData, names: Record<string, number>, check: (c:
     }
     let best: Kind = 'grass';
     let bc = 0;
-    for (const [k, v] of Object.entries(counts)) if (v > bc && (k === 'grass' || k === 'sand' || k === 'floor' || k === 'path')) { best = k as Kind; bc = v; }
+    for (const [k, v] of Object.entries(counts)) if (v > bc && (k === 'grass' || k === 'sand' || k === 'floor' || k === 'path' || k === 'dock')) { best = k as Kind; bc = v; }
     return best === 'path' ? 'grass' : best;
   };
 
@@ -205,7 +212,7 @@ export function buildMap(map: MapData, names: Record<string, number>, check: (c:
       if (k === 'sand' && !d.deco) for (const ic of innerCorners(x, y, 'sand', sameOrEdge(SAND_SAME))) deco[i] = id(ic);
       if (d.deco) deco[i] = id(d.deco);
       if (d.anim) anims.push({ i, layer: d.deco ? 'deco' : 'ground', frames: d.anim.map(id) });
-      if (c === 'l' && y > 0) over[(y - 1) * w + x] = id('lamp_top');
+      if (d.deco === 'lamp_base' && y > 0) over[(y - 1) * w + x] = id('lamp_top');
     }
   }
 

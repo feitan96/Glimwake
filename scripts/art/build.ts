@@ -8,7 +8,7 @@ import { GLIM_ART } from './glims';
 import { CHARACTERS, characterSheet } from './characters';
 import { buildTilesets } from './tiles';
 import { buildFont } from './font';
-import { categories, daytime, frame, emotes, particles, shadow, lanterns, disguises, itemIcons, battleBg, titleBg, appIcon } from './ui';
+import { categories, daytime, frame, emotes, particles, shadow, lanterns, LANTERN_FRAMES, disguises, itemIcons, battleBg, titleBg, appIcon } from './ui';
 import { SPECIES_LIST } from '../../src/data/species';
 
 const ROOT = join(process.cwd(), 'public', 'assets');
@@ -74,7 +74,7 @@ write('ui/particles.png', particles(), { group: 'UI', name: 'particles (tinted a
 write('ui/category.png', categories(), { group: 'UI', name: 'move category: physical, magic, support', frameW: 13, frameH: 11, frames: 3, cols: 3 });
 write('ui/daytime.png', daytime(), { group: 'UI', name: 'clock: sunrise, sun, sunset, moon', frameW: 13, frameH: 13, frames: 4, cols: 4 });
 write('ui/shadow.png', shadow(), { group: 'UI', name: 'shadow' });
-write('ui/lanterns.png', lanterns(), { group: 'UI', name: 'bond lanterns', frameW: 16, frameH: 16, frames: 4, cols: 4 });
+write('ui/lanterns.png', lanterns(), { group: 'UI', name: 'bond lanterns', frameW: 16, frameH: 16, frames: LANTERN_FRAMES, cols: LANTERN_FRAMES });
 write('ui/disguise.png', disguises(), { group: 'UI', name: 'hidden-Glim disguises', frameW: 16, frameH: 16, frames: 8, cols: 8 });
 const items = itemIcons();
 write('ui/items.png', items.canvas, { group: 'Items', name: 'item icons', frameW: 16, frameH: 16, frames: items.order.length, cols: 8 });
@@ -85,6 +85,7 @@ write('ui/icon.png', appIcon(), { group: 'UI', name: 'app icon' });
 write('bg/battle_wickham.png', battleBg('wickham'), { group: 'Backdrops', name: 'battle — Wickham' });
 write('bg/battle_mossback.png', battleBg('mossback'), { group: 'Backdrops', name: 'battle — Mossback' });
 write('bg/battle_cindermouth.png', battleBg('cindermouth'), { group: 'Backdrops', name: 'battle — Cindermouth' });
+write('bg/battle_market.png', battleBg('market'), { group: 'Backdrops', name: 'battle — Drowned Market' });
 write('bg/title.png', titleBg(), { group: 'Backdrops', name: 'title' });
 
 writeFileSync(join(ROOT, 'manifest.json'), JSON.stringify(manifest, null, 1));

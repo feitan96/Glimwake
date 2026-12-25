@@ -104,22 +104,24 @@ export function shadow(): Canvas {
   return c;
 }
 
+/** Tin, brass and silver, each unlit and lit. */
+export const LANTERN_FRAMES = 6;
+
 export function lanterns(): Canvas {
   const f: Canvas[] = [];
-  for (const brass of [false, true])
+  for (const ramp of ['slate', 'gold', 'frost'] as const)
     for (const lit of [false, true]) {
       const c = new Canvas(16, 16);
-      const ramp = brass ? 'gold' : 'slate';
-      c.shade(c.curve([5, 3], [8, -1], [11, 3], 0.8), ramp as never, { inner: 'none' });
-      c.shade(c.rect(4, 3, 8, 2), ramp as never, { round: 1 });
-      c.shade(c.rect(5, 5, 6, 7), lit ? 'gold' : 'frost', { round: 2, inner: 'none' });
+      c.shade(c.curve([5, 3], [8, -1], [11, 3], 0.8), ramp, { inner: 'none' });
+      c.shade(c.rect(4, 3, 8, 2), ramp, { round: 1 });
+      c.shade(c.rect(5, 5, 6, 7), lit ? 'gold' : ramp === 'frost' ? 'blue' : 'frost', { round: 2, inner: 'none' });
       if (lit) { c.set(8, 8, col('red', 4)); c.set(7, 9, col('red', 3)); c.set(8, 9, INK(5)); }
-      for (let y = 5; y < 12; y++) { c.set(5, y, col(ramp as never, 0)); c.set(10, y, col(ramp as never, 0)); }
-      c.shade(c.rect(4, 12, 8, 2), ramp as never, { round: 1 });
+      for (let y = 5; y < 12; y++) { c.set(5, y, col(ramp, 0)); c.set(10, y, col(ramp, 0)); }
+      c.shade(c.rect(4, 12, 8, 2), ramp, { round: 1 });
       c.outline();
       f.push(c);
     }
-  return sheet(f, 4);
+  return sheet(f, LANTERN_FRAMES);
 }
 
 export function disguises(): Canvas {
@@ -145,7 +147,7 @@ export function disguises(): Canvas {
 }
 
 export function itemIcons(): { canvas: Canvas; order: string[] } {
-  const order = ['salve', 'big_salve', 'clear_tea', 'stamina_tonic', 'forge_tonic', 'rekindle', 'tin_lantern', 'brass_lantern', 'lucky_float', 'lamplighter_badge', 'glowing_page', 'hearth_coal', 'old_bellows', 'bell_clapper', 'ferry_ticket'];
+  const order = ['salve', 'big_salve', 'clear_tea', 'stamina_tonic', 'forge_tonic', 'rekindle', 'tin_lantern', 'brass_lantern', 'silver_lantern', 'lucky_float', 'lamplighter_badge', 'glowing_page', 'hearth_coal', 'old_bellows', 'bell_clapper', 'ferry_ticket'];
   const f: Canvas[] = [];
   const jar = (ramp: 'green' | 'teal' | 'blue' | 'red' | 'gold', big: boolean) => {
     const c = new Canvas(16, 16);
@@ -172,7 +174,7 @@ export function itemIcons(): { canvas: Canvas; order: string[] } {
   c.outline(); f.push(c);
   // lanterns
   const L = lanterns();
-  for (const idx of [1, 3]) { c = new Canvas(16, 16); for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) c.set(x, y, L.get(idx * 16 + x, y)); f.push(c); }
+  for (const idx of [1, 3, 5]) { c = new Canvas(16, 16); for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) c.set(x, y, L.get(idx * 16 + x, y)); f.push(c); }
   // lucky float
   c = new Canvas(16, 16);
   c.shade(c.circle(8, 9, 5), 'red', { levels: [1, 2, 3, 4] });
@@ -249,11 +251,12 @@ function lighthouse(c: Canvas, x: number, base: number, h: number, body: number,
   c.fillRect(x - 1, base - h - 17, 2, 4, dark);
 }
 
-type BackdropArea = 'wickham' | 'mossback' | 'cindermouth';
-const PLATES: Record<BackdropArea, { ramp: 'brown' | 'green' | 'ink'; rim: number[]; top: number[] }> = {
+type BackdropArea = 'wickham' | 'mossback' | 'cindermouth' | 'market';
+const PLATES: Record<BackdropArea, { ramp: 'brown' | 'green' | 'ink' | 'slate'; rim: number[]; top: number[] }> = {
   wickham: { ramp: 'brown', rim: [2, 3, 3, 4], top: [3, 4, 4, 5] },
   mossback: { ramp: 'green', rim: [0, 1, 2, 2], top: [1, 2, 3, 3] },
   cindermouth: { ramp: 'ink', rim: [0, 1, 1, 2], top: [1, 2, 2, 3] },
+  market: { ramp: 'slate', rim: [0, 0, 1, 1], top: [0, 1, 1, 2] },
 };
 
 export function battleBg(area: BackdropArea): Canvas {
@@ -294,6 +297,40 @@ export function battleBg(area: BackdropArea): Canvas {
     for (let x = 0; x < 480; x++) c.fillRect(x, 154 + Math.round(Math.sin(x / 11) * 2), 1, 3, col('ink', 0));
     for (let i = 0; i < 150; i++) c.set(Math.floor(hash(i, 6) * 480), 162 + Math.floor(hash(6, i) * 106), col('ink', i % 3 ? 2 : 0));
     for (let i = 0; i < 26; i++) c.set(Math.floor(hash(i, 31) * 480), 30 + Math.floor(hash(31, i) * 200), col('red', 3));
+  } else if (area === 'market') {
+    // green evening haze over a city that is mostly under water
+    bands(c, 0, 112, [col('blue', 1), col('teal', 0), col('teal', 1), col('teal', 2), col('blue', 5)]);
+    for (let i = 0; i < 17; i++) {
+      const x = i * 30 - 12;
+      const w = 20 + hash(i, 41) * 16;
+      const h = 14 + hash(41, i) * 34;
+      c.flat(c.poly([[x, 114], [x, 114 - h], [x + w / 2, 104 - h], [x + w, 114 - h], [x + w, 114]]), col('slate', i % 3 ? 1 : 0));
+      if (i % 2) c.fillRect(Math.round(x + w / 2) - 2, Math.round(110 - h / 2), 3, 4, col('gold', 2));
+    }
+    // the stopped clock tower
+    c.fillRect(226, 44, 26, 70, col('slate', 0)); c.fillRect(226, 44, 4, 70, col('slate', 1));
+    c.flat(c.poly([[222, 45], [239, 20], [256, 45]]), col('red', 0));
+    c.flat(c.circle(239, 60, 8), col('gold', 1)); c.flat(c.circle(239, 60, 6), col('ink', 5)); c.line(239, 60, 239, 56, col('ink', 0)); c.line(239, 60, 242, 61, col('ink', 0));
+    bands(c, 112, 152, [col('teal', 1), col('teal', 0), col('blue', 1)]);
+    for (let i = 0; i < 60; i++) c.fillRect(Math.floor(hash(i, 1) * 480), 114 + Math.floor(hash(1, i) * 36), 4 + Math.floor(hash(i, 2) * 9), 1, col('teal', i % 3 ? 1 : 2));
+    for (let i = 1; i < 17; i += 2) for (let k = 0; k < 4; k++) c.fillRect(i * 30 - 4 + (k % 2), 118 + k * 6, 4, 1, col('gold', k < 2 ? 2 : 1));
+    // strings of lanterns
+    for (const [x0, x1] of [[-20, 150], [150, 330], [330, 500]] as const)
+      for (let x = Math.max(0, x0); x < Math.min(480, x1); x++) {
+        const q = (x - x0) / (x1 - x0);
+        const y = Math.round(10 + Math.sin(q * Math.PI) * 18);
+        c.set(x, y, col('ink', 0));
+        if ((x - x0) % 28 === 14) { c.fillRect(x - 2, y + 1, 5, 6, col('red', (x - x0) % 56 === 14 ? 2 : 3)); c.fillRect(x - 1, y + 2, 3, 4, col('gold', 2)); }
+      }
+    // boardwalk
+    for (let y = 150; y < 270; y++) {
+      const plank = Math.floor(Math.sqrt(y - 150) * 1.9);
+      const seam = plank !== Math.floor(Math.sqrt(Math.max(0, y - 151)) * 1.9);
+      for (let x = 0; x < 480; x++) {
+        const joint = (x + plank * 67) % 120 === 0;
+        c.set(x, y, y < 152 ? col('brown', 4) : seam || joint ? col('brown', 1) : hash(x >> 3, y, 8) > 0.94 ? col('brown', 3) : col('brown', 2));
+      }
+    }
   } else {
     bands(c, 0, 150, [col('green', 0), col('green', 1), col('teal', 0), col('green', 1), col('green', 2)]);
     // light shafts

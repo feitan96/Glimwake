@@ -49,12 +49,12 @@ export class Bot {
       const p = await d.eval<{ i: number; t: number; n: number; foe: number; canBond: boolean; first: boolean; have: boolean; sp: string }>(PLAN);
       await this.once('command');
       if (process.env.TRACE) console.log('   ', JSON.stringify(p), await d.eval(`glimwake.game.scene.getScene('Battle').engine.active.flat().filter(Boolean).map(c => c.glim.species + c.glim.level + ' ' + c.glim.hp + '/' + c.stats.hp + ' s' + c.stamina + ' ' + c.glim.moves).join(' | ')`), 'lanterns', await d.eval(`JSON.stringify(glimwake.session.state.bag)`));
-      const lamps = await d.eval<number>(`(glimwake.session.state.difficulty !== 'hard' ? 1 : glimwake.session.state.bag.tin_lantern ?? 0) + (glimwake.session.state.bag.brass_lantern ?? 0)`);
+      const lamps = await d.eval<number>(`(glimwake.session.state.difficulty !== 'hard' ? 1 : glimwake.session.state.bag.tin_lantern ?? 0) + (glimwake.session.state.bag.brass_lantern ?? 0) + (glimwake.session.state.bag.silver_lantern ?? 0)`);
       if (p.canBond && p.first && lamps && this.bondWanted.has(p.sp) && !p.have && p.foe < 0.5) {
         await d.press('ArrowRight', 60);
         await d.press('ArrowRight', 60);
         await d.press('z', 150);
-        const kinds = await d.eval<number>(`['tin_lantern', 'brass_lantern'].filter(k => glimwake.session.state.bag[k] > 0 || (k === 'tin_lantern' && glimwake.session.state.difficulty !== 'hard')).length`);
+        const kinds = await d.eval<number>(`['tin_lantern', 'brass_lantern', 'silver_lantern'].filter(k => glimwake.session.state.bag[k] > 0 || (k === 'tin_lantern' && glimwake.session.state.difficulty !== 'hard')).length`);
         if (kinds > 1) await d.press('z', 150); // choose a lantern
         return;
       }

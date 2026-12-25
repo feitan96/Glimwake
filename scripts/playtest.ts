@@ -5,8 +5,9 @@
 // 5: the road to Cindermouth and its houses, from the same kind of save.
 // 6: Cindermouth at night, from the same save.
 // 7: the Cinder Depths by day, up to the foundry. 9: the rest of it, finishing both quests.
-// 10: Act 2 up to Tamsin. 11: Warden Brannoc, the end of the chapter and Hollowstag. 8: the Depths at night, a bond and the coal. Default: all.
-// Parts 1 and 4 to 11 need nothing from each other, so they can run side by side in separate folders.
+// 10: Act 2 up to Tamsin. 11: Warden Brannoc, the end of the chapter and Hollowstag. 8: the Depths at night, a bond and the coal.
+// 12: the ferry and the Drowned Market by day. 13: the Market at night, its secrets and a Silver Lantern. Default: all.
+// Parts 1 and 4 to 13 need nothing from each other, so they can run side by side in separate folders.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { Driver } from './driver';
 import { Bot } from './bot';
@@ -849,6 +850,146 @@ async function partEleven(): Promise<void> {
   await log('Hollowstag');
 }
 
+/** Talks to Skipper Juno and picks an answer once the choice is on screen. */
+async function askSkipper(x: number, y: number, option: string, row: number): Promise<void> {
+  await b.use(x, y);
+  await d.until(uiShows(option), 8000, () => d.press('z', 300));
+  for (let i = 0; i < row; i++) await d.press('ArrowDown', 150);
+}
+
+async function partTwelve(): Promise<void> {
+  // Without a ticket the ferry stays where it is.
+  await resume('m2-chapter1-done', 'tests/fixtures');
+  await setHour(12);
+  await enter('wickham', 19, 25, 'down');
+  await b.use(20, 26);
+  await d.wait(900);
+  await d.shot('120_no_ticket');
+  await b.settle();
+  check((await b.st()).map === 'wickham', 'no boarding without a ticket');
+
+  await resume('m3-chapter2-done', 'tests/fixtures');
+  await setHour(12);
+  await enter('wickham', 19, 25, 'down');
+  await askSkipper(20, 26, 'Stay in Wickham', 1);
+  await d.shot('121_ferry_choice');
+  await d.press('z', 400);
+  await b.settle();
+  check((await b.st()).map === 'wickham', 'you can change your mind');
+  await askSkipper(20, 26, 'Stay in Wickham', 0);
+  await d.press('z', 400);
+  await arrive('drowned_market');
+  await d.wait(600);
+  await d.shot('122_arrival');
+  await log('Sailed to the Market');
+
+  await b.goTo(21, 23);
+  await d.shot('123_square');
+  await b.use(21, 20);
+  await b.settle();
+  await b.goTo(8, 22);
+  await arrive('market_inn');
+  await d.shot('124_inn');
+  await d.eval(`glimwake.session.state.party.forEach((g) => { g.hp = 1; })`);
+  await b.use(4, 3);
+  await b.settle();
+  const inn = await d.eval<{ map: string; hp: number }>(`({ map: glimwake.session.state.lastHeal.map, hp: Math.min(...glimwake.session.state.party.map((g) => g.hp)) })`);
+  check(inn.map === 'market_inn' && inn.hp > 1, 'the inn heals the team and is remembered');
+  await b.use(11, 5);
+  await d.until(uiShows('Stored:'), 8000, () => d.press('z', 400));
+  for (let i = 0; i < 8 && (await b.st()).captured; i++) await d.press('x', 300);
+  await b.goTo(6, 8);
+  await arrive('drowned_market');
+
+  await b.use(18, 15);
+  await d.until(uiShows('In bag:'), 8000, () => d.press('z', 400));
+  await d.shot('125_bibi');
+  for (let i = 0; i < 8 && (await b.st()).captured; i++) await d.press('x', 300);
+
+  await b.goTo(21, 9);
+  await arrive('counting_house');
+  await b.use(6, 4);
+  await d.wait(900);
+  await d.shot('126_ysolde');
+  await b.settle();
+  check(await flag('met_ysolde'), 'met Ysolde');
+  await b.goTo(6, 8);
+  await arrive('drowned_market');
+  await b.goTo(7, 10);
+  await arrive('ama_house');
+  await d.shot('127_ama');
+  await b.goTo(4, 7);
+  await arrive('drowned_market');
+
+  await b.goTo(35, 21);
+  await arrive('lantern_shop');
+  await d.eval(`glimwake.session.state.money = 5000`);
+  await b.use(6, 3);
+  await d.until(uiShows('In bag:'), 8000, () => d.press('z', 400));
+  await d.press('ArrowDown', 150);
+  await d.press('ArrowDown', 150);
+  await d.shot('128_silver_lantern');
+  await d.press('z', 350);
+  await d.press('z', 350);
+  for (let i = 0; i < 8 && (await b.st()).captured; i++) await d.press('x', 300);
+  check((await bag('silver_lantern')) === 1 && (await b.st()).money === 4000, 'Lenna sells a Silver Lantern');
+  await b.goTo(4, 7);
+  await arrive('drowned_market');
+  await b.goTo(36, 14);
+  await d.shot('129_stairs');
+
+  await b.goTo(21, 31);
+  await askSkipper(22, 31, 'Stay here', 0);
+  await d.press('z', 400);
+  await arrive('wickham');
+  await d.wait(600);
+  await d.shot('130_back_home');
+  await log('Sailed home');
+}
+
+async function partThirteen(): Promise<void> {
+  await resume('m3-chapter2-done', 'tests/fixtures');
+  await setHour(23);
+  await enter('drowned_market', 21, 24, 'up');
+  await d.shot('131_night_square');
+  await b.use(22, 18);
+  await b.settle();
+  await enter('drowned_market', 9, 27, 'up');
+  await d.shot('132_night_inn');
+  await b.goTo(8, 22);
+  await arrive('market_inn');
+  await b.use(5, 5);
+  await b.settle();
+  await b.goTo(6, 8);
+  await arrive('drowned_market');
+
+  // The garden behind the red house, and the loose plank.
+  await b.goTo(38, 4, { run: true });
+  await d.shot('133_garden');
+  await b.use(39, 1);
+  await b.settle();
+  await b.goTo(34, 30, { run: true });
+  await b.use(34, 31);
+  await b.settle();
+  const picked = await d.eval<string[]>(`glimwake.session.state.picked`);
+  check(['dm_garden', 'dm_plank'].every((id) => picked.includes(id)), 'both secrets can be reached');
+
+  // Hard counts lanterns, so a Bag with only silver ones must throw silver.
+  await setHour(12);
+  await enter('drowned_market', 24, 20);
+  await d.eval(`(() => { const s = glimwake.session.state; s.difficulty = 'hard'; s.bag.silver_lantern = 20; delete s.bag.tin_lantern; delete s.bag.brass_lantern; })()`);
+  b.bondWanted = new Set(['kitefinch', 'teakit']);
+  b.shots = { command: '134_market_battle', ring: '135_silver_ring' };
+  for (let i = 0; i < 6 && !(await b.st()).party.includes('teakit'); i++) {
+    await d.eval(`(() => { const w = ${world}; w.wild.clear(); w.safe = 0; const g = w.debugSpawn('teakit', 12, 1, 0); void w.engage(g, true, 'right'); })()`);
+    await d.until(`${world.replace('World', 'Battle')}.scene.isActive()`);
+    await b.settle();
+  }
+  check((await b.st()).party.includes('teakit') && (await bag('silver_lantern')) < 20, 'a Silver Lantern bonds a Glim');
+  await d.shot('136_bonded');
+  await log('Silver Lantern');
+}
+
 try {
   if (part === 'all' || part === '1') await partOne();
   if (part === 'all' || part === '2') await partTwo();
@@ -861,6 +1002,8 @@ try {
   if (part === 'all' || part === '9') await partNine();
   if (part === 'all' || part === '10') await partTen();
   if (part === 'all' || part === '11') await partEleven();
+  if (part === 'all' || part === '12') await partTwelve();
+  if (part === 'all' || part === '13') await partThirteen();
 } catch (e) {
   console.log('FAILED:', e);
   process.exitCode = 1;
