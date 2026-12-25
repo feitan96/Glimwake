@@ -5,7 +5,8 @@
 import { Battle, type BattleSetup, type PartyRef, type Action, type AiLevel, type Difficulty } from '../src/engine/battle';
 import { createGlim, healFull, wildLevel, type GlimInstance } from '../src/engine/glim';
 import { Rng } from '../src/engine/rng';
-import { evolutionTarget, evolve, formAtLevel } from '../src/engine/progression';
+import { evolutionTarget, evolve, formAtLevel, learnableMoves } from '../src/engine/progression';
+import { MOVES } from '../src/data/moves';
 import { SPECIES } from '../src/data/species';
 import { TRAINERS, RIVAL_PICK } from '../src/data/trainers';
 
@@ -17,6 +18,14 @@ let stuck = 0;
 const bugs = new Map<string, number>();
 
 const side = (name: string, glims: GlimInstance[], ai: AiLevel): PartyRef => ({ name, glims, controller: 'ai', ai });
+
+/** A careless player says yes to every new move and drops the oldest. */
+function learnAll(b: Battle, party: GlimInstance[]): void {
+  for (const { uid, move } of b.pendingLearns) {
+    const g = party.find((q) => q.uid === uid);
+    if (g && !g.moves.includes(move)) g.moves = [...g.moves.slice(1), move];
+  }
+}
 
 function run(setup: BattleSetup): { win: boolean; turns: number; reactions: number } {
   battles++;
@@ -32,6 +41,7 @@ function run(setup: BattleSetup): { win: boolean; turns: number; reactions: numb
     const m = (e as Error).message;
     bugs.set(m, (bugs.get(m) ?? 0) + 1);
   }
+  learnAll(b, setup.player.glims);
   if (!b.result) stuck++;
   for (const g of [...setup.player.glims, ...setup.enemies.flatMap((p) => p.glims)]) if (g.hp < 0 || !Number.isFinite(g.hp)) bugs.set('bad hp', (bugs.get('bad hp') ?? 0) + 1);
   return { win: b.result?.winner === 0, turns: b.turn, reactions };
@@ -87,6 +97,27 @@ const wildPool = ['filamite', 'puffkin', 'kitefinch', 'scarfox', 'rivetoad'];
 const depthsPool = ['teakit', 'rivetoad', 'cocoil', 'mimicrate', 'buzzbat'];
 const streetsPool = ['snailor', 'mimicrate', 'riggle', 'lampret', 'shroudsail', 'scarfox'];
 
+/** Moves that cost this little can be used turn after turn. */
+const CHEAP = 2;
+
+/** What a careful player picks in Learn moves: one cheap attack of its own type, then the hardest hits of different types. */
+function bestMoves(g: GlimInstance): string[] {
+  const s = SPECIES[g.species];
+  const worth = (id: string) => {
+    const m = MOVES[id];
+    return m.target === 'all' ? 0 : ((m.power * (m.accuracy || 100)) / 100) * (s.types.includes(m.type) ? 1.5 : 1) * (m.category === 'physical' ? s.base.atk : s.base.mag);
+  };
+  const known = learnableMoves(g).filter((q) => q.level <= g.level).map((q) => q.move);
+  const hits = known.filter((id) => worth(id) > 0).sort((a, z) => worth(z) - worth(a));
+  const own = (id: string) => s.types.includes(MOVES[id].type);
+  const picked = new Set<string>();
+  const cheap = hits.find((id) => own(id) && MOVES[id].cost <= CHEAP);
+  if (cheap) picked.add(cheap);
+  for (const id of hits) if (picked.size < 4 && ![...picked].some((q) => MOVES[q].type === MOVES[id].type && q !== cheap)) picked.add(id);
+  for (const id of [...hits, ...known]) if (picked.size < 4) picked.add(id);
+  return [...picked];
+}
+
 function journey(starter: string, difficulty: Difficulty, policy: AiLevel, out: Record<string, Stat>): GlimInstance[] {
   const party = [createGlim(starter, 5, rng)];
   const foeTeam = (id: string) => side(TRAINERS[id].name, TRAINERS[id].team.map((t) => createGlim(t.species === '$rival' ? formAtLevel(RIVAL_PICK[starter], t.level) : t.species, t.level, rng, { moves: t.moves })), TRAINERS[id].ai);
@@ -94,6 +125,7 @@ function journey(starter: string, difficulty: Difficulty, policy: AiLevel, out: 
     for (const g of party) {
       const into = evolutionTarget(g, { area: 'mossback', time: 'day' });
       if (into) evolve(g, into, SPECIES);
+      if (policy !== 'wild') g.moves = bestMoves(g);
       healFull(g);
     }
   };

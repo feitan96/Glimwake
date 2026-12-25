@@ -7,15 +7,15 @@ Original pixel-art monster-taming RPG: Phaser 3 + Vite + TypeScript, offline, 48
 - `DESIGN.md`: the living design (what is built and what is planned). Keep it updated.
 - Where the user's later feedback differs from the brief, the feedback wins (listed below).
 
-## Status (2026-12-25)
+## Status (2026-12-26)
 
 - **Milestone 1 is done**, plus a feedback round.
 - **Milestone 2 is done** and tested by the user: day/night, Vault, shops and Bag,
   journal and quests, settings.
-- **Milestone 3 is in progress**, in this order: `feat/m3-new-evolutions` (merged),
+- **Milestone 3 is built** and waits for the user's feedback, in this order: `feat/m3-new-evolutions` (merged),
   `-cindermouth-town` (merged), `-cinder-depths` (merged), `-embers-and-brannoc` (merged), `-drowned-market-town` (merged),
   `-sunken-streets` (merged), `-map-and-waylamps` (merged, added by the user),
-  `-low-tide-and-ysolde` (built), then `balance/m3-final-pass`.
+  `-low-tide-and-ysolde` (merged), `balance/m3-final-pass` (built).
 - Agreed for M3: 27 Glims in total; a town map and a wild map per area; Wardens won about
   70% of the time on Normal by a careful player (Story over 90%, Hard about 45%).
 - Work goes one branch at a time; the user merges each before the next starts.

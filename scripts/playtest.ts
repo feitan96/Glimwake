@@ -675,6 +675,7 @@ async function partSeven(): Promise<void> {
   await b.goTo(33, 18, { run: true });
   await b.settle();
   check(await flag('beat_vera'), 'beat Vera');
+  await strongTeam(); // the Haul Crew wait for somebody with two Glims that can fight
   b.shots = { command: '73_haul_crew' };
   await b.goTo(39, 15, { run: true });
   await b.settle();
