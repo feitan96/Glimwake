@@ -3,6 +3,7 @@
 Original pixel-art monster-taming RPG: Phaser 3 + Vite + TypeScript, offline, 480x270.
 
 - `BRIEF.md`: the user's original request, including quality rules and build order.
+- `CONTRIBUTING.md`: branch, commit and code rules. Follow them; they are loaded below.
 - `DESIGN.md`: the living design (what is built and what is planned). Keep it updated.
 - Where the user's later feedback differs from the brief, the feedback wins (listed below).
 
@@ -39,5 +40,10 @@ Original pixel-art monster-taming RPG: Phaser 3 + Vite + TypeScript, offline, 48
 ## Git rules (from the user, always apply)
 
 - Never commit and never push. The user does both.
-- Only stage files (`git add`) and draft commit messages for the user to use.
+- Never create, switch, merge or delete branches unless asked. Before starting work, check
+  the current branch; if it is `main`, suggest a branch name and give the user the command.
+- Only stage files (`git add`) and draft commit messages for the user to use, in the
+  `CONTRIBUTING.md` format. If the work holds several logical changes, say how to split it.
 - Never put Claude's name in a commit message: no "Co-Authored-By", no "Generated with" line.
+
+@CONTRIBUTING.md
