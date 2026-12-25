@@ -1,4 +1,5 @@
-import { Canvas, col, eye, INK, type Pt } from '../canvas';
+import { Canvas, col, INK, type Pt } from '../canvas';
+import { bellowtoadBattle, cargolemBattle, porchmothBattle } from './detailedLater';
 import { toadstoicBattle } from './detailedWild';
 import type { GlimArt } from './types';
 import { os } from './util';
@@ -30,48 +31,7 @@ export const toadstoic: GlimArt = {
 const HIDE = { levels: [0, 1, 1, 2] };
 
 export const bellowtoad: GlimArt = {
-  battle(t) {
-    const c = new Canvas(64, 64);
-    const puff = t ? 3 : 0;
-    // haunch and back
-    c.shade(c.ellipse(48, 50, 11, 9), 'slate', HIDE);
-    c.shade(c.ellipse(52, 58, 8, 2.6), 'slate', { levels: [0, 1, 2] });
-    c.shade(c.poly([[26, 18], [40, 18], [54, 34], [57, 52], [30, 56], [24, 40]]), 'slate', { levels: [0, 1, 1, 2], round: 8 });
-    // vents along the spine
-    for (const [x, y] of [[44, 20], [51, 28], [56, 38]] as const) {
-      c.shade(c.capsule(x - 2, y + 3, x + 2, y - 2, 3, 2.4), 'ink', { levels: [1, 2, 3, 4] });
-      c.set(x + 2, y - 3, col('red', 4)); c.set(x + 1, y - 3, col('red', 3)); c.set(x + 3, y - 3, col('red', 3));
-    }
-    // far arm
-    c.shade(c.capsule(40, 44, 43, 57, 4.5, 3.4), 'slate', { levels: [0, 0, 1, 1] });
-    // bellows throat: leather folds with wooden ribs and heat between them
-    for (let i = 4; i >= 0; i--) {
-      const y = 33 + i * (4.6 + puff * 0.25);
-      const rx = 12 + Math.sin((i / 4) * Math.PI) * (4 + puff);
-      c.shade(c.ellipse(25, y + 2, rx - 2, 3), 'red', { levels: [2, 3, 4, 4], inner: 'none' });
-      c.shade(c.ellipse(25, y, rx, 2.6), 'brown', { levels: [1, 2, 3, 4], inner: 'none' });
-    }
-    // head with a broad smug mouth
-    c.shade(c.ellipse(27, 23, 17, 9.5), 'slate', { levels: [0, 1, 2, 2] });
-    c.shade(c.circle(20, 13, 5.5), 'slate', { levels: [0, 1, 2, 2] });
-    c.shade(c.circle(35, 13, 5.5), 'slate', { levels: [0, 1, 2, 2] });
-    eye(c, 17, 11, { w: 4, h: 4, look: -1, iris: col('red', 1), lid: col('slate', 0) });
-    eye(c, 32, 11, { w: 4, h: 4, look: -1, iris: col('red', 1), lid: col('slate', 0) });
-    // glowing grin
-    for (let x = 12; x <= 38; x++) {
-      const y = 25 + Math.round(Math.sin(((x - 12) / 26) * Math.PI) * 3);
-      c.set(x, y, col('red', x % 5 === 0 ? 1 : 3)); c.set(x, y + 1, col('red', x % 5 === 0 ? 1 : 4)); c.set(x, y - 1, col('slate', 0));
-    }
-    // brass nozzle in the corner of the mouth, puffing
-    c.shade(c.capsule(13, 26, 6, 27, 3, 2), 'gold', { round: 2 });
-    if (t) { c.set(2, 26, col('red', 4)); c.set(1, 28, col('gold', 2)); c.set(3, 29, col('red', 3)); }
-    // near arm, planted
-    c.shade(c.curve([42, 37], [35, 54], [14, 56], 5, 3.4), 'slate', { levels: [0, 1, 2, 2] });
-    for (const x of [9, 12, 15]) c.shade(c.capsule(14, 57, x, 59, 1.6), 'slate', { levels: [0, 1, 2], inner: 'none' });
-    for (const [x, y] of [[39, 41], [33, 47]] as const) { c.fillRect(x, y, 2, 2, col('ink', 4)); c.set(x, y, col('ink', 5)); }
-    c.outline();
-    return c;
-  },
+  battle: bellowtoadBattle,
   ow(dir, t) {
     const c = new Canvas(24, 24);
     const p = t * 0.8;
@@ -108,46 +68,7 @@ const WING = { levels: [2, 3, 4, 5] };
 const mirror = (pts: Pt[], axis: number): Pt[] => pts.map(([x, y]) => [axis * 2 - x, y]);
 
 export const porchmoth: GlimArt = {
-  battle(t) {
-    const c = new Canvas(64, 64);
-    const f = t ? 4 : 0; // wing beat
-    const upper: Pt[] = [[30, 26], [20, 12 + f], [8, 5 + f], [2, 10 + f], [3, 22 + f], [10, 31 + f], [28, 34]];
-    const lower: Pt[] = [[29, 32], [12, 32 + f], [7, 40 + f], [12, 50 + f * 0.5], [21, 47 + f * 0.5], [30, 38]];
-    for (const side of [mirror(lower, 32), lower]) c.shade(c.poly(side), 'gold', { levels: [0, 1, 1, 2], round: 4 });
-    for (const side of [mirror(upper, 32), upper]) c.shade(c.poly(side), 'brown', { ...WING, round: 5 });
-    // window-pane eyespots, lit from inside
-    for (const x of [12, 52]) {
-      c.shade(c.circle(x, 18 + f, 6), 'purple', { levels: [0, 1, 2, 3], inner: 'none' });
-      c.fillRect(x - 3, 15 + f, 6, 6, col('gold', 2));
-      c.fillRect(x - 1, 15 + f, 1, 6, col('purple', 1)); c.fillRect(x - 3, 18 + f, 6, 1, col('purple', 1));
-      c.shade(c.circle(x === 12 ? 15 : 49, 41 + f, 3), 'purple', { levels: [1, 2, 3, 3], inner: 'none' });
-    }
-    for (const s of [-1, 1]) for (const [dx, dy] of [[22, 27], [15, 30]] as const) c.line(32 + s * 6, 28, 32 + s * dx, dy + f, col('brown', 2));
-    // body
-    c.shade(c.ellipse(32, 36, 5.5, 12), 'brown', { levels: [1, 2, 3, 4] });
-    for (const y of [36, 40, 44]) c.line(28, y, 36, y, col('gold', 1));
-    // wool collar and head
-    c.shade(Canvas.union(c.circle(27, 25, 5), c.circle(37, 25, 5), c.circle(32, 27, 6)), 'ink', { levels: [3, 4, 5, 5] });
-    c.shade(c.circle(32, 18, 6.5), 'brown', WING);
-    c.shade(c.ellipse(28.5, 18, 2.6, 3.4), 'purple', { levels: [0, 0, 1, 2], inner: 'none' });
-    c.shade(c.ellipse(36.5, 18, 2.6, 3.4), 'purple', { levels: [0, 0, 1, 2], inner: 'none' });
-    c.set(27, 16, INK(5)); c.set(35, 16, INK(5));
-    // feathered antennae
-    for (const s of [-1, 1]) {
-      const pts: Pt[] = [[32 + s * 3, 12], [32 + s * 5, 8], [32 + s * 8, 5], [32 + s * 12, 3]];
-      pts.slice(1).forEach(([x, y], i) => { c.line(pts[i][0], pts[i][1], x, y, col('brown', 3)); c.line(x, y, x, y + 3, col('brown', 4)); });
-    }
-    // legs hold the lamp by its ring
-    c.line(28, 44, 30, 49, col('brown', 1)); c.line(36, 44, 34, 49, col('brown', 1));
-    c.fillRect(29, 48, 7, 2, col('slate', 1));
-    c.shade(c.poly([[28, 50], [36, 50], [39, 54], [25, 54]]), 'slate', { round: 2 });
-    c.shade(c.rect(27, 54, 11, 6), 'gold', { levels: t ? [1, 2, 2] : [0, 1, 2], inner: 'none' });
-    c.fillRect(31, 55, 3, 4, INK(5));
-    c.fillRect(26, 60, 13, 2, col('slate', 0));
-    for (const [x, y] of t ? [[21, 57], [44, 53]] : [[20, 53], [43, 59]]) c.set(x, y, col('gold', 2));
-    c.outline();
-    return c;
-  },
+  battle: porchmothBattle,
   ow(dir, t) {
     const c = new Canvas(24, 24);
     const f = t * 3;
@@ -181,49 +102,8 @@ export const porchmoth: GlimArt = {
 };
 
 // ── Cargolem — golem of stacked cargo and nets ───────────────
-function crate(c: Canvas, x: number, y: number, w: number, h: number, dark = false): void {
-  c.shade(c.rect(x, y, w, h), 'brown', { levels: dark ? [0, 1, 2, 3] : [1, 2, 3, 4], round: 1.5 });
-  for (let yy = y + 5; yy < y + h - 2; yy += 5) c.line(x + 1, yy, x + w - 2, yy, col('brown', dark ? 0 : 1));
-  for (const [cx, cy] of [[x, y], [x + w - 3, y], [x, y + h - 2], [x + w - 3, y + h - 2]] as const) c.fillRect(cx, cy, 3, 2, col('slate', 1));
-}
-
 export const cargolem: GlimArt = {
-  battle(t) {
-    const c = new Canvas(64, 64);
-    const b = t;
-    // barrel legs
-    for (const x of [24, 43]) {
-      c.shade(Canvas.inter(c.ellipse(x, 53, 7.5, 12), c.rect(x - 8, 44, 16, 16)), 'brown', { levels: [0, 1, 2, 3] });
-      c.fillRect(x - 7, 50, 14, 1, col('slate', 1)); c.fillRect(x - 7, 56, 14, 1, col('slate', 1));
-    }
-    // far arm of rope and a small crate fist
-    c.shade(c.curve([48, 26 + b], [58, 30 + b], [56, 40 + b], 3.4, 3), 'gold', { levels: [0, 0, 1] });
-    crate(c, 49, 38 + b, 13, 12, true);
-    // chest crate
-    crate(c, 16, 22 + b, 34, 26);
-    // cargo net slung over one shoulder
-    const net = c.poly([[30, 21 + b], [51, 21 + b], [51, 46 + b], [44, 48 + b]]);
-    for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) if (net.d[y * 64 + x] && ((x + y) % 6 === 0 || (x - y + 64) % 6 === 0)) c.set(x, y, col('teal', 2));
-    c.shade(c.ellipse(46, 23 + b, 3, 2.4), 'red', { inner: 'none' });
-    // stencilled arrow
-    c.line(23, 30 + b, 23, 39 + b, col('ink', 5)); c.line(20, 33 + b, 23, 30 + b, col('ink', 5)); c.line(26, 33 + b, 23, 30 + b, col('ink', 5));
-    // head crate with a lifted lid; the shy crab now looks out proudly
-    c.fillRect(22, 9 + b, 20, 7, col('brown', 0));
-    crate(c, 20, 13 + b, 24, 10);
-    c.shade(c.poly([[18, 7], [44, 4], [46, 8], [19, 11]]), 'brown', { levels: [2, 3, 4, 5], round: 1 });
-    eye(c, 24, 11 + b, { w: 4, h: 4, look: -1 });
-    eye(c, 33, 11 + b, { w: 4, h: 4, look: -1 });
-    c.shade(c.ellipse(20, 17 + b, 3, 2), 'red', { inner: 'none' }); c.shade(c.ellipse(40, 17 + b, 3, 2), 'red', { inner: 'none' });
-    // near arm: rope and a great red claw
-    c.shade(c.curve([18, 27 + b], [6, 28 + b], [9, 40 + b], 3.8, 3.4), 'gold', { levels: [0, 1, 2] });
-    for (const [x, y] of [[13, 27], [9, 31], [8, 36]] as const) c.line(x - 2, y + 2 + b, x + 2, y - 2 + b, col('gold', 0));
-    const claw = Canvas.sub(c.ellipse(10, 48 + b, 8.5, 8), c.poly([[7, 57 + b], [10, 47 + b], [13, 57 + b]]));
-    c.shade(claw, 'red');
-    // dripping seaweed
-    c.line(17, 47 + b, 17, 51 + b, col('green', 3)); c.line(35, 48 + b, 35, 53 + b, col('green', 3)); c.line(36, 48 + b, 36, 50 + b, col('green', 2));
-    c.outline();
-    return c;
-  },
+  battle: cargolemBattle,
   ow(dir, t) {
     const c = new Canvas(32, 32);
     const b = t;

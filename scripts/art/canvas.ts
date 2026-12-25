@@ -468,24 +468,3 @@ export function sheet(frames: Canvas[], cols: number): Canvas {
 // ── Small drawing helpers ──────────────────────────────────
 
 export const INK = (p: number) => col('ink', p);
-
-/** A cute eye: sclera, pupil looking in a direction, and a shine. */
-export function eye(c: Canvas, x: number, y: number, o: { w?: number; h?: number; look?: number; iris?: number; closed?: boolean; lid?: number } = {}): void {
-  const w = o.w ?? 3;
-  const h = o.h ?? 4;
-  if (o.closed) {
-    for (let i = 0; i < w; i++) c.set(x + i, y + h - 2 + (i === 0 || i === w - 1 ? -1 : 0), o.lid ?? INK(0));
-    return;
-  }
-  for (let yy = 0; yy < h; yy++)
-    for (let xx = 0; xx < w; xx++) {
-      const corner = (xx === 0 || xx === w - 1) && (yy === 0 || yy === h - 1) && w > 2 && h > 2;
-      if (!corner) c.set(x + xx, y + yy, INK(5));
-    }
-  const look = o.look ?? -1;
-  const pw = Math.max(1, w - 1);
-  const px = look < 0 ? x : x + w - pw;
-  for (let yy = 1; yy < h; yy++) for (let xx = 0; xx < pw; xx++) c.set(px + xx, y + yy, o.iris ?? INK(0));
-  c.set(px + (look < 0 ? 0 : pw - 1), y + 1, INK(5));
-  if (o.lid) for (let xx = 0; xx < w; xx++) c.set(x + xx, y, o.lid);
-}

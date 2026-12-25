@@ -1,6 +1,6 @@
 // Helpers for detailed 64x64 art: smooth outlines, surface texture and hand-placed strokes.
 // They work together with Canvas.paint().
-import { Canvas, col, info, type Mask, type Pt } from './canvas';
+import { Canvas, col, info, INK, type Mask, type Pt } from './canvas';
 import type { RampName } from '../../src/data/palette';
 
 const SPLINE_STEPS = 8;
@@ -8,8 +8,11 @@ const SPLINE_STEPS = 8;
 /** Palette ids from a ramp, dark to light. */
 export const tones = (ramp: RampName, ...pos: number[]): number[] => pos.map((p) => col(ramp, p));
 
-/** Polished brass, for collars, bands and buckles. */
-export const BRASS = [col('brown', 1), ...tones('gold', 0, 0, 1, 2), col('ink', 5)];
+// Shared materials, dark to light.
+export const BRASS = [col('brown', 1), ...tones('gold', 0, 0, 1, 2), INK(5)];
+export const IRON = [INK(0), ...tones('slate', 0, 0, 1, 1, 2)];
+export const IRON_LIT = [INK(0), ...tones('slate', 0, 1, 2), INK(4), INK(5)];
+export const SNOW = [INK(2), INK(3), INK(4), INK(5), INK(5)];
 
 /** Points along a smooth curve that passes through every given point. */
 export function smooth(pts: Pt[], closed = true): Pt[] {
