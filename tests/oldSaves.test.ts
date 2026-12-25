@@ -4,9 +4,11 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { AREA_LIST } from '../src/data/areas';
 import { MAPS } from '../src/data/maps';
+import type { Cond } from '../src/data/mapSchema';
 import { SPECIES } from '../src/data/species';
 import { createGlim, xpForLevel } from '../src/engine/glim';
 import { areaProgress, claimAreas, glimsOf } from '../src/engine/journal';
+import { buildMap, reachable } from '../src/engine/mapgrid';
 import { evolutionTarget, evolve, gainXp } from '../src/engine/progression';
 import { Rng } from '../src/engine/rng';
 import { deserialize, serialize } from '../src/engine/save';
@@ -41,6 +43,19 @@ describe('saves from Milestone 2', () => {
     s.flags.area_done_mossback = true;
     expect(areaProgress(s, area)).toEqual({ bonded: m2.length, total: m2.length, rewarded: true });
     expect(claimAreas(s).map((a) => a.map)).not.toContain('mossback');
+  });
+
+  it('find the Cinder Road blocked until Chapter 1 is done, and open after', () => {
+    const names = JSON.parse(readFileSync(join(process.cwd(), 'public', 'assets', 'tiles', 'mossback.json'), 'utf8')) as Record<string, number>;
+    const roadOpen = (name: string) => {
+      const { flags } = load(name);
+      const check = (c: Cond): boolean => ('flag' in c ? !!flags[c.flag] : 'not' in c ? !check(c.not) : false);
+      const built = buildMap(MAPS.mossback, names, check);
+      return reachable(built, 6, 38)[40] === 1;
+    };
+    expect(roadOpen('m2-mid-chapter1')).toBe(false);
+    expect(roadOpen('m2-chapter1-done')).toBe(true);
+    expect(MAPS.mossback.warps.filter((w) => w.to === 'cindermouth').map((w) => [w.x, w.y])).toEqual([[40, 0], [41, 0]]);
   });
 
   it('let a Glim already past its new evolution level evolve at the next level-up', () => {

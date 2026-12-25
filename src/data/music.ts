@@ -95,6 +95,40 @@ export const SONGS: Record<string, SongData> = {
     ],
   },
 
+  // Cindermouth — "Anvil Heartbeat": a steady hammer under a proud tune in D minor.
+  cindermouth: {
+    bpm: 116, stepsPerBeat: 4, loop: true,
+    tracks: [
+      { wave: 'pulse25', vol: 0.13, notes: [
+        'D5:3 F5:1 A5:4 G5:2 F5:2 D5:4 | C5:3 D5:1 F5:4 E5:2 C5:2 A4:4',
+        'Bb4:3 D5:1 F5:4 G5:2 F5:2 D5:4 | A4:4 C5:4 D5:6 .:2',
+        'A5:3 A5:1 C6:4 Bb5:2 A5:2 G5:4 | F5:3 G5:1 A5:4 G5:2 E5:2 C5:4',
+        'D5:4 F5:2 E5:2 D5:4 Bb4:4 | A4:4 C#5:4 D5:6 .:2',
+      ].join(' ') },
+      { wave: 'pulse12', vol: 0.045, notes: [
+        arp('D4 A4 F4 A4', 16), arp('C4 A4 F4 A4', 16), arp('D4 Bb4 F4 Bb4', 16), arp('D4 A4 F4 A4', 16),
+        arp('F4 C5 A4 C5', 16), arp('E4 C5 G4 C5', 16), arp('D4 Bb4 G4 Bb4', 16), arp('C#4 A4 E4 A4', 8), arp('D4 A4 F4 A4', 8),
+      ].join(' ') },
+      { wave: 'triangle', vol: 0.24, notes: ['D2', 'F2', 'Bb2', 'D2', 'F2', 'C2', 'G2', 'A2'].map((n) => `${n}:4 ${n}:2 ${n}:2 ${n}:4 ${n}:4`).join(' ') },
+      { wave: 'pulse12', vol: 0.025, notes: rep('.:4 D7:1 .:3 .:4 D7:1 .:1 A6:1 .:1', 8) },
+      { wave: 'noise', vol: 0.055, notes: rep('k:2 .:2 s:2 h:2 k:2 k:2 s:2 h:2', 8) },
+    ],
+  },
+
+  // Cindermouth at night — "Banked Coals": the hammer slows and the mountain breathes.
+  cindermouth_night: {
+    bpm: 72, stepsPerBeat: 4, loop: true,
+    tracks: [
+      { wave: 'pulse12', vol: 0.09, notes: 'D5:8 A4:6 .:2 | F5:6 E5:2 C5:6 .:2 | D5:8 Bb4:6 .:2 | A4:12 .:4 | C5:8 A4:6 .:2 | G4:6 A4:2 C5:6 .:2 | Bb4:6 A4:2 G4:6 .:2 | A4:6 C#5:2 D5:6 .:2' },
+      { wave: 'pulse25', vol: 0.028, notes: [
+        arp('D4 . A4 . F4 . A4 .', 16), arp('C4 . A4 . F4 . A4 .', 16), arp('D4 . Bb4 . F4 . Bb4 .', 16), arp('D4 . A4 . F4 . A4 .', 16),
+        arp('F4 . C5 . A4 . C5 .', 16), arp('E4 . C5 . G4 . C5 .', 16), arp('D4 . Bb4 . G4 . Bb4 .', 16), arp('D4 . A4 . F4 . A4 .', 16),
+      ].join(' ') },
+      { wave: 'triangle', vol: 0.18, notes: 'D2:16 F2:16 Bb2:16 D2:16 F2:16 C2:16 G2:16 D2:16' },
+      { wave: 'noise', vol: 0.02, notes: rep('k:2 .:14', 8) },
+    ],
+  },
+
   // Houses — "Hearthside": slow and warm, F major.
   home: {
     bpm: 84, stepsPerBeat: 2, loop: true,

@@ -5,7 +5,7 @@ const P = (n: number) => ':'.repeat(n);
 const W = (n: number) => '~'.repeat(n);
 
 // Legend: . grass  , flowers  " fern  _ forest floor  m mushrooms  : trail  ~ stream  = bridge  O stepping stone
-// T tree  b bush  h secret hedge  r rock  x boulder  S sign  A tent  C campfire  Q shrine
+// T tree  b bush  h secret hedge  r rock  S sign  A tent  C campfire  Q shrine
 export const mossback: MapData = {
   id: 'mossback',
   name: 'Mossback Trail',
@@ -15,8 +15,8 @@ export const mossback: MapData = {
   nightMusic: 'mossback_night',
   battleBg: 'mossback',
   rows: [
-    T(40) + 'xx' + T(6),
-    T(40) + 'xx' + T(6),
+    T(40) + '::' + T(6),
+    T(40) + '::' + T(6),
     'TT' + '________' + 'bb' + T(20) + ',.......::...,' + 'TT',
     'TT' + '_""""""_' + 'bb' + T(20) + '.....QQ.::,..,' + 'TT',
     'TT' + '_""m"""_' + 'bb' + T(20) + '.,...QQ.::....' + 'TT',
@@ -57,11 +57,14 @@ export const mossback: MapData = {
     'TTTTTT' + '::' + T(40),
   ],
   objects: [
+    { x: 40, y: 0, tile: 'rockslide', cond: { not: { flag: 'chapter1' } } },
     { x: 17, y: 26, tile: 'tent' },
     { x: 37, y: 3, tile: 'shrine', cond: { not: { flag: 'shrine_done' } } },
     { x: 37, y: 3, tile: 'shrinelit', cond: { flag: 'shrine_done' } },
   ],
   warps: [
+    { x: 40, y: 0, to: 'cindermouth', tx: 20, ty: 32, facing: 'up', sfx: 'step' },
+    { x: 41, y: 0, to: 'cindermouth', tx: 21, ty: 32, facing: 'up', sfx: 'step' },
     { x: 6, y: 39, to: 'wickham', tx: 8, ty: 1, facing: 'down', sfx: 'step' },
     { x: 7, y: 39, to: 'wickham', tx: 9, ty: 1, facing: 'down', sfx: 'step' },
   ],
@@ -69,8 +72,8 @@ export const mossback: MapData = {
     { x: 9, y: 34, text: ['MOSSBACK TRAIL. Shrine: follow the trail north, over the bridge.', 'Please do not lick the mushrooms.'] },
   ],
   interacts: [
-    { x: 40, y: 1, script: [{ say: ['Boulders block the Cinder Road. A note is pinned to one:', '"Rockslide. Crews clearing it from the Cindermouth side. Patience! — The Forge Guild"'] }] },
-    { x: 41, y: 1, script: [{ say: 'The boulders are warm, as if something inside the mountain is dreaming.' }] },
+    { x: 40, y: 1, script: [{ if: { not: { flag: 'chapter1' } }, then: [{ say: ['Boulders block the Cinder Road. A note is pinned to one:', '"Rockslide. Crews clearing it from the Cindermouth side. Patience! — The Forge Guild"'] }] }] },
+    { x: 41, y: 1, script: [{ if: { not: { flag: 'chapter1' } }, then: [{ say: 'The boulders are warm, as if something inside the mountain is dreaming.' }] }] },
     { x: 37, y: 4, script: [{ if: { flag: 'shrine_done' }, then: [{ say: 'The shrine wick burns bright and steady. The air feels like a good memory.' }], else: [{ say: "The shrine's wick is guttering, almost out." }] }] },
     { x: 38, y: 4, script: [{ if: { flag: 'shrine_done' }, then: [{ say: 'The shrine wick burns bright and steady. The air feels like a good memory.' }], else: [{ say: "The shrine's wick is guttering, almost out." }] }] },
     { x: 20, y: 27, script: [{ say: 'The campfire pops and crackles.' }, { rest: true }] },

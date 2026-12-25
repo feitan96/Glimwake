@@ -16,7 +16,7 @@ export const QUEST_LIST: QuestData[] = [
       'Check on the Mossback Shrine, north through Mossback Trail.',
       'Return to Wickham and tell Orlo about the Hush.',
     ],
-    doneText: 'Chapter 1 complete. The Cinder Road will open soon.',
+    doneText: 'Chapter 1 complete. The Cinder Road to Cindermouth is open.',
   },
   {
     id: 'lucky_float', name: 'The Lucky Float', kind: 'side', area: 'Wickham',

@@ -84,6 +84,7 @@ write('ui/icon.png', appIcon(), { group: 'UI', name: 'app icon' });
 // Backdrops
 write('bg/battle_wickham.png', battleBg('wickham'), { group: 'Backdrops', name: 'battle — Wickham' });
 write('bg/battle_mossback.png', battleBg('mossback'), { group: 'Backdrops', name: 'battle — Mossback' });
+write('bg/battle_cindermouth.png', battleBg('cindermouth'), { group: 'Backdrops', name: 'battle — Cindermouth' });
 write('bg/title.png', titleBg(), { group: 'Backdrops', name: 'title' });
 
 writeFileSync(join(ROOT, 'manifest.json'), JSON.stringify(manifest, null, 1));

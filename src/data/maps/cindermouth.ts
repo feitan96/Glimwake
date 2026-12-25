@@ -1,0 +1,210 @@
+import type { Cmd, MapData } from '../mapSchema';
+
+/** Grandma Ash sits by her garden vent in the day and by her hearth at night. */
+const ashScript: Cmd[] = [{
+  if: { night: true },
+  then: [{ say: ['The mountain snores at night. Quietest snoring you ever heard.', 'When I was small it was louder. We used to fall asleep to it.'], who: 'Grandma Ash' }],
+  else: [{ say: ['Warm ground, warm feet, warm heart. That is what we say here.', "The ground is a little cooler this year. I wear two pairs of socks and tell nobody."], who: 'Grandma Ash' }],
+}];
+
+// Legend: . basalt  , ember flowers  : cobbles  ~ lava  = bridge  T crag (2x2)  b bush  h secret hedge
+// l lamp  S sign  B building  r rock  a coal  G gears  v steam vent
+export const cindermouth: MapData = {
+  id: 'cindermouth',
+  name: 'Cindermouth',
+  area: 'cindermouth',
+  tileset: 'cindermouth',
+  music: 'cindermouth',
+  nightMusic: 'cindermouth_night',
+  battleBg: 'cindermouth',
+  glowingWater: true,
+  rows: [
+    'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+    'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+    'TTTTTT....~~~~~~~~~~~~~~~~~~~~~~....TTTTTT',
+    'TTTTTT....~~~~~~~~~~~~~~~~~~~~~~....TTTTTT',
+    'TTTT......~~~~~~~~~~~~~~~~~~~~~~......TTTT',
+    'TTTT....v.............................TTTT',
+    'TT..............BBBBBBBBB.....r..v......TT',
+    'TT...........,..BBBBBBBBB..,............TT',
+    'TT.r.BBBBBBB....BBBBBBBBB...............TT',
+    'TT...BBBBBBB..a.BBBBBBBBB.G...BBBBBB....TT',
+    'TT...BBBBBBB..aaBBBBBBBBB.G...BBBBBB....TT',
+    'TT...BBBBBBB........:.........BBBBBB.r..TT',
+    'TT...BBBBBBB..l...S.:......l.aBBBBBB....TT',
+    'TT....::::::::::::::::::::::::::::::....TT',
+    'TT..a.::::::::::::::::::::::::::::::....TT',
+    'TT.............::::::::::::.............TT',
+    'TT..,.r........::::::::::::..r.,,..~~~~.TT',
+    'TT..,,....,.v..::::::::::::.....,..~~~~.TT',
+    'TT.............::::::::::::.G...........TT',
+    'TT...BBBBB.....::::::::::::....BBBBB....TT',
+    'TT...BBBBB....l.....::.....l...BBBBB..r.TT',
+    'TT.r.BBBBB.,,.......::.......,.BBBBB....TT',
+    'TT...BBBBB..........::.......,.BBBBB....TT',
+    'TT.....::::::::::::::::::::::::::::...,.TT',
+    'TT.....::::::::::::::::::::::::::::.....TT',
+    'TT..v..,..........l.::.l..........,..v..TT',
+    'TT..................::..................TT',
+    'TT~~~~~~~~~~~~~~~~~~==~~~~~~~~~~~~~~~~~~TT',
+    'TT~~~~~~~~~~~~~~~~~~==~~~~~~~~~~~~~~~~~~TT',
+    'TT..................::...........b...,..TT',
+    'TT...,.r..,..r....l.::.S...,.....h..r...TT',
+    'TT....,.............::......,....b.,....TT',
+    'TTTTTTTTTTTTTTTTTTTT::TTTTTTTTTTTTTTTTTTTT',
+    'TTTTTTTTTTTTTTTTTTTT::TTTTTTTTTTTTTTTTTTTT',
+  ],
+  buildings: [
+    { x: 16, y: 6, w: 9, h: 5, roof: 'T', door: 4, sign: 2, chimney: 7 },
+    { x: 5, y: 8, w: 7, h: 5, roof: 'R', door: 3, sign: 1, chimney: 5 },
+    { x: 30, y: 9, w: 6, h: 4, roof: 'B', door: 2, sign: 4 },
+    { x: 5, y: 19, w: 5, h: 4, roof: 'R', door: 2, chimney: 3 },
+    { x: 31, y: 19, w: 5, h: 4, roof: 'B', door: 2, chimney: 1 },
+  ],
+  objects: [{ x: 20, y: 16, tile: 'anvil' }],
+  warps: [
+    { x: 20, y: 33, to: 'mossback', tx: 40, ty: 1, facing: 'down', sfx: 'step' },
+    { x: 21, y: 33, to: 'mossback', tx: 41, ty: 1, facing: 'down', sfx: 'step' },
+    { x: 20, y: 10, to: 'cinder_smithy', tx: 6, ty: 7, facing: 'up', sfx: 'door' },
+    { x: 8, y: 12, to: 'cinder_inn', tx: 6, ty: 7, facing: 'up', sfx: 'door' },
+    { x: 32, y: 12, to: 'cinder_shop', tx: 4, ty: 6, facing: 'up', sfx: 'door' },
+    { x: 7, y: 22, to: 'ash_house', tx: 4, ty: 6, facing: 'up', sfx: 'door' },
+  ],
+  signs: [
+    { x: 23, y: 30, text: ['CINDERMOUTH. Built in a volcano. It is asleep. Please do not shout.', 'South: Mossback Trail.'] },
+    { x: 18, y: 12, text: ['THE FORGE GUILD. Lamps, bells, bridges and one very good spoon.'] },
+  ],
+  interacts: [
+    ...[[20, 16], [21, 16], [20, 17], [21, 17]].map(([x, y]) => ({ x, y, script: [{ say: ['The Great Anvil. A century of hammer marks, and somebody has polished every one.'] }] })),
+    { x: 33, y: 22, script: [{ if: { night: true }, then: [{ say: "Old Bram's house. You can hear him telling a fish story to nobody." }], else: [{ say: "Old Bram's house. A note on the door: 'Fishing. Yes, in the lava. Mind your business.'" }] }] },
+  ],
+  items: [
+    { id: 'cm_nook', x: 38, y: 30, item: 'brass_lantern', n: 2 },
+    { id: 'cm_lake', x: 34, y: 3, item: 'forge_tonic' },
+    { id: 'cm_coal', x: 14, y: 9, item: 'big_salve', hidden: true },
+  ],
+  npcs: [
+    {
+      id: 'rusk', sprite: 'guildhand', name: 'Guildhand Rusk', x: 19, y: 30, facing: 'right',
+      script: [{ if: { night: true }, then: [{ say: 'Night shift. The lava does most of the lighting, so I mostly stand here and look official.', who: 'Guildhand Rusk' }], else: [{ say: ["You came up the Cinder Road? We moved every one of those boulders by hand!", "Welcome to Cindermouth. Hettie's inn is the red roof on the left. She'll see to your team."], who: 'Guildhand Rusk' }] }],
+    },
+    {
+      id: 'flint', sprite: 'flint', name: 'Flint', x: 18, y: 16, facing: 'right', night: 'home',
+      script: [{ say: ["I'm the Warden's apprentice. Today I get to hold the hammer. Not swing it. Hold it.", "The forge has been slow to heat lately. He says it's the coal. He keeps checking the coal."], who: 'Flint' }],
+    },
+    {
+      id: 'cole', sprite: 'cole', name: 'Courier Cole', x: 25, y: 23, facing: 'down', wander: 2, night: { x: 10, y: 14, facing: 'up' },
+      script: [{ if: { night: true }, then: [{ say: "Hettie's stew smells better from out here. If I go in, I'll eat four bowls.", who: 'Courier Cole' }], else: [{ say: ["Letters for the smithy, letters for the inn, and one that just says 'To whoever remembers me'.", "I've carried that one for a year. Nobody has claimed it yet."], who: 'Courier Cole' }] }],
+    },
+    {
+      id: 'bram', sprite: 'bram', name: 'Old Bram', x: 28, y: 26, facing: 'down', night: 'home',
+      script: [{ say: ["Fishing in lava's all about patience. And spare rods.", 'Caught a boot once. It was on fire. Best day of my life.'], who: 'Old Bram' }],
+    },
+    { id: 'ash', sprite: 'ash', name: 'Grandma Ash', x: 5, y: 25, facing: 'left', night: 'home', script: ashScript },
+    {
+      id: 'brannoc', sprite: 'brannoc', name: 'Warden Brannoc', x: 19, y: 17, facing: 'right', cond: { night: true },
+      script: [{ say: ['I check the Great Anvil every night. It should be warm to the touch.', '...It is. Mostly. Go to bed, Lamplighter.'], who: 'Warden Brannoc' }],
+    },
+  ],
+};
+
+export const cinderInn: MapData = {
+  id: 'cinder_inn', name: 'The Warm Boot Inn', area: 'cindermouth', tileset: 'interior', music: 'home', battleBg: 'cindermouth', indoor: true,
+  rows: [
+    '##############',
+    '#WwPWKFWwWwWH#',
+    '#.....f..B.B.#',
+    '#CCC.....b.b.#',
+    '#............#',
+    '#.tT...tT..D.#',
+    '#.c.....c...p#',
+    '#p..rrrr....k#',
+    '######m#######',
+  ],
+  warps: [{ x: 6, y: 8, to: 'cindermouth', tx: 8, ty: 13, facing: 'down', sfx: 'door' }],
+  npcs: [
+    {
+      id: 'hettie', sprite: 'hettie', name: 'Hettie', x: 4, y: 3, facing: 'down',
+      script: [
+        { if: { night: true }, then: [{ say: "Late one, are we? Sit. Eat. Your Glims too. There's always a pot on.", who: 'Hettie' }], else: [{ say: ["Welcome to the Warm Boot! Lamplighters sleep free. House rule, older than the house.", "The desk by the wall is on Orlo's lantern line, if you want to swap Glims."], who: 'Hettie' }] },
+        { heal: true }, { sfx: 'heal' },
+      ],
+    },
+  ],
+  interacts: [
+    { x: 9, y: 3, script: [{ rest: true }] },
+    { x: 11, y: 3, script: [{ rest: true }] },
+    { x: 11, y: 5, script: [{ say: "A lantern desk. Its flame leans toward Wickham, and Orlo's Vault answers." }, { vault: true }] },
+    { x: 6, y: 2, script: [{ say: 'A bronze boot hangs over the hearth. It is, in fact, warm.' }] },
+  ],
+};
+
+export const cinderSmithy: MapData = {
+  id: 'cinder_smithy', name: 'The Forge Guild', area: 'cindermouth', tileset: 'interior', music: 'home', battleBg: 'cindermouth', indoor: true,
+  rows: [
+    '##############',
+    '#WHWWFWFWWHWW#',
+    '#k...f.f...x.#',
+    '#............#',
+    '#..A..rr..A..#',
+    '#.....rr.....#',
+    '#L...........#',
+    '#x..tT.....k.#',
+    '######m#######',
+  ],
+  warps: [{ x: 6, y: 8, to: 'cindermouth', tx: 20, ty: 11, facing: 'down', sfx: 'door' }],
+  npcs: [
+    {
+      id: 'brannoc', sprite: 'brannoc', name: 'Warden Brannoc', x: 6, y: 3, facing: 'down', night: 'home',
+      script: [{ say: ['Hm. You are the one who relit Mossback. Good. Somebody should.', 'I am Brannoc, Warden here. The forge needs me today, so no matches. Mind the sparks.'], who: 'Warden Brannoc' }],
+    },
+  ],
+  interacts: [
+    { x: 5, y: 2, script: [{ say: 'The forge burns low and red. It ought to be roaring.' }] },
+    { x: 7, y: 2, script: [{ say: 'The forge burns low and red. It ought to be roaring.' }] },
+    { x: 3, y: 4, script: [{ say: 'A half-made lamp bracket. The curls look just like Mossback ferns.' }] },
+    { x: 10, y: 4, script: [{ say: "A practice anvil. 'FLINT'S. HANDS OFF.' is scratched into the side." }] },
+    { x: 1, y: 6, script: [{ say: 'Mended lanterns, waiting for their owners. Some have waited a very long time.' }] },
+  ],
+};
+
+export const cinderShop: MapData = {
+  id: 'cinder_shop', name: "Marl's Supplies", area: 'cindermouth', tileset: 'interior', music: 'home', battleBg: 'cindermouth', indoor: true,
+  rows: [
+    '##########',
+    '#WHWwWHWW#',
+    '#S.....LS#',
+    '#s.CCC..s#',
+    '#........#',
+    '#x......k#',
+    '#xp.....k#',
+    '####m#####',
+  ],
+  warps: [{ x: 4, y: 7, to: 'cindermouth', tx: 32, ty: 13, facing: 'down', sfx: 'door' }],
+  npcs: [
+    {
+      id: 'marl', sprite: 'marl', name: 'Marl', x: 6, y: 3, facing: 'down',
+      script: [{ if: { night: true }, then: [{ say: 'Open all night. I count the stock when I cannot sleep, and I never can sleep.', who: 'Marl' }], else: [{ say: 'Try the Forge Tonic. Miners swear by it. Miners swear at most things, but still.', who: 'Marl' }] }, { shop: 'marl' }],
+    },
+  ],
+};
+
+export const ashHouse: MapData = {
+  id: 'ash_house', name: "Grandma Ash's House", area: 'cindermouth', tileset: 'interior', music: 'home', battleBg: 'cindermouth', indoor: true,
+  rows: [
+    '##########',
+    '#WwWFWwPW#',
+    '#BO.f.R..#',
+    '#b.......#',
+    '#...tT...#',
+    '#...c....#',
+    '#p......k#',
+    '####m#####',
+  ],
+  warps: [{ x: 4, y: 7, to: 'cindermouth', tx: 7, ty: 23, facing: 'down', sfx: 'door' }],
+  npcs: [{ id: 'ash', sprite: 'ash', name: 'Grandma Ash', x: 5, y: 3, facing: 'left', cond: { night: true }, script: ashScript }],
+  interacts: [
+    { x: 6, y: 2, script: [{ say: 'Buns baked on a hot rock. They are shaped like small volcanoes, with jam.' }] },
+    { x: 7, y: 1, script: [{ say: 'A drawing of the town, signed by a child. The volcano is smiling.' }] },
+  ],
+};

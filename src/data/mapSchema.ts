@@ -120,11 +120,12 @@ export interface MapData {
   id: string;
   name: string;
   area: string; // area id for evolution/location rules
-  tileset: 'wickham' | 'mossback' | 'interior';
+  tileset: 'wickham' | 'mossback' | 'cindermouth' | 'interior';
   music: string;
   nightMusic?: string;
   battleBg: string;
   indoor?: boolean;
+  glowingWater?: boolean; // lava lights up its surroundings after dark
   rows: string[];
   buildings?: BuildingDef[];
   objects?: Array<{ x: number; y: number; tile: string; cond?: Cond }>;

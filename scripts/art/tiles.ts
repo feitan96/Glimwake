@@ -20,7 +20,18 @@ interface AreaPal {
   bank: [C, C]; // bank colour (wet), lip
   flower: [C, C, C];
   tree: { ramp: RampName; trunk: [C, C] };
+  bankKind: 'sand' | 'grass';
+  bush: number[]; // shades of tree.ramp
+  hedge: number[]; // a little lighter than a bush, so careful eyes spot the gap
+  mossyRocks?: boolean;
+  rocky?: boolean; // bare stone ground and crags instead of grass and trees
+  bridge: { ramp: RampName; dark: number; light: number };
+  wall: RampName;
+  roofs: Record<'R' | 'T' | 'B', RampName>;
 }
+
+const WOOD_BRIDGE = { ramp: 'brown', dark: 1, light: 3 } as const;
+const ROOFS = { R: 'red', T: 'teal', B: 'blue' } as const;
 
 const PAL: Record<string, AreaPal> = {
   wickham: {
@@ -32,6 +43,7 @@ const PAL: Record<string, AreaPal> = {
     bank: [col('brown', 3), col('brown', 4)],
     flower: [col('pink', 2), col('gold', 2), col('ink', 5)],
     tree: { ramp: 'green', trunk: [col('brown', 1), col('brown', 2)] },
+    bankKind: 'sand', bush: [1, 2, 3, 4], hedge: [2, 3, 4, 5], bridge: WOOD_BRIDGE, wall: 'brown', roofs: ROOFS,
   },
   mossback: {
     grass: [col('green', 1), col('green', 2), col('green', 3), col('teal', 2)],
@@ -42,6 +54,18 @@ const PAL: Record<string, AreaPal> = {
     bank: [col('brown', 1), col('green', 1)],
     flower: [col('purple', 3), col('pink', 2), col('gold', 2)],
     tree: { ramp: 'green', trunk: [col('brown', 0), col('brown', 1)] },
+    bankKind: 'grass', bush: [0, 1, 2, 3], hedge: [1, 2, 3, 4], mossyRocks: true, bridge: WOOD_BRIDGE, wall: 'brown', roofs: ROOFS,
+  },
+  cindermouth: {
+    grass: [col('ink', 0), col('ink', 1), col('ink', 2), col('red', 2)],
+    path: [col('brown', 1), col('brown', 2), col('brown', 3), col('brown', 1)],
+    pathStyle: 'cobble',
+    sand: [col('ink', 2), col('ink', 3), col('ink', 4)],
+    water: [col('red', 1), col('red', 2), col('red', 3), col('red', 4)], // lava
+    bank: [col('red', 0), col('ink', 0)],
+    flower: [col('red', 3), col('gold', 1), col('red', 4)],
+    tree: { ramp: 'ink', trunk: [col('ink', 0), col('ink', 1)] },
+    bankKind: 'grass', bush: [0, 1, 2, 3], hedge: [1, 2, 3, 4], rocky: true, bridge: { ramp: 'slate', dark: 0, light: 1 }, wall: 'ink', roofs: { R: 'red', T: 'slate', B: 'brown' },
   },
 };
 
@@ -49,6 +73,7 @@ const PAL: Record<string, AreaPal> = {
 
 function grass(c: Canvas, p: AreaPal, ox: number, oy: number, v: number, seed: number) {
   c.fillRect(ox, oy, T, T, p.grass[1]);
+  if (p.rocky) return basalt(c, p, ox, oy, v, seed);
   for (let i = 0; i < 7 + v * 2; i++) {
     const x = Math.floor(hash(i, v, seed) * 14) + 1;
     const y = Math.floor(hash(v, i, seed + 1) * 13) + 2;
@@ -59,6 +84,17 @@ function grass(c: Canvas, p: AreaPal, ox: number, oy: number, v: number, seed: n
   if (v === 3) {
     c.set(ox + 4, oy + 5, p.grass[3]); c.set(ox + 11, oy + 10, p.grass[3]);
   }
+}
+
+/** Bare volcanic ground: pebbles, short cracks and now and then a live ember. */
+function basalt(c: Canvas, p: AreaPal, ox: number, oy: number, v: number, seed: number) {
+  for (let i = 0; i < 4; i++) {
+    const x = 1 + Math.floor(hash(i, v, seed) * 12);
+    const y = 2 + Math.floor(hash(v, i, seed + 1) * 12);
+    if (i % 2) c.line(ox + x, oy + y, ox + x + 2, oy + y + 1, p.grass[0]);
+    else { c.set(ox + x, oy + y, p.grass[2]); c.set(ox + x + 1, oy + y, p.grass[2]); c.set(ox + x + 1, oy + y + 1, p.grass[0]); }
+  }
+  if (v === 3) { c.set(ox + 5, oy + 6, p.grass[3]); c.set(ox + 6, oy + 6, col('red', 3)); }
 }
 
 function flowers(c: Canvas, p: AreaPal, ox: number, oy: number, v: number) {
@@ -208,6 +244,21 @@ function tree(c: Canvas, p: AreaPal, ox: number, oy: number, variant: number) {
   c.blit(bg, ox, oy);
 }
 
+/** Basalt columns with a glowing seam, in place of trees. 32x32, drawn into a 2x2 block. */
+function crag(c: Canvas, p: AreaPal, ox: number, oy: number, variant: number) {
+  for (let i = 0; i < 4; i++) c.fillRect(ox + (i % 2) * 16, oy + Math.floor(i / 2) * 16, 16, 16, p.grass[0]);
+  const t = new Canvas(32, 32);
+  const columns = variant ? [[1, 12, 9], [21, 9, 10], [10, 3, 12], [4, 19, 9], [19, 18, 10], [12, 14, 9]] : [[0, 9, 10], [10, 6, 10], [20, 3, 11], [5, 16, 10], [23, 17, 8], [14, 14, 10]];
+  for (const [x, y, w] of columns) {
+    t.shade(t.poly([[x, y + 3], [x + w * 0.35, y], [x + w, y + 2], [x + w, 31], [x, 31]]), 'ink', { levels: [0, 1, 2, 3], round: 3 });
+    t.shade(t.poly([[x + 1, y + 3], [x + w * 0.35, y + 1], [x + w - 1, y + 2.5], [x + w * 0.6, y + 5]]), 'ink', { levels: [2, 3, 3, 4], inner: 'none', round: 1 });
+  }
+  const sx = variant ? 11 : 15;
+  for (let y = 19; y < 31; y++) t.set(sx + Math.round(Math.sin(y * 0.8)), y, col('red', y % 4 === 0 ? 3 : 2));
+  t.outline({ lit: true });
+  c.blit(t, ox, oy);
+}
+
 function floorTile(c: Canvas, p: AreaPal, ox: number, oy: number, v: number) {
   for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {
     const h = hash(x, y, 31 + v);
@@ -348,6 +399,7 @@ function interior(c: Canvas, ox: number, oy: number, name: string) {
     case 'i_bread': return obj((t) => { t.shade(t.rect(0, 4, 16, 11), 'brown', { levels: [1, 2, 3, 4], round: 1 }); t.fillRect(0, 4, 16, 2, col('brown', 4)); for (const x of [2, 7, 11]) t.shade(t.ellipse(x + 1.5, 3, 2.5, 2), 'gold', { levels: [0, 1, 2] }); });
     case 'i_desk': return obj((t) => { t.shade(t.rect(0, 3, 16, 9), 'brown', { levels: [1, 2, 3, 4], round: 1 }); t.fillRect(3, 4, 6, 4, col('ink', 5)); t.line(4, 5, 7, 5, col('ink', 3)); t.line(4, 6, 8, 6, col('ink', 3)); t.fillRect(11, 2, 2, 4, col('gold', 1)); t.fillRect(1, 12, 2, 3, col('brown', 1)); t.fillRect(13, 12, 2, 3, col('brown', 1)); });
     case 'i_nets': return obj((t) => { for (let i = 0; i < 16; i += 3) { t.line(i, 1, i + 4, 14, col('ink', 4)); t.line(i + 4, 1, i, 14, col('ink', 4)); } t.fillRect(0, 0, 16, 2, col('brown', 2)); }, true);
+    case 'i_anvil': return obj((t) => { t.shade(t.rect(4, 11, 8, 4), 'brown', { levels: [0, 1, 2, 3], round: 1 }); t.fillRect(6, 8, 4, 3, col('slate', 0)); t.shade(t.poly([[0, 4], [4, 3], [15, 3], [15, 8], [5, 8], [3, 6]]), 'slate', { round: 2 }); t.line(6, 4, 11, 4, col('red', 3)); t.set(8, 4, col('red', 4)); });
     default: throw new Error(`unknown interior tile ${name}`);
   }
 }
@@ -381,7 +433,7 @@ class Builder {
   }
 }
 
-function outdoor(area: 'wickham' | 'mossback'): Tileset {
+function outdoor(area: string): Tileset {
   const p = PAL[area];
   const b = new Builder();
   for (let v = 0; v < 4; v++) b.add(`grass_${v}`, (c, x, y) => grass(c, p, x, y, v, 1));
@@ -392,21 +444,21 @@ function outdoor(area: 'wickham' | 'mossback'): Tileset {
   b.add('fern_top', (c, x, y) => fern(c, p, x, y, true));
   for (let m = 0; m < 16; m++) b.add(`path_${m}`, (c, x, y) => pathTile(c, p, x, y, m, 'path'));
   for (let m = 0; m < 16; m++) b.add(`sand_${m}`, (c, x, y) => pathTile(c, p, x, y, m, 'sand'));
-  const bankKind = area === 'wickham' ? 'sand' : 'grass';
+  const { bankKind } = p;
   for (let f = 0; f < 2; f++) for (let m = 0; m < 16; m++) b.add(`water_${m}_${f}`, (c, x, y) => waterTile(c, p, x, y, m, f, bankKind));
   for (const k of ['ne', 'se', 'sw', 'nw'] as const) {
     b.add(`water_ic_${k}`, (c, x, y) => innerCorner(c, x, y, k, bankKind === 'sand' ? p.sand[1] : p.grass[1], p.bank[0]));
     b.add(`path_ic_${k}`, (c, x, y) => innerCorner(c, x, y, k, p.grass[1], p.grass[0]));
     b.add(`sand_ic_${k}`, (c, x, y) => innerCorner(c, x, y, k, p.grass[1], p.grass[0]));
   }
-  b.add2x2('tree', (c, x, y) => tree(c, p, x, y, 0));
-  b.add2x2('treeb', (c, x, y) => tree(c, p, x, y, 1));
-  b.add('bush', (c, x, y) => onGrass(c, p, x, y, (t) => t.shade(Canvas.union(t.circle(8, 9, 6), t.circle(4, 10, 4), t.circle(12, 10, 4)), 'green', { levels: area === 'wickham' ? [1, 2, 3, 4] : [0, 1, 2, 3] })));
+  b.add2x2('tree', (c, x, y) => (p.rocky ? crag : tree)(c, p, x, y, 0));
+  b.add2x2('treeb', (c, x, y) => (p.rocky ? crag : tree)(c, p, x, y, 1));
+  b.add('bush', (c, x, y) => onGrass(c, p, x, y, (t) => t.shade(Canvas.union(t.circle(8, 9, 6), t.circle(4, 10, 4), t.circle(12, 10, 4)), p.tree.ramp, { levels: p.bush })));
   b.add('hedge_secret', (c, x, y) => onGrass(c, p, x, y, (t) => {
-    t.shade(Canvas.union(t.circle(8, 9, 6), t.circle(4, 10, 4), t.circle(12, 10, 4)), 'green', { levels: area === 'wickham' ? [2, 3, 4, 5] : [1, 2, 3, 4] });
-    t.set(8, 12, col('green', 0)); t.set(7, 13, col('green', 0)); t.set(9, 13, col('green', 0));
+    t.shade(Canvas.union(t.circle(8, 9, 6), t.circle(4, 10, 4), t.circle(12, 10, 4)), p.tree.ramp, { levels: p.hedge });
+    t.set(8, 12, col(p.tree.ramp, 0)); t.set(7, 13, col(p.tree.ramp, 0)); t.set(9, 13, col(p.tree.ramp, 0));
   }));
-  b.add('rock', (c, x, y) => onGrass(c, p, x, y, (t) => { t.shade(t.ellipse(8, 9, 6.5, 5.5), 'ink', { levels: [1, 2, 3, 4] }); if (area === 'mossback') t.shade(t.ellipse(6, 5.5, 4, 2), 'green', { levels: [2, 3, 4, 4], inner: 'none' }); }));
+  b.add('rock', (c, x, y) => onGrass(c, p, x, y, (t) => { t.shade(t.ellipse(8, 9, 6.5, 5.5), 'ink', { levels: [1, 2, 3, 4] }); if (p.mossyRocks) t.shade(t.ellipse(6, 5.5, 4, 2), 'green', { levels: [2, 3, 4, 4], inner: 'none' }); }));
   b.add('boulder', (c, x, y) => onGrass(c, p, x, y, (t) => { t.shade(Canvas.union(t.ellipse(6, 9, 6, 6), t.ellipse(11, 7, 5, 6)), 'brown', { levels: [0, 1, 2, 3] }); }));
   b.add('stump', (c, x, y) => onGrass(c, p, x, y, (t) => { t.shade(t.rect(3, 6, 10, 8), 'brown', { levels: [0, 1, 2, 3], round: 2 }); t.shade(t.ellipse(8, 6, 5, 2.5), 'brown', { levels: [2, 3, 4, 5], inner: 'none' }); t.set(8, 6, col('brown', 2)); }));
   b.add('log_l', (c, x, y) => onGrass(c, p, x, y, (t) => { t.shade(t.rect(2, 5, 14, 8), 'brown', { levels: [0, 1, 2, 3], round: 2.5 }); t.shade(t.ellipse(3, 9, 2, 4), 'brown', { levels: [3, 4, 5, 5], inner: 'none' }); t.set(3, 9, col('brown', 2)); }));
@@ -423,14 +475,14 @@ function outdoor(area: 'wickham' | 'mossback'): Tileset {
   b.add('dock', (c, x, y) => { for (let yy = 0; yy < T; yy++) for (let xx = 0; xx < T; xx++) c.set(x + xx, y + yy, yy % 4 === 3 ? col('brown', 1) : (xx + Math.floor(yy / 4) * 7) % 16 === 0 ? col('brown', 2) : hash(xx, yy, 4) > 0.94 ? col('brown', 4) : col('brown', 3)); });
   b.add('dock_edge', (c, x, y) => { waterTile(c, p, x, y, 15, 0, bankKind); for (let yy = 0; yy < 8; yy++) for (let xx = 0; xx < T; xx++) c.set(x + xx, y + yy, yy === 7 ? col('brown', 0) : yy % 4 === 3 ? col('brown', 1) : col('brown', 3)); c.fillRect(x + 2, y + 8, 3, 6, col('brown', 1)); c.fillRect(x + 11, y + 8, 3, 6, col('brown', 1)); c.fillRect(x + 2, y + 13, 3, 1, p.water[3]); c.fillRect(x + 11, y + 13, 3, 1, p.water[3]); });
   b.add('dock_plank_loose', (c, x, y) => { for (let yy = 0; yy < T; yy++) for (let xx = 0; xx < T; xx++) c.set(x + xx, y + yy, yy % 4 === 3 ? col('brown', 1) : col('brown', 3)); c.fillRect(x + 3, y + 4, 10, 3, col('brown', 4)); c.set(x + 4, y + 5, col('ink', 1)); c.set(x + 11, y + 5, col('ink', 1)); });
-  b.add('bridge', (c, x, y) => { waterTile(c, p, x, y, 15, 0, bankKind); for (let yy = 0; yy < T; yy++) for (let xx = 2; xx < 14; xx++) c.set(x + xx, y + yy, yy % 3 === 2 ? col('brown', 1) : col('brown', 3)); c.fillRect(x + 1, y, 1, 16, col('brown', 0)); c.fillRect(x + 14, y, 1, 16, col('brown', 0)); });
+  b.add('bridge', (c, x, y) => { waterTile(c, p, x, y, 15, 0, bankKind); for (let yy = 0; yy < T; yy++) for (let xx = 2; xx < 14; xx++) c.set(x + xx, y + yy, col(p.bridge.ramp, yy % 3 === 2 ? p.bridge.dark : p.bridge.light)); c.fillRect(x + 1, y, 1, 16, col(p.bridge.ramp, 0)); c.fillRect(x + 14, y, 1, 16, col(p.bridge.ramp, 0)); });
   b.add('stepstone', (c, x, y) => { waterTile(c, p, x, y, 15, 0, bankKind); const t = new Canvas(16, 16); t.shade(t.ellipse(8, 8, 6, 5), 'ink', { levels: [2, 3, 4, 5] }); t.outline(); c.blit(t, x, y); });
   b.add('tidepool', (c, x, y) => { c.fillRect(x, y, T, T, p.sand[1]); const t = new Canvas(16, 16); t.shade(t.ellipse(8, 8, 6, 4.5), 'ink', { levels: [2, 3, 3, 4] }); t.flat(t.ellipse(8, 8, 4, 2.6), col('blue', 3)); t.set(6, 7, col('blue', 5)); t.set(10, 9, col('pink', 1)); t.outline(); c.blit(t, x, y); });
   b.add('shell', (c, x, y) => { pathTile(c, p, x, y, 15, 'sand'); c.set(x + 5, y + 6, col('pink', 2)); c.set(x + 6, y + 6, col('ink', 5)); c.set(x + 5, y + 7, col('pink', 1)); c.set(x + 11, y + 11, col('ink', 5)); c.set(x + 12, y + 11, col('pink', 2)); });
   // buildings
-  for (const [ramp, key] of [['red', 'R'], ['teal', 'T'], ['blue', 'B']] as const)
-    for (const row of ['t', 'm', 'b'] as const) for (const cp of ['l', 'c', 'r'] as const) b.add(`roof${key}_${row}${cp}`, (c, x, y) => roof(c, x, y, ramp, row, cp));
-  for (const k of ['l', 'c', 'r', 'window', 'door', 'sign'] as const) b.add(`wall_${k}`, (c, x, y) => wall(c, x, y, k, 'brown'));
+  for (const key of ['R', 'T', 'B'] as const)
+    for (const row of ['t', 'm', 'b'] as const) for (const cp of ['l', 'c', 'r'] as const) b.add(`roof${key}_${row}${cp}`, (c, x, y) => roof(c, x, y, p.roofs[key], row, cp));
+  for (const k of ['l', 'c', 'r', 'window', 'door', 'sign'] as const) b.add(`wall_${k}`, (c, x, y) => wall(c, x, y, k, p.wall));
   b.add('chimney', (c, x, y) => { roof(c, x, y, 'red', 'm', 'c'); c.fillRect(x + 4, y, 8, 12, col('brown', 1)); c.fillRect(x + 4, y, 8, 2, col('ink', 1)); c.fillRect(x + 5, y + 2, 6, 10, col('red', 1)); });
   // shrine 3x2 and tent 2x2 (Mossback); also generic dark tile
   b.add2x2('tent', (c, x, y) => {
@@ -464,16 +516,57 @@ function outdoor(area: 'wickham' | 'mossback'): Tileset {
   b.add2x2('shrine', shrine(false));
   b.add2x2('shrinelit', shrine(true));
   b.add('dark', (c, x, y) => c.fillRect(x, y, T, T, col('green', 0)));
+  if (area === 'mossback') b.add2x2('rockslide', (c, x, y) => rockslide(c, p, x, y));
+  if (area === 'cindermouth') forgeTown(b, p);
   return b.build();
+}
+
+function rockslide(c: Canvas, p: AreaPal, x: number, y: number) {
+  for (let i = 0; i < 4; i++) pathTile(c, p, x + (i % 2) * 16, y + Math.floor(i / 2) * 16, 15, 'path');
+  const t = new Canvas(32, 32);
+  for (const [cx, cy, rx, ry] of [[9, 9, 9, 8], [23, 8, 8, 7], [16, 18, 10, 9], [6, 24, 6, 6], [26, 23, 6, 7]] as const) t.shade(t.ellipse(cx, cy, rx, ry), 'brown', { levels: [0, 1, 2, 3] });
+  t.outline({ lit: true });
+  c.blit(t, x, y);
+}
+
+/** Tiles only Cindermouth has: the Great Anvil, steam vents, coal and spare gears. */
+function forgeTown(b: Builder, p: AreaPal) {
+  b.add2x2('anvil', (c, x, y) => {
+    for (let i = 0; i < 4; i++) pathTile(c, p, x + (i % 2) * 16, y + Math.floor(i / 2) * 16, 15, 'path');
+    const t = new Canvas(32, 32);
+    t.shade(t.rect(4, 25, 24, 6), 'brown', { levels: [0, 1, 2, 3], round: 1.5 });
+    t.shade(t.poly([[11, 14], [21, 14], [20, 20], [25, 26], [7, 26], [12, 20]]), 'slate', { levels: [0, 0, 1] });
+    t.shade(t.poly([[1, 7], [8, 5], [30, 5], [30, 14], [10, 15], [6, 11]]), 'slate', { levels: [0, 1, 2], round: 3 });
+    t.fillRect(9, 5, 20, 1, col('ink', 5));
+    t.line(14, 9, 19, 9, col('red', 3)); t.line(16, 10, 22, 10, col('red', 4));
+    t.outline();
+    c.blit(t, x, y);
+  });
+  for (const f of [0, 1]) b.add(f ? 'vent2' : 'vent', (c, x, y) => onGrass(c, p, x, y, (t) => {
+    t.shade(t.ellipse(8, 13, 5, 2.6), 'ink', { levels: [2, 3, 3, 4] });
+    t.flat(t.ellipse(8, 12.6, 3, 1.2), col('red', 2));
+    for (const [px, py, r] of f ? [[9, 8, 2.4], [6, 4, 1.8]] : [[7, 9, 2], [9, 5, 2.4], [7, 1.5, 1.4]]) t.shade(t.circle(px, py, r), 'ink', { levels: [3, 4, 4, 5], inner: 'none' });
+  }));
+  b.add('coal', (c, x, y) => onGrass(c, p, x, y, (t) => {
+    for (const [px, py, r] of [[4, 11, 3], [11, 11, 3.5], [8, 7, 3.5], [8, 12, 2.5]] as const) t.shade(t.circle(px, py, r), 'slate', { levels: [0, 0, 1] });
+    t.set(7, 9, col('red', 3)); t.set(12, 13, col('red', 2));
+  }));
+  b.add('gears', (c, x, y) => onGrass(c, p, x, y, (t) => {
+    for (const [px, py, r] of [[10, 5, 4], [6, 10.5, 5]] as const) {
+      for (let a = 0; a < 8; a++) t.shade(t.circle(px + Math.cos((a * Math.PI) / 4) * r, py + Math.sin((a * Math.PI) / 4) * r, 1.2), 'gold', { flat: true });
+      t.shade(t.circle(px, py, r), 'gold');
+      t.flat(t.circle(px, py, 1.4), col('brown', 0));
+    }
+  }));
 }
 
 function interiorSet(): Tileset {
   const b = new Builder();
-  const names = ['i_floor', 'i_void', 'i_wall_top', 'i_wall', 'i_wall_window', 'i_wall_shelf', 'i_wall_picture', 'i_wall_clock', 'i_mat', 'i_rug', 'i_bed_t', 'i_bed_b', 'i_table_l', 'i_table_r', 'i_chair', 'i_shelf_t', 'i_shelf_b', 'i_hearth_t', 'i_hearth_b', 'i_hearth_b2', 'i_plant', 'i_counter', 'i_barrel', 'i_crate', 'i_pedestal', 'i_lantern_rack', 'i_stove', 'i_bread', 'i_desk', 'i_nets'];
+  const names = ['i_floor', 'i_void', 'i_wall_top', 'i_wall', 'i_wall_window', 'i_wall_shelf', 'i_wall_picture', 'i_wall_clock', 'i_mat', 'i_rug', 'i_bed_t', 'i_bed_b', 'i_table_l', 'i_table_r', 'i_chair', 'i_shelf_t', 'i_shelf_b', 'i_hearth_t', 'i_hearth_b', 'i_hearth_b2', 'i_plant', 'i_counter', 'i_barrel', 'i_crate', 'i_pedestal', 'i_lantern_rack', 'i_stove', 'i_bread', 'i_desk', 'i_nets', 'i_anvil'];
   for (const n of names) b.add(n, (c, x, y) => interior(c, x, y, n));
   return b.build();
 }
 
 export function buildTilesets(): Record<string, Tileset> {
-  return { wickham: outdoor('wickham'), mossback: outdoor('mossback'), interior: interiorSet() };
+  return { wickham: outdoor('wickham'), mossback: outdoor('mossback'), cindermouth: outdoor('cindermouth'), interior: interiorSet() };
 }

@@ -55,6 +55,9 @@ const OUT: Record<string, CharDef> = {
   n: { kind: 'sand', deco: 'nets', solid: true },
   p: { kind: 'sand', deco: 'tidepool', solid: true },
   C: { kind: 'grass', deco: 'campfire', solid: true, anim: ['campfire', 'campfire2'] },
+  a: { kind: 'inherit', deco: 'coal', solid: true },
+  G: { kind: 'inherit', deco: 'gears', solid: true },
+  v: { kind: 'inherit', deco: 'vent', solid: true, anim: ['vent', 'vent2'] },
   B: { kind: 'grass', solid: true },
   A: { kind: 'grass', solid: true },
   Q: { kind: 'grass', solid: true },
@@ -90,6 +93,7 @@ const IN: Record<string, CharDef> = {
   R: { kind: 'interior', tile: 'i_bread', solid: true },
   D: { kind: 'interior', tile: 'i_desk', solid: true },
   N: { kind: 'interior', tile: 'i_nets', solid: true },
+  A: { kind: 'interior', tile: 'i_anvil', solid: true },
 };
 
 export function charDefs(map: MapData): Record<string, CharDef> {

@@ -74,6 +74,10 @@ describe('quest and item data', () => {
       expect(q.stages[q.onBond.stage], q.id).toBeDefined();
     }
   });
+  it('every item has its own icon, in the order the game looks them up', () => {
+    const icons = JSON.parse(readFileSync(join(ASSETS, 'ui', 'items.json'), 'utf8')) as string[];
+    expect(icons).toEqual(Object.keys(ITEMS));
+  });
   it('items usable outside battle do something there', () => {
     // Statuses and Stamina reset after every battle, so restoring them on the map has no effect.
     for (const i of Object.values(ITEMS)) if (i.usableInField) expect(['heal', 'healFull', 'revive', 'evolve'], i.id).toContain(i.use?.kind);

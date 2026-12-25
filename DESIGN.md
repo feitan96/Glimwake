@@ -90,7 +90,7 @@ side. A tip explains this near the first wild Glim, and Journal > Sneaking keeps
 |---|---|---|---|---|---|
 | 1 | Wickham ✅ | warm sand, teal sea, brick-red roofs | "Kettle on the Sill" (6/8 shanty-lullaby) | 2–5 | — |
 | 2 | Mossback Trail ✅ | deep greens, moss teal, mushroom pink | "Under the Fernlight" (modal, woodsy) | 4–10 | — |
-| 3 | Cindermouth ⬜[M3] | ember red, basalt grey, brass | "Anvil Heartbeat" (driving 4/4) | 10–17 | Brannoc |
+| 3 | Cindermouth (town ✅, wild map ⬜[M3]) | ember red, basalt grey, brass | "Anvil Heartbeat" (driving 4/4) | 10–17 | Brannoc |
 | 4 | Drowned Market ⬜[M3] | blue-green, rust, lantern gold | "Coins Under Water" (swung) | 16–23 | Ysolde |
 | 5 | Galehook Cliffs ⬜[M4] | pale sky, slate, straw yellow | "Kites at the Edge" (bright, fast) | 22–30 | Kestra |
 | 6 | Palefrost ⬜[M4] | white, ice blue, lavender shade | "What Was Her Name" (sparse waltz) | 29–37 | Edda |
@@ -127,9 +127,17 @@ side. A tip explains this near the first wild Glim, and Journal > Sneaking keeps
   Reward: 3 Stamina Tonics.
 - Story: Hush agents drain the shrine's memory → tag battle beside Tamsin.
 
-**3. Cindermouth** [M3] — forge town built inside a sleeping volcano. Lava-lit
-lanes, bellows lifts, the Great Anvil. Secrets: a cooled lava tube; the
-forgotten foundry. Side quests: "Bellows for Grandma Ash", "The Unfinished Bell".
+**3. Cindermouth** — forge town built inside a sleeping volcano, up the Cinder Road
+from Mossback. Boulders block the road until Chapter 1 is done.
+- Town ✅: the Great Anvil on the plaza, a lava lake and a lava river, the Warm Boot Inn
+  (healing, beds and a desk to Orlo's Vault), the Forge Guild, Marl's Supplies (sells
+  the Forge Tonic, 12 Stamina), Grandma Ash's house. Nothing wild roams in town.
+- After dark: Warden Brannoc leaves the smithy to check the Great Anvil, Flint and Old
+  Bram go home, Courier Cole smells the stew outside the inn, Grandma Ash sits by her
+  hearth. Lava lights the lanes. The inn and the shop stay open.
+- Secret ✅: a gap in the hedge near the south gate.
+- Wild map [M3]: lava tubes and the forgotten foundry. Side quests: "Bellows for
+  Grandma Ash", "The Unfinished Bell".
 
 **4. The Drowned Market** [M3] — half-flooded city reached by ferry from Wickham.
 Boardwalk stalls, sunken streets, a wrecked galleon. Secrets: tide-only streets

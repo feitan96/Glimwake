@@ -145,7 +145,7 @@ export function disguises(): Canvas {
 }
 
 export function itemIcons(): { canvas: Canvas; order: string[] } {
-  const order = ['salve', 'big_salve', 'clear_tea', 'stamina_tonic', 'rekindle', 'tin_lantern', 'brass_lantern', 'lucky_float', 'lamplighter_badge', 'glowing_page'];
+  const order = ['salve', 'big_salve', 'clear_tea', 'stamina_tonic', 'forge_tonic', 'rekindle', 'tin_lantern', 'brass_lantern', 'lucky_float', 'lamplighter_badge', 'glowing_page'];
   const f: Canvas[] = [];
   const jar = (ramp: 'green' | 'teal' | 'blue' | 'red' | 'gold', big: boolean) => {
     const c = new Canvas(16, 16);
@@ -163,7 +163,7 @@ export function itemIcons(): { canvas: Canvas; order: string[] } {
   c.shade(c.curve([12, 8], [15, 9], [12, 11], 1), 'ink', { levels: [3, 4, 5, 5], inner: 'none' });
   c.set(6, 3, col('ink', 4)); c.set(7, 2, col('ink', 4)); c.set(9, 3, col('ink', 4));
   c.outline(); f.push(c);
-  f.push(jar('blue', false));
+  f.push(jar('blue', false), jar('red', true));
   // rekindle (match + ember)
   c = new Canvas(16, 16);
   c.shade(c.capsule(4, 13, 11, 5, 1.2), 'brown', { levels: [3, 4, 5, 5] });
@@ -225,7 +225,14 @@ function lighthouse(c: Canvas, x: number, base: number, h: number, body: number,
   c.fillRect(x - 1, base - h - 17, 2, 4, dark);
 }
 
-export function battleBg(area: 'wickham' | 'mossback'): Canvas {
+type BackdropArea = 'wickham' | 'mossback' | 'cindermouth';
+const PLATES: Record<BackdropArea, { ramp: 'brown' | 'green' | 'ink'; rim: number[]; top: number[] }> = {
+  wickham: { ramp: 'brown', rim: [2, 3, 3, 4], top: [3, 4, 4, 5] },
+  mossback: { ramp: 'green', rim: [0, 1, 2, 2], top: [1, 2, 3, 3] },
+  cindermouth: { ramp: 'ink', rim: [0, 1, 1, 2], top: [1, 2, 2, 3] },
+};
+
+export function battleBg(area: BackdropArea): Canvas {
   const c = new Canvas(480, 270);
   if (area === 'wickham') {
     bands(c, 0, 100, [col('blue', 3), col('blue', 4), col('blue', 5), col('frost', 1)]);
@@ -242,6 +249,27 @@ export function battleBg(area: 'wickham' | 'mossback'): Canvas {
     for (let i = 0; i < 160; i++) c.set(Math.floor(hash(i, 5) * 480), 140 + Math.floor(hash(5, i) * 130), col('brown', 3));
     // foam line
     for (let x = 0; x < 480; x++) c.set(x, 140 + Math.round(Math.sin(x / 14) * 1.5), col('blue', 5));
+  } else if (area === 'cindermouth') {
+    // inside the crater: dark walls, a warm glow and a lava lake
+    bands(c, 0, 130, [col('ink', 0), col('purple', 0), col('red', 0), col('red', 0), col('red', 1)]);
+    for (let i = 0; i < 22; i++) {
+      const x = i * 23 - 8;
+      const top = 24 + hash(i, 21) * 46 + Math.abs(i - 11) * -2;
+      c.shade(c.poly([[x, 132], [x, top + 6], [x + 9, top], [x + 24, top + 4], [x + 24, 132]]), 'ink', { levels: [0, 0, 1, 1], round: 5, inner: 'none' });
+      if (i % 4 === 1) for (let y = top + 14; y < 130; y++) c.set(x + 12 + Math.round(Math.sin(y / 5) * 2), y, col('red', y % 5 ? 1 : 2));
+    }
+    // chimneys of the forge
+    for (const [x, h] of [[196, 58], [226, 72], [256, 50]] as const) {
+      c.fillRect(x, 130 - h, 16, h, col('slate', 0)); c.fillRect(x, 130 - h, 3, h, col('slate', 1)); c.fillRect(x - 2, 128 - h, 20, 4, col('brown', 1));
+      c.fillRect(x + 6, 142 - h, 4, 5, col('red', 3));
+      for (let k = 0; k < 3; k++) c.flat(c.ellipse(x + 10 + k * 7, 120 - h - k * 9, 7 + k * 2, 5 + k), col('ink', 2));
+    }
+    bands(c, 130, 156, [col('red', 4), col('red', 3), col('red', 2)]);
+    for (let i = 0; i < 46; i++) c.fillRect(Math.floor(hash(i, 1) * 480), 132 + Math.floor(hash(1, i) * 22), 5 + Math.floor(hash(i, 2) * 10), 1, col(i % 3 ? 'red' : 'gold', i % 3 ? 4 : 2));
+    bands(c, 156, 270, [col('ink', 2), col('ink', 1), col('ink', 1), col('ink', 0)]);
+    for (let x = 0; x < 480; x++) c.fillRect(x, 154 + Math.round(Math.sin(x / 11) * 2), 1, 3, col('ink', 0));
+    for (let i = 0; i < 150; i++) c.set(Math.floor(hash(i, 6) * 480), 162 + Math.floor(hash(6, i) * 106), col('ink', i % 3 ? 2 : 0));
+    for (let i = 0; i < 26; i++) c.set(Math.floor(hash(i, 31) * 480), 30 + Math.floor(hash(31, i) * 200), col('red', 3));
   } else {
     bands(c, 0, 150, [col('green', 0), col('green', 1), col('teal', 0), col('green', 1), col('green', 2)]);
     // light shafts
@@ -259,9 +287,9 @@ export function battleBg(area: 'wickham' | 'mossback'): Canvas {
   }
   // battle platforms
   const plate = (cx: number, cy: number, rx: number, ry: number) => {
-    const ramp = area === 'wickham' ? 'brown' : 'green';
-    c.shade(c.ellipse(cx, cy, rx, ry), ramp as never, { levels: area === 'wickham' ? [2, 3, 3, 4] : [0, 1, 2, 2], round: 6, inner: 'none' });
-    c.shade(c.ellipse(cx, cy - 2, rx - 6, ry - 3), ramp as never, { levels: area === 'wickham' ? [3, 4, 4, 5] : [1, 2, 3, 3], round: 4, inner: 'none' });
+    const { ramp, rim, top } = PLATES[area];
+    c.shade(c.ellipse(cx, cy, rx, ry), ramp, { levels: rim, round: 6, inner: 'none' });
+    c.shade(c.ellipse(cx, cy - 2, rx - 6, ry - 3), ramp, { levels: top, round: 4, inner: 'none' });
   };
   plate(370, 128, 92, 18);
   plate(120, 186, 104, 20);
