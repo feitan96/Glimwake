@@ -33,7 +33,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'corkle', num: 4, name: 'Corkle', types: ['tide'], starter: true,
     concept: 'A round seal pup wearing a cork — the memory of a message in a bottle.',
-    base: { hp: 57, atk: 49, def: 55, mag: 58, spi: 54, spe: 50 },
+    base: { hp: 57, atk: 49, def: 55, mag: 61, spi: 54, spe: 50 },
     ability: 'undercurrent',
     learnset: [[1, 'bump'], [1, 'salt_mist'], [4, 'splash_shot'], [7, 'bubble_veil'], [10, 'brine_slap'], [13, 'undertow'], [17, 'tidal_ring'], [21, 'bottle_rocket']],
     habitat: 'Given by Keeper Orlo in Wickham.',
@@ -45,7 +45,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'dispatter', num: 5, name: 'Dispatter', types: ['tide'],
     concept: 'An upright otter courier with a satchel of kelp letters. Talks constantly.',
-    base: { hp: 70, atk: 66, def: 62, mag: 72, spi: 64, spe: 76 },
+    base: { hp: 70, atk: 70, def: 62, mag: 77, spi: 64, spe: 76 },
     ability: 'chorus',
     learnset: [[1, 'bump'], [1, 'salt_mist'], [1, 'splash_shot'], [1, 'bubble_veil'], [10, 'brine_slap'], [13, 'undertow'], [14, 'spur'], [18, 'tidal_ring'], [23, 'echo_call'], [27, 'bottle_rocket']],
     habitat: 'Evolves from Corkle.',
@@ -83,7 +83,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'filamite', num: 10, name: 'Filamite', types: ['volt'], rarity: 'common',
     concept: 'A caterpillar with a glowing bulb filament — the memory of a porch light left on.',
-    base: { hp: 42, atk: 35, def: 40, mag: 51, spi: 40, spe: 50 },
+    base: { hp: 42, atk: 35, def: 40, mag: 54, spi: 40, spe: 50 },
     ability: 'echo_sense',
     learnset: [[1, 'bump'], [1, 'flicker'], [3, 'zap'], [6, 'charge_up'], [8, 'static_nip'], [12, 'arc_lash']],
     habitat: 'Lives in ferns, lawns and gardens.',
@@ -119,7 +119,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'puffkin', num: 22, name: 'Puffkin', types: ['grove'], rarity: 'common',
     concept: 'A tiny mushroom with a puffball cap — the memory of a fairy ring.',
-    base: { hp: 50, atk: 40, def: 48, mag: 52, spi: 58, spe: 30 },
+    base: { hp: 52, atk: 40, def: 48, mag: 54, spi: 58, spe: 30 },
     ability: 'drowsy_spores',
     learnset: [[1, 'bump'], [1, 'leaf_nick'], [4, 'steady_breath'], [7, 'seed_pelt'], [9, 'spore_puff'], [12, 'pollen_burst'], [16, 'mend_pulse']],
     habitat: 'Naps on the forest floor.',
@@ -131,9 +131,9 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'kitefinch', num: 24, name: 'Kitefinch', types: ['gale'], rarity: 'common',
     concept: 'A finch with a ribboned kite tail — the memory of a kite-flying afternoon.',
-    base: { hp: 45, atk: 53, def: 40, mag: 46, spi: 42, spe: 72 },
+    base: { hp: 54, atk: 67, def: 48, mag: 58, spi: 48, spe: 76 },
     ability: 'tailwind_heart',
-    learnset: [[1, 'nip'], [1, 'gust'], [5, 'feather_feint'], [8, 'peck_dive'], [11, 'cyclone'], [15, 'gust_lane'], [19, 'kite_string']],
+    learnset: [[1, 'nip'], [1, 'gust'], [5, 'feather_feint'], [8, 'peck_dive'], [11, 'cyclone'], [15, 'kite_string'], [19, 'gust_lane']],
     habitat: 'Lives on beaches, grass and ferns.',
     catchRate: 180, baseXp: 48,
     evolutions: [],
@@ -155,7 +155,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'scarfox', num: 28, name: 'Scarfox', types: ['plain'], rarity: 'common',
     concept: "A fox wrapped in a grandmother's hand-knitted scarf.",
-    base: { hp: 50, atk: 53, def: 42, mag: 42, spi: 46, spe: 66 },
+    base: { hp: 56, atk: 65, def: 52, mag: 42, spi: 52, spe: 66 },
     ability: 'skittish',
     learnset: [[1, 'nip'], [1, 'glare'], [4, 'quick_dash'], [7, 'snuggle_up'], [10, 'headbutt'], [13, 'cheer'], [17, 'pincer']],
     habitat: 'Lives in gardens and long grass.',
@@ -167,9 +167,9 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'buzzbat', num: 32, name: 'Buzzbat', types: ['volt'], rarity: 'uncommon',
     concept: 'A bat made of telegraph wire with a bell clapper for a tail.',
-    base: { hp: 44, atk: 47, def: 38, mag: 46, spi: 38, spe: 66 },
+    base: { hp: 54, atk: 60, def: 46, mag: 60, spi: 44, spe: 68 },
     ability: 'night_hunter',
-    learnset: [[1, 'nip'], [1, 'zap'], [5, 'static_nip'], [8, 'flicker'], [11, 'gloom_bite'], [14, 'bell_toll'], [18, 'arc_lash']],
+    learnset: [[1, 'nip'], [1, 'zap'], [5, 'static_nip'], [8, 'flicker'], [11, 'gloom_bite'], [14, 'bell_toll'], [16, 'arc_lash']],
     habitat: 'Flies over grass and ferns.',
     catchRate: 150, baseXp: 55,
     evolutions: [],
@@ -193,9 +193,9 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'porchmoth', num: 12, name: 'Porchmoth', types: ['volt', 'gale'],
     concept: 'A great moth that carries a porch lamp in its legs. Dreamy, and never in a hurry.',
-    base: { hp: 66, atk: 45, def: 60, mag: 78, spi: 74, spe: 72 },
+    base: { hp: 66, atk: 50, def: 68, mag: 66, spi: 76, spe: 66 },
     ability: 'warmhearth',
-    learnset: [[1, 'flicker'], [1, 'gust'], [1, 'zap'], [1, 'charge_up'], [22, 'moth_dust'], [26, 'arc_lash'], [29, 'kite_string'], [32, 'gust_lane'], [36, 'cyclone']],
+    learnset: [[1, 'flicker'], [1, 'gust'], [1, 'zap'], [22, 'moth_dust'], [25, 'charge_up'], [27, 'arc_lash'], [29, 'kite_string'], [32, 'gust_lane'], [36, 'cyclone']],
     habitat: 'Evolves from Cocoil.',
     catchRate: 60, baseXp: 185,
     evolutions: [],
@@ -205,7 +205,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'bellowtoad', num: 14, name: 'Bellowtoad', types: ['stone', 'ember'],
     concept: 'A toad whose throat is a forge bellows. Boastful, loud and rather warm.',
-    base: { hp: 68, atk: 78, def: 74, mag: 50, spi: 52, spe: 48 },
+    base: { hp: 68, atk: 70, def: 68, mag: 50, spi: 52, spe: 48 },
     ability: 'rally',
     learnset: [[1, 'bump'], [1, 'pebble_toss'], [1, 'iron_hide'], [11, 'rivet_ram'], [16, 'slag_spit'], [19, 'rockfall'], [23, 'warm_up'], [27, 'quake'], [30, 'bellows_blast']],
     habitat: 'Evolves from Rivetoad.',
@@ -217,7 +217,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'toadstoic', num: 23, name: 'Toadstoic', types: ['grove', 'shade'],
     concept: 'A toadstool hermit with glowing gills under its hat. It has seen worse.',
-    base: { hp: 72, atk: 45, def: 66, mag: 70, spi: 76, spe: 36 },
+    base: { hp: 72, atk: 45, def: 60, mag: 60, spi: 66, spe: 36 },
     ability: 'cozy',
     learnset: [[1, 'bump'], [1, 'steady_breath'], [1, 'seed_pelt'], [9, 'spore_puff'], [13, 'gill_glow'], [16, 'mend_pulse'], [20, 'hex_whisper'], [24, 'night_peal'], [28, 'page_cut']],
     habitat: 'Stands very still in the woods at night.',
@@ -269,9 +269,9 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'riggle', num: 16, name: 'Riggle', types: ['shade'], rarity: 'common',
     concept: 'A ghost jellyfish tangled in ship rope — the memory of a boat that slipped its mooring.',
-    base: { hp: 50, atk: 36, def: 44, mag: 58, spi: 54, spe: 54 },
+    base: { hp: 53, atk: 36, def: 46, mag: 62, spi: 54, spe: 54 },
     ability: 'night_hunter',
-    learnset: [[1, 'splash_shot'], [1, 'salt_mist'], [6, 'gloom_bite'], [10, 'hex_whisper'], [14, 'gill_glow'], [18, 'undertow'], [22, 'night_peal']],
+    learnset: [[1, 'splash_shot'], [1, 'salt_mist'], [6, 'gloom_bite'], [10, 'hex_whisper'], [14, 'gill_glow'], [16, 'night_peal'], [18, 'undertow']],
     habitat: 'Drifts in shallow water after dark, as a ripple.',
     catchRate: 150, baseXp: 58,
     evolutions: [{ into: 'shroudsail', trigger: { kind: 'level', level: 18 } }],
@@ -293,7 +293,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'figurehaunt', num: 18, name: 'Figurehaunt', types: ['shade', 'tide'],
     concept: "A ship's figurehead come to mournful life. It counts the crew, and counts again.",
-    base: { hp: 76, atk: 54, def: 68, mag: 80, spi: 78, spe: 50 },
+    base: { hp: 76, atk: 54, def: 68, mag: 77, spi: 78, spe: 50 },
     ability: 'kindred',
     learnset: [[1, 'splash_shot'], [1, 'gloom_bite'], [1, 'hex_whisper'], [1, 'gill_glow'], [18, 'night_peal'], [22, 'long_lament'], [25, 'tidal_ring'], [30, 'bottle_rocket'], [34, 'beckon']],
     habitat: 'Evolves from Shroudsail.',
@@ -331,7 +331,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'hollowstag', num: 36, name: 'Hollowstag', types: ['grove', 'shade'], rarity: 'rare',
     concept: 'A deer whose body is a hollow log full of fireflies — the memory of a summer evening.',
-    base: { hp: 68, atk: 74, def: 58, mag: 62, spi: 62, spe: 80 },
+    base: { hp: 68, atk: 70, def: 56, mag: 58, spi: 62, spe: 74 },
     ability: 'skittish',
     learnset: [[1, 'bump'], [1, 'glare'], [1, 'leaf_nick'], [8, 'gloom_bite'], [14, 'quick_dash'], [18, 'thorn_lash'], [22, 'dusk_charge'], [26, 'mend_pulse'], [31, 'night_peal'], [36, 'page_cut']],
     habitat: 'A hidden glade, at dusk.',

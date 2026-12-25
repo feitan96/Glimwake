@@ -426,9 +426,9 @@ Abilities (6): Bulwark, Kindred, Chorus, Decoy, Warmhearth, Rally.
 | Pell Twins | 8–9 (their Glims 8, 9) |
 | Hush tag battle | 11–12 (agents 8–9; Tamsin L11 fights beside you) |
 | Tamsin 2 | 19-20 (hers 17, 17, 19) |
-| Brannoc | 20-21 (his 20, 18, 20) |
-| Ysolde | 24-28 (hers 24, 23, 23, 23) |
-| Kestra | 30 |
+| Brannoc | 21-22 (his 23, 21, 20) |
+| Ysolde | 27-29 (hers 25, 24, 27, 28) |
+| Kestra | 30 (raise in Milestone 4: players now leave Act 3 at about 29) |
 | Edda | 37 |
 | Rowan / Orlo | 45 / 47 |
 | Post-game | 45–60 |
@@ -635,25 +635,30 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
 - `npm run playtest` (needs `npm run dev` and Microsoft Edge): a bot plays the
   chapter with real key presses, takes screenshots and fails on console errors.
 
-Latest win rates for Act 1 (Normal, careful / careless player): Tamsin 73% / 68%,
-first wild battle alone 92% / 92%, Hush finale 99% / 84%. Hard, careful: Tamsin
-23%, finale 95%. Story, careless: 100% / 99%. Weakest spots: Pressprig in the
-finale for careless players (67%), and Pressprig against Tamsin on Hard (9%, but
-losing is allowed).
-Cinder Depths trainers (Normal, careful / careless): Dell 98% / 91%, Torv 93% / 74%, Vera
-99% / 88%, Isolde 99% / 82%, Haul Crew 89% / 69%; Hard, careful: 77-93%. Players leave
-at about level 18-19.
-Act 2 (Normal, careful / careless): Hush agent 98% / 76%, Tamsin 94% / 74%, Brannoc 76% /
-45%. Brannoc on Story (careless) 98%, on Hard (careful) 49%. By starter on Normal: Cindle
-68%, Corkle 87%, Pressprig 74%; the gap is for the final balance pass.
-Sunken Streets trainers (Normal, careful / careless): Clem 100% / 85%, Sedge 100% / 91%, Odo
-99% / 87%, Perla 91% / 73%, Lamp Patrol 96% / 77%; Hard, careful: 79-94%.
-Act 3 (Normal, careful / careless): Hush agent 92% / 65%, Ysolde 72% / 27%. Ysolde on Story
-(careless) 93%, on Hard (careful) 51%. By starter on Normal: Cindle 62%, Corkle 61%,
-Pressprig 92%; the gap is for the final balance pass. The simulated player meets her at
-level 28 after every trainer. Skipping the three optional ones means level 27 and about 49%.
-Species in the even matrix at level 9: 30% (Puffkin) to 64% (Teakit), leaving
-out Hollowstag, which is only met from level 18. Fully grown Glims score 54% to 74% at level
-16 and 43% to 80% at level 24. Bellowtoad and Porchmoth are too strong there, which is for
-the final balance pass. Kitefinch, Buzzbat and Scarfox fall behind from level 16
-(16-28%) until their later forms arrive. Conchord brings Snailor back to 55-59%.
+**Simulated players.** The careful one picks good moves in Learn moves after every battle;
+the careless one accepts every new move and drops the oldest. Neither uses items. (Until the
+end of Milestone 3 they never learned a fifth move, so older win rates were too low.)
+
+Warden targets: about 70% on Normal (careful), over 90% on Story (careless), about 45% on
+Hard (careful). From 400 journeys per starter:
+
+| | Normal, careful | Normal, careless | Story, careless | Hard, careful |
+|---|---|---|---|---|
+| Brannoc | 74% | 45% | 92% | 52% |
+| Ysolde | 68% | 35% | 94% | 46% |
+
+By starter (Normal, careful): Brannoc: Cindle 63%, Corkle 85%, Pressprig 75%. Ysolde: Cindle
+62%, Corkle 64%, Pressprig 78%. Brannoc's Stone and Ember team is weak to Corkle's Tide, so
+that gap stays wider than the 15 points aimed for. Players who skip every optional trainer
+win about 51% against Brannoc and 32% against Ysolde, so those trainers are the way to
+prepare.
+
+Other battles (Normal, careful / careless): Tamsin 1 73% / 68%, first wild alone 92% / 89%,
+Hush finale 99% / 83%, Cinder Depths trainers 97-100% / 88-94%, Hush agent (Act 2) 93% / 71%,
+Tamsin 2 98% / 88%, Sunken Streets trainers 99-100% / 92-98%, Hush agent (Act 3) 99% / 86%.
+On Hard Tamsin 1 is won 20% of the time, but losing to her is allowed.
+
+Even matrix: at level 9, 24% (Puffkin, which evolves at 13) to 58% (Teakit), leaving out
+Lampret and Hollowstag, which are only met from level 18. At level 24, 31% to 69%
+(Porchmoth). Kitefinch and Buzzbat (31%) stay weakest until their later forms arrive in
+Milestone 4.

@@ -121,8 +121,8 @@ export const TRAINER_LIST: TrainerData[] = [
   {
     id: 'brannoc', name: 'Warden Brannoc', title: 'Warden of Cindermouth', sprite: 'brannoc', ai: 'warden', reward: 1500, music: 'warden',
     team: [
-      { species: 'cocoil', level: 20, moves: ['iron_hide', 'static_nip', 'pebble_toss', 'zap'] },
-      { species: 'samovarr', level: 18, moves: ['kettle_shriek', 'ember_spray', 'high_tea', 'warm_up'] },
+      { species: 'cocoil', level: 23, moves: ['iron_hide', 'arc_lash', 'bell_toll', 'static_nip'] },
+      { species: 'samovarr', level: 21, moves: ['kettle_shriek', 'ember_spray', 'high_tea', 'warm_up'] },
       { species: 'bellowtoad', level: 20, moves: ['iron_hide', 'rivet_ram', 'bellows_blast', 'slag_spit'] },
     ],
     intro: ['Wardens do not argue with words. Show me what is worth keeping.'],
@@ -179,10 +179,10 @@ export const TRAINER_LIST: TrainerData[] = [
   {
     id: 'ysolde', name: 'Warden Ysolde', title: 'Warden of the Drowned Market', sprite: 'ysolde', ai: 'warden', reward: 2400, music: 'warden', doublesSpecialist: true,
     team: [
-      { species: 'lampret', level: 24, moves: ['zap', 'static_nip', 'splash_shot', 'arc_lash'] },
-      { species: 'conchord', level: 23, moves: ['splash_shot', 'brine_slap', 'beckon', 'shelter'] },
-      { species: 'porchmoth', level: 23, moves: ['zap', 'arc_lash', 'flicker', 'charge_up'] },
-      { species: 'shroudsail', level: 23, moves: ['splash_shot', 'undertow', 'night_peal', 'salt_mist'] },
+      { species: 'lampret', level: 25, moves: ['zap', 'static_nip', 'splash_shot', 'brine_slap'] },
+      { species: 'conchord', level: 24, moves: ['splash_shot', 'brine_slap', 'beckon', 'shelter'] },
+      { species: 'porchmoth', level: 27, moves: ['moth_dust', 'gust', 'zap', 'charge_up'] },
+      { species: 'samovarr', level: 28, moves: ['kettle_shriek', 'ember_spray', 'high_tea', 'cinder'] },
     ],
     intro: ['Two against two, no refunds. Shall we?'],
     defeat: ['Oh, well struck. I would not have sold you that one at any price.'],
