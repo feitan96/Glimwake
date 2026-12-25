@@ -232,6 +232,8 @@ describe('maps', () => {
       it('has no blocked paths: every warp, NPC, item and trigger is reachable', () => {
         const start = m.warps[0];
         const tb = built;
+        // Pickups and doors on tide streets count as reachable: the sea lets everyone in at night.
+        const lowSeen = reachable(buildMap(m, names, () => false, true), start.x, start.y);
         // start from the tile you arrive on when entering via the first warp's partner
         let sx = start.x;
         let sy = start.y;
@@ -256,10 +258,11 @@ describe('maps', () => {
           const lost = seen.reduce((k, v, i) => k + (v === 1 && left[i] !== 1 ? 1 : 0), 0);
           if (lost > 1) errs.push(`npc ${n.id} at night blocks ${lost - 1} tiles`);
         }
-        for (const it of m.items ?? []) if (!(it.hidden ? adjReach(it.x, it.y) || reach(it.x, it.y) : adjReach(it.x, it.y))) errs.push(`item ${it.id}`);
+        const nearLow = (x: number, y: number) => [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => lowSeen[(y + dy) * tb.w + x + dx] === 1);
+        for (const it of m.items ?? []) if (!nearLow(it.x, it.y)) errs.push(`item ${it.id}`);
         for (const t of m.triggers ?? []) if (!reach(t.x, t.y)) errs.push(`trigger ${t.x},${t.y}`);
         for (const s of m.signs ?? []) if (!adjReach(s.x, s.y)) errs.push(`sign ${s.x},${s.y}`);
-        for (const i of m.interacts ?? []) if (!adjReach(i.x, i.y)) errs.push(`interact ${i.x},${i.y}`);
+        for (const i of m.interacts ?? []) if (!nearLow(i.x, i.y)) errs.push(`interact ${i.x},${i.y}`);
         void sx; void sy;
         expect(errs).toEqual([]);
       });

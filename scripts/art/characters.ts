@@ -342,5 +342,12 @@ export const CHARACTERS: Record<string, CharSpec> = {
   stig: { skin: FAIR, hair: ['gold', 0], style: 'short', top: ['teal', 2], bottom: ['brown', 1], shoes: ['ink', 1], beard: ['gold', 0], accent: { tone: ['brown', 2], kind: 'satchel' } },
   lark: { skin: TAN, hair: ['purple', 2], style: 'ponytail', top: ['pink', 1], bottom: ['slate', 1], shoes: ['brown', 1], hat: { tone: ['purple', 1], kind: 'beanie' } },
   ama: { skin: BROWN, hair: ['ink', 4], style: 'bun', top: ['blue', 2], bottom: ['blue', 1], shoes: ['brown', 1], coat: true, accent: { tone: ['gold', 1], kind: 'scarf' } },
+  tove: { skin: FAIR, hair: ['brown', 3], style: 'curly', top: ['green', 1], bottom: ['slate', 1], shoes: ['brown', 1], coat: true, accent: { tone: ['red', 2], kind: 'scarf' } },
+  clem: { skin: FAIR, hair: ['ink', 4], style: 'short', top: ['pink', 2], bottom: ['brown', 4], shoes: ['brown', 2], glasses: true, hat: { tone: ['gold', 2], kind: 'wide' }, accent: { tone: ['brown', 2], kind: 'satchel' } },
+  sedge: { skin: BROWN, hair: ['green', 1], style: 'long', top: ['green', 3], bottom: ['brown', 1], shoes: ['ink', 1], hat: { tone: ['brown', 4], kind: 'wide' } },
+  odo: { skin: TAN, hair: ['ink', 1], style: 'bald', top: ['slate', 1], bottom: ['brown', 1], shoes: ['ink', 1], beard: ['brown', 1], accent: { tone: ['gold', 1], kind: 'belt' } },
+  perla: { skin: DEEP, hair: ['blue', 3], style: 'bob', top: ['blue', 2], bottom: ['blue', 1], shoes: ['slate', 1], accent: { tone: ['gold', 1], kind: 'belt' } },
+  ines: { skin: TAN, hair: ['ink', 1], style: 'ponytail', top: ['blue', 1], bottom: ['ink', 1], shoes: ['ink', 1], coat: true, hat: { tone: ['blue', 2], kind: 'cap' }, accent: { tone: ['gold', 2], kind: 'belt' } },
+  tull: { skin: BROWN, hair: ['brown', 1], style: 'short', top: ['blue', 1], bottom: ['ink', 1], shoes: ['ink', 1], coat: true, beard: ['brown', 1], hat: { tone: ['blue', 2], kind: 'cap' }, accent: { tone: ['gold', 2], kind: 'belt' } },
   wenna: { skin: FAIR, hair: ['ink', 4], style: 'bun', top: ['purple', 1], bottom: ['purple', 1], shoes: ['ink', 1], coat: true, glasses: true },
 };

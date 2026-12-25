@@ -14,7 +14,7 @@ export interface BuiltMap {
   door: Uint8Array; // door/warp tiles (no spawning nearby)
 }
 
-type Kind = 'grass' | 'flowers' | 'fern' | 'path' | 'sand' | 'water' | 'dock' | 'floor' | 'tree' | 'inherit' | 'interior';
+type Kind = 'shallows' | 'tide' | 'grass' | 'flowers' | 'fern' | 'path' | 'sand' | 'water' | 'dock' | 'floor' | 'tree' | 'inherit' | 'interior';
 
 interface CharDef {
   kind: Kind;
@@ -65,6 +65,9 @@ const OUT: Record<string, CharDef> = {
   N: { kind: 'dock', deco: 'nets', solid: true },
   u: { kind: 'dock', deco: 'planter', solid: true },
   H: { kind: 'dock', solid: true },
+  R: { kind: 'dock', deco: 'rail', solid: true },
+  w: { kind: 'shallows', habitat: 'shallows' },
+  t: { kind: 'tide' }, // deep water, or a wet street while the tide is low
   B: { kind: 'grass', solid: true },
   A: { kind: 'grass', solid: true },
   Q: { kind: 'grass', solid: true },
@@ -107,9 +110,11 @@ export function charDefs(map: MapData): Record<string, CharDef> {
   return map.tileset === 'interior' ? IN : OUT;
 }
 
-const PATH_SAME = new Set([':', 'l', 'B', 's', 'e', 'x', '=', 'd', 'S']);
-const SAND_SAME = new Set(['s', 'e', 'p', '~', 'd', 'D', 'P', 'c', 'k', 'n', '=', 'O', ':', 'S', 'r']);
-const WATER_SAME = new Set(['~', 'd', 'D', 'P', '=', 'O', 'L', 'W', 'K', 'N', 'u', 'H']);
+const PATH_SAME = new Set([':', 'l', 'B', 's', 'e', 'x', '=', 'd', 'S', 'H', 't']);
+const SAND_SAME = new Set(['s', 'e', 'p', '~', 'd', 'D', 'P', 'c', 'k', 'n', '=', 'O', ':', 'S', 'r', 'w']);
+const WATER_SAME = new Set(['~', 'd', 'D', 'P', '=', 'O', 'L', 'W', 'K', 'N', 'u', 'H', 'R', 'w', 't']);
+/** What counts as deep water next to a shallow or a tide street. */
+const DEEP = new Set(['~', 'D']);
 
 function hash(x: number, y: number, s = 0): number {
   let h = (x * 374761393 + y * 668265263 + s * 974711) | 0;
@@ -117,7 +122,7 @@ function hash(x: number, y: number, s = 0): number {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
-export function buildMap(map: MapData, names: Record<string, number>, check: (c: Cond) => boolean = () => true): BuiltMap {
+export function buildMap(map: MapData, names: Record<string, number>, check: (c: Cond) => boolean = () => true, low = false): BuiltMap {
   const h = map.rows.length;
   const w = map.rows[0].length;
   const N = w * h;
@@ -151,7 +156,7 @@ export function buildMap(map: MapData, names: Record<string, number>, check: (c:
     }
     let best: Kind = 'grass';
     let bc = 0;
-    for (const [k, v] of Object.entries(counts)) if (v > bc && (k === 'grass' || k === 'sand' || k === 'floor' || k === 'path' || k === 'dock')) { best = k as Kind; bc = v; }
+    for (const [k, v] of Object.entries(counts)) if (v > bc && (k === 'grass' || k === 'sand' || k === 'floor' || k === 'path' || k === 'dock' || k === 'shallows')) { best = k as Kind; bc = v; }
     return best === 'path' ? 'grass' : best;
   };
 
@@ -168,6 +173,7 @@ export function buildMap(map: MapData, names: Record<string, number>, check: (c:
     return out.map((k) => `${kind}_ic_${k}`);
   };
 
+  const notDeep = (c: string | null) => c === null || !(DEEP.has(c) || (c === 't' && !low));
   const sameOrEdge = (set: Set<string>) => (c: string | null) => c === null || set.has(c);
 
   for (let y = 0; y < h; y++) {
@@ -177,7 +183,8 @@ export function buildMap(map: MapData, names: Record<string, number>, check: (c:
       const c = map.rows[y][x];
       const d = defs[c];
       if (!d) throw new Error(`Map ${map.id} has unknown char "${c}" at ${x},${y}`);
-      if (d.solid) solid[i] = 1;
+      if (d.solid || (d.kind === 'tide' && !low)) solid[i] = 1;
+      if (d.kind === 'tide' && low) habitats[i].push('shallows');
       if (d.habitat) habitats[i].push(d.habitat);
       const k = kindAt(x, y)!;
       let g: string;
@@ -197,6 +204,16 @@ export function buildMap(map: MapData, names: Record<string, number>, check: (c:
             anims.push({ i, layer: 'ground', frames: [id(`water_${m}_0`), id(`water_${m}_1`)] });
             break;
           }
+          case 'shallows': {
+            const m = auto(x, y, notDeep);
+            g = `shallows_${m}_0`;
+            anims.push({ i, layer: 'ground', frames: [id(`shallows_${m}_0`), id(`shallows_${m}_1`)] });
+            break;
+          }
+          case 'tide':
+            g = low ? `tidestreet_${auto(x, y, notDeep)}` : 'tidedeep_0';
+            if (!low) anims.push({ i, layer: 'ground', frames: [id('tidedeep_0'), id('tidedeep_1')] });
+            break;
           case 'tree': {
             const bx = x >> 1;
             const by = y >> 1;
@@ -269,7 +286,7 @@ export function buildMap(map: MapData, names: Record<string, number>, check: (c:
           if (c === '~') nearWater = true;
           if (c === 'r') nearRock = true;
         }
-      if (nearWater && map.tileset !== 'interior') habitats[i].push('shore');
+      if (nearWater && map.rows[y][x] !== 'w' && map.rows[y][x] !== 't' && map.tileset !== 'interior') habitats[i].push('shore');
       if (nearRock) habitats[i].push('rock');
     }
 

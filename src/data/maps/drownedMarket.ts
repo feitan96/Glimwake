@@ -1,25 +1,116 @@
 import type { Cmd, MapData } from '../mapSchema';
 
-/** Warden Ysolde keeps the Counting House by day and walks the square after dark. */
-const ysoldeScript: Cmd[] = [{
+const ysoldeTalk: Cmd[] = [{
   if: { night: true },
   then: [{ say: ['I like the square best with the stalls shut. You can hear the old city knocking about underneath.', 'My shop was down there. Third door past the clock. I still pay rent on it. A promise is a promise.'], who: 'Warden Ysolde' }],
+  else: [{ say: 'Lamplighter! Lovely lantern. I would offer you forty for it. No? Good. Never take the first price.', who: 'Warden Ysolde' }],
+}];
+
+/** Warden Ysolde keeps the Counting House by day and walks the square after dark. */
+const ysoldeScript: Cmd[] = [{
+  if: { not: { flag: 'met_ysolde' } },
+  then: [
+    { say: ["A Lamplighter, and with Brannoc's own ticket! He charged me triple for that ferry's engine. I admire the man.", 'Ysolde. Warden of the Market. When the sea took the streets, I sold everybody planks. On credit.', 'Come back when you have a minute. I have a job, and it pays in something better than coins.'], who: 'Warden Ysolde' },
+    { set: 'met_ysolde' },
+  ],
   else: [{
-    if: { flag: 'met_ysolde' },
-    then: [{ say: 'Lamplighter! Lovely lantern. I would offer you forty for it. No? Good. Never take the first price.', who: 'Warden Ysolde' }],
-    else: [
-      { say: ['A Lamplighter, and with Brannoc\'s own ticket! He charged me triple for that ferry\'s engine. I admire the man.', 'Ysolde. Warden of the Market. When the sea took the streets, I sold everybody planks. On credit. They all paid me back.'], who: 'Warden Ysolde' },
-      { set: 'met_ysolde' },
+    if: { item: 'lost_ledger' },
+    then: [
+      { say: ["That's it. 'Forty planks, Ama. Will pay when the nets sell.' 'Two hundred, the school.' They all think they still owe me. Watch this."], who: 'Warden Ysolde' },
+      { take: 'lost_ledger' }, { sfx: 'confirm' }, { wait: 500 },
+      { say: "Ysolde draws one long line through every page. 'Paid,' she says each time. Nobody had." },
+      { say: 'Not a word to anyone. I have a reputation. Take this compass. A sailor paid me with it, and it has never once pointed at me.', who: 'Warden Ysolde' },
+      { give: 'old_compass' }, { quest: 'lost_ledger', done: true }, { sfx: 'jingle' },
     ],
+    else: [{
+      if: { quest: 'lost_ledger', done: false },
+      then: [{ say: 'Low Street, below the gardens. The sea only lets go of it at night. If the way is wet, sit by the fire down there until dark.', who: 'Warden Ysolde' }],
+      else: [{
+        if: { quest: 'lost_ledger' },
+        then: ysoldeTalk,
+        else: [
+          { say: ['Now, that job. My first ledger is still at my old shop on Low Street. Every plank I ever lent is in it.', 'The street is dry only at low tide, after dark. South of the old gardens, in the Sunken Streets. I would go, but these boots are silk.'], who: 'Warden Ysolde' },
+          { quest: 'lost_ledger', stage: 0 },
+        ],
+      }],
+    }],
   }],
+}];
+
+/** The haggling lesson: whoever says yes to the first offer has to try again. */
+const haggle = (who: string, offer: string[], first: string, tooSoon: string, better: string[], deal: Cmd[]): Cmd[] => [
+  { say: offer, who },
+  { choice: [first, 'Raise an eyebrow'], into: 'haggle_choice' },
+  {
+    if: { var: 'haggle_choice', eq: 0 },
+    then: [{ unset: 'haggle_choice' }, { say: tooSoon, who }],
+    else: [{ unset: 'haggle_choice' }, { say: better, who }, ...deal],
+  },
+];
+
+const corvinTalk: Cmd[] = [{
+  if: { night: true },
+  then: [{ say: ['Never dive after dark. Not because of anything down there. Because Posy stops serving pie at nine.', 'I found my old front door today. Knocked. Force of habit.'], who: 'Diver Corvin' }],
+  else: [{ say: ["I bring up what people left behind. Kettles, mostly. You'd be amazed how many kettles.", 'Those stairs go down to Lantern Street. Most of it is only knee-deep now. I learned to ride a bicycle there.'], who: 'Diver Corvin' }],
 }];
 
 /** Corvin dives by day and dries off at the inn after dark. */
 const corvinScript: Cmd[] = [{
-  if: { night: true },
-  then: [{ say: ['Never dive after dark. Not because of anything down there. Because Posy stops serving pie at nine.', 'I found my old front door today. Knocked. Force of habit.'], who: 'Diver Corvin' }],
-  else: [{ say: ["I bring up what people left behind. Kettles, mostly. You'd be amazed how many kettles.", 'Those stairs go down to Lantern Street. I learned to ride a bicycle there. Now a crab lives in the bakery.'], who: 'Diver Corvin' }],
+  if: { item: 'mended_net' },
+  then: haggle(
+    'Diver Corvin',
+    ["That's one of Ama's nets! I've wanted one for years.", 'I will give you this boot for it. It is a very good boot. There is only the one.'],
+    'Take the boot',
+    "Ha! No, no. Keep the net. Bibi sent you, didn't she? If I took it for a boot, she'd tell the whole Market. Try me again.",
+    ['...All right. Put the eyebrow down. Two boots? No?', 'Then this. I found it in the old bakery, singing to itself. It ought to go to somebody who listens.'],
+    [{ take: 'mended_net' }, { give: 'song_shell' }, { quest: 'haggling', stage: 2 }, { sfx: 'coin' }],
+  ),
+  else: corvinTalk,
 }];
+
+const amaScript: Cmd[] = [{
+  if: { item: 'lidless_kettle' },
+  then: haggle(
+    'Net-mender Ama',
+    ['A kettle with no lid? Now that is what I call a flowerpot.', "I'll give you a nice bit of string for it. Hardly used."],
+    'Take the string',
+    'Oh, child. No. Put the string down. Bibi would never forgive either of us. Ask me again, and look less grateful.',
+    ['Hm! That is a proper eyebrow. Fine, fine.', 'One small net, mended by me, for one flowerpot. Corvin has been begging me for one of these since spring.'],
+    [{ take: 'lidless_kettle' }, { give: 'mended_net' }, { quest: 'haggling', stage: 1 }, { sfx: 'coin' }],
+  ),
+  else: [{
+    if: { night: true },
+    then: [{ say: 'Listen. Under the floor. That is the tide going through my old kitchen. It always did want more pepper.', who: 'Net-mender Ama' }],
+    else: [{ say: ['A net is mostly holes. The trick is knowing which holes to keep.', 'People are the same. You remember the good bits and tie them tight.'], who: 'Net-mender Ama' }],
+  }],
+}];
+
+const bibiScript: Cmd[] = [
+  {
+    if: { quest: 'haggling', stage: 2, done: false },
+    then: [
+      { say: ['A SONG SHELL? For my kettle? The one with NO LID?', "Lesson over. I have nothing left to teach you. Keep it, you earned it. A Snailor would sing its heart out with one of those."], who: 'Bibi' },
+      { quest: 'haggling', done: true }, { sfx: 'jingle' },
+    ],
+    else: [{
+      if: { not: { quest: 'haggling' } },
+      then: [
+        { say: ["You paid the ferry full price? It's FREE? ...Good. You have talent. Let me teach you to haggle.", "Here's a kettle with no lid. Swap it for something better, then swap that. One rule: never take the first offer. Start with Ama, west side."], who: 'Bibi' },
+        { give: 'lidless_kettle' }, { quest: 'haggling', stage: 0 },
+      ],
+      else: [{
+        if: { quest: 'haggling', done: false },
+        then: [{ say: 'Still trading? Remember: eyebrow first, mouth second.', who: 'Bibi' }],
+        else: [{
+          if: { night: true },
+          then: [{ say: 'Night prices are the same as day prices. I just say them more quietly.', who: 'Bibi' }],
+          else: [{ say: 'Fresh salves! Dry socks! Slightly damp socks, half price! What do you need, love?', who: 'Bibi' }],
+        }],
+      }],
+    }],
+  },
+  { shop: 'bibi' },
+];
 
 // Legend: d boardwalk  D its edge over the water  P loose plank  : old stone square  ~ water  O stepping stone  . grass
 // , flowers  T tree (2x2)  b bush  H building on stilts  L lamp  S sign  W crate  K barrel  N nets  u planter
@@ -45,7 +136,7 @@ export const drownedMarket: MapData = {
     '~~~ddHHHHHddd~~dudddddddddud~~~dHHHHHddNd~~~',
     '~~~ddddddddddddLdddddddddddLddddHHHHHdddd~~~',
     '~~~LuddddddddddddddddddSddddddddddddddddd~~~',
-    '~~~ddddddddLdDddddddddddddddddDdddddddddd~~~',
+    '~~~ddddddddLdDddddddddddddddddDdddddSdddd~~~',
     '~~~dddddddddW~dLddddddddddddLd~LdddddddLd~~~',
     '~~~DDDDddDDDD~dddddddddddddddd~dddddddddd~~~',
     '~~~~~~~dd~~~~~dddddddddddddddd~DDDDddDDDD~~~',
@@ -81,7 +172,7 @@ export const drownedMarket: MapData = {
     { x: 16, y: 14, tile: 'stall_fish' }, { x: 19, y: 14, tile: 'stall_fruit' },
     { x: 23, y: 14, tile: 'stall_cloth' }, { x: 26, y: 14, tile: 'stall_odds' },
     { x: 23, y: 30, tile: 'ferry_stern' }, { x: 25, y: 30, tile: 'ferry_bow' },
-    { x: 37, y: 12, tile: 'stairsdown' },
+    { x: 37, y: 12, tile: 'stairsdown' }, // the bottom half leads to the Sunken Streets
     { x: 1, y: 2, tile: 'sunkroof' }, { x: 11, y: 2, tile: 'sunkroofb' }, { x: 29, y: 2, tile: 'sunkroof' },
     { x: 31, y: 5, tile: 'sunkroofb' }, { x: 9, y: 4, tile: 'sunkroof' }, { x: 42, y: 15, tile: 'sunkroof' },
     { x: 14, y: 30, tile: 'sunkroofb' }, { x: 3, y: 29, tile: 'sunkroof' }, { x: 28, y: 33, tile: 'sunkroof' },
@@ -92,15 +183,17 @@ export const drownedMarket: MapData = {
     { x: 8, y: 22, to: 'market_inn', tx: 6, ty: 7, facing: 'up', sfx: 'door' },
     { x: 35, y: 21, to: 'lantern_shop', tx: 4, ty: 6, facing: 'up', sfx: 'door' },
     { x: 7, y: 10, to: 'ama_house', tx: 4, ty: 6, facing: 'up', sfx: 'door' },
+    { x: 37, y: 13, to: 'sunken_streets', tx: 24, ty: 1, facing: 'down', sfx: 'step' },
+    { x: 38, y: 13, to: 'sunken_streets', tx: 25, ty: 1, facing: 'down', sfx: 'step' },
   ],
   signs: [
     { x: 20, y: 27, text: ['THE DROWNED MARKET. Ground floor closed until further notice.', 'South: the ferry to Wickham.'] },
     { x: 33, y: 24, text: ["LENNA'S LANTERNS. Silver made here. Fingerprints polished off for free."] },
     { x: 23, y: 12, text: ['THE COUNTING HOUSE. Warden Ysolde. Fair prices, and she decides what is fair.'] },
+    { x: 36, y: 13, text: ['LANTERN STREET, and the Sunken Streets below. Wild Glims. Wet feet guaranteed.'] },
   ],
   interacts: [
     ...[[21, 19], [22, 19], [21, 20], [22, 20]].map(([x, y]) => ({ x, y, script: [{ say: ['The top of the old clock tower. The other six floors are underwater.', 'It stopped at ten past four. Nobody has had the heart to correct it.'] }] })),
-    ...[[37, 12], [38, 12], [37, 13], [38, 13]].map(([x, y]) => ({ x, y, script: [{ say: ['Stone stairs go down into green water. A street sign is still screwed to the wall: LANTERN STREET.'] }] })),
     ...[16, 17].map((x) => ({ x, y: 15, script: [{ say: 'Fish, laid out in order of how surprised they look.' }] })),
     ...[19, 20].map((x) => ({ x, y: 15, script: [{ say: 'Fruit from the roof gardens. The apples taste very slightly of the sea.' }] })),
     ...[23, 24].map((x) => ({ x, y: 15, script: [{ say: 'Cloth in every color that does not show a water mark.' }] })),
@@ -127,7 +220,7 @@ export const drownedMarket: MapData = {
     },
     {
       id: 'bibi', sprite: 'bibi', name: 'Bibi', x: 18, y: 15, facing: 'down',
-      script: [{ if: { night: true }, then: [{ say: "Night prices are the same as day prices. I just say them more quietly.", who: 'Bibi' }], else: [{ say: 'Fresh salves! Dry socks! Slightly damp socks, half price! What do you need, love?', who: 'Bibi' }] }, { shop: 'bibi' }],
+      script: bibiScript,
     },
     {
       id: 'stig', sprite: 'stig', name: 'Porter Stig', x: 28, y: 20, facing: 'left', wander: 2, night: { x: 30, y: 25, facing: 'down' },
@@ -145,7 +238,7 @@ export const drownedMarket: MapData = {
       id: 'maren', sprite: 'maren', name: 'Maren', x: 8, y: 30, facing: 'down', night: { x: 9, y: 26, facing: 'down' },
       script: [{ if: { night: true }, then: [{ say: 'I leave a lamp in the window. It is silly, I know. He always said our window was the easiest one to find.', who: 'Maren' }], else: [{ say: ["My brother's boat came home without him last spring. I come here to tell him the news.", 'Today it was mostly about the price of fish. He would have had opinions.'], who: 'Maren' }] }],
     },
-    { id: 'corvin', sprite: 'corvin', name: 'Diver Corvin', x: 37, y: 14, facing: 'up', night: 'home', script: corvinScript },
+    { id: 'corvin', sprite: 'corvin', name: 'Diver Corvin', x: 35, y: 14, facing: 'right', night: 'home', script: corvinScript },
     { id: 'ysolde', sprite: 'ysolde', name: 'Warden Ysolde', x: 22, y: 18, facing: 'up', cond: { night: true }, script: ysoldeScript },
   ],
 };
@@ -243,7 +336,7 @@ export const amaHouse: MapData = {
   npcs: [
     {
       id: 'ama', sprite: 'ama', name: 'Net-mender Ama', x: 6, y: 3, facing: 'down',
-      script: [{ if: { night: true }, then: [{ say: 'Listen. Under the floor. That is the tide going through my old kitchen. It always did want more pepper.', who: 'Net-mender Ama' }], else: [{ say: ['A net is mostly holes. The trick is knowing which holes to keep.', 'People are the same. You remember the good bits and tie them tight.'], who: 'Net-mender Ama' }] }],
+      script: amaScript,
     },
   ],
   interacts: [

@@ -13,8 +13,8 @@ Original pixel-art monster-taming RPG: Phaser 3 + Vite + TypeScript, offline, 48
 - **Milestone 2 is done** and tested by the user: day/night, Vault, shops and Bag,
   journal and quests, settings.
 - **Milestone 3 is in progress**, in this order: `feat/m3-new-evolutions` (merged),
-  `-cindermouth-town` (merged), `-cinder-depths` (merged), `-embers-and-brannoc` (merged), `-drowned-market-town` (built),
-  `-sunken-streets`, `-low-tide-and-ysolde`, then `balance/m3-final-pass`.
+  `-cindermouth-town` (merged), `-cinder-depths` (merged), `-embers-and-brannoc` (merged), `-drowned-market-town` (merged),
+  `-sunken-streets` (built), `-low-tide-and-ysolde`, then `balance/m3-final-pass`.
 - Agreed for M3: 27 Glims in total; a town map and a wild map per area; Wardens won about
   70% of the time on Normal by a careful player (Story over 90%, Hard about 45%).
 - Work goes one branch at a time; the user merges each before the next starts.
@@ -37,8 +37,8 @@ Original pixel-art monster-taming RPG: Phaser 3 + Vite + TypeScript, offline, 48
 - `npm run dev` (port 5173, usually the user's own server: do not stop it; use
   `npx vite --port 5199` for tests, with `GLIMWAKE_URL=http://localhost:5199/`).
 - `npm run typecheck`, `npm test`, `npm run simulate` (balance),
-  `npm run playtest -- <shots folder> [1 to 13]` (real browser; 2 needs the save from 1, 3
-  the one from 2, 4 to 13 start from `tests/fixtures/` and can run side by side).
+  `npm run playtest -- <shots folder> [1 to 16]` (real browser; 2 needs the save from 1, 3
+  the one from 2, 4 to 16 start from `tests/fixtures/` and can run side by side).
 - Do not edit `src/` or `public/` during a playtest: hot reload breaks the run.
 - Art is generated: edit `scripts/art/`, then `npm run art`. Do not edit PNGs in `public/assets/`.
 - Existing saves must keep loading. Content lives in `src/data/`, not in the engine.

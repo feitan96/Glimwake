@@ -62,6 +62,23 @@ export const QUEST_LIST: QuestData[] = [
     ],
     doneText: 'The bell rang for the first time. Flint wrote down who it was for.',
   },
+  {
+    id: 'lost_ledger', name: 'The Lost Ledger', kind: 'side', area: 'The Drowned Market',
+    stages: [
+      "Find Ysolde's first ledger outside her old shop on Low Street. The way there is dry only at night, south of the gardens in the Sunken Streets.",
+      'Bring the ledger to Ysolde. She is in the Counting House by day and in the square after dark.',
+    ],
+    doneText: 'Ysolde crossed out every debt in her first ledger, and gave you an Old Compass.',
+  },
+  {
+    id: 'haggling', name: 'Haggling Lessons', kind: 'side', area: 'The Drowned Market',
+    stages: [
+      "Swap Bibi's kettle with Net-mender Ama, in the house on the west side. Never take the first offer.",
+      'Swap the net with Diver Corvin. He is by the stairs by day and at the inn after dark.',
+      'Show Bibi what you got for one kettle with no lid.',
+    ],
+    doneText: 'Turned a kettle with no lid into a Song Shell, without ever taking the first offer.',
+  },
 ];
 
 export const QUESTS: Record<string, QuestData> = Object.fromEntries(QUEST_LIST.map((q) => [q.id, q]));

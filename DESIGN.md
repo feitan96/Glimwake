@@ -91,7 +91,7 @@ side. A tip explains this near the first wild Glim, and Journal > Sneaking keeps
 | 1 | Wickham ✅ | warm sand, teal sea, brick-red roofs | "Kettle on the Sill" (6/8 shanty-lullaby) | 2–5 | — |
 | 2 | Mossback Trail ✅ | deep greens, moss teal, mushroom pink | "Under the Fernlight" (modal, woodsy) | 4–10 | — |
 | 3 | Cindermouth ✅ | ember red, basalt grey, brass | "Anvil Heartbeat" (driving 4/4) | 10–17 | Brannoc |
-| 4 | Drowned Market (town ✅, wild map ⬜[M3]) | blue-green, rust, lantern gold | "Coins Under Water" (swung) | 16–23 | Ysolde |
+| 4 | Drowned Market and Sunken Streets ✅ | blue-green, rust, lantern gold | "Coins Under Water" (swung) | 16–23 | Ysolde |
 | 5 | Galehook Cliffs ⬜[M4] | pale sky, slate, straw yellow | "Kites at the Edge" (bright, fast) | 22–30 | Kestra |
 | 6 | Palefrost ⬜[M4] | white, ice blue, lavender shade | "What Was Her Name" (sparse waltz) | 29–37 | Edda |
 | 7 | Unlit Lighthouse ⬜[M5] | ink blue, gold light | "Hundred-Year Dark" | 37–47 | Rowan |
@@ -160,8 +160,18 @@ from Mossback. Boulders block the road until Chapter 1 is done.
   Music: "Lamps on the Tide".
 - Secrets ✅: a roof garden over stepping stones behind the red house (Nim gives the hint),
   and a loose plank on the east jetty.
-- Still to come [M3]: the sunken streets, a wrecked galleon, tide-only streets (low tide at
-  night). Side quests: "Lost Ledger", "Haggling Lessons".
+- **The Sunken Streets** ✅ (wild map, down the stairs at Lantern Street): flooded streets
+  you can wade through, Tove's camp in the old gardens (free healing and rest), the market
+  hall, a lagoon and the wreck of the Patient Marguerite. Five trainer battles, levels 21-23;
+  the Lamp Patrol on the wreck is a doubles pair. Music: "Below the Bells".
+- **Low tide** ✅: Low Street and two garden walls can only be reached at night, over streets
+  that are deep water by day. The sea comes back at dawn, but waits while that would cut the
+  player off from an exit, also after loading a save. The rule is in `src/engine/tide.ts`.
+- Side quest: **The Lost Ledger** — for Ysolde, from her old shop on Low Street. Reward: an
+  Old Compass. Lenna sells more afterwards.
+- Side quest: **Haggling Lessons** — for Bibi. Swap a kettle with Ama, then a net with Corvin,
+  and never take the first offer (a yes only means trying again). Reward: a Song Shell. Bibi
+  sells more afterwards.
 
 **5. Galehook Cliffs** [M4] — windy peaks. Gust puzzles: wind vents push the
 player along lines; timing gusts opens new ledges. Side quests: "Kite Race",
@@ -378,7 +388,7 @@ Abilities (6): Bulwark, Kindred, Chorus, Decoy, Warmhearth, Rally.
 - **Catch-up**: ×(1 + 0.2 per level below the foe), max ×2.5. Over-levelled by
   5+: ×0.5.
 - Difficulty: Story (enemy damage ×0.7, bonding ×1.25), Normal, Hard (enemy damage
-  ×1.15, trainer levels +2, smarter AI).
+  ×1.15, Tin Lanterns are counted).
 
 | Point | Expected team level |
 |---|---|
@@ -405,12 +415,14 @@ the end of Act 1. Filamite → Cocoil at 9 comes earlier.
 - No random or invisible encounters. All wild Glims are visible; battles start on
   contact only.
 - Each map has spawn tables by **habitat** (fern, forest floor, sand, dock,
-  shore, garden, water, rock), **time of day** and **story flag**.
+  shore, garden, shallows, rock), **time of day** and **story flag**.
 - **Day and night:** morning 05–09, day 09–17, evening 17–20, night 20–05. One real
   second is one minute, only while walking around, and time starts with the first
   Glim. The map shows a sun or moon and the time. A spawn rule can name any of the
   four times. Morning brings Snailor pairs and Puffkin, evening Scarfox and Rivetoad,
   night Filamite (Wickham) and Buzzbat (Mossback).
+- **Shallows** are walkable water, where ripples may be Riggle or Lampret. After Chapter 1,
+  Riggle also visit the shallows on Wickham's beach at night, as a visitor.
 - **Resting** at Aunt Bree's bed or the Mossback campfire is free: sleep until 06:00
   or 21:00, heal the team and save.
 - Villagers with night plans only change places while out of view.
@@ -441,7 +453,7 @@ the end of Act 1. Filamite → Cocoil at 9 comes earlier.
 ## 11. Glim roster (40)
 
 Columns: # · name · type · concept · stage/evolution · habitat & map behaviour.
-BST = base stat total. Built so far: 22. Milestone 3 ends with 27; the four forms that
+BST = base stat total. Built so far: 27, all of Milestone 3; the four forms that
 need level 30 or more moved to M4, because players cannot reach them before that.
 
 ### Starter lines (9)
@@ -466,9 +478,9 @@ need level 30 or more moved to M4, because players cannot reach them before that
 | 13 | **Rivetoad** ✅ | Stone | toad studded with rivets, strayed from the forge | → Bellowtoad at 16 | Mossback stream rocks · Aggressive |
 | 14 | **Bellowtoad** ✅ | Stone/Ember | toad whose throat is a forge bellows; boastful | → Foundrake at 30 | Cinder Depths, evening and night · Aggressive |
 | 15 | **Foundrake** ⬜[M4] | Stone/Ember | squat dragon of cooling slag; proud | final | Cindermouth depths |
-| 16 | **Riggle** ⬜[M3] | Shade | ghost jellyfish tangled in ship rope | → Shroudsail at 18 | Wickham/Market water night · Hidden (ripple) |
-| 17 | **Shroudsail** ⬜[M3] | Shade/Tide | hooded ghost of barnacled sailcloth | → Figurehaunt with Old Compass | Drowned Market wreck · Timid |
-| 18 | **Figurehaunt** ⬜[M3] | Shade/Tide | ship's figurehead come to mournful life | final | — |
+| 16 | **Riggle** ✅ | Shade | ghost jellyfish tangled in ship rope | → Shroudsail at 18 | Wickham/Market water night · Hidden (ripple) |
+| 17 | **Shroudsail** ✅ | Shade/Tide | hooded ghost of barnacled sailcloth | → Figurehaunt with Old Compass | Drowned Market wreck · Timid |
+| 18 | **Figurehaunt** ✅ | Shade/Tide | ship's figurehead come to mournful life | final | — |
 | 19 | **Globbit** ⬜[M4] | Frost | rabbit with a snow-globe dome head | → Driftlop at 26 | Palefrost · Curious |
 | 20 | **Driftlop** ⬜[M4] | Frost/Gale | lop-eared hare that rides snowdrifts | → Aurorabbit when levelled in Palefrost (34+) | Palefrost/Galehook · Timid |
 | 21 | **Aurorabbit** ⬜[M4] | Frost/Gale | tall elegant hare with aurora ribbons for ears | final (location) | — |
@@ -481,7 +493,7 @@ need level 30 or more moved to M4, because players cannot reach them before that
 | 24 | **Kitefinch** ✅ | Gale | finch with a ribboned kite tail; memory of a kite-flying day | → Gustrel when levelled at Galehook (18+) | Wickham beach, Mossback clearings, by day · Timid |
 | 25 | **Gustrel** ⬜[M4] | Gale/Volt | storm kestrel | final (location) | Galehook · Aggressive |
 | 26 | **Snailor** ✅ | Tide | snail whose shell is a sailor's knot | → Conchord with Song Shell | Wickham shore · Curious |
-| 27 | **Conchord** ⬜[M3] | Tide/Plain | conch that plays sea-shanties | final (item) | Drowned Market |
+| 27 | **Conchord** ✅ | Tide/Plain | conch that plays sea-shanties | final (item) | Drowned Market |
 | 28 | **Scarfox** ✅ | Plain | fox wrapped in a grandmother's knitted scarf | → Yarnulf by friendship | Wickham gardens, Mossback edges, most at dusk · Timid |
 | 29 | **Yarnulf** ⬜[M4] | Plain/Frost | wolf whose fur unravels into yarn | final (friendship) | Palefrost |
 | 30 | **Teakit** ✅ | Ember | kitten shaped like a teapot; family teatime | → Samovarr with Hearth Coal | Cinder Depths vents, mostly mornings · Curious |
@@ -495,7 +507,7 @@ need level 30 or more moved to M4, because players cannot reach them before that
 | # | Name | Type | Concept | Where |
 |---|---|---|---|---|
 | 36 | **Hollowstag** ✅ | Grove/Shade | deer whose body is a hollow log full of fireflies | Mossback hidden glade, dusk, after Act 2 · Timid |
-| 37 | **Lampret** ⬜[M3] | Volt/Tide | lamprey of drowned lamplight | Drowned Market deep water · Hidden (ripple) |
+| 37 | **Lampret** ✅ | Volt/Tide | lamprey of drowned lamplight | Drowned Market deep water · Hidden (ripple) |
 | 38 | **Bellwether** ⬜[M4] | Gale/Plain | cloud-sheep with a storm bell | Galehook summit · Sleepy |
 | 39 | **Phaross** ⬜[M5] | Ember/Gale | the lighthouse's own light, a winged beacon bird | Lighthouse crown, post-game |
 | 40 | **Mournwell** ⬜[M5] | Shade/Tide | a well of grief shaped like a drowned whale-moth | Deep tide at night, post-game |
@@ -563,7 +575,8 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
 - **The journal** works out places and times from the maps' spawn rules, so it is never
   out of date. Evolutions are named only once met. Area pages hint at when unmet Glims appear.
 - **Area gifts** (`src/data/areas.ts`): bonding with every wild Glim of an area pays once,
-  right away (Wickham 2 Brass Lanterns, Mossback 2 Rekindles, Cinder Depths a Hearth Coal). Evolved Glims count too.
+  right away (Wickham 2 Brass Lanterns, Mossback 2 Rekindles, Cinder Depths a Hearth Coal,
+  Sunken Streets 3 Silver Lanterns). Evolved Glims count too.
   Older saves with a full page get theirs on loading.
 - **Evolution items** are key items: shops sell you one at a time, and stopping the
   evolution keeps the item.
@@ -586,9 +599,9 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
 
 - `npm test`: rules (damage, types, capture, XP, evolution, saves) and data
   references (every move, item, map, script and sprite id must exist).
-- `npm run simulate`: about 49,000 battles. Even matrices at levels 9, 16 and 24 (evolved),
-  then whole journeys through Acts 1 and 2 for each starter, difficulty and skill level. Fails
-  on engine errors or stalemates.
+- `npm run simulate`: about 64,000 battles. Even matrices at levels 9, 16 and 24 (evolved),
+  then whole journeys through Acts 1 and 2 and the Sunken Streets for each starter, difficulty and skill level. Fails
+  on engine errors or stalemates. Parts 1 to 5 can run side by side (`npm run simulate -- 2`).
 - `tests/fixtures/`: real saves from the end of Milestone 2 and of Chapter 2. They must
   always load and be able to continue.
 - `npm run playtest` (needs `npm run dev` and Microsoft Edge): a bot plays the
@@ -605,8 +618,12 @@ at about level 18-19.
 Act 2 (Normal, careful / careless): Hush agent 98% / 76%, Tamsin 94% / 74%, Brannoc 76% /
 45%. Brannoc on Story (careless) 98%, on Hard (careful) 49%. By starter on Normal: Cindle
 68%, Corkle 87%, Pressprig 74%; the gap is for the final balance pass.
+Sunken Streets trainers (Normal, careful / careless): Clem 100% / 85%, Sedge 100% / 91%, Odo
+99% / 87%, Perla 91% / 73%, Lamp Patrol 96% / 77%; Hard, careful: 79-94%. The simulated player
+arrives at level 22 and leaves at 26, above the planned 23, which the final balance pass
+should look at.
 Species in the even matrix at level 9: 30% (Puffkin) to 64% (Teakit), leaving
 out Hollowstag, which is only met from level 18. Fully grown Glims score 54% to 74% at level
 16 and 43% to 80% at level 24. Bellowtoad and Porchmoth are too strong there, which is for
-the final balance pass. Kitefinch, Buzzbat, Scarfox and Snailor fall behind from level 16
-(24-34%) until their later forms arrive.
+the final balance pass. Kitefinch, Buzzbat and Scarfox fall behind from level 16
+(16-28%) until their later forms arrive. Conchord brings Snailor back to 55-59%.

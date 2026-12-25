@@ -147,7 +147,7 @@ export function disguises(): Canvas {
 }
 
 export function itemIcons(): { canvas: Canvas; order: string[] } {
-  const order = ['salve', 'big_salve', 'clear_tea', 'stamina_tonic', 'forge_tonic', 'rekindle', 'tin_lantern', 'brass_lantern', 'silver_lantern', 'lucky_float', 'lamplighter_badge', 'glowing_page', 'hearth_coal', 'old_bellows', 'bell_clapper', 'ferry_ticket'];
+  const order = ['salve', 'big_salve', 'clear_tea', 'stamina_tonic', 'forge_tonic', 'rekindle', 'tin_lantern', 'brass_lantern', 'silver_lantern', 'lucky_float', 'lamplighter_badge', 'glowing_page', 'hearth_coal', 'old_bellows', 'bell_clapper', 'song_shell', 'old_compass', 'lost_ledger', 'lidless_kettle', 'mended_net', 'ferry_ticket'];
   const f: Canvas[] = [];
   const jar = (ramp: 'green' | 'teal' | 'blue' | 'red' | 'gold', big: boolean) => {
     const c = new Canvas(16, 16);
@@ -213,6 +213,37 @@ export function itemIcons(): { canvas: Canvas; order: string[] } {
   c = new Canvas(16, 16);
   c.shade(c.capsule(11, 3, 6, 10, 1.2), 'slate', { levels: [0, 1, 2] });
   c.shade(c.circle(5, 11, 3.4), 'gold');
+  c.outline(); f.push(c);
+  // song shell
+  c = new Canvas(16, 16);
+  c.shade(c.poly([[2, 8], [6, 3], [14, 2], [12, 9], [7, 14], [3, 13]]), 'pink', { levels: [0, 1, 2, 2], round: 3 });
+  c.line(6, 4, 9, 11, col('pink', 0)); c.line(9, 3, 11, 8, col('pink', 0));
+  c.flat(c.ellipse(4, 10.5, 1.6, 2.4), col('brown', 1));
+  c.outline(); f.push(c);
+  // old compass
+  c = new Canvas(16, 16);
+  c.shade(c.rect(6, 1, 4, 3), 'gold', { round: 1 });
+  c.shade(c.circle(8, 9, 6), 'gold');
+  c.flat(c.circle(8, 9, 4.2), col('ink', 5));
+  c.line(8, 9, 10, 6, col('red', 2)); c.line(8, 9, 6, 12, col('slate', 0));
+  c.outline(); f.push(c);
+  // lost ledger
+  c = new Canvas(16, 16);
+  c.shade(c.rect(2, 2, 12, 13), 'teal', { levels: [0, 0, 1, 1], round: 1 });
+  c.fillRect(12, 3, 2, 11, col('ink', 5)); c.fillRect(4, 5, 6, 4, col('brown', 5)); c.line(5, 6, 8, 6, col('brown', 1)); c.fillRect(7, 11, 2, 3, col('blue', 4));
+  c.outline(); f.push(c);
+  // kettle without a lid
+  c = new Canvas(16, 16);
+  c.shade(c.curve([4, 6], [8, -2], [12, 6], 0.8), 'brown', { inner: 'none', levels: [1, 2, 3, 3] });
+  c.shade(c.ellipse(8, 10, 5.4, 4.4), 'slate', { levels: [0, 1, 2] });
+  c.shade(c.capsule(12, 10, 15, 6, 1.2, 0.8), 'slate', { levels: [0, 1, 2] });
+  c.flat(c.ellipse(8, 6.6, 3.2, 1), INK(0));
+  c.outline(); f.push(c);
+  // mended net
+  c = new Canvas(16, 16);
+  c.shade(c.curve([1, 4], [8, 1], [14, 4], 1), 'brown', { levels: [2, 3, 4, 5], inner: 'none' });
+  for (let i = 0; i < 5; i++) { c.line(2 + i * 3, 4, 5 + i * 1.5, 13, col('ink', 4)); c.line(14 - i * 3, 4, 11 - i * 1.5, 13, col('ink', 3)); }
+  c.fillRect(6, 12, 4, 2, col('red', 2));
   c.outline(); f.push(c);
   // ferry ticket: a brass plate with a wave on it
   c = new Canvas(16, 16);

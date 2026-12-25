@@ -6,8 +6,10 @@
 // 6: Cindermouth at night, from the same save.
 // 7: the Cinder Depths by day, up to the foundry. 9: the rest of it, finishing both quests.
 // 10: Act 2 up to Tamsin. 11: Warden Brannoc, the end of the chapter and Hollowstag. 8: the Depths at night, a bond and the coal.
-// 12: the ferry and the Drowned Market by day. 13: the Market at night, its secrets and a Silver Lantern. Default: all.
-// Parts 1 and 4 to 13 need nothing from each other, so they can run side by side in separate folders.
+// 12: the ferry and the Drowned Market by day. 13: the Market at night, its secrets and a Silver Lantern.
+// 14: the Sunken Streets by day, with the haggling quest. 15: low tide, the ledger, and dawn on the wrong side.
+// 16: night in the shallows and on the wreck, a bond with Riggle, and Riggle in Wickham. Default: all.
+// Parts 1 and 4 to 16 need nothing from each other, so they can run side by side in separate folders.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { Driver } from './driver';
 import { Bot } from './bot';
@@ -990,6 +992,167 @@ async function partThirteen(): Promise<void> {
   await log('Silver Lantern');
 }
 
+/** Talks to someone with a trade to offer, and answers it: 0 says yes at once, 1 haggles. */
+async function trade(x: number, y: number, first: string, answer: 0 | 1, shot?: string): Promise<void> {
+  await b.use(x, y);
+  await d.until(uiShows(first), 12000, () => d.press('z', 300));
+  if (shot) await d.shot(shot);
+  if (answer) await d.press('ArrowDown', 200);
+  await d.press('z', 400);
+  await b.settle();
+}
+const lowTide = () => d.eval<boolean>(`${world}.low`);
+
+async function partFourteen(): Promise<void> {
+  await resume('m3-chapter2-done', 'tests/fixtures');
+  await strongTeam();
+  await setHour(12);
+  await enter('drowned_market', 18, 16, 'up');
+  await b.use(18, 15);
+  for (let i = 0; i < 8 && (await b.st()).captured; i++) await d.press('x', 300);
+  check((await bag('lidless_kettle')) === 1, 'Bibi hands over the kettle');
+  await b.goTo(7, 10);
+  await arrive('ama_house');
+  const ama = await d.eval<{ x: number; y: number }>(`(({ x, y }) => ({ x, y }))(${world}.npcs.get('ama'))`);
+  await trade(ama.x, ama.y, 'Take the string', 0, '141_haggle');
+  check((await bag('lidless_kettle')) === 1, 'the first offer is no deal, and costs nothing');
+  await trade(ama.x, ama.y, 'Take the string', 1);
+  check((await bag('mended_net')) === 1, 'Ama swaps the net');
+  await b.goTo(4, 7);
+  await arrive('drowned_market');
+  await trade(35, 14, 'Take the boot', 1);
+  check((await bag('song_shell')) === 1, 'Corvin swaps the Song Shell');
+  await d.shot('142_stairs_open');
+  await b.use(18, 15);
+  for (let i = 0; i < 12 && (await b.st()).captured; i++) await d.press('x', 300);
+  check(!!(await quest('haggling'))?.done, 'the haggling lesson ends');
+  await log('Haggled');
+
+  await b.goTo(37, 13, { run: true });
+  await arrive('sunken_streets');
+  await d.wait(500);
+  await d.shot('143_lantern_street');
+  await enter('sunken_streets', 25, 10, 'down');
+  await d.shot('144_crossroads');
+  await b.goTo(31, 10);
+  await d.shot('145_wading');
+  await b.goTo(26, 8);
+  await b.settle();
+  check(await flag('beat_clem'), 'Clem battles');
+  await b.goTo(6, 13, { run: true });
+  await b.settle();
+  await b.use(7, 11);
+  await b.settle();
+  await d.shot('146_camp');
+  check(!(await lowTide()), 'the sea is in by day');
+  await enter('sunken_streets', 7, 21, 'down');
+  await d.hold('ArrowDown', 600);
+  check((await b.st()).y === 21, 'Low Street is under water by day');
+  await d.shot('147_high_tide');
+  await enter('sunken_streets', 40, 14, 'right');
+  await d.shot('148_hall');
+  await enter('sunken_streets', 33, 27, 'down');
+  await b.goTo(33, 31);
+  await b.settle();
+  await d.shot('149_wreck');
+  await b.use(32, 32);
+  await b.settle();
+  check(await flag('beat_lamp_patrol'), 'the Lamp Patrol battles');
+  await log('Sunken Streets by day');
+}
+
+async function partFifteen(): Promise<void> {
+  await resume('m3-chapter2-done', 'tests/fixtures');
+  await strongTeam();
+  await setHour(12);
+  await enter('counting_house', 6, 6, 'up');
+  await b.use(6, 4);
+  await b.settle();
+  await b.use(6, 4);
+  await b.settle();
+  check((await quest('lost_ledger'))?.stage === 0, 'Ysolde asks for her ledger');
+
+  // Night falls while standing there, and the street comes up.
+  await enter('sunken_streets', 7, 21, 'down');
+  await d.eval(`(() => { const w = ${world}; w.wild.clear(); })()`);
+  const clockTo = (h: number) => d.eval(`(() => { const s = glimwake.session.state; s.clock = Math.floor(s.clock / 1440) * 1440 + ${h} * 60 - 0.2; })()`);
+  await clockTo(20);
+  await d.until(`${world}.low`, 8000);
+  await d.wait(700);
+  await d.shot('151_low_tide');
+  await b.goTo(7, 30, { run: true });
+  await b.goTo(9, 36, { run: true });
+  await b.use(9, 35);
+  await b.settle();
+  check((await quest('lost_ledger'))?.stage === 1 && (await bag('lost_ledger')) === 1, 'found the ledger');
+  await d.shot('152_low_street');
+
+  // Dawn on the far side: the sea waits, also after saving and loading.
+  await d.eval(`glimwake.session.state.clock += 1440`);
+  await clockTo(5);
+  await d.until(`!${world}.night`, 8000);
+  await d.wait(600);
+  check(await lowTide(), 'the tide waits at dawn');
+  await d.shot('153_dawn_wait');
+  writeFileSync(`${dir}/tide.json`, await saveNow());
+  await resume('tide');
+  await d.until(`${world}.map?.id === 'sunken_streets'`, 10000);
+  check(await lowTide(), 'the tide still waits after loading');
+  await b.goTo(7, 25, { run: true });
+  check(await lowTide(), 'the tide waits while you stand on the street');
+  await b.goTo(7, 20, { run: true });
+  await d.until(`!${world}.low`, 5000);
+  await d.shot('154_tide_back');
+  await log('The tide let us go');
+
+  await setHour(12);
+  await enter('counting_house', 6, 6, 'up');
+  await b.use(6, 4);
+  await b.settle();
+  check(!!(await quest('lost_ledger'))?.done && (await bag('old_compass')) === 1, 'the ledger is paid off');
+  await log('Ledger done');
+}
+
+async function partSixteen(): Promise<void> {
+  await resume('m3-chapter2-done', 'tests/fixtures');
+  await setHour(22);
+  await enter('sunken_streets', 25, 20, 'down');
+  await d.wait(900);
+  await d.shot('161_night_lagoon');
+  const seen = new Set<string>();
+  for (let i = 0; i < 12; i++) {
+    await d.eval(`(() => { const w = ${world}; w.safe = 99; w.wild.clear(); w.wild.fill(true); })()`);
+    for (const w of await wilds()) seen.add(w.species);
+  }
+  check(seen.has('riggle'), `Riggle drift here at night (saw ${[...seen].join(', ')})`);
+  await d.shot('162_ripples');
+  await enter('sunken_streets', 34, 31, 'down');
+  await d.wait(500);
+  await d.shot('163_wreck_night');
+
+  await d.eval(`glimwake.session.state.bag.silver_lantern = 20`);
+  b.bondWanted = new Set(['riggle', 'shroudsail']);
+  b.shots = { command: '164_riggle_battle', ring: '165_riggle_ring' };
+  await enter('sunken_streets', 17, 13, 'down');
+  for (let i = 0; i < 6 && !(await b.st()).party.includes('riggle'); i++) {
+    await d.eval(`(() => { const w = ${world}; w.wild.clear(); w.safe = 0; const g = w.debugSpawn('riggle', 17, 0, 1); void w.engage(g, true, 'down'); })()`);
+    await d.until(`${world.replace('World', 'Battle')}.scene.isActive()`);
+    await b.settle();
+  }
+  check((await b.st()).party.includes('riggle'), 'bonded a Riggle');
+  await log('Bonded Riggle');
+
+  await enter('wickham', 17, 23, 'left'); // nothing spawns within 7 tiles of the player
+  const home = new Set<string>();
+  for (let i = 0; i < 15; i++) {
+    await d.eval(`(() => { const w = ${world}; w.safe = 99; w.wild.clear(); w.wild.fill(true); })()`);
+    for (const w of await wilds()) home.add(w.species);
+  }
+  await d.shot('166_wickham_shallows');
+  check(home.has('riggle'), `Riggle visit Wickham at night (saw ${[...home].join(', ')})`);
+  await log('Riggle in Wickham');
+}
+
 try {
   if (part === 'all' || part === '1') await partOne();
   if (part === 'all' || part === '2') await partTwo();
@@ -1004,6 +1167,9 @@ try {
   if (part === 'all' || part === '11') await partEleven();
   if (part === 'all' || part === '12') await partTwelve();
   if (part === 'all' || part === '13') await partThirteen();
+  if (part === 'all' || part === '14') await partFourteen();
+  if (part === 'all' || part === '15') await partFifteen();
+  if (part === 'all' || part === '16') await partSixteen();
 } catch (e) {
   console.log('FAILED:', e);
   process.exitCode = 1;

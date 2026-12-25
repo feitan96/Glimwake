@@ -1,5 +1,7 @@
 // Balance simulator. Plays thousands of battles with the real engine and prints a report.
-// Usage: npm run simulate
+// Usage: npm run simulate -- [part]
+// Part 1: every Glim against every other. 2 to 5: one journey each (thoughtful, random-ish, Story, Hard). Default: all.
+// Parts can run side by side.
 import { Battle, type BattleSetup, type PartyRef, type Action, type AiLevel, type Difficulty } from '../src/engine/battle';
 import { createGlim, healFull, wildLevel, type GlimInstance } from '../src/engine/glim';
 import { Rng } from '../src/engine/rng';
@@ -7,6 +9,8 @@ import { evolutionTarget, evolve, formAtLevel } from '../src/engine/progression'
 import { SPECIES } from '../src/data/species';
 import { TRAINERS, RIVAL_PICK } from '../src/data/trainers';
 
+const part = process.argv[2] ?? 'all';
+const playing = (n: number): boolean => part === 'all' || part === String(n);
 const rng = new Rng(20260101);
 let battles = 0;
 let stuck = 0;
@@ -67,19 +71,21 @@ function evenMatrix(ids: string[], level: number, label: string): void {
   console.log(`  average length ${(turns / n1).toFixed(1)} turns, side A wins ${pct(first, n1)}`);
 }
 
-evenMatrix(firstForms, 9, 'first forms');
-for (const level of [16, 24]) evenMatrix([...new Set(firstForms.map((id) => formAt(id, level)))], level, 'evolved where possible');
+if (playing(1)) evenMatrix(firstForms, 9, 'first forms');
+if (playing(1)) for (const level of [16, 24]) evenMatrix([...new Set(firstForms.map((id) => formAt(id, level)))], level, 'evolved where possible');
 
 // ── 2. The whole slice, played as a journey ─────────────────
 interface Stat { w: number; n: number; turns: number; re: number; lv: number }
 
 /** Beats needed in story order; wild numbers are how many a typical player meets first. */
-const ROUTE: Array<{ wild?: number; first?: boolean; depths?: boolean; id?: string; with?: string; ally?: string }> = [
+const ROUTE: Array<{ wild?: number; first?: boolean; depths?: boolean; streets?: boolean; id?: string; with?: string; ally?: string }> = [
   { id: 'tamsin_1' }, { wild: 1, first: true }, { wild: 3 }, { id: 'pip' }, { wild: 3 }, { id: 'lyle' }, { wild: 2 }, { id: 'jory', with: 'sel' }, { wild: 2 }, { id: 'twins' }, { id: 'hush_a', with: 'hush_b', ally: 'tamsin_ally' },
   { wild: 3, depths: true }, { id: 'dell' }, { wild: 2, depths: true }, { id: 'torv' }, { id: 'vera' }, { wild: 2, depths: true }, { id: 'isolde' }, { wild: 2, depths: true }, { id: 'haul_crew' }, { wild: 1, depths: true }, { id: 'hush_c' }, { wild: 1, depths: true }, { id: 'tamsin_2' }, { id: 'brannoc' },
+  { wild: 2, streets: true }, { id: 'clem' }, { wild: 1, streets: true }, { id: 'sedge' }, { wild: 1, streets: true }, { id: 'odo' }, { wild: 1, streets: true }, { id: 'perla' }, { wild: 1, streets: true }, { id: 'lamp_patrol' },
 ];
 const wildPool = ['filamite', 'puffkin', 'kitefinch', 'scarfox', 'rivetoad'];
 const depthsPool = ['teakit', 'rivetoad', 'cocoil', 'mimicrate', 'buzzbat'];
+const streetsPool = ['snailor', 'mimicrate', 'riggle', 'lampret', 'shroudsail', 'scarfox'];
 
 function journey(starter: string, difficulty: Difficulty, policy: AiLevel, out: Record<string, Stat>): GlimInstance[] {
   const party = [createGlim(starter, 5, rng)];
@@ -92,9 +98,9 @@ function journey(starter: string, difficulty: Difficulty, policy: AiLevel, out: 
     }
   };
   for (const step of ROUTE) {
-    const key = step.first ? 'first_wild' : step.id ?? (step.depths ? 'wild_deep' : 'wild');
-    const pool = step.depths ? depthsPool : wildPool;
-    const range: [number, number] = step.depths ? [11, 15] : [3, 8];
+    const key = step.first ? 'first_wild' : step.id ?? (step.streets ? 'wild_sunk' : step.depths ? 'wild_deep' : 'wild');
+    const pool = step.streets ? streetsPool : step.depths ? depthsPool : wildPool;
+    const range: [number, number] = step.streets ? [16, 20] : step.depths ? [11, 15] : [3, 8];
     const count = step.wild ?? 1;
     for (let i = 0; i < count; i++) {
       // Two bonds along the way, like most players.
@@ -117,7 +123,8 @@ function journey(starter: string, difficulty: Difficulty, policy: AiLevel, out: 
   return party;
 }
 
-for (const [difficulty, policy, label] of [['normal', 'trainer', 'Normal, thoughtful player'], ['normal', 'wild', 'Normal, random-ish player'], ['story', 'wild', 'Story, random-ish player'], ['hard', 'trainer', 'Hard, thoughtful player']] as const) {
+for (const [n, difficulty, policy, label] of [[2, 'normal', 'trainer', 'Normal, thoughtful player'], [3, 'normal', 'wild', 'Normal, random-ish player'], [4, 'story', 'wild', 'Story, random-ish player'], [5, 'hard', 'trainer', 'Hard, thoughtful player']] as const) {
+  if (!playing(n)) continue;
   console.log(`\nJourney: ${label}   (win rate, turns, reactions per battle, top level on arrival)`);
   const all: Record<string, Stat> = {};
   const byStarter: string[] = [];
@@ -129,7 +136,7 @@ for (const [difficulty, policy, label] of [['normal', 'trainer', 'Normal, though
       const a = (all[k] ??= { w: 0, n: 0, turns: 0, re: 0, lv: 0 });
       for (const f of ['w', 'n', 'turns', 're', 'lv'] as const) a[f] += v[f];
     }
-    byStarter.push(`${st}: ${['tamsin_1', 'first_wild', 'pip', 'lyle', 'jory', 'twins', 'hush_a', 'dell', 'torv', 'vera', 'isolde', 'haul_crew', 'hush_c', 'tamsin_2', 'brannoc'].map((k) => `${k} ${pct(mine[k].w, mine[k].n)}`).join('  ')}`);
+    byStarter.push(`${st}: ${['tamsin_1', 'first_wild', 'pip', 'lyle', 'jory', 'twins', 'hush_a', 'dell', 'torv', 'vera', 'isolde', 'haul_crew', 'hush_c', 'tamsin_2', 'brannoc', 'clem', 'sedge', 'odo', 'perla', 'lamp_patrol'].map((k) => `${k} ${pct(mine[k].w, mine[k].n)}`).join('  ')}`);
   }
   for (const [k, v] of Object.entries(all)) console.log(`  ${k.padEnd(9)} ${pct(v.w, v.n)}  ${(v.turns / v.n).toFixed(1).padStart(5)}  ${(v.re / v.n).toFixed(1)}  L${(v.lv / v.n).toFixed(1)}`);
   console.log(`  ends at level ${(endLv / 300).toFixed(1)}`);
