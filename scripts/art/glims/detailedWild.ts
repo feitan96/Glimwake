@@ -1,11 +1,7 @@
 // Detailed 64x64 battle art for the Glims met in Wickham and Mossback.
 import { Canvas, col, INK, type Mask, type Pt } from '../canvas';
-import { blob, BRASS, flat, stamp, streaks, stroke, tones } from '../detail';
+import { blob, BRASS, flat, IRON, IRON_LIT, SNOW, stamp, streaks, stroke, tones } from '../detail';
 import type { GlimArt } from './types';
-
-const IRON = [INK(0), ...tones('slate', 0, 0, 1, 1, 2)];
-const IRON_LIT = [INK(0), ...tones('slate', 0, 1, 2), INK(4), INK(5)];
-const SNOW = [INK(2), INK(3), INK(4), INK(5), INK(5)];
 
 /** A four-point spark. */
 function spark(c: Canvas, x: number, y: number, big = false): void {
@@ -400,9 +396,9 @@ export const buzzbatBattle: GlimArt['battle'] = (t) => {
 };
 
 // ── Mimicrate: shy crab in a cargo crate ──
-const PLANK = tones('brown', 1, 2, 3, 3, 4, 5);
-const PLANK_SIDE = tones('brown', 0, 0, 1, 1, 2);
-const SHELL = tones('red', 0, 1, 2, 2, 3, 4);
+export const PLANK = tones('brown', 1, 2, 3, 3, 4, 5);
+export const PLANK_SIDE = tones('brown', 0, 0, 1, 1, 2);
+export const SHELL = tones('red', 0, 1, 2, 2, 3, 4);
 
 export const mimicrateBattle: GlimArt['battle'] = (t) => {
   const c = new Canvas(64, 64);

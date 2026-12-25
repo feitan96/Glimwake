@@ -1,4 +1,5 @@
-import { Canvas, col, eye, INK } from '../canvas';
+import { Canvas, col, INK } from '../canvas';
+import { samovarrBattle, teakitBattle } from './detailedLater';
 import type { GlimArt } from './types';
 import { os } from './util';
 
@@ -6,43 +7,7 @@ import { os } from './util';
 const POT = { levels: [2, 3, 4, 5] };
 
 export const teakit: GlimArt = {
-  battle(t) {
-    const c = new Canvas(64, 64);
-    const b = t;
-    // tail curls like a pot handle
-    c.shade(c.curve([43, 52], [61, 50], [54, 34 + b], 3, 2.4), 'ink', POT);
-    c.shade(c.curve([54, 34 + b], [50, 29 + b], [45, 34 + b], 2.4, 2), 'red', { levels: [1, 2, 3, 3] });
-    // round pot body
-    c.shade(c.ellipse(32, 46, 14, 12), 'ink', POT);
-    c.shade(c.ellipse(32, 57, 10, 2.6), 'red', { levels: [1, 2, 3, 3], inner: 'none' });
-    // painted flowers
-    for (const [x, y] of [[37, 47], [28, 51]] as const) {
-      for (const [dx, dy] of [[0, -2], [2, 0], [0, 2], [-2, 0]] as const) c.fillRect(x + dx, y + dy, 2, 2, col('red', 3));
-      c.fillRect(x, y, 2, 2, col('gold', 2));
-    }
-    // spout paw, lifted
-    c.shade(c.curve([22, 46], [13, 47], [11, 38 + b], 3.4, 2.4), 'ink', POT);
-    c.shade(c.ellipse(11, 37 + b, 3, 1.6), 'red', { levels: [1, 2, 3, 3], inner: 'none' });
-    // head
-    c.shade(c.poly([[18, 25 + b], [17, 11 + b], [28, 19 + b]]), 'ink', { ...POT, round: 1.5 });
-    c.shade(c.poly([[34, 18 + b], [44, 10 + b], [44, 25 + b]]), 'ink', { ...POT, round: 1.5 });
-    c.flat(c.poly([[20, 22 + b], [19.5, 15 + b], [25, 19 + b]]), col('red', 3));
-    c.flat(c.poly([[38, 18 + b], [42.5, 14 + b], [42.5, 22 + b]]), col('red', 3));
-    c.shade(c.ellipse(31, 28 + b, 14, 10), 'ink', POT);
-    // lid with a knob
-    c.shade(c.ellipse(31, 19 + b, 9, 3), 'red', { levels: [1, 2, 3, 4] });
-    c.shade(c.circle(31, 14 + b, 2.6), 'gold');
-    // face
-    eye(c, 21, 26 + b, { w: 4, h: 5, look: -1, iris: col('brown', 0) });
-    eye(c, 33, 26 + b, { w: 4, h: 5, look: -1, iris: col('brown', 0) });
-    c.fillRect(28, 31 + b, 2, 1, col('red', 2));
-    c.set(27, 33 + b, INK(1)); c.set(28, 32 + b, INK(1)); c.set(29, 32 + b, INK(1)); c.set(30, 33 + b, INK(1));
-    c.fillRect(18, 32 + b, 2, 1, col('red', 4)); c.fillRect(38, 32 + b, 2, 1, col('red', 4));
-    c.outline();
-    // steam from the spout
-    for (const [x, y] of t ? [[10, 30], [8, 26], [10, 22]] as const : [[9, 31], [11, 27], [9, 23]] as const) { c.set(x, y, INK(5)); c.set(x + 1, y - 1, INK(4)); }
-    return c;
-  },
+  battle: teakitBattle,
   ow(dir, t) {
     const c = new Canvas(16, 16);
     const b = t;
@@ -73,44 +38,7 @@ export const teakit: GlimArt = {
 const BRASS = { levels: [0, 1, 1, 2] };
 
 export const samovarr: GlimArt = {
-  battle(t) {
-    const c = new Canvas(64, 64);
-    const b = t;
-    // plume of a tail
-    c.shade(c.curve([46, 54], [64, 48], [55, 24 + b], 4.5, 3.6), 'red', { levels: [0, 1, 2, 3] });
-    c.shade(c.circle(55, 22 + b, 3.6), 'gold', BRASS);
-    // footed base with a fire grate
-    c.shade(c.poly([[18, 53], [46, 53], [50, 60], [14, 60]]), 'gold', { levels: [0, 0, 1, 1], round: 2 });
-    for (let x = 24; x <= 38; x += 4) c.fillRect(x, 55, 2, 4, col('red', t ? 4 : 3));
-    // urn body
-    c.shade(c.poly([[20, 32], [44, 32], [48, 41], [42, 54], [22, 54], [16, 41]]), 'gold', { ...BRASS, round: 9 });
-    c.shade(c.rect(17, 40, 31, 3), 'red', { levels: [1, 2, 2, 3], inner: 'none', round: 1 });
-    // tap
-    c.shade(c.capsule(24, 47, 17, 47, 2, 1.6), 'gold', { levels: [0, 1, 2] });
-    c.fillRect(16, 47, 2, 4, col('gold', 0)); c.fillRect(20, 43, 2, 3, col('red', 2));
-    // near paw offering a cup
-    c.shade(c.curve([42, 42], [36, 52], [30, 50 + b], 3.4, 2.8), 'red', { levels: [0, 1, 2, 3] });
-    c.shade(c.rect(24, 46 + b, 7, 5), 'ink', { levels: [3, 4, 5, 5], round: 1.5 });
-    c.fillRect(25, 46 + b, 5, 1, col('brown', 2));
-    // fluffy ruff and head
-    c.shade(c.ellipse(32, 31 + b, 15, 6), 'ink', { levels: [3, 4, 5, 5] });
-    c.shade(c.poly([[17, 21 + b], [15, 5 + b], [27, 13 + b]]), 'red', { levels: [0, 1, 2, 3], round: 1.5 });
-    c.shade(c.poly([[36, 12 + b], [47, 5 + b], [46, 21 + b]]), 'red', { levels: [0, 1, 2, 3], round: 1.5 });
-    c.shade(c.ellipse(31, 21 + b, 15, 10), 'red', { levels: [0, 1, 2, 3] });
-    c.shade(c.ellipse(27, 26 + b, 7, 4.4), 'ink', { levels: [3, 4, 5, 5], inner: 'none' });
-    // crown lid with a small teapot knob
-    c.shade(c.ellipse(32, 11 + b, 8, 2.6), 'gold', BRASS);
-    c.shade(c.ellipse(32, 7 + b, 3.6, 2.8), 'ink', { levels: [2, 3, 4, 5] });
-    c.set(32, 3 + b, col('gold', 2));
-    // content, half-closed eyes and whiskers
-    eye(c, 19, 19 + b, { w: 5, h: 3, look: -1, iris: col('gold', 1), lid: col('red', 0) });
-    eye(c, 32, 19 + b, { w: 5, h: 3, look: -1, iris: col('gold', 1), lid: col('red', 0) });
-    c.fillRect(25, 24 + b, 3, 1, INK(1));
-    c.set(23, 27 + b, INK(1)); c.fillRect(24, 28 + b, 2, 1, INK(1)); c.set(26, 27 + b, INK(1)); c.fillRect(27, 28 + b, 2, 1, INK(1)); c.set(29, 27 + b, INK(1));
-    c.outline();
-    c.line(14, 25 + b, 9, 24 + b, INK(4)); c.line(14, 27 + b, 9, 28 + b, INK(4));
-    return c;
-  },
+  battle: samovarrBattle,
   ow(dir, t) {
     const c = new Canvas(24, 24);
     const b = t;
