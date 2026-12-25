@@ -107,7 +107,7 @@ export const wickham: MapData = {
     },
     {
       id: 'nell', sprite: 'nell', name: 'Nell', x: 24, y: 13, facing: 'down',
-      script: [{ if: { night: true }, then: [{ say: 'Lamplighters keep odd hours, so I do too. Need anything for the dark?', who: 'Nell' }], else: [{ say: ['Glims hear footsteps. Walk and they barely notice you. Run and they hear you coming, even from behind.', 'Circle around and walk into its back and your team gets the jump on it! Now, need any trail supplies?'], who: 'Nell' }] }, { shop: ['salve', 'clear_tea', 'stamina_tonic', 'tin_lantern', 'brass_lantern', 'rekindle'] }],
+      script: [{ if: { night: true }, then: [{ say: 'Lamplighters keep odd hours, so I do too. Need anything for the dark?', who: 'Nell' }], else: [{ say: ['Glims hear footsteps. Walk and they barely notice you. Run and they hear you coming, even from behind.', 'Circle around and walk into its back and your team gets the jump on it! Now, need any trail supplies?'], who: 'Nell' }] }, { shop: 'nell' }],
     },
     {
       id: 'wenna', sprite: 'wenna', name: 'Wenna', x: 4, y: 16, facing: 'right', night: 'home',

@@ -5,7 +5,8 @@ import { join } from 'node:path';
 import { SPECIES_LIST, SPECIES } from '../src/data/species';
 import { MOVES, MOVE_LIST } from '../src/data/moves';
 import { ABILITIES, ABILITY_LIST } from '../src/data/abilities';
-import { ITEMS } from '../src/data/items';
+import { ITEMS, POCKETS } from '../src/data/items';
+import { SHOP_LIST, SHOPS } from '../src/data/shops';
 import { TRAINERS, TRAINER_LIST, RIVAL_PICK } from '../src/data/trainers';
 import { MAPS } from '../src/data/maps';
 import { QUESTS } from '../src/data/quests';
@@ -199,6 +200,7 @@ describe('maps', () => {
             if ('give' in c && !ITEMS[c.give]) errs.push(`${where}: item ${c.give}`);
             if ('take' in c && !ITEMS[c.take]) errs.push(`${where}: item ${c.take}`);
             if ('quest' in c && typeof c.quest === 'string' && !QUESTS[c.quest]) errs.push(`${where}: quest ${c.quest}`);
+            if ('shop' in c && !SHOPS[c.shop]) errs.push(`${where}: shop ${c.shop}`);
             if ('warp' in c && !MAPS[c.warp]) errs.push(`${where}: warp ${c.warp}`);
             if ('music' in c && !SONGS[c.music]) errs.push(`${where}: music ${c.music}`);
             for (const k of ['move', 'face', 'emote', 'show', 'hide'] as const) {
@@ -251,6 +253,21 @@ describe('maps', () => {
       });
     });
   }
+
+  it('shops sell real items with a price, and every item has a bag pocket', () => {
+    const errs: string[] = [];
+    for (const shop of SHOP_LIST) {
+      const ids = shop.stock.map((e) => e.item);
+      if (new Set(ids).size < ids.length) errs.push(`${shop.id}: item listed twice`);
+      if (shop.stock.every((e) => e.cond)) errs.push(`${shop.id}: nothing to sell at the start`);
+      for (const e of shop.stock) {
+        if (!(ITEMS[e.item]?.price > 0)) errs.push(`${shop.id}: ${e.item} has no price`);
+        if (e.cond) condRefs(e.cond, errs, shop.id);
+      }
+    }
+    for (const i of Object.values(ITEMS)) if (!POCKETS.some((p) => p.id === i.pocket)) errs.push(`${i.id}: no pocket`);
+    expect(errs).toEqual([]);
+  });
 
   it('every time of day has its own mix of wild Glims', () => {
     for (const m of Object.values(MAPS)) {

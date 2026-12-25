@@ -111,6 +111,7 @@ side. A tip explains this near the first wild Glim, and Journal > Sneaking keeps
 **2. Mossback Trail** — forest route from Wickham's north road.
 - Ferns (tall cover), forest floor, a stream with stepping stones, a rest camp
   (healing tent), the Mossback Shrine at the far end.
+- Hob, a traveling trader, sells from a pack at the rest camp day and night.
 - After dark: Forager Ivo moves to the campfire. Quests work at any hour.
 - Hidden paths: thin hedges you can walk through (look for the lighter leaves),
   leading to the hidden glade.
@@ -470,7 +471,8 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
 | Party, Bag, Quests (basic), Save, Options menu | ✅ M1 |
 | Day/night: map clock, resting, dawn and dusk spawns, night villagers and music | ✅ M2 |
 | Storage Vault: team and Vault on one screen, sorting, type filter, release | ✅ M2 |
-| Nell's shop, journal, quest log, options | 🟡 M1 working, polish M2 |
+| Shops (Nell, Hob) with stock that grows, bag pockets | ✅ M2 |
+| Journal, quest log, options | 🟡 M1 working, polish M2 |
 | Areas 3–7, Wardens, endings, legendaries, post-game | ⬜ M3–M5 |
 
 ---
@@ -501,6 +503,11 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
 - **Sleepy Glims** always count as touched from behind.
 - **Overflow bonds** go to Orlo's Vault (his desk in the Lamp House). The team and
   the Vault share one screen: store, take, trade or reorder. Stored Glims are healed.
+- **Shops** (`src/data/shops.ts`): stock grows with the story and late arrivals are
+  marked "New!" until looked at. Nell adds Big Salves once the shrine is lit. Hob adds
+  Big Salves after the Pell Twins and Rekindles once the shrine is lit, but no Brass
+  Lanterns, so Nell stays worth a visit. Items sell for half price.
+- **The Bag** has four pockets: Healing, Battle, Lanterns and Key items.
 - **Releasing** a Glim is final and asks first. The starter (and its evolutions)
   never leaves, and the team always keeps a Glim that can battle.
 - **Frost and Shade** are strong against each other; strength beats resistance.

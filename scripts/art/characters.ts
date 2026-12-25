@@ -315,5 +315,6 @@ export const CHARACTERS: Record<string, CharSpec> = {
   camper: { skin: FAIR, hair: ['red', 1], style: 'short', top: ['teal', 0], bottom: ['brown', 2], shoes: ['brown', 1], hat: { tone: ['green', 1], kind: 'beanie' }, beard: ['red', 1] },
   jory: { skin: TAN, hair: ['brown', 1], style: 'short', top: ['brown', 3], bottom: ['green', 1], shoes: ['brown', 1], hat: { tone: ['gold', 0], kind: 'wide' }, accent: { tone: ['red', 2], kind: 'satchel' } },
   sel: { skin: FAIR, hair: ['pink', 0], style: 'ponytail', top: ['teal', 2], bottom: ['brown', 2], shoes: ['brown', 1], hat: { tone: ['frost', 0], kind: 'wide' } },
+  hob: { skin: BROWN, hair: ['brown', 1], style: 'curly', top: ['purple', 2], bottom: ['slate', 1], shoes: ['brown', 1], hat: { tone: ['red', 2], kind: 'wide' }, beard: ['brown', 1], accent: { tone: ['gold', 1], kind: 'satchel' } },
   wenna: { skin: FAIR, hair: ['ink', 4], style: 'bun', top: ['purple', 1], bottom: ['purple', 1], shoes: ['ink', 1], coat: true, glasses: true },
 };

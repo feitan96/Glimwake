@@ -98,6 +98,21 @@ export const mossback: MapData = {
       script: [{ if: { night: true }, then: [{ say: "Buzzbat are out, and they don't take no for an answer. You can sleep by the fire until morning.", who: 'Camper Bryn' }], else: [{ say: "Sit by the fire a while. There. Everyone's warm again. You can sleep by it too, if you like.", who: 'Camper Bryn' }] }, { heal: true }, { sfx: 'heal' }],
     },
     {
+      id: 'hob', sprite: 'hob', name: 'Hob', x: 22, y: 26, facing: 'down',
+      script: [
+        {
+          if: { flag: 'shrine_done' },
+          then: [{ say: "Shrine's lit, road's lively, and I've restocked. You're good for business!", who: 'Hob' }],
+          else: [{
+            if: { night: true },
+            then: [{ say: 'Shop never closes. I sleep standing up, like a horse. Need anything?', who: 'Hob' }],
+            else: [{ say: "Long walk back to Nell's, eh? Lucky for you, I carry the shop on my back.", who: 'Hob' }],
+          }],
+        },
+        { shop: 'hob' },
+      ],
+    },
+    {
       id: 'ivo', sprite: 'ivo', name: 'Forager Ivo', x: 21, y: 23, facing: 'down', night: { x: 21, y: 28, facing: 'left' },
       script: [
         {

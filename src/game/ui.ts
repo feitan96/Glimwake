@@ -37,9 +37,16 @@ export interface MenuOpts {
   onMove?: (i: number) => void;
   /** Extra keys (left/right in one-column menus). Return true to redraw. */
   onSide?: (i: number, dir: -1 | 1) => boolean;
+  /** Left/right close a one-column menu with SIDE_LEFT or SIDE_RIGHT, for tabs. */
+  sideCloses?: boolean;
+  /** Leaves the list on screen after a choice; the parent box then cleans it up. */
+  staysOpen?: boolean;
   parent?: Box;
   allowDisabled?: boolean;
 }
+
+export const SIDE_LEFT = -2;
+export const SIDE_RIGHT = -3;
 
 export class UiScene extends Phaser.Scene {
   private fadeRect!: Phaser.GameObjects.Rectangle;
@@ -261,6 +268,16 @@ export class UiScene extends Phaser.Scene {
 
   // ── menus ───────────────────────────────────────────────
 
+  /** A row of tabs with one selected. */
+  tabs(b: Box, x: number, y: number, w: number, names: string[], on: number): void {
+    const tw = Math.floor(w / names.length);
+    names.forEach((name, i) => {
+      this.rect(b, x + i * tw, y, tw - 2, 18, i === on ? UI.panelLight : UI.panel);
+      if (i === on) this.rect(b, x + i * tw, y + 16, tw - 2, 2, UI.accent);
+      this.text(b, x + i * tw + Math.floor((tw - 2 - this.measure(name)) / 2), y + 5, name, i === on ? UI.accent : UI.textDim);
+    });
+  }
+
   menu(o: MenuOpts): Promise<number> {
     const cols = o.cols ?? 1;
     const rowH = o.rowH ?? 14;
@@ -280,7 +297,7 @@ export class UiScene extends Phaser.Scene {
       live.removeAll(true);
       const r = Math.floor(cur / cols);
       if (r < scroll) scroll = r;
-      if (r >= scroll + rows) scroll = r - rows + 1;
+      if (rows && r >= scroll + rows) scroll = r - rows + 1;
       for (let i = scroll * cols; i < Math.min(o.items.length, (scroll + rows) * cols); i++) {
         const it = o.items[i];
         const x = o.x + 8 + (i % cols) * colW;
@@ -305,12 +322,13 @@ export class UiScene extends Phaser.Scene {
     return new Promise((res) => {
       const finish = (v: number) => {
         input.remove(h);
-        b.destroy();
+        if (!o.staysOpen) b.destroy();
         res(v);
       };
       const h: Handler = (a, rep) => {
         const n = o.items.length;
         const go = (d: number) => {
+          if (!n) return;
           const next = cur + d;
           if (cols === 1) cur = rep ? Phaser.Math.Clamp(next, 0, n - 1) : (next + n) % n;
           else if (next >= 0 && next < n) cur = next;
@@ -321,7 +339,11 @@ export class UiScene extends Phaser.Scene {
         else if (a === 'down') go(cols);
         else if (a === 'left' || a === 'right') {
           const d = a === 'left' ? -1 : 1;
-          if (cols > 1) go(d);
+          if (o.sideCloses) {
+            if (rep) return;
+            audio.sfx('blip');
+            finish(d < 0 ? SIDE_LEFT : SIDE_RIGHT);
+          } else if (cols > 1) go(d);
           else if (o.onSide?.(cur, d)) {
             audio.sfx('blip');
             draw();
