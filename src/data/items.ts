@@ -1,4 +1,12 @@
-import type { ItemData } from './schema';
+import type { ItemData, ItemPocket } from './schema';
+
+/** Bag pockets, in the order they are shown. */
+export const POCKETS: Array<{ id: ItemPocket; name: string; empty: string }> = [
+  { id: 'heal', name: 'Healing', empty: 'Salves and other cures go here. Shops sell them.' },
+  { id: 'battle', name: 'Battle', empty: 'Things that help in the middle of a battle go here.' },
+  { id: 'lantern', name: 'Lanterns', empty: 'Lanterns for bonding with wild Glims go here.' },
+  { id: 'key', name: 'Key items', empty: 'Keepsakes and quest items go here.' },
+];
 
 export const ITEM_LIST: ItemData[] = [
   { id: 'salve', name: 'Salve', pocket: 'heal', price: 200, description: 'Heals 25 HP.', use: { kind: 'heal', amount: 25 }, usableInBattle: true, usableInField: true },

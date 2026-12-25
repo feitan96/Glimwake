@@ -349,9 +349,12 @@ async function partThree(): Promise<void> {
   const p = await b.st();
   await d.press(p.x < w.x ? 'ArrowRight' : p.x > w.x ? 'ArrowLeft' : p.y < w.y ? 'ArrowDown' : 'ArrowUp', 200);
   await d.press('z', 1500);
-  for (let i = 0; i < 6; i++) await d.press('z', 500);
+  const uiShows = (text: string) =>
+    `JSON.stringify(glimwake.game.scene.getScene('UI').children.list.map(function t(o) { return [o.text, (o.list ?? []).map(t)]; })).includes('${text}')`;
+  await d.until(uiShows('In bag:'), 8000, () => d.press('z', 400));
   await d.shot('30_shop');
-  for (let i = 0; i < 4; i++) await d.press('z', 350);
+  await d.press('z', 350); // Salve
+  await d.press('z', 350); // one
   await d.shot('31_shop_after');
   for (let i = 0; i < 8 && (await b.st()).captured; i++) await d.press('x', 300);
   check((await salves()) > n0 && (await b.st()).money < m0, 'buying a salve costs money');
@@ -363,8 +366,7 @@ async function partThree(): Promise<void> {
   const before = await size();
   await d.press('ArrowUp', 250);
   await d.press('z', 600);
-  const vaultOpen = `JSON.stringify(glimwake.game.scene.getScene('UI').children.list.map(function t(o) { return [o.text, (o.list ?? []).map(t)]; })).includes('Stored:')`;
-  await d.until(vaultOpen, 8000, () => d.press('z', 400));
+  await d.until(uiShows('Stored:'), 8000, () => d.press('z', 400));
   await d.press('ArrowDown', 150);
   await d.press('z', 500);
   await d.press('ArrowDown', 150);

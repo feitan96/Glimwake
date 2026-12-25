@@ -1,7 +1,7 @@
 // Every full-screen menu outside battle. Each screen is one async function
 // that resolves when the player leaves it.
 import { ABILITIES } from '../data/abilities';
-import { ITEMS } from '../data/items';
+import { ITEM_LIST, ITEMS, POCKETS } from '../data/items';
 import { MOVES } from '../data/moves';
 import { RAMPS, UI, hex } from '../data/palette';
 import { QUEST_LIST, QUESTS } from '../data/quests';
@@ -12,13 +12,13 @@ import type { Difficulty } from '../engine/battle';
 import { calcStat, calcStats, displayName, healFull, MAX_LEVEL, maxHp, maxStamina, speciesOf, STAT_KEYS, xpForLevel, type GlimInstance } from '../engine/glim';
 import { evolutionTarget, evolve, learnableMoves, tryLearn } from '../engine/progression';
 import { SaveError, SLOT_COUNT } from '../engine/save';
-import { addItem, clockText, countText, isInfinite, isNight, itemCount, markBonded, removeItem } from '../engine/state';
+import { clockText, countText, isNight, itemCount, markBonded, removeItem } from '../engine/state';
 import { MAPS } from '../data/maps';
 import { audio } from './audio';
 import { areaName, save, session, STARTERS } from './session';
 import { saveSettings, settings } from './settings';
 import { glimKey, idle, itemIcon } from './sprites';
-import { H, ui, W, type Box, type MenuItem } from './ui';
+import { H, SIDE_LEFT, SIDE_RIGHT, ui, W, type Box, type MenuItem } from './ui';
 
 export function page(title: string, help = 'Z: Select   X: Back'): Box {
   const b = ui.box(150);
@@ -280,39 +280,49 @@ export async function statsScreen(list: GlimInstance[], cur: number): Promise<nu
 
 // ── Bag ──────────────────────────────────────────────────────
 
+// The bag opens at the pocket and item used last.
+let pocket = 0;
+let bagCursor = 0;
+
+/** The bag, one pocket at a time. With `forGlim`, lists only what could be used on that Glim now. */
 export async function bagScreen(forGlim?: GlimInstance): Promise<void> {
   const s = session.state;
-  let cur = 0;
+  const fieldUse = (i: string) => !!ITEMS[i].usableInField || ITEMS[i].use?.kind === 'evolve';
+  let cur = forGlim ? 0 : bagCursor;
   for (;;) {
-    const ids = Object.keys(ITEMS).filter((i) => itemCount(s, i) > 0);
-    const b = page(forGlim ? `Use on ${displayName(forGlim)}` : 'Bag');
+    const ids = ITEM_LIST.map((i) => i.id).filter((i) => itemCount(s, i) > 0 && (forGlim ? fieldUse(i) : ITEMS[i].pocket === POCKETS[pocket].id));
+    const b = page(forGlim ? `Use on ${displayName(forGlim)}` : 'Bag', forGlim ? undefined : 'Z: Select   Left/Right: Pocket   X: Back');
     ui.text(b, W - 12, 7, `${s.money} @`, RAMPS.gold[1], 1);
-    ui.panel(b, 250, 28, 222, 120);
+    const y = forGlim ? 28 : 52;
+    if (!forGlim) ui.tabs(b, 8, 28, 464, POCKETS.map((p) => p.name), pocket);
+    if (ids.length) ui.panel(b, 250, y, 222, 120);
+    else ui.para(b, 20, y + 12, forGlim ? 'You have nothing to use on a Glim right now.' : POCKETS[pocket].empty, 420, UI.textDim);
     const d = live(b);
-    if (!ids.length) {
-      ui.text(b, 20, 40, 'Your bag is empty.');
-      await ui.key();
-      b.destroy();
-      return;
-    }
-    cur = Math.min(cur, ids.length - 1);
-    cur = await ui.menu({
-      x: 8, y: 28, w: 236, rowH: 18, rows: 11, cursor: cur, parent: b,
-      items: ids.map((i) => ({ label: ITEMS[i].name, right: ITEMS[i].pocket === 'key' ? 'Key' : countText(itemCount(s, i)), icon: itemIcon(i) })),
+    const pick = await ui.menu({
+      x: 8, y, w: 236, rowH: 18, rows: 10, cursor: cur, parent: b, frame: ids.length > 0, sideCloses: !forGlim,
+      items: ids.map((i) => ({ label: ITEMS[i].name, right: ITEMS[i].pocket === 'key' ? '' : countText(itemCount(s, i)), icon: itemIcon(i) })),
       onMove: (i) => {
         d.removeAll(true);
+        if (!ids[i]) return;
+        cur = i;
         const it = ITEMS[ids[i]];
         const ic = itemIcon(it.id);
-        ui.image(d, 262, 38, ic.key, ic.frame).setScale(2);
-        ui.text(d, 304, 48, it.name, UI.accent);
-        ui.para(d, 262, 78, it.description, 198);
-        ui.text(d, 262, 130, it.usableInField ? 'Z: Use' : it.usableInBattle ? 'For use in battle' : it.pocket === 'key' ? 'Keepsake' : '', UI.textDim);
+        ui.image(d, 262, y + 10, ic.key, ic.frame).setScale(2);
+        ui.text(d, 304, y + 20, it.name, UI.accent);
+        ui.para(d, 262, y + 50, it.description, 198);
+        ui.text(d, 262, y + 102, fieldUse(it.id) ? 'Z: Use' : it.usableInBattle ? 'For use in battle' : it.pocket === 'key' ? 'Keepsake' : '', UI.textDim);
       },
     });
     b.destroy();
-    if (cur < 0) return;
-    const it = ITEMS[ids[cur]];
-    if (!it.usableInField && it.use?.kind !== 'evolve') {
+    if (!forGlim) bagCursor = cur;
+    if (pick === SIDE_LEFT || pick === SIDE_RIGHT) {
+      pocket = (pocket + (pick === SIDE_LEFT ? -1 : 1) + POCKETS.length) % POCKETS.length;
+      cur = 0;
+      continue;
+    }
+    if (pick < 0) return;
+    const it = ITEMS[ids[pick]];
+    if (!fieldUse(it.id)) {
       audio.sfx('deny');
       ui.toast(it.usableInBattle ? 'Save that for a battle.' : 'You hold it for a moment. Nice.');
       continue;
@@ -804,62 +814,4 @@ export async function optionsScreen(inGame: boolean): Promise<void> {
     cur = i;
   }
   b.destroy();
-}
-
-// ── Shop ─────────────────────────────────────────────────────
-
-export async function shopScreen(stock: string[]): Promise<void> {
-  const s = session.state;
-  let mode = 0;
-  for (;;) {
-    mode = await ui.menu({ x: 8, y: 8, w: 90, cursor: mode, items: [{ label: 'Buy' }, { label: 'Sell' }, { label: 'Leave' }] });
-    if (mode < 0 || mode === 2) return;
-    let cur = 0;
-    for (;;) {
-      const ids = mode === 0 ? stock.filter((i) => !isInfinite(s, i)) : Object.keys(ITEMS).filter((i) => (s.bag[i] ?? 0) > 0 && ITEMS[i].price > 0 && !isInfinite(s, i));
-      const price = (i: string) => (mode === 0 ? ITEMS[i].price : Math.floor(ITEMS[i].price / 2));
-      const b = page(mode === 0 ? 'Buy' : 'Sell');
-      ui.text(b, W - 12, 7, `${s.money} @`, RAMPS.gold[1], 1);
-      ui.panel(b, 250, 28, 222, 90);
-      const d = live(b);
-      if (!ids.length) {
-        ui.text(b, 20, 40, 'Nothing to sell.');
-        await ui.key();
-        b.destroy();
-        break;
-      }
-      cur = await ui.menu({
-        x: 8, y: 28, w: 236, rowH: 18, rows: 11, parent: b, cursor: cur,
-        items: ids.map((i) => ({ label: ITEMS[i].name, right: `${price(i)} @`, icon: itemIcon(i), disabled: mode === 0 && s.money < price(i) })),
-        onMove: (i) => {
-          d.removeAll(true);
-          ui.text(d, 262, 40, ITEMS[ids[i]].name, UI.accent);
-          ui.para(d, 262, 56, ITEMS[ids[i]].description, 198);
-          ui.text(d, 262, 98, `In bag: ${s.bag[ids[i]] ?? 0}`, UI.textDim);
-        },
-      });
-      if (cur < 0) {
-        b.destroy();
-        break;
-      }
-      const id = ids[cur];
-      const most = mode === 0 ? Math.min(99, Math.floor(s.money / price(id))) : s.bag[id];
-      let n = 1;
-      const row: MenuItem[] = [{ label: 'How many?', right: '' }];
-      const show = () => void (row[0].right = `< ${n} >  ${n * price(id)} @`);
-      show();
-      const ok = await ui.menu({ x: 250, y: 124, w: 222, rowH: 18, parent: b, items: row, onSide: (_i, dir) => {
-        n = ((n - 1 + dir + most) % most) + 1;
-        show();
-        return true;
-      } });
-      b.destroy();
-      if (ok < 0) continue;
-      s.money += (mode === 0 ? -1 : 1) * n * price(id);
-      if (mode === 0) addItem(s, id, n);
-      else removeItem(s, id, n);
-      audio.sfx('coin');
-      ui.toast(`${mode === 0 ? 'Bought' : 'Sold'} ${n} x ${ITEMS[id].name}`, itemIcon(id));
-    }
-  }
 }

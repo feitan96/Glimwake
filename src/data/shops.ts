@@ -1,0 +1,27 @@
+import type { Cond } from './mapSchema';
+
+export interface ShopData {
+  id: string;
+  name: string;
+  /** Items with a condition join the shelf later and are marked as new once. */
+  stock: Array<{ item: string; cond?: Cond }>;
+}
+
+export const SHOP_LIST: ShopData[] = [
+  {
+    id: 'nell', name: "Nell's Shop",
+    stock: [
+      { item: 'salve' }, { item: 'big_salve', cond: { flag: 'shrine_done' } }, { item: 'clear_tea' }, { item: 'stamina_tonic' },
+      { item: 'rekindle' }, { item: 'tin_lantern' }, { item: 'brass_lantern' },
+    ],
+  },
+  {
+    id: 'hob', name: "Hob's Pack",
+    stock: [
+      { item: 'salve' }, { item: 'big_salve', cond: { flag: 'beat_twins' } }, { item: 'clear_tea' }, { item: 'stamina_tonic' },
+      { item: 'rekindle', cond: { flag: 'shrine_done' } }, { item: 'tin_lantern' },
+    ],
+  },
+];
+
+export const SHOPS: Record<string, ShopData> = Object.fromEntries(SHOP_LIST.map((s) => [s.id, s]));

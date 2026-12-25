@@ -101,7 +101,7 @@ export interface SpeciesData {
   starter?: boolean;
 }
 
-export type ItemPocket = 'heal' | 'battle' | 'lantern' | 'key' | 'evolution';
+export type ItemPocket = 'heal' | 'battle' | 'lantern' | 'key';
 
 export interface ItemData {
   id: string;
