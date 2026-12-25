@@ -50,6 +50,8 @@ before the player gets control back (enforced by an automated test).
 **Always run** (Options, off by default) flips this: you run, and holding the
 button walks.
 
+Options > Controls lists these keys in the game, from the title screen too.
+
 **Sneaking** has no button of its own. Walking is silent; running is heard from
 any side. Glims only see ahead, so walk around behind one and bump into its back:
 your side gets ×2 Speed on turn 1. A sleeping Glim can be surprised from any
@@ -478,7 +480,7 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
 | Shops (Nell, Hob) with stock that grows, bag pockets | ✅ M2 |
 | Journal: places and times, behavior, evolutions, area pages with gifts | ✅ M2 |
 | Quests: follow one, objective on arrival, a night-time side quest | ✅ M2 |
-| Options | 🟡 M1 working, polish M2 |
+| Options: fullscreen, controls page, clock and screen shake switches, reset | ✅ M2 |
 | Areas 3–7, Wardens, endings, legendaries, post-game | ⬜ M3–M5 |
 
 ---
@@ -521,6 +523,10 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
   Older saves with a full page get theirs on loading.
 - **Following a quest** picks what shows in the menu and on arriving in an area. With
   none picked, or once it is done, the first open quest is followed (main story first).
+- **Options** belong to the browser, not to a journey; only difficulty is saved with the
+  journey, so "Reset to defaults" leaves it alone. Fullscreen is never remembered, since
+  browsers only allow it after a key press. Where the browser lets us, tapping Esc still
+  works as a menu key in fullscreen and holding it leaves.
 - **Releasing** a Glim is final and asks first. The starter (and its evolutions)
   never leaves, and the team always keeps a Glim that can battle.
 - **Frost and Shade** are strong against each other; strength beats resistance.

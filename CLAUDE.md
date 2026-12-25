@@ -10,10 +10,9 @@ Original pixel-art monster-taming RPG: Phaser 3 + Vite + TypeScript, offline, 48
 ## Status (2026-12-25)
 
 - **Milestone 1 is done**, plus a feedback round.
-- **Milestone 2 is in progress** (approved 2026-12-25), one branch at a time; the user
-  merges each before the next starts. Order: `fix/clear-tea-and-fernlight`,
-  `feat/m2-day-night`, `feat/m2-vault-sorting`, `feat/m2-shops-and-bag`,
-  `feat/m2-journal-and-quests`, `feat/m2-settings`.
+- **Milestone 2 is built** (2026-12-25): day/night, Vault, shops and Bag, journal and
+  quests, settings. Wait for the user's feedback before planning Milestone 3.
+- Work goes one branch at a time; the user merges each before the next starts.
 - Agreed for M2: Glims can be released, but never the last one or the starter. Resting
   to change the time of day is free.
 - Each milestone: finish, test, show the user, then wait for feedback.

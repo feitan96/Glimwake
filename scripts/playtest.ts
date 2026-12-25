@@ -248,6 +248,12 @@ async function partTwo(): Promise<void> {
         await d.press('x', 300);
       }
     }
+    if (pages[i] === 'options') {
+      // Controls is the last row but one.
+      for (let k = 0; k < 2; k++) await d.press('ArrowUp', 60);
+      await d.press('z', 400);
+      await d.shot('23_controls');
+    }
     if (pages[i] === 'party') {
       await d.press('z', 300);
       await d.shot('23_party_actions');
@@ -262,7 +268,8 @@ async function partTwo(): Promise<void> {
   await b.use(21, 23);
   await b.settle();
   await heal();
-  await b.goTo(9, 16);
+  // Lyle may walk up and end on this very tile, so next to it is enough.
+  await b.goTo(9, 16, { near: true });
   await b.settle();
   if (!(await flag('beat_lyle'))) {
     await b.use(8, 16);

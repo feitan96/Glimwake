@@ -4,10 +4,17 @@ export interface Settings {
   text: 0 | 1 | 2; // slow, normal, instant
   battle: 0 | 1; // normal, fast
   run: 0 | 1; // 1 = always run, hold the run button to walk
+  clock: 0 | 1; // 1 = show the time on the map
+  shake: 0 | 1; // 1 = hits and rumbles shake the screen
 }
 
 const KEY = 'glimwake.settings';
-export const settings: Settings = { music: 6, sfx: 7, text: 1, battle: 0, run: 0 };
+export const DEFAULT_SETTINGS: Readonly<Settings> = { music: 6, sfx: 7, text: 1, battle: 0, run: 0, clock: 1, shake: 1 };
+export const settings: Settings = { ...DEFAULT_SETTINGS };
+
+export function resetSettings(): void {
+  Object.assign(settings, DEFAULT_SETTINGS);
+}
 
 export function loadSettings(): void {
   try {
