@@ -144,7 +144,7 @@ describe('trainers', () => {
         if (g.species !== '$rival' && !SPECIES[g.species]) errs.push(`${t.id}: ${g.species}`);
         for (const m of g.moves ?? []) if (!MOVES[m]) errs.push(`${t.id}: move ${m}`);
       }
-      if (!existsSync(join(ASSETS, 'chars', `${t.sprite}.png`))) errs.push(`${t.id}: sprite ${t.sprite}`);
+      for (const s of [t.sprite, t.partner]) if (s && !existsSync(join(ASSETS, 'chars', `${s}.png`))) errs.push(`${t.id}: sprite ${s}`);
       if (t.music && !SONGS[t.music]) errs.push(`${t.id}: music ${t.music}`);
     }
     for (const [a, b] of Object.entries(RIVAL_PICK)) if (!SPECIES[a] || !SPECIES[b]) errs.push(`rival ${a}->${b}`);

@@ -4,6 +4,8 @@ import { blob, stamp, stroke, tones } from '../detail';
 
 /** Skin, dark to light. Each has six steps so shading can use the same positions for everyone. */
 export const FAIR_SKIN = tones('tan', 1, 2, 3, 4, 5, 5);
+export const TAN_SKIN = tones('tan', 1, 2, 2, 3, 4, 5);
+export const BROWN_SKIN = tones('tan', 0, 1, 2, 2, 3, 4);
 export const DEEP_SKIN = tones('tan', 0, 0, 1, 2, 3, 4);
 
 interface EyeLook {
@@ -21,6 +23,20 @@ export function portraitEye(c: Canvas, x: number, y: number, look: EyeLook): voi
   stamp(c, x, y, look.calm
     ? ['.sssss.', '.kkkkk.', 'kkhoikk', '.wiojw.', '..lll..']
     : ['.kkkkk.', 'kkhiikk', 'kwhooiw', '.wiooiw', '.wjjjw.', '..lll..'], key);
+}
+
+/** Portrait eye closed in a wink. */
+export function portraitWink(c: Canvas, x: number, y: number, skin: number[]): void {
+  stroke(c, [[x, y + 1], [x + 3, y - 1], [x + 6, y + 1]], INK(0)); stroke(c, [[x, y + 2], [x + 3, y], [x + 6, y + 2]], INK(0));
+  c.line(x + 2, y + 3, x + 5, y + 3, skin[2]);
+}
+
+/** Portrait shoulders in a plain garment, with a fold at each sleeve. */
+export function bust(c: Canvas, cloth: number[]): void {
+  const body = blob(c, [[0, 68], [3, 57], [13, 51], [24, 48], [42, 48], [53, 51], [61, 57], [64, 68]]);
+  c.paint(body, cloth, { round: 8, grad: 0.3 });
+  stroke(c, [[12, 57], [14, 61], [13, 66]], cloth[1], body);
+  stroke(c, [[51, 57], [50, 61], [52, 66]], cloth[1], body);
 }
 
 /** Portrait neck and head with a soft shadow under the jaw. Hair and features go on top. */

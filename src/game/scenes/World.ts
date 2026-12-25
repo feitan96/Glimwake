@@ -660,11 +660,11 @@ export class World extends Phaser.Scene {
     const enemies = ts.map((t) => this.party(t));
     // Two unnamed agents need telling apart in battle text.
     if (same) enemies[1].name = `Other ${ts[1].name}`;
-    const many = ts.length > 1 || !!ts[0].doublesSpecialist;
+    const people = ts.flatMap((t) => (t.partner ? [t.sprite, t.partner] : [t.sprite]));
     const res = await this.fight({
       kind: 'trainer', format: double ? 'double' : 'single', enemies, ally: ally && this.party(ally), bg,
-      music: ts[0].music ?? 'trainer', trainers: ts.map((t) => t.sprite),
-      intro: `${same ? `Two ${ts[0].name}s` : ts.map((t) => t.name).join(' and ')} ${many ? 'want' : 'wants'} to battle!`,
+      music: ts[0].music ?? 'trainer', trainers: people,
+      intro: `${same ? `Two ${ts[0].name}s` : ts.map((t) => t.name).join(' and ')} ${people.length > 1 ? 'want' : 'wants'} to battle!`,
     });
     if (res.winner !== 0) return res;
     let money = 0;

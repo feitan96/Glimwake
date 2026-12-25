@@ -24,7 +24,7 @@ export const TRAINER_LIST: TrainerData[] = [
     after: ['Puffkin sleep in rings. Sneak up from behind and they never see you coming.'],
   },
   {
-    id: 'twins', name: 'Kit & Kay', title: 'Pell Twins', sprite: 'kit', ai: 'trainer', reward: 300, doublesSpecialist: true,
+    id: 'twins', name: 'Kit & Kay', title: 'Pell Twins', sprite: 'kit', partner: 'kay', ai: 'trainer', reward: 300, doublesSpecialist: true,
     team: [{ species: 'snailor', level: 8, moves: ['splash_shot', 'salt_mist', 'bubble_veil', 'bump'] }, { species: 'filamite', level: 9, moves: ['zap', 'static_nip', 'charge_up', 'flicker'] }],
     intro: ['KIT: We battle as one!', 'KAY: Tide, then Volt. Watch the Echo!'],
     defeat: ['KIT: Our Surge...', 'KAY: ...was not enough.'],
@@ -95,7 +95,7 @@ export const TRAINER_LIST: TrainerData[] = [
     after: ['Teakit gather by the warm vents in the morning. I bring biscuits. For science.'],
   },
   {
-    id: 'haul_crew', name: 'Bo & Tansy', title: 'Haul Crew', sprite: 'bo', ai: 'trainer', reward: 420, doublesSpecialist: true,
+    id: 'haul_crew', name: 'Bo & Tansy', title: 'Haul Crew', sprite: 'bo', partner: 'tansy', ai: 'trainer', reward: 420, doublesSpecialist: true,
     team: [{ species: 'snailor', level: 16, moves: ['splash_shot', 'brine_slap', 'bubble_veil', 'shelter'] }, { species: 'bellowtoad', level: 18, moves: ['rivet_ram', 'rockfall', 'slag_spit', 'iron_hide'] }],
     intro: ['BO: Nobody hauls alone down here!', 'TANSY: Two against two. Fair and heavy.'],
     defeat: ['BO: Dropped it.', 'TANSY: On my foot.'],
@@ -160,7 +160,7 @@ export const TRAINER_LIST: TrainerData[] = [
     after: ['Something in a hood walks the wreck from dusk. It runs if you look at it. So look at your boots.'],
   },
   {
-    id: 'lamp_patrol', name: 'Ines & Tull', title: 'Lamp Patrol', sprite: 'ines', ai: 'trainer', reward: 560, doublesSpecialist: true,
+    id: 'lamp_patrol', name: 'Ines & Tull', title: 'Lamp Patrol', sprite: 'ines', partner: 'tull', ai: 'trainer', reward: 560, doublesSpecialist: true,
     team: [{ species: 'conchord', level: 23, moves: ['splash_shot', 'brine_slap', 'shelter', 'sea_shanty'] }, { species: 'lampret', level: 23, moves: ['static_nip', 'zap', 'flicker', 'charge_up'] }],
     intro: ['INES: Halt! Who goes there?', 'TULL: You always say that. Just battle them.'],
     defeat: ['INES: They may go there.', 'TULL: They were already going there.'],
