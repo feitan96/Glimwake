@@ -238,6 +238,32 @@ export const SPECIES_LIST: SpeciesData[] = [
     journal: 'Cargolem build themselves from every parcel that never arrived. It still hopes to deliver them, and it knocks very politely for something its size.',
     overworld: { behavior: 'curious', size: 32, speed: 2, sight: 4 },
   },
+
+  // ── Glims of the Cinder Depths ───────────────────────────
+  {
+    id: 'teakit', num: 30, name: 'Teakit', types: ['ember'], rarity: 'common',
+    concept: 'A kitten shaped like a teapot — the memory of tea with the whole family.',
+    base: { hp: 50, atk: 40, def: 46, mag: 58, spi: 54, spe: 52 },
+    ability: 'cozy',
+    learnset: [[1, 'bump'], [1, 'cinder'], [5, 'snuggle_up'], [9, 'kettle_shriek'], [13, 'ember_spray'], [16, 'cheer'], [20, 'hearth_glow'], [25, 'kiln_breath']],
+    habitat: 'Curls up beside warm vents.',
+    catchRate: 150, baseXp: 60,
+    evolutions: [{ into: 'samovarr', trigger: { kind: 'item', item: 'hearth_coal' } }],
+    journal: 'Teakit whistle when the kettle would have boiled, calling a family that has long since finished its tea. Pour it a saucer of milk and it will sit with you until you feel better.',
+    overworld: { behavior: 'curious', size: 16, speed: 3, sight: 4 },
+  },
+  {
+    id: 'samovarr', num: 31, name: 'Samovarr', types: ['ember', 'plain'],
+    concept: 'A grand samovar cat with a fire in its base. It hosts everyone and forgets nobody.',
+    base: { hp: 76, atk: 54, def: 68, mag: 80, spi: 78, spe: 44 },
+    ability: 'kindred',
+    learnset: [[1, 'bump'], [1, 'cinder'], [1, 'snuggle_up'], [1, 'kettle_shriek'], [14, 'high_tea'], [18, 'ember_spray'], [22, 'hearth_glow'], [27, 'kiln_breath'], [32, 'shelter']],
+    habitat: 'Evolves from Teakit.',
+    catchRate: 60, baseXp: 165,
+    evolutions: [],
+    journal: 'Samovarr always sets one cup too many, in case somebody comes home late. No quarrel has ever lasted longer than its second pot.',
+    overworld: { behavior: 'curious', size: 24, speed: 2, sight: 4 },
+  },
 ];
 
 export const SPECIES: Record<string, SpeciesData> = Object.fromEntries(SPECIES_LIST.map((s) => [s.id, s]));

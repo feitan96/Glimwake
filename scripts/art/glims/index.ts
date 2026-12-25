@@ -3,9 +3,11 @@ import { cindle } from './cindle';
 import { wickhound, corkle, dispatter, pressprig, thornquill } from './starters';
 import { filamite, cocoil, rivetoad, puffkin, kitefinch, snailor, scarfox, buzzbat, mimicrate } from './wild';
 import { toadstoic, bellowtoad, porchmoth, cargolem } from './evolved';
+import { teakit, samovarr } from './depths';
 
 export const GLIM_ART: Record<string, GlimArt> = {
   cindle, wickhound, corkle, dispatter, pressprig, thornquill,
   filamite, cocoil, rivetoad, puffkin, kitefinch, snailor, scarfox, buzzbat, mimicrate,
   toadstoic, bellowtoad, porchmoth, cargolem,
+  teakit, samovarr,
 };

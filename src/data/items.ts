@@ -20,6 +20,9 @@ export const ITEM_LIST: ItemData[] = [
   { id: 'lucky_float', name: 'Lucky Float', pocket: 'key', price: 0, description: "Fisher Dunn's lucky float. Painted with a smiling fish." },
   { id: 'lamplighter_badge', name: 'Lamplighter Pin', pocket: 'key', price: 0, description: 'A brass pin shaped like a flame. Proof you are a Lamplighter.' },
   { id: 'glowing_page', name: 'Glowing Page', pocket: 'key', price: 0, description: "A page of an old newspaper. It soaked up the lighthouse's light and shines after dark." },
+  { id: 'hearth_coal', name: 'Hearth Coal', pocket: 'key', price: 2000, description: 'A coal that never goes cold. Teakit would love one.', use: { kind: 'evolve' } },
+  { id: 'old_bellows', name: 'Old Bellows', pocket: 'key', price: 0, description: 'Leather bellows from the old foundry. They still wheeze in tune.' },
+  { id: 'bell_clapper', name: 'Bell Clapper', pocket: 'key', price: 0, description: 'A heavy brass clapper. It has been waiting a long time to hit something.' },
 ];
 
 export const ITEMS: Record<string, ItemData> = Object.fromEntries(ITEM_LIST.map((i) => [i.id, i]));

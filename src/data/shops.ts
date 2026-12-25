@@ -26,7 +26,7 @@ export const SHOP_LIST: ShopData[] = [
     id: 'marl', name: "Marl's Supplies",
     stock: [
       { item: 'salve' }, { item: 'big_salve' }, { item: 'clear_tea' }, { item: 'stamina_tonic' }, { item: 'forge_tonic' },
-      { item: 'rekindle' }, { item: 'tin_lantern' }, { item: 'brass_lantern' },
+      { item: 'rekindle' }, { item: 'tin_lantern' }, { item: 'brass_lantern' }, { item: 'hearth_coal', cond: { quest: 'ash_bellows', done: true } },
     ],
   },
 ];

@@ -3,8 +3,9 @@
 // Part 1: village and trail. 2: the rest of the chapter. 3: shop, Vault, ambushes, save files.
 // 4: Milestone 3, from a finished Milestone 2 save in tests/fixtures.
 // 5: the road to Cindermouth and its houses, from the same kind of save.
-// 6: Cindermouth at night, from the same save. Default: all.
-// Parts 1, 4, 5 and 6 need nothing from each other, so they can run side by side in separate folders.
+// 6: Cindermouth at night, from the same save.
+// 7: the Cinder Depths by day, up to the foundry. 9: the rest of it, finishing both quests. 8: the Depths at night, a bond and the coal. Default: all.
+// Parts 1 and 4 to 9 need nothing from each other, so they can run side by side in separate folders.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { Driver } from './driver';
 import { Bot } from './bot';
@@ -15,6 +16,13 @@ mkdirSync(dir, { recursive: true });
 const d = await Driver.open(dir);
 const b = new Bot(d);
 const t0 = Date.now();
+// A browser call has no time limit of its own, so a stuck run would otherwise never end.
+const LIMIT_MIN = part === 'all' ? 60 : 15;
+setTimeout(() => {
+  console.log(`FAILED: still running after ${LIMIT_MIN} minutes`);
+  void d.browser.close().finally(() => process.exit(1));
+  setTimeout(() => process.exit(1), 5000);
+}, LIMIT_MIN * 60000).unref();
 const log = async (m: string) => {
   const s = await b.st();
   console.log(`[${((Date.now() - t0) / 1000).toFixed(0)}s] ${m} | ${s.map} ${s.x},${s.y} | battles ${b.battles} | ${s.party} | ${s.money}@`);
@@ -365,8 +373,6 @@ async function partThree(): Promise<void> {
   const p = await b.st();
   await d.press(p.x < w.x ? 'ArrowRight' : p.x > w.x ? 'ArrowLeft' : p.y < w.y ? 'ArrowDown' : 'ArrowUp', 200);
   await d.press('z', 1500);
-  const uiShows = (text: string) =>
-    `JSON.stringify(glimwake.game.scene.getScene('UI').children.list.map(function t(o) { return [o.text, (o.list ?? []).map(t)]; })).includes('${text}')`;
   await d.until(uiShows('In bag:'), 8000, () => d.press('z', 400));
   await d.shot('30_shop');
   await d.press('z', 350); // Salve
@@ -492,7 +498,8 @@ async function partFour(): Promise<void> {
 
 const world = `glimwake.game.scene.getScene('World')`;
 const enter = async (map: string, x: number, y: number, facing = 'down') => {
-  await d.eval(`${world}.enter('${map}', ${x}, ${y}, '${facing}')`);
+  // Not awaited in the page: arriving can open a message that needs a key press.
+  await d.eval(`void ${world}.enter('${map}', ${x}, ${y}, '${facing}')`);
   await d.wait(900);
   await b.settle();
 };
@@ -540,8 +547,6 @@ async function partFive(): Promise<void> {
   const inn = await d.eval<{ map: string; hp: number }>(`({ map: glimwake.session.state.lastHeal.map, hp: Math.min(...glimwake.session.state.party.map((g) => g.hp)) })`);
   check(inn.map === 'cinder_inn' && inn.hp > 1, 'the inn heals the team and is remembered');
   await b.use(11, 5);
-  const uiShows = (text: string) =>
-    `JSON.stringify(glimwake.game.scene.getScene('UI').children.list.map(function t(o) { return [o.text, (o.list ?? []).map(t)]; })).includes('${text}')`;
   await d.until(uiShows('Stored:'), 8000, () => d.press('z', 400));
   await d.shot('55_inn_vault');
   for (let i = 0; i < 8 && (await b.st()).captured; i++) await d.press('x', 300);
@@ -611,6 +616,151 @@ async function partSix(): Promise<void> {
   await log('Cindermouth done');
 }
 
+const uiShows = (text: string) =>
+  `JSON.stringify(glimwake.game.scene.getScene('UI').children.list.map(function t(o) { return [o.text, (o.list ?? []).map(t)]; })).includes("${text}")`;
+const strongTeam = () => d.eval(`glimwake.session.state.party.forEach((g) => { g.level = 26; g.xp = Math.floor(0.8 * 26 ** 3); g.hp = 60; })`);
+const quest = (id: string) => d.eval<{ stage: number; done: boolean } | undefined>(`glimwake.session.state.quests['${id}']`);
+const bag = (id: string) => d.eval<number>(`glimwake.session.state.bag['${id}'] ?? 0`);
+
+async function partSeven(): Promise<void> {
+  await resume('m2-chapter1-done', 'tests/fixtures');
+  await strongTeam();
+  await setHour(9);
+  await enter('cindermouth', 10, 24);
+  await b.use(5, 25);
+  await b.settle();
+  await b.use(18, 16);
+  await b.settle();
+  check((await quest('ash_bellows'))?.stage === 0 && (await quest('unfinished_bell'))?.stage === 0, 'both quests started');
+  await b.goTo(41, 14, { run: true });
+  await arrive('cinder_depths');
+  await d.shot('70_depths');
+  await b.goTo(9, 16, { run: true });
+  await b.settle();
+  check(await flag('beat_dell'), 'beat Dell');
+  await b.use(6, 25);
+  await b.settle();
+  await d.shot('71_camp');
+  await b.goTo(20, 25, { run: true });
+  await b.settle();
+  check(await flag('beat_torv'), 'beat Torv');
+  await b.goTo(30, 24, { run: true });
+  await d.shot('72_bridge');
+  await b.goTo(33, 18, { run: true });
+  await b.settle();
+  check(await flag('beat_vera'), 'beat Vera');
+  b.shots = { command: '73_haul_crew' };
+  await b.goTo(39, 15, { run: true });
+  await b.settle();
+  check(await flag('beat_haul_crew'), 'beat the Haul Crew');
+  await b.goTo(37, 7, { run: true });
+  await d.shot('74_foundry');
+  await b.use(37, 5);
+  await b.settle();
+  await b.use(43, 9);
+  await b.settle();
+  check((await bag('old_bellows')) === 1, 'found the bellows');
+  await log('Foundry');
+}
+
+async function partNine(): Promise<void> {
+  // Picks up where part 7 ends: bellows found, everyone but Isolde beaten.
+  await resume('m2-chapter1-done', 'tests/fixtures');
+  await strongTeam();
+  await setHour(9);
+  await d.eval(`(() => { const s = glimwake.session.state; for (const t of ['dell', 'torv', 'vera', 'haul_crew']) { s.flags['beat_' + t] = true; s.defeated.push(t); }
+    s.quests.ash_bellows = { stage: 1, done: false }; s.quests.unfinished_bell = { stage: 0, done: false }; s.bag.old_bellows = 1; })()`);
+  await enter('cinder_depths', 37, 24);
+  await b.goTo(40, 29, { run: true });
+  await b.settle();
+  check(await flag('beat_isolde'), 'beat Isolde');
+  await d.shot('75_vents');
+  await b.use(12, 36);
+  await b.settle();
+  await d.shot('76_tube');
+  check((await quest('unfinished_bell'))?.stage === 1, 'found the clapper');
+  await b.goTo(11, 28); // through the hidden hedge
+  await b.goTo(37, 7, { run: true });
+  await b.use(37, 5);
+  await b.settle();
+  await d.shot('77_bell_hung');
+  check((await flag('bell_rung')) && (await bag('bell_clapper')) === 0, 'the bell rang');
+  await log('Bell');
+
+  await b.goTo(0, 20, { run: true });
+  await arrive('cindermouth');
+  await setHour(10);
+  await b.use(18, 16);
+  await b.settle();
+  await b.use(5, 25);
+  await b.settle();
+  check(!!(await quest('ash_bellows'))?.done && !!(await quest('unfinished_bell'))?.done && (await bag('hearth_coal')) === 1, 'both quests finished');
+  await enter('cinder_shop', 5, 5, 'up');
+  await b.use(6, 3);
+  await d.until(uiShows('In bag:'), 8000, () => d.press('z', 400));
+  check(await d.eval<boolean>(uiShows('Hearth Coal')), 'the shop now sells Hearth Coal');
+  await d.shot('78_shop_coal');
+  await log('Both quests done');
+}
+
+async function partEight(): Promise<void> {
+  await resume('m2-chapter1-done', 'tests/fixtures');
+  await strongTeam();
+  await setHour(23);
+  await enter('cinder_depths', 9, 23);
+  await d.shot('80_night');
+  const seen = await d.eval<string[]>(`(() => { const w = ${world}; const out = new Set(); for (let i = 0; i < 300; i++) { w.wild.clear(); w.wild.fill(true); w.wild.list.forEach((g) => out.add(g.species)); } return [...out]; })()`);
+  check(['teakit', 'rivetoad', 'bellowtoad', 'buzzbat'].every((x) => seen.includes(x)), `night Glims near the camp: ${seen}`);
+
+  // Bond with a Teakit, then give it the coal through the Bag.
+  await setHour(12);
+  await enter('cinder_depths', 13, 24);
+  await d.eval(`(() => { const w = ${world}; w.wild.clear(); glimwake.session.state.party.forEach((g) => { g.level = 14; }); glimwake.session.state.bag.brass_lantern = 20; w.debugSpawn('teakit', 12, 2, 0); })()`);
+  await d.shot('81_teakit');
+  b.bondWanted = new Set(['teakit']);
+  b.shots = { command: '82_teakit_battle' };
+  for (let i = 0; i < 6 && !(await b.st()).party.includes('teakit'); i++) {
+    if (i) await d.eval(`(() => { ${world}.wild.clear(); ${world}.debugSpawn('teakit', 12, 2, 0); })()`);
+    await hunt((w) => w.species === 'teakit', false, 12);
+  }
+  check((await b.st()).party.includes('teakit'), 'bonded with a Teakit');
+  await log('Bonded');
+  await d.eval(`glimwake.session.state.bag.hearth_coal = 1`);
+  const useCoalOn = async (row: number) => {
+    await d.press('m', 400);
+    await d.press('ArrowDown', 120);
+    await d.press('z', 500); // Bag
+    for (let i = 0; i < 4 && !(await d.eval<boolean>(uiShows('Hearth Coal'))); i++) await d.press('ArrowRight', 250);
+    for (let i = 0; i < 8 && !(await d.eval<boolean>(uiShows('Z: Use'))); i++) await d.press('ArrowDown', 120);
+    await d.shot(`83_coal_${row}`);
+    await d.press('z', 500);
+    for (let i = 0; i < row; i++) await d.press('ArrowDown', 120);
+    await d.press('z', 600);
+  };
+  const close = async () => { for (let i = 0; i < 10 && (await b.st()).captured; i++) await d.press('x', 250); };
+  await useCoalOn(0);
+  check((await bag('hearth_coal')) === 1, 'the coal does nothing for another Glim');
+  await close();
+  await useCoalOn((await b.st()).party.split(' ').findIndex((g) => g.startsWith('teakit')));
+  await d.wait(1500);
+  await d.shot('84_evolving');
+  for (let i = 0; i < 30 && !(await b.st()).party.includes('samovarr'); i++) await d.press('z', 500);
+  await d.shot('85_samovarr');
+  for (let i = 0; i < 4; i++) await d.press('z', 500);
+  await close();
+  check((await b.st()).party.includes('samovarr') && (await bag('hearth_coal')) === 0, 'the coal turned Teakit into Samovarr and was used up');
+
+  // A full journal page pays a coal.
+  await d.eval(`(() => { const s = glimwake.session.state; for (const id of ['teakit', 'rivetoad', 'bellowtoad', 'buzzbat', 'cocoil', 'mimicrate']) if (!s.journal.bonded.includes(id)) s.journal.bonded.push(id); })()`);
+  await enter('cinder_depths', 20, 7);
+  check((await bag('hearth_coal')) === 1, 'a full page pays a Hearth Coal');
+  await d.shot('86_nook');
+  await d.eval(`(() => { const w = ${world}; w.wild.clear(); w.safe = 60; [['teakit', -1, 0], ['samovarr', 1, 0]].forEach(([n, x, y]) => { const g = w.debugSpawn(n, 14, x, y); g.calm = 60; g.mode = 'idle'; g.wait = 60; g.face('down'); }); })()`);
+  await d.wait(300);
+  await d.shot('87_on_map');
+  await log('Coal done');
+}
+
 try {
   if (part === 'all' || part === '1') await partOne();
   if (part === 'all' || part === '2') await partTwo();
@@ -618,6 +768,9 @@ try {
   if (part === 'all' || part === '4') await partFour();
   if (part === 'all' || part === '5') await partFive();
   if (part === 'all' || part === '6') await partSix();
+  if (part === 'all' || part === '7') await partSeven();
+  if (part === 'all' || part === '8') await partEight();
+  if (part === 'all' || part === '9') await partNine();
 } catch (e) {
   console.log('FAILED:', e);
   process.exitCode = 1;

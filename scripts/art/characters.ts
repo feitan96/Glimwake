@@ -324,5 +324,12 @@ export const CHARACTERS: Record<string, CharSpec> = {
   guildhand: { skin: DEEP, hair: ['ink', 1], style: 'short', top: ['gold', 0], bottom: ['slate', 1], shoes: ['ink', 1], hat: { tone: ['gold', 1], kind: 'cap' }, accent: { tone: ['brown', 2], kind: 'belt' } },
   cole: { skin: FAIR, hair: ['brown', 1], style: 'curly', top: ['slate', 1], bottom: ['brown', 1], shoes: ['ink', 1], coat: true, accent: { tone: ['gold', 1], kind: 'satchel' } },
   bram: { skin: BROWN, hair: ['ink', 4], style: 'short', top: ['teal', 1], bottom: ['brown', 1], shoes: ['ink', 1], beard: ['ink', 4], hat: { tone: ['ink', 2], kind: 'beanie' } },
+  odda: { skin: BROWN, hair: ['ink', 3], style: 'ponytail', top: ['brown', 2], bottom: ['slate', 1], shoes: ['ink', 1], hat: { tone: ['gold', 1], kind: 'cap' }, accent: { tone: ['red', 2], kind: 'scarf' } },
+  dell: { skin: FAIR, hair: ['brown', 2], style: 'short', top: ['slate', 1], bottom: ['brown', 1], shoes: ['ink', 1], beard: ['brown', 2], hat: { tone: ['gold', 1], kind: 'cap' } },
+  vera: { skin: TAN, hair: ['red', 1], style: 'long', top: ['teal', 1], bottom: ['brown', 2], shoes: ['brown', 1], hat: { tone: ['brown', 2], kind: 'wide' }, accent: { tone: ['brown', 3], kind: 'satchel' } },
+  torv: { skin: DEEP, hair: ['ink', 1], style: 'bald', top: ['ink', 3], bottom: ['slate', 1], shoes: ['ink', 1], beard: ['ink', 1], accent: { tone: ['brown', 2], kind: 'apron' } },
+  isolde: { skin: FAIR, hair: ['gold', 1], style: 'bob', top: ['purple', 1], bottom: ['ink', 2], shoes: ['ink', 1], glasses: true, accent: { tone: ['gold', 1], kind: 'satchel' } },
+  bo: { skin: TAN, hair: ['brown', 1], style: 'spiky', top: ['red', 2], bottom: ['slate', 1], shoes: ['ink', 1], accent: { tone: ['brown', 2], kind: 'belt' } },
+  tansy: { skin: BROWN, hair: ['brown', 1], style: 'curly', top: ['blue', 2], bottom: ['slate', 1], shoes: ['ink', 1], accent: { tone: ['brown', 2], kind: 'belt' } },
   wenna: { skin: FAIR, hair: ['ink', 4], style: 'bun', top: ['purple', 1], bottom: ['purple', 1], shoes: ['ink', 1], coat: true, glasses: true },
 };

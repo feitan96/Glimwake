@@ -356,8 +356,8 @@ async function applyItem(id: string, g: GlimInstance): Promise<void> {
   } else if (use.kind === 'evolve') {
     const into = evolutionTarget(g, { area: MAPS[s.pos.map].area, time: isNight(s.clock) ? 'night' : 'day', item: id });
     if (into) {
-      removeItem(s, id);
-      await evolveInto(g, into);
+      // Stopping the evolution keeps the item.
+      if (await evolveInto(g, into)) removeItem(s, id);
       return;
     }
   }

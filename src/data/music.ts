@@ -129,6 +129,23 @@ export const SONGS: Record<string, SongData> = {
     ],
   },
 
+  // The Cinder Depths — "Slow Fire": low pulses, dripping echoes and a wary tune.
+  cinder_depths: {
+    bpm: 96, stepsPerBeat: 4, loop: true,
+    tracks: [
+      { wave: 'pulse25', vol: 0.11, notes: [
+        'G4:6 A4:2 Bb4:4 A4:4 | D5:6 C5:2 A4:6 .:2 | Bb4:6 C5:2 D5:4 F5:4 | E5:6 C5:2 A4:6 .:2',
+        'G5:4 F5:2 D5:2 Bb4:4 D5:4 | C5:4 A4:2 F4:2 A4:8 | Eb5:6 D5:2 C5:4 Bb4:4 | A4:6 F#4:2 G4:6 .:2',
+      ].join(' ').replace('Eb5', 'D#5') },
+      { wave: 'pulse12', vol: 0.035, notes: [
+        arp('G4 . . D4 . Bb4 . .', 16), arp('F4 . . D4 . A4 . .', 16), arp('G4 . . D4 . Bb4 . .', 16), arp('E4 . . C4 . A4 . .', 16),
+        arp('G4 . . D4 . Bb4 . .', 16), arp('F4 . . C4 . A4 . .', 16), arp('G4 . . C4 . D#4 . .', 16), arp('F#4 . . D4 . G4 . .', 16),
+      ].join(' ') },
+      { wave: 'triangle', vol: 0.24, notes: ['G2', 'D2', 'G2', 'A2', 'G2', 'F2', 'C2', 'D2'].map((n) => `${n}:3 .:1 ${n}:2 .:2 ${n}:3 .:1 ${n}:4`).join(' ') },
+      { wave: 'noise', vol: 0.04, notes: rep('k:2 .:4 h:2 k:2 .:2 s:1 .:3', 8) },
+    ],
+  },
+
   // Houses — "Hearthside": slow and warm, F major.
   home: {
     bpm: 84, stepsPerBeat: 2, loop: true,

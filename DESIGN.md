@@ -90,7 +90,7 @@ side. A tip explains this near the first wild Glim, and Journal > Sneaking keeps
 |---|---|---|---|---|---|
 | 1 | Wickham ✅ | warm sand, teal sea, brick-red roofs | "Kettle on the Sill" (6/8 shanty-lullaby) | 2–5 | — |
 | 2 | Mossback Trail ✅ | deep greens, moss teal, mushroom pink | "Under the Fernlight" (modal, woodsy) | 4–10 | — |
-| 3 | Cindermouth (town ✅, wild map ⬜[M3]) | ember red, basalt grey, brass | "Anvil Heartbeat" (driving 4/4) | 10–17 | Brannoc |
+| 3 | Cindermouth ✅ (Act 2 story ⬜[M3]) | ember red, basalt grey, brass | "Anvil Heartbeat" (driving 4/4) | 10–17 | Brannoc |
 | 4 | Drowned Market ⬜[M3] | blue-green, rust, lantern gold | "Coins Under Water" (swung) | 16–23 | Ysolde |
 | 5 | Galehook Cliffs ⬜[M4] | pale sky, slate, straw yellow | "Kites at the Edge" (bright, fast) | 22–30 | Kestra |
 | 6 | Palefrost ⬜[M4] | white, ice blue, lavender shade | "What Was Her Name" (sparse waltz) | 29–37 | Edda |
@@ -136,8 +136,17 @@ from Mossback. Boulders block the road until Chapter 1 is done.
   Bram go home, Courier Cole smells the stew outside the inn, Grandma Ash sits by her
   hearth. Lava lights the lanes. The inn and the shop stay open.
 - Secret ✅: a gap in the hedge near the south gate.
-- Wild map [M3]: lava tubes and the forgotten foundry. Side quests: "Bellows for
-  Grandma Ash", "The Unfinished Bell".
+- **The Cinder Depths** ✅ (wild map, through the east gate): Foreman Odda's rest camp,
+  ember reeds, a lava cavern with one bridge, vent gardens, a cooled lava tube and the
+  forgotten foundry. Music: "Slow Fire". Wild levels 11-17.
+- Trainers: Dell, Torv, Vera, Isolde, and the Haul Crew (doubles, Tide then Stone).
+- Secrets: a nook behind the northern hedge, and a hedge by the camp that is a
+  shortcut into the lava tube.
+- Side quest: **Bellows for Grandma Ash** — bring her husband's old bellows from the
+  foundry. Reward: a Hearth Coal. Marl sells more afterwards.
+- Side quest: **The Unfinished Bell** — for Flint. Find the clapper in the lava tube and
+  hang it in the foundry bell, "for everyone the mountain took". It is the first hint
+  that the town avoids talking about the Cinderfall. Reward: 3 Big Salves, a Rekindle.
 
 **4. The Drowned Market** [M3] — half-flooded city reached by ferry from Wickham.
 Boardwalk stalls, sunken streets, a wrecked galleon. Secrets: tide-only streets
@@ -409,7 +418,7 @@ the end of Act 1. Filamite → Cocoil at 9 comes earlier.
 ## 11. Glim roster (40)
 
 Columns: # · name · type · concept · stage/evolution · habitat & map behaviour.
-BST = base stat total. Built so far: 19. Milestone 3 ends with 27; the four forms that
+BST = base stat total. Built so far: 21. Milestone 3 ends with 27; the four forms that
 need level 30 or more moved to M4, because players cannot reach them before that.
 
 ### Starter lines (9)
@@ -432,7 +441,7 @@ need level 30 or more moved to M4, because players cannot reach them before that
 | 11 | **Cocoil** ✅ | Volt/Stone | copper-coil cocoon that hums; stubborn | → Porchmoth at 22 | Mossback ferns (rare) · Sleepy |
 | 12 | **Porchmoth** ✅ | Volt/Gale | great moth carrying a lamp in its legs; dreamy | final | Galehook night · Curious |
 | 13 | **Rivetoad** ✅ | Stone | toad studded with rivets, strayed from the forge | → Bellowtoad at 16 | Mossback stream rocks · Aggressive |
-| 14 | **Bellowtoad** ✅ | Stone/Ember | toad whose throat is a forge bellows; boastful | → Foundrake at 30 | Cindermouth · Aggressive |
+| 14 | **Bellowtoad** ✅ | Stone/Ember | toad whose throat is a forge bellows; boastful | → Foundrake at 30 | Cinder Depths, evening and night · Aggressive |
 | 15 | **Foundrake** ⬜[M4] | Stone/Ember | squat dragon of cooling slag; proud | final | Cindermouth depths |
 | 16 | **Riggle** ⬜[M3] | Shade | ghost jellyfish tangled in ship rope | → Shroudsail at 18 | Wickham/Market water night · Hidden (ripple) |
 | 17 | **Shroudsail** ⬜[M3] | Shade/Tide | hooded ghost of barnacled sailcloth | → Figurehaunt with Old Compass | Drowned Market wreck · Timid |
@@ -452,8 +461,8 @@ need level 30 or more moved to M4, because players cannot reach them before that
 | 27 | **Conchord** ⬜[M3] | Tide/Plain | conch that plays sea-shanties | final (item) | Drowned Market |
 | 28 | **Scarfox** ✅ | Plain | fox wrapped in a grandmother's knitted scarf | → Yarnulf by friendship | Wickham gardens, Mossback edges, most at dusk · Timid |
 | 29 | **Yarnulf** ⬜[M4] | Plain/Frost | wolf whose fur unravels into yarn | final (friendship) | Palefrost |
-| 30 | **Teakit** ⬜[M3] | Ember | kitten shaped like a teapot; family teatime | → Samovarr with Hearth Coal | Cindermouth homes · Curious |
-| 31 | **Samovarr** ⬜[M3] | Ember/Plain | grand samovar cat that hosts everyone | final (item) | — |
+| 30 | **Teakit** ✅ | Ember | kitten shaped like a teapot; family teatime | → Samovarr with Hearth Coal | Cinder Depths vents, mostly mornings · Curious |
+| 31 | **Samovarr** ✅ | Ember/Plain | grand samovar cat that hosts everyone | final (item) | — |
 | 32 | **Buzzbat** ✅ | Volt | bat made of telegraph wire and a bell clapper | → Belfright at 20 at night | Mossback at night · Aggressive |
 | 33 | **Belfright** ⬜[M4] | Volt/Shade | belfry ghoul-bat that rings at midnight | final (time) | Galehook night |
 | 34 | **Mimicrate** ✅ | Stone | shy crab living in a cargo crate | → Cargolem at 24 | Wickham docks · Hidden (crate) |
@@ -531,8 +540,10 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
 - **The journal** works out places and times from the maps' spawn rules, so it is never
   out of date. Evolutions are named only once met. Area pages hint at when unmet Glims appear.
 - **Area gifts** (`src/data/areas.ts`): bonding with every wild Glim of an area pays once,
-  right away (Wickham 2 Brass Lanterns, Mossback 2 Rekindles). Evolved Glims count too.
+  right away (Wickham 2 Brass Lanterns, Mossback 2 Rekindles, Cinder Depths a Hearth Coal). Evolved Glims count too.
   Older saves with a full page get theirs on loading.
+- **Evolution items** are key items: shops sell you one at a time, and stopping the
+  evolution keeps the item.
 - **Following a quest** picks what shows in the menu and on arriving in an area. With
   none picked, or once it is done, the first open quest is followed (main story first).
 - **Options** belong to the browser, not to a journey; only difficulty is saved with the
@@ -552,8 +563,8 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
 
 - `npm test`: rules (damage, types, capture, XP, evolution, saves) and data
   references (every move, item, map, script and sprite id must exist).
-- `npm run simulate`: about 24,400 battles. Even matrices at levels 9, 16 and 24 (evolved),
-  then whole Act 1 journeys for each starter, difficulty and skill level. Fails
+- `npm run simulate`: about 42,000 battles. Even matrices at levels 9, 16 and 24 (evolved),
+  then whole journeys through Act 1 and the Cinder Depths for each starter, difficulty and skill level. Fails
   on engine errors or stalemates.
 - `tests/fixtures/`: real saves recorded from the finished Milestone 2 build. They must
   always load and be able to continue.
@@ -565,6 +576,10 @@ first wild battle alone 92% / 92%, Hush finale 99% / 84%. Hard, careful: Tamsin
 23%, finale 95%. Story, careless: 100% / 99%. Weakest spots: Pressprig in the
 finale for careless players (67%), and Pressprig against Tamsin on Hard (9%, but
 losing is allowed).
-Species in the even matrix at level 9: 38% (Puffkin) to 67% (Pressprig). Evolved Glims
-against each other: 34% to 64% at level 16, 35% to 62% at level 24. Kitefinch, Buzzbat,
+Cinder Depths trainers (Normal, careful / careless): Dell 98% / 91%, Torv 93% / 74%, Vera
+99% / 88%, Isolde 99% / 82%, Haul Crew 89% / 69%; Hard, careful: 77-93%. Players leave
+at about level 18-19.
+Species in the even matrix at level 9: 30% (Puffkin) to 61% (Pressprig, Teakit). Evolved Glims
+against each other: 29% to 72% at level 16, 30% to 67% at level 24. Thornquill is lowest
+and Bellowtoad highest; both are for the final balance pass. Kitefinch, Buzzbat,
 Scarfox and Snailor fall behind from level 16 (19-40%) until their later forms arrive.

@@ -37,6 +37,8 @@ export const MOVE_LIST: MoveData[] = [
   m({ id: 'shield_wall', name: 'Shield Wall', type: 'plain', category: 'status', power: 0, accuracy: 0, cost: 3, target: 'allySide', anim: 'shield', doubles: true,
     effects: [{ kind: 'stage', stat: 'def', amount: 1, who: 'allySide' }, { kind: 'stage', stat: 'spi', amount: 1, who: 'allySide' }],
     description: 'You and your partner raise Defense and Spirit.' }),
+  m({ id: 'high_tea', name: 'High Tea', type: 'plain', category: 'status', power: 0, accuracy: 0, cost: 4, target: 'allySide', anim: 'heal', doubles: true,
+    effects: [{ kind: 'heal', fraction: 0.25, who: 'target' }], description: 'Tea for everyone on your side. Heals 25% of max HP each.' }),
   m({ id: 'echo_call', name: 'Echo Call', type: 'plain', category: 'status', power: 0, accuracy: 0, cost: 2, target: 'self', anim: 'buff', doubles: true,
     effects: [{ kind: 'echoCall' }], description: "Sings a memory into the air: leaves an Echo of this Glim's own type." }),
 
@@ -56,6 +58,8 @@ export const MOVE_LIST: MoveData[] = [
     effects: [{ kind: 'heal', fraction: 0.25, who: 'ally', cure: true }], description: 'Warms your partner: heals 25% and cures its status.' }),
   m({ id: 'wick_lash', name: 'Wick Lash', type: 'ember', category: 'physical', power: 75, accuracy: 95, cost: 4, anim: 'strike',
     effects: [{ kind: 'highCrit' }], description: 'Whips a burning tail. Lands critical hits more often.' }),
+  m({ id: 'kettle_shriek', name: 'Kettle Shriek', type: 'ember', category: 'magic', power: 60, accuracy: 95, cost: 3, anim: 'wave',
+    effects: [{ kind: 'stage', stat: 'spi', amount: -1, who: 'target', chance: 0.3 }], description: 'A piercing jet of steam. 30% chance to lower Spirit.' }),
   m({ id: 'slag_spit', name: 'Slag Spit', type: 'ember', category: 'physical', power: 65, accuracy: 95, cost: 3, anim: 'projectile',
     effects: [{ kind: 'status', status: 'burn', chance: 0.2 }], description: 'Spits a glob of molten slag. 20% chance to Burn.' }),
 

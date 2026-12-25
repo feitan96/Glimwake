@@ -64,6 +64,44 @@ export const TRAINER_LIST: TrainerData[] = [
     team: [{ species: '$rival', level: 11 }],
     intro: [], defeat: [], after: [],
   },
+
+  // ── The Cinder Depths ────────────────────────────────────
+  {
+    id: 'dell', name: 'Dell', title: 'Miner', sprite: 'dell', ai: 'trainer', reward: 240,
+    team: [{ species: 'rivetoad', level: 14 }, { species: 'mimicrate', level: 15 }],
+    intro: ['Mind your head, mind your feet, mind my Glims.'],
+    defeat: ['I minded the wrong thing.'],
+    after: ['Not every crate in the foundry is a crate. I sat on one once.'],
+  },
+  {
+    id: 'torv', name: 'Torv', title: 'Smith', sprite: 'torv', ai: 'trainer', reward: 260,
+    team: [{ species: 'cocoil', level: 14 }, { species: 'bellowtoad', level: 16 }],
+    intro: ['I test everything I make. Today I test you.'],
+    defeat: ['No cracks. Well made, Lamplighter.'],
+    after: ['The metal down here is cooler every week. A smith feels it in the elbows.'],
+  },
+  {
+    id: 'vera', name: 'Vera', title: 'Prospector', sprite: 'vera', ai: 'trainer', reward: 260,
+    team: [{ species: 'buzzbat', level: 15 }, { species: 'kitefinch', level: 15 }, { species: 'teakit', level: 15 }],
+    intro: ["I'm looking for gold. You'll do for now."],
+    defeat: ['All that glitters beat me.'],
+    after: ['There is an old lava tube to the south, all cooled off. Things roll down there and stay.'],
+  },
+  {
+    id: 'isolde', name: 'Isolde', title: 'Vent Scholar', sprite: 'isolde', ai: 'trainer', reward: 280,
+    team: [{ species: 'teakit', level: 16 }, { species: 'mimicrate', level: 16 }, { species: 'teakit', level: 16 }],
+    intro: ['Shh, I am counting steam. ...Lost count. This is your fault.'],
+    defeat: ['Fascinating. I will write that down as a draw.'],
+    after: ['Teakit gather by the warm vents in the morning. I bring biscuits. For science.'],
+  },
+  {
+    id: 'haul_crew', name: 'Bo & Tansy', title: 'Haul Crew', sprite: 'bo', ai: 'trainer', reward: 420, doublesSpecialist: true,
+    team: [{ species: 'snailor', level: 16, moves: ['splash_shot', 'brine_slap', 'bubble_veil', 'shelter'] }, { species: 'bellowtoad', level: 18, moves: ['rivet_ram', 'rockfall', 'slag_spit', 'iron_hide'] }],
+    intro: ['BO: Nobody hauls alone down here!', 'TANSY: Two against two. Fair and heavy.'],
+    defeat: ['BO: Dropped it.', 'TANSY: On my foot.'],
+    after: ['BO: The foundry is all yours. Watch the crates. Some of them watch back.'],
+    waitForTwo: ['BO: This is a two-person job.', 'TANSY: Come back with two Glims that can fight!'],
+  },
 ];
 
 export const TRAINERS: Record<string, TrainerData> = Object.fromEntries(TRAINER_LIST.map((t) => [t.id, t]));

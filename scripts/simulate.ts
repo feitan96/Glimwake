@@ -37,9 +37,11 @@ const pct = (n: number, d: number) => `${((100 * n) / Math.max(1, d)).toFixed(0)
 
 // ── 1. Every species against every other, evenly matched ────
 const firstForms = Object.keys(SPECIES).filter((id) => !Object.values(SPECIES).some((s) => s.evolutions.some((e) => e.into === id)));
-/** The form a Glim has reached by a level, following level evolutions only. */
+/** Players find the first evolution items around this level. */
+const ITEM_FORMS_FROM = 16;
+/** The form a Glim has reached by a level. */
 const formAt = (id: string, level: number): string => {
-  const e = SPECIES[id].evolutions.find((q) => q.trigger.kind === 'level' && q.trigger.level <= level);
+  const e = SPECIES[id].evolutions.find((q) => (q.trigger.kind === 'level' ? q.trigger.level <= level : q.trigger.kind === 'item' && level >= ITEM_FORMS_FROM));
   return e ? formAt(e.into, level) : id;
 };
 
@@ -72,10 +74,12 @@ for (const level of [16, 24]) evenMatrix([...new Set(firstForms.map((id) => form
 interface Stat { w: number; n: number; turns: number; re: number; lv: number }
 
 /** Beats needed in story order; wild numbers are how many a typical player meets first. */
-const ROUTE: Array<{ wild?: number; first?: boolean; id?: string; with?: string; ally?: string }> = [
+const ROUTE: Array<{ wild?: number; first?: boolean; depths?: boolean; id?: string; with?: string; ally?: string }> = [
   { id: 'tamsin_1' }, { wild: 1, first: true }, { wild: 3 }, { id: 'pip' }, { wild: 3 }, { id: 'lyle' }, { wild: 2 }, { id: 'jory', with: 'sel' }, { wild: 2 }, { id: 'twins' }, { id: 'hush_a', with: 'hush_b', ally: 'tamsin_ally' },
+  { wild: 3, depths: true }, { id: 'dell' }, { wild: 2, depths: true }, { id: 'torv' }, { id: 'vera' }, { wild: 2, depths: true }, { id: 'isolde' }, { wild: 2, depths: true }, { id: 'haul_crew' },
 ];
 const wildPool = ['filamite', 'puffkin', 'kitefinch', 'scarfox', 'rivetoad'];
+const depthsPool = ['teakit', 'rivetoad', 'cocoil', 'mimicrate', 'buzzbat'];
 
 function journey(starter: string, difficulty: Difficulty, policy: AiLevel, out: Record<string, Stat>): GlimInstance[] {
   const party = [createGlim(starter, 5, rng)];
@@ -88,14 +92,17 @@ function journey(starter: string, difficulty: Difficulty, policy: AiLevel, out: 
     }
   };
   for (const step of ROUTE) {
-    const key = step.first ? 'first_wild' : step.id ?? 'wild';
+    const key = step.first ? 'first_wild' : step.id ?? (step.depths ? 'wild_deep' : 'wild');
+    const pool = step.depths ? depthsPool : wildPool;
+    const range: [number, number] = step.depths ? [11, 15] : [3, 8];
     const count = step.wild ?? 1;
     for (let i = 0; i < count; i++) {
       // Two bonds along the way, like most players.
       if (step.wild && !step.first && party.length < 3 && i === 0) party.push(createGlim(rng.pick(wildPool.filter((q) => !party.some((p) => p.species === q))), wildLevel([3, 7], party, rng), rng));
+      if (step.depths && party.length < 4) party.push(createGlim(rng.pick(pool.filter((q) => !party.some((p) => p.species === q))), wildLevel(range, party, rng), rng));
       const lead = rng.int(0, party.length - 1);
       const order = step.wild ? [party[lead], ...party.filter((_, q) => q !== lead)] : [...party].sort((a, b) => b.level - a.level);
-      const enemies = step.id ? [foeTeam(step.id), ...(step.with ? [foeTeam(step.with)] : [])] : [side('Wild', [createGlim(rng.pick(wildPool), wildLevel([3, 8], party, rng), rng)], 'wild')];
+      const enemies = step.id ? [foeTeam(step.id), ...(step.with ? [foeTeam(step.with)] : [])] : [side('Wild', [createGlim(rng.pick(pool), wildLevel(range, party, rng), rng)], 'wild')];
       const double = !!step.with || !!(step.id && TRAINERS[step.id].doublesSpecialist);
       const r = run({ kind: step.id ? 'trainer' : 'wild', format: double ? 'double' : 'single', player: side('You', order, policy), enemies, ally: step.ally ? foeTeam(step.ally) : undefined, difficulty });
       const s = (out[key] ??= { w: 0, n: 0, turns: 0, re: 0, lv: 0 });
@@ -122,7 +129,7 @@ for (const [difficulty, policy, label] of [['normal', 'trainer', 'Normal, though
       const a = (all[k] ??= { w: 0, n: 0, turns: 0, re: 0, lv: 0 });
       for (const f of ['w', 'n', 'turns', 're', 'lv'] as const) a[f] += v[f];
     }
-    byStarter.push(`${st}: ${['tamsin_1', 'first_wild', 'pip', 'lyle', 'jory', 'twins', 'hush_a'].map((k) => `${k} ${pct(mine[k].w, mine[k].n)}`).join('  ')}`);
+    byStarter.push(`${st}: ${['tamsin_1', 'first_wild', 'pip', 'lyle', 'jory', 'twins', 'hush_a', 'dell', 'torv', 'vera', 'isolde', 'haul_crew'].map((k) => `${k} ${pct(mine[k].w, mine[k].n)}`).join('  ')}`);
   }
   for (const [k, v] of Object.entries(all)) console.log(`  ${k.padEnd(9)} ${pct(v.w, v.n)}  ${(v.turns / v.n).toFixed(1).padStart(5)}  ${(v.re / v.n).toFixed(1)}  L${(v.lv / v.n).toFixed(1)}`);
   console.log(`  ends at level ${(endLv / 300).toFixed(1)}`);

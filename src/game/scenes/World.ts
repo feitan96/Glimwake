@@ -731,7 +731,7 @@ export class World extends Phaser.Scene {
     for (const { map, reward } of claimAreas(session.state)) {
       audio.fanfare('victory');
       const gift = `${reward.n} x ${ITEMS[reward.item].name}`;
-      await ui.say([`You have bonded with every wild Glim in ${MAPS[map].name}! That journal page is full.`, `There is a note from Orlo tucked inside. "Marvelous work! These are for you." You received ${gift}!`]);
+      await ui.say([`You have bonded with every wild Glim in ${MAPS[map].name}! That journal page is full.`, `There is a note from Orlo tucked inside. "Marvelous work! ${reward.n > 1 ? 'These are' : 'This is'} for you." You received ${gift}!`]);
     }
   }
 
