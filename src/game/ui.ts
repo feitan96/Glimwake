@@ -9,9 +9,12 @@ import type { MoveCategory, StatusId, TypeId } from '../data/schema';
 import { audio } from './audio';
 import { input, type Action, type Handler } from './input';
 import { settings } from './settings';
+import { portraitKey } from './sprites';
 
 export const W = 480;
 export const H = 270;
+const PORTRAIT_X = 24;
+const PORTRAIT_FRAME = 72; // 64px portrait plus a 4px border
 export type Box = Phaser.GameObjects.Container;
 /** Shakes a scene's view, unless the player has turned that off. */
 export function shakeScreen(scene: Phaser.Scene, ms: number, strength: number): void {
@@ -218,14 +221,23 @@ export class UiScene extends Phaser.Scene {
 
   // ── dialogue ────────────────────────────────────────────
 
+  /** Name tag on top of a dialogue box, with the speaker's portrait above it if there is one. */
+  private speaker(b: Box, who: string, y: number): void {
+    const key = portraitKey(this, who);
+    if (key) {
+      this.panel(b, PORTRAIT_X, y - PORTRAIT_FRAME - 6, PORTRAIT_FRAME, PORTRAIT_FRAME, 'dark');
+      this.image(b, PORTRAIT_X + 4, y - PORTRAIT_FRAME - 2, key);
+    }
+    this.panel(b, 28, y - 13, this.measure(who) + 18, 19, 'light');
+    this.text(b, 37, y - 7, who, UI.textDark);
+  }
+
   async say(lines: string | string[], who?: string): Promise<void> {
     const b = this.box(300);
     const y = 200;
     this.panel(b, 20, y, W - 40, 62, 'dark');
     if (who) {
-      const nw = this.measure(who) + 18;
-      this.panel(b, 28, y - 13, nw, 19, 'light');
-      this.text(b, 37, y - 7, who, UI.textDark);
+      this.speaker(b, who, y);
     }
     const t = this.text(b, 34, y + 13, '');
     const arrow = this.text(b, W - 38, y + 46, '}', UI.accent);
@@ -378,8 +390,7 @@ export class UiScene extends Phaser.Scene {
     const b = this.box(300);
     this.panel(b, 20, 200, W - 40, 62, 'dark');
     if (who) {
-      this.panel(b, 28, 187, this.measure(who) + 18, 19, 'light');
-      this.text(b, 37, 193, who, UI.textDark);
+      this.speaker(b, who, 200);
     }
     const t = this.text(b, 34, 213, '');
     await this.type(t, this.wrap(question, W - 76).slice(0, 3).join('\n'));

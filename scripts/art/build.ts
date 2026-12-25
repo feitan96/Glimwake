@@ -6,6 +6,7 @@ import { encodePNG } from './png';
 import { Canvas, sheet } from './canvas';
 import { GLIM_ART } from './glims';
 import { CHARACTERS, characterSheet } from './characters';
+import { PEOPLE_ART } from './people';
 import { buildTilesets } from './tiles';
 import { mapClouds, mapMarks, MARK_FRAMES, worldMap } from './worldmap';
 import { buildFont } from './font';
@@ -54,6 +55,13 @@ for (const sp of SPECIES_LIST) {
 // Characters
 for (const [id, spec] of Object.entries(CHARACTERS)) {
   write(`chars/${id}.png`, characterSheet(spec), { group: 'Characters (16x24, 4-direction walk)', name: id, frameW: 16, frameH: 24, frames: 12, cols: 3, anim: [[1, 0, 2, 0], [4, 3, 5, 3], [7, 6, 8, 6], [10, 9, 11, 9]] });
+}
+
+// People: detailed battle sprites and dialogue portraits
+for (const [id, art] of Object.entries(PEOPLE_ART)) {
+  if (!CHARACTERS[id]) throw new Error(`Detailed art for unknown character ${id}`);
+  write(`people/${id}.png`, sheet([art.battle(0), art.battle(1)], 2), { group: 'People — battle (64x64, 2-frame idle)', name: id, frameW: 64, frameH: 64, frames: 2, cols: 2, anim: [[0, 1]] });
+  write(`portraits/${id}.png`, art.portrait(), { group: 'People — portraits (64x64)', name: id });
 }
 
 // Tilesets

@@ -17,7 +17,15 @@ export const RAMPS = {
   frost: ['#b9c6ee', '#e8eeff'],
 } as const;
 
-export type RampName = keyof typeof RAMPS;
+/** Extra skin shades for portraits and battle art of people. Kept out of PALETTE so rare Glim colours never snap to them. */
+export const SKIN_RAMPS = {
+  tan: ['#3b1a1f', '#6b352c', '#98573c', '#c17f56', '#dfa878', '#f5d0a2'],
+} as const;
+
+/** Every ramp the art generator may use. */
+export const ART_RAMPS = { ...RAMPS, ...SKIN_RAMPS };
+
+export type RampName = keyof typeof ART_RAMPS;
 
 export const PALETTE: string[] = Object.values(RAMPS).flat();
 

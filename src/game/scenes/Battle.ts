@@ -16,7 +16,7 @@ import { input, type Handler } from '../input';
 import { session } from '../session';
 import { settings } from '../settings';
 import { countText } from '../../engine/state';
-import { glimKey, idle, itemIcon } from '../sprites';
+import { glimKey, idle, itemIcon, trainerImage } from '../sprites';
 import { shakeScreen, ui, W, type Box, type MenuItem } from '../ui';
 
 export interface BattleData {
@@ -112,7 +112,7 @@ export class BattleScene extends Phaser.Scene {
     const rest = start.filter((e) => e.t !== 'send');
     const trainer = this.d.setup.kind === 'trainer';
     if (trainer) {
-      const ts = this.d.trainers.map((t, i, a) => this.add.image(560, 132, `chars/${t}`, 0).setOrigin(0.5, 1).setScale(3).setData('x', a.length > 1 ? 325 + i * 84 : 370));
+      const ts = this.d.trainers.map((t, i, a) => trainerImage(this, t, 560, 132).setData('x', a.length > 1 ? 325 + i * 84 : 370));
       await ui.fade(0, 200);
       await Promise.all(ts.map((t) => this.tw({ targets: t, x: t.getData('x'), duration: 420, ease: 'Quad.out' })));
       await this.say(this.d.intro, 700);

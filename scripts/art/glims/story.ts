@@ -1,51 +1,13 @@
-import { Canvas, col, eye, INK } from '../canvas';
+import { Canvas, col, INK } from '../canvas';
+import { hollowstagBattle } from './detailed';
 import type { GlimArt } from './types';
 import { os } from './util';
 
 // ── Hollowstag — a deer made of a hollow log full of fireflies ──
 const BARK = { levels: [0, 1, 2, 3] };
-const FLIES: Array<Array<[number, number]>> = [
-  [[33, 36], [39, 40], [45, 35], [36, 42], [48, 40], [42, 37]],
-  [[34, 39], [40, 36], [46, 38], [37, 35], [49, 37], [43, 41]],
-];
 
 export const hollowstag: GlimArt = {
-  battle(t) {
-    const c = new Canvas(64, 64);
-    const b = t;
-    // far legs
-    for (const [x0, x1] of [[30, 28], [50, 52]] as const) c.shade(c.capsule(x0, 44, x1, 60, 2.2, 1.4), 'brown', { levels: [0, 0, 1, 1] });
-    // log body, open along the side
-    c.shade(c.capsule(28, 38, 50, 38, 10, 9), 'brown', { ...BARK, round: 7 });
-    c.flat(c.ellipse(41, 38, 11.5, 5.6), col('brown', 0));
-    c.flat(c.ellipse(41.5, 38.5, 10, 4.4), col('purple', 0));
-    for (const [x0, x1] of [[24, 30], [47, 55]] as const) c.line(x0, 32, x1, 31, col('brown', 1));
-    // moss on the back, stub of a tail
-    c.shade(c.ellipse(42, 29, 11, 2.6), 'green', { levels: [1, 2, 3, 4] });
-    for (const x of [35, 41, 48]) c.fillRect(x, 31, 2, 3, col('green', 2));
-    c.shade(c.poly([[56, 33], [62, 29 + b], [59, 38]]), 'green', { levels: [1, 2, 3, 4] });
-    // near legs with dark hooves
-    for (const [x0, x1] of [[24, 22], [54, 56]] as const) {
-      c.shade(c.capsule(x0, 43, x1, 59, 3, 1.7), 'brown', BARK);
-      c.fillRect(x1 - 2, 59, 4, 2, INK(1));
-    }
-    // neck and head
-    c.shade(c.poly([[20, 40], [32, 32], [25, 17 + b], [15, 19 + b]]), 'brown', { ...BARK, round: 4 });
-    c.shade(c.poly([[23, 16 + b], [31, 12 + b], [27, 19 + b]]), 'brown', { levels: [1, 2, 3, 3], round: 1.5 });
-    c.shade(c.poly([[25, 13 + b], [26, 21 + b], [16, 25 + b], [7, 24 + b], [6, 20 + b], [15, 14 + b]]), 'brown', { levels: [1, 2, 3, 4], round: 3 });
-    c.fillRect(6, 20 + b, 3, 3, INK(1));
-    eye(c, 15, 17 + b, { w: 4, h: 4, look: -1, iris: col('gold', 1) });
-    // antlers: living branches
-    const branch = (pts: Array<[number, number, number, number]>, lv: number[]) => { for (const [x0, y0, x1, y1] of pts) c.shade(c.capsule(x0, y0 + b, x1, y1 + b, 1.3, 0.8), 'brown', { levels: lv, inner: 'none' }); };
-    branch([[23, 13, 32, 8], [32, 8, 38, 1], [32, 8, 41, 8], [28, 10, 29, 2]], [1, 2, 3, 3]);
-    branch([[18, 13, 15, 7], [15, 7, 18, 1], [15, 7, 8, 5], [15, 9, 10, 11]], [2, 3, 4, 4]);
-    for (const [x, y] of [[38, 2], [42, 8], [29, 2], [18, 2], [8, 5]] as const) c.shade(c.ellipse(x, y + b, 2.4, 1.6), 'green', { levels: [2, 3, 4, 4], inner: 'none' });
-    c.outline();
-    // fireflies glow over everything
-    for (const [x, y] of FLIES[t]) { c.fillRect(x, y, 2, 2, col('gold', 2)); c.set(x - 1, y, col('gold', 1)); c.set(x + 2, y + 1, col('gold', 1)); }
-    for (const [x, y] of t ? [[52, 22], [24, 4]] as const : [[54, 19], [25, 5]] as const) c.fillRect(x, y, 2, 2, col('gold', 2));
-    return c;
-  },
+  battle: hollowstagBattle,
   ow(dir, t) {
     const c = new Canvas(32, 32);
     const b = t;

@@ -2,6 +2,8 @@ import Phaser from 'phaser';
 import { PALETTE } from '../data/palette';
 import { SPECIES } from '../data/species';
 import { ITEM_LIST } from '../data/items';
+import { MAPS } from '../data/maps';
+import { TRAINER_LIST } from '../data/trainers';
 
 const PAL = PALETTE.map((h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
 const remap = new Map<number, number[]>();
@@ -55,4 +57,22 @@ export function idle(scene: Phaser.Scene, img: Phaser.GameObjects.Image | Phaser
     f ^= 1;
     img.setFrame(f);
   } });
+}
+
+/** Character sprite id for every name that can appear on a dialogue tag. */
+const SPEAKERS = new Map([...Object.values(MAPS).flatMap((m) => m.npcs), ...TRAINER_LIST].map((p) => [p.name, p.sprite]));
+
+/** Texture key of a speaker's portrait, if one has been drawn. */
+export function portraitKey(scene: Phaser.Scene, name: string): string | undefined {
+  const key = `portraits/${SPEAKERS.get(name)}`;
+  return scene.textures.exists(key) ? key : undefined;
+}
+
+/** Trainer standing in a battle intro: detailed art if drawn, else the walking sprite enlarged. */
+export function trainerImage(scene: Phaser.Scene, sprite: string, x: number, y: number): Phaser.GameObjects.Image {
+  const key = `people/${sprite}`;
+  if (!scene.textures.exists(key)) return scene.add.image(x, y, `chars/${sprite}`, 0).setOrigin(0.5, 1).setScale(3);
+  const img = scene.add.image(x, y, key, 0).setOrigin(0.5, 1);
+  idle(scene, img);
+  return img;
 }

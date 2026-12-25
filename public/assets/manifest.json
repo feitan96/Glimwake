@@ -3129,6 +3129,26 @@
   ]
  },
  {
+  "path": "assets/people/brannoc.png",
+  "group": "People — battle (64x64, 2-frame idle)",
+  "name": "brannoc",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/portraits/brannoc.png",
+  "group": "People — portraits (64x64)",
+  "name": "brannoc"
+ },
+ {
   "path": "assets/tiles/wickham.png",
   "group": "Tilesets (16x16)",
   "name": "wickham"
