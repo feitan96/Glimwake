@@ -11,6 +11,7 @@ import { buildMap, type BuiltMap } from '../../engine/mapgrid';
 import { createGlim, healFull, type GlimInstance } from '../../engine/glim';
 import { evolutionTarget } from '../../engine/progression';
 import type { BattleResult, BattleSetup, PartyRef } from '../../engine/battle';
+import { bondSteps } from '../../engine/quests';
 import { addItem, INFINITE_ITEMS, isInfinite, isNight, MINUTES_PER_REAL_SECOND, receiveGlim, removeItem, type Facing } from '../../engine/state';
 import { Actor, DIRS, EMOTE, OPP, TILE, dirTo } from '../actor';
 import { audio } from '../audio';
@@ -621,6 +622,7 @@ export class World extends Phaser.Scene {
     if (!session.state.journal.bonded.includes(g.species)) await ui.say(`${name} was added to your journal!`);
     if ((await ui.ask(`Give ${name} a nickname?`)) === 0) g.nickname = (await ui.textField(`${name}'s nickname`, '', 10, true)) ?? undefined;
     if (receiveGlim(session.state, g) === 'vault') await ui.say(`Your team is full, so ${g.nickname ?? name} went to Orlo's Vault. Visit his desk in the Lamp House to swap.`);
+    for (const q of bondSteps(session.state, g.species)) this.quest(q.id, q.stage);
   }
 
   private async blackout(): Promise<void> {

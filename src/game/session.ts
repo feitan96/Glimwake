@@ -50,6 +50,7 @@ export function check(c: Cond | undefined): boolean {
   }
   if ('var' in c) return (s.flags[c.var] ?? false) === c.eq;
   if ('partyHas' in c) return s.party.some((g) => g.species === c.partyHas);
+  if ('bonded' in c) return s.journal.bonded.includes(c.bonded);
   return isNight(s.clock) === c.night;
 }
 
