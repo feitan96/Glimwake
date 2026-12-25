@@ -2,17 +2,39 @@ import type { Cmd, MapData } from '../mapSchema';
 import { waylamp } from './waylamp';
 
 const ysoldeTalk: Cmd[] = [{
+  if: { all: [{ flag: 'chapter3' }, { not: { night: true } }] },
+  then: [{ say: ['North, he said. One way. I have written to every harbor I know, and I know all of them.', 'In the meantime I am very well, very busy, and still not giving discounts.'], who: 'Warden Ysolde' }],
+  else: [{
   if: { night: true },
   then: [{ say: ['I like the square best with the stalls shut. You can hear the old city knocking about underneath.', 'My shop was down there. Third door past the clock. I still pay rent on it. A promise is a promise.'], who: 'Warden Ysolde' }],
   else: [{ say: 'Lamplighter! Lovely lantern. I would offer you forty for it. No? Good. Never take the first price.', who: 'Warden Ysolde' }],
+  }],
 }];
+
+/** Act 3: what Ysolde knows, what it costs, and what she does about it. */
+const ysoldeBattle: Cmd[] = [
+  {
+    if: { flag: 'ysolde_told' },
+    then: [{ say: 'Back to haggle? Good. I do hate it when people take the first answer.', who: 'Warden Ysolde' }],
+    else: [
+      { say: ['The scarf boy. Yes, I know him. And I rented those grey people my hall. They said they helped folk who cannot sleep.', 'I cannot sleep either, love. So I did not ask questions, and I always ask questions.', 'What I know about Rowan has a price: show me you can carry it.'], who: 'Warden Ysolde' },
+      { set: 'ysolde_told' },
+    ],
+  },
+  { battle: 'ysolde' },
+  { sfx: 'relight' }, { flash: true },
+  { say: "Ysolde tears the Hush's page out of her ledger. All over the Market, one after another, the lamps are turned up." },
+  { say: ['Rowan sailed north, one way. I asked what name to write down. He had to look at a note in his sleeve.', "The fare was paid from Wickham. Old silver, with a keeper's lamp stamped on it. You did not hear that from me."], who: 'Warden Ysolde' },
+  { heal: true }, { give: 'silver_lantern', n: 5 },
+  { set: 'chapter3' }, { quest: 'low_tide', done: true }, { chapter: 'Chapter 3 complete', sub: 'The Market keeps its lamps lit' }, { autosave: true },
+];
 
 /** Warden Ysolde keeps the Counting House by day and walks the square after dark. */
 const ysoldeScript: Cmd[] = [{
   if: { not: { flag: 'met_ysolde' } },
   then: [
-    { say: ["A Lamplighter, and with Brannoc's own ticket! He charged me triple for that ferry's engine. I admire the man.", 'Ysolde. Warden of the Market. When the sea took the streets, I sold everybody planks. On credit.', 'Come back when you have a minute. I have a job, and it pays in something better than coins.'], who: 'Warden Ysolde' },
-    { set: 'met_ysolde' },
+    { say: ["A Lamplighter, and with Brannoc's own ticket! He charged me triple for that ferry's engine. I admire the man.", 'Ysolde, Warden here. Now, business. People in grey are talking to our sailors\' families, down in the old market hall. They come back smiling at nothing.', 'Lantern Street, then east. I sell everything, love, but I will not sell that. Go and look.'], who: 'Warden Ysolde' },
+    { set: 'met_ysolde' }, { quest: 'low_tide', stage: 1 },
   ],
   else: [{
     if: { item: 'lost_ledger' },
@@ -24,15 +46,30 @@ const ysoldeScript: Cmd[] = [{
       { give: 'old_compass' }, { quest: 'lost_ledger', done: true }, { sfx: 'jingle' },
     ],
     else: [{
+      if: { quest: 'low_tide', stage: 0 },
+      then: [
+        { say: ["Good, it's you. People in grey are talking to our sailors' families, down in the old market hall. They come back smiling at nothing.", 'Lantern Street, then east. I sell everything, love, but I will not sell that. Go and look.'], who: 'Warden Ysolde' },
+        { quest: 'low_tide', stage: 1 },
+      ],
+      else: [{
+      if: { quest: 'low_tide', stage: 3, done: false },
+      then: ysoldeBattle,
+      else: [{
       if: { quest: 'lost_ledger', done: false },
       then: [{ say: 'Low Street, below the gardens. The sea only lets go of it at night. If the way is wet, sit by the fire down there until dark.', who: 'Warden Ysolde' }],
       else: [{
         if: { quest: 'lost_ledger' },
-        then: ysoldeTalk,
+        then: [{
+          if: { quest: 'low_tide', done: false },
+          then: [{ say: 'The grey ones were in the old market hall, east of Lantern Street. If they have moved on, they went by water. Try the wreck.', who: 'Warden Ysolde' }],
+          else: ysoldeTalk,
+        }],
         else: [
           { say: ['Now, that job. My first ledger is still at my old shop on Low Street. Every plank I ever lent is in it.', 'The street is dry only at low tide, after dark. South of the old gardens, in the Sunken Streets. I would go, but these boots are silk.'], who: 'Warden Ysolde' },
           { quest: 'lost_ledger', stage: 0 },
         ],
+      }],
+      }],
       }],
     }],
   }],
@@ -234,15 +271,17 @@ export const drownedMarket: MapData = {
     },
     {
       id: 'lark', sprite: 'lark', name: 'Lark', x: 25, y: 18, facing: 'down', night: { x: 10, y: 24, facing: 'down' },
-      script: [{ if: { night: true }, then: [{ say: 'Slow songs after dark. Posy says the fast ones make the soup slosh.', who: 'Lark' }], else: [{ say: ["This tune's older than the flood. It used to have words.", "If you ever meet somebody who knows them, tell them I've been humming the gap."], who: 'Lark' }] }],
+      script: [{ if: { flag: 'chapter3' }, then: [{ say: ['Maren knew the words! All of them! There is a verse about a goose.', 'I have been humming over a goose for eleven years.'], who: 'Lark' }], else: [{ if: { night: true }, then: [{ say: 'Slow songs after dark. Posy says the fast ones make the soup slosh.', who: 'Lark' }], else: [{ say: ["This tune's older than the flood. It used to have words.", "If you ever meet somebody who knows them, tell them I've been humming the gap."], who: 'Lark' }] }] }],
     },
     {
       id: 'maren', sprite: 'maren', name: 'Maren', x: 8, y: 30, facing: 'down', night: { x: 9, y: 26, facing: 'down' },
-      script: [{ if: { night: true }, then: [{ say: 'I leave a lamp in the window. It is silly, I know. He always said our window was the easiest one to find.', who: 'Maren' }], else: [{ say: ["My brother's boat came home without him last spring. I come here to tell him the news.", 'Today it was mostly about the price of fish. He would have had opinions.'], who: 'Maren' }] }],
+      cond: { not: { quest: 'low_tide', stage: 1, done: false } }, // she is down in the old hall
+      script: [{ if: { flag: 'chapter3' }, then: [{ say: ["I told him all of it. The grey coats, and you, and the price of eels.", 'Lark knows a tune he used to whistle. I am teaching Lark the words. It still hurts. I would like to keep it, though.'], who: 'Maren' }], else: [{ if: { night: true }, then: [{ say: 'I leave a lamp in the window. It is silly, I know. He always said our window was the easiest one to find.', who: 'Maren' }], else: [{ say: ["My brother's boat came home without him last spring. I come here to tell him the news.", 'Today it was mostly about the price of fish. He would have had opinions.'], who: 'Maren' }] }] }],
     },
     { id: 'corvin', sprite: 'corvin', name: 'Diver Corvin', x: 35, y: 14, facing: 'right', night: 'home', script: corvinScript },
     { id: 'ysolde', sprite: 'ysolde', name: 'Warden Ysolde', x: 22, y: 18, facing: 'up', cond: { night: true }, script: ysoldeScript },
   ],
+  onEnter: [{ if: { all: [{ quest: 'low_tide', done: false }, { not: { flag: 'chapter3_card' } }] }, then: [{ set: 'chapter3_card' }, { chapter: 'Chapter 3', sub: 'Low Tide' }] }],
 };
 
 export const marketInn: MapData = {

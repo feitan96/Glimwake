@@ -846,6 +846,10 @@ export class World extends Phaser.Scene {
       } else if ('vault' in c) await vaultScreen();
       else if ('battle' in c) {
         const ts = [TRAINERS[c.battle], ...(c.with ? [TRAINERS[c.with]] : [])];
+        if (ts[0].doublesSpecialist && usable() < 2) {
+          await this.lines(ts[0].waitForTwo ?? ['Come back with two Glims that can fight!'], ts[0].name);
+          return false;
+        }
         await this.lines(ts[0].intro, ts[0].name);
         const res = await this.fightTrainers(ts, c.ally ? TRAINERS[c.ally] : undefined, c.bg);
         if (res.winner === 1 && c.lose !== 'continue') {

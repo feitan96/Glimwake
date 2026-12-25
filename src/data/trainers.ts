@@ -167,6 +167,28 @@ export const TRAINER_LIST: TrainerData[] = [
     after: ['INES: Tide, then Volt. The whole ship lights up. It is worth losing just to see it.'],
     waitForTwo: ['INES: Halt! Patrols go in twos.', 'TULL: Come back with two Glims that can fight.'],
   },
+
+  // ── Act 3 ────────────────────────────────────────────────
+  {
+    id: 'hush_d', name: 'Hush Agent', title: 'The Hush', sprite: 'hush', ai: 'trainer', reward: 800, music: 'hush',
+    team: [{ species: 'buzzbat', level: 23 }, { species: 'shroudsail', level: 24 }, { species: 'cargolem', level: 24 }],
+    intro: ['They came to us, Lamplighter. Nobody was dragged. Please step aside.'],
+    defeat: ['You are loud. So is the sea. She has to listen to both of you now.'],
+    after: ['...'],
+  },
+  {
+    id: 'ysolde', name: 'Warden Ysolde', title: 'Warden of the Drowned Market', sprite: 'ysolde', ai: 'warden', reward: 2400, music: 'warden', doublesSpecialist: true,
+    team: [
+      { species: 'lampret', level: 24, moves: ['zap', 'static_nip', 'splash_shot', 'arc_lash'] },
+      { species: 'conchord', level: 23, moves: ['splash_shot', 'brine_slap', 'beckon', 'shelter'] },
+      { species: 'porchmoth', level: 23, moves: ['zap', 'arc_lash', 'flicker', 'charge_up'] },
+      { species: 'shroudsail', level: 23, moves: ['splash_shot', 'undertow', 'night_peal', 'salt_mist'] },
+    ],
+    intro: ['Two against two, no refunds. Shall we?'],
+    defeat: ['Oh, well struck. I would not have sold you that one at any price.'],
+    after: ['A pleasure doing business.'],
+    waitForTwo: ['I only deal in pairs, love. Come back with two Glims that can fight.'],
+  },
 ];
 
 export const TRAINERS: Record<string, TrainerData> = Object.fromEntries(TRAINER_LIST.map((t) => [t.id, t]));

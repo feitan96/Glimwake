@@ -81,7 +81,7 @@ interface Stat { w: number; n: number; turns: number; re: number; lv: number }
 const ROUTE: Array<{ wild?: number; first?: boolean; depths?: boolean; streets?: boolean; id?: string; with?: string; ally?: string }> = [
   { id: 'tamsin_1' }, { wild: 1, first: true }, { wild: 3 }, { id: 'pip' }, { wild: 3 }, { id: 'lyle' }, { wild: 2 }, { id: 'jory', with: 'sel' }, { wild: 2 }, { id: 'twins' }, { id: 'hush_a', with: 'hush_b', ally: 'tamsin_ally' },
   { wild: 3, depths: true }, { id: 'dell' }, { wild: 2, depths: true }, { id: 'torv' }, { id: 'vera' }, { wild: 2, depths: true }, { id: 'isolde' }, { wild: 2, depths: true }, { id: 'haul_crew' }, { wild: 1, depths: true }, { id: 'hush_c' }, { wild: 1, depths: true }, { id: 'tamsin_2' }, { id: 'brannoc' },
-  { wild: 2, streets: true }, { id: 'clem' }, { wild: 1, streets: true }, { id: 'sedge' }, { wild: 1, streets: true }, { id: 'odo' }, { wild: 1, streets: true }, { id: 'perla' }, { wild: 1, streets: true }, { id: 'lamp_patrol' },
+  { wild: 2, streets: true }, { id: 'clem' }, { wild: 1, streets: true }, { id: 'sedge' }, { wild: 1, streets: true }, { id: 'odo' }, { wild: 1, streets: true }, { id: 'perla' }, { wild: 1, streets: true }, { id: 'lamp_patrol' }, { id: 'hush_d' }, { id: 'ysolde' },
 ];
 const wildPool = ['filamite', 'puffkin', 'kitefinch', 'scarfox', 'rivetoad'];
 const depthsPool = ['teakit', 'rivetoad', 'cocoil', 'mimicrate', 'buzzbat'];
@@ -136,7 +136,7 @@ for (const [n, difficulty, policy, label] of [[2, 'normal', 'trainer', 'Normal, 
       const a = (all[k] ??= { w: 0, n: 0, turns: 0, re: 0, lv: 0 });
       for (const f of ['w', 'n', 'turns', 're', 'lv'] as const) a[f] += v[f];
     }
-    byStarter.push(`${st}: ${['tamsin_1', 'first_wild', 'pip', 'lyle', 'jory', 'twins', 'hush_a', 'dell', 'torv', 'vera', 'isolde', 'haul_crew', 'hush_c', 'tamsin_2', 'brannoc', 'clem', 'sedge', 'odo', 'perla', 'lamp_patrol'].map((k) => `${k} ${pct(mine[k].w, mine[k].n)}`).join('  ')}`);
+    byStarter.push(`${st}: ${['tamsin_1', 'first_wild', 'pip', 'lyle', 'jory', 'twins', 'hush_a', 'dell', 'torv', 'vera', 'isolde', 'haul_crew', 'hush_c', 'tamsin_2', 'brannoc', 'clem', 'sedge', 'odo', 'perla', 'lamp_patrol', 'hush_d', 'ysolde'].map((k) => `${k} ${pct(mine[k].w, mine[k].n)}`).join('  ')}`);
   }
   for (const [k, v] of Object.entries(all)) console.log(`  ${k.padEnd(9)} ${pct(v.w, v.n)}  ${(v.turns / v.n).toFixed(1).padStart(5)}  ${(v.re / v.n).toFixed(1)}  L${(v.lv / v.n).toFixed(1)}`);
   console.log(`  ends at level ${(endLv / 300).toFixed(1)}`);

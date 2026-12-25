@@ -33,6 +33,17 @@ export const QUEST_LIST: QuestData[] = [
     doneText: 'Chapter 2 complete. The forge is roaring, and Cindermouth says the names out loud again.',
   },
   {
+    id: 'low_tide', name: 'Low Tide', kind: 'main', area: 'The Drowned Market', after: 'embers',
+    at: ['drowned_market', 'sunken_streets', 'sunken_streets', 'drowned_market'],
+    stages: [
+      "Sail from Wickham to the Drowned Market and meet Warden Ysolde. Skipper Juno's ferry waits at the pier.",
+      'Find out who is talking to the grieving sailors in the old market hall, on the east side of the Sunken Streets.',
+      'Search the wreck in the Sunken Streets for whatever the Hush left behind.',
+      'Ask Warden Ysolde about Rowan. She is in the Counting House by day and in the square after dark.',
+    ],
+    doneText: 'Chapter 3 complete. The Market keeps its lamps lit for everyone who is missed.',
+  },
+  {
     id: 'lucky_float', name: 'The Lucky Float', kind: 'side', area: 'Wickham',
     at: ['mossback', 'wickham'],
     stages: ["Find Fisher Dunn's lucky float somewhere in Mossback Trail.", 'Bring the float back to Fisher Dunn on Wickham beach.'],
