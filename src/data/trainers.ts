@@ -129,6 +129,44 @@ export const TRAINER_LIST: TrainerData[] = [
     defeat: ['Hah! ...Hot enough. Hot enough.'],
     after: ['The forge is loud again. Good.'],
   },
+
+  // ── The Sunken Streets ───────────────────────────────────
+  {
+    id: 'clem', name: 'Clem', title: 'Tourist', sprite: 'clem', ai: 'trainer', reward: 340,
+    team: [{ species: 'teakit', level: 20 }, { species: 'kitefinch', level: 20 }, { species: 'snailor', level: 21 }],
+    intro: ["Excuse me, is this the way to the beach? No? Then I'll have a battle, please."],
+    defeat: ['Marvelous. I shall put it in my letter.'],
+    after: ['My guidebook says this street has three excellent cafes. My guidebook is quite old.'],
+  },
+  {
+    id: 'sedge', name: 'Sedge', title: 'Reed Cutter', sprite: 'sedge', ai: 'trainer', reward: 340,
+    team: [{ species: 'scarfox', level: 21 }, { species: 'bellowtoad', level: 21 }],
+    intro: ['You came through my reeds. Nobody comes through my reeds without a bit of a fuss.'],
+    defeat: ['Fuss over. You may pass.'],
+    after: ['The ripples out there are not all ripples. Walk around the ones that look at you.'],
+  },
+  {
+    id: 'odo', name: 'Odo', title: 'Salvager', sprite: 'odo', ai: 'trainer', reward: 360,
+    team: [{ species: 'mimicrate', level: 21 }, { species: 'cocoil', level: 21 }, { species: 'buzzbat', level: 22 }],
+    intro: ["Finders keepers is the law down here. Let's see who finds what."],
+    defeat: ['Found: one good beating. Not keeping it.'],
+    after: ['This hall sold everything once. Now the crates have legs, and they do not take coins.'],
+  },
+  {
+    id: 'perla', name: 'Perla', title: 'Wreck Diver', sprite: 'perla', ai: 'trainer', reward: 380,
+    team: [{ species: 'snailor', level: 21 }, { species: 'lampret', level: 22 }, { species: 'shroudsail', level: 23 }],
+    intro: ['Mind the deep bits. Mind me, too.'],
+    defeat: ['Out of breath. That never happens to me.'],
+    after: ['Something in a hood walks the wreck from dusk. It runs if you look at it. So look at your boots.'],
+  },
+  {
+    id: 'lamp_patrol', name: 'Ines & Tull', title: 'Lamp Patrol', sprite: 'ines', ai: 'trainer', reward: 560, doublesSpecialist: true,
+    team: [{ species: 'conchord', level: 23, moves: ['splash_shot', 'brine_slap', 'shelter', 'sea_shanty'] }, { species: 'lampret', level: 23, moves: ['static_nip', 'zap', 'flicker', 'charge_up'] }],
+    intro: ['INES: Halt! Who goes there?', 'TULL: You always say that. Just battle them.'],
+    defeat: ['INES: They may go there.', 'TULL: They were already going there.'],
+    after: ['INES: Tide, then Volt. The whole ship lights up. It is worth losing just to see it.'],
+    waitForTwo: ['INES: Halt! Patrols go in twos.', 'TULL: Come back with two Glims that can fight.'],
+  },
 ];
 
 export const TRAINERS: Record<string, TrainerData> = Object.fromEntries(TRAINER_LIST.map((t) => [t.id, t]));

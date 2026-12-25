@@ -176,6 +176,24 @@ export const SONGS: Record<string, SongData> = {
     ],
   },
 
+  // The Sunken Streets — "Below the Bells": slow, echoing, with a drip that never quite lands on the beat.
+  sunken_streets: {
+    bpm: 84, stepsPerBeat: 4, loop: true,
+    tracks: [
+      { wave: 'pulse25', vol: 0.105, notes: [
+        'E5:6 G5:2 F#5:4 D5:4 | B4:8 C5:4 D5:4 | E5:6 A5:2 G5:4 E5:4 | F#5:12 .:4',
+        'G5:6 F#5:2 E5:4 C5:4 | D5:6 B4:2 G4:8 | A4:4 C5:4 B4:4 F#4:4 | E4:12 .:4',
+      ].join(' ') },
+      { wave: 'pulse12', vol: 0.035, notes: [
+        arp('E4 . B4 . G4 . B4 .', 16), arp('E4 . G4 . B4 . G4 .', 16), arp('C4 . A4 . E4 . A4 .', 16), arp('D4 . A4 . F#4 . A4 .', 16),
+        arp('C4 . G4 . E4 . G4 .', 16), arp('B3 . G4 . D4 . G4 .', 16), arp('A3 . E4 . F#4 . B4 .', 16), arp('E4 . B4 . G4 . B4 .', 16),
+      ].join(' ') },
+      { wave: 'triangle', vol: 0.22, notes: 'E2:12 B2:4 G2:12 B2:4 A2:12 E2:4 D2:12 A2:4 C2:12 G2:4 G2:12 D2:4 A2:8 B2:8 E2:16' },
+      { wave: 'pulse12', vol: 0.02, notes: rep('.:11 B6:1 .:13 E7:1 .:6', 4) }, // the drip
+      { wave: 'noise', vol: 0.03, notes: rep('k:2 .:6 h:2 .:6', 8) },
+    ],
+  },
+
   // Houses — "Hearthside": slow and warm, F major.
   home: {
     bpm: 84, stepsPerBeat: 2, loop: true,

@@ -67,7 +67,7 @@ const gilScript: Cmd[] = [
   },
 ];
 
-// Legend: . grass  , flowers  " fern  : path  s sand  ~ sea  d dock  D dock end  P loose plank
+// Legend: . grass  , flowers  " fern  : path  s sand  ~ sea  w shallows  d dock  D dock end  P loose plank
 // T tree  b bush  h secret hedge  l lamp  S sign  B building  c crate  k barrel  n nets  p tidepool  e shell
 export const wickham: MapData = {
   id: 'wickham',
@@ -103,8 +103,8 @@ export const wickham: MapData = {
     s(16) + 'cc' + 'S' + 'dd' + s(14) + 'p' + s(4),
     s(8) + 'e' + s(3) + 'k' + s(6) + 'dd' + s(9) + 'dd' + s(8),
     s(2) + 'p' + s(16) + 'dd' + s(9) + 'dd' + s(8),
-    w(19) + 'dd' + w(9) + 'dd' + w(8),
-    w(19) + 'dd' + w(9) + 'dd' + w(8),
+    w(3) + 'wwwwwwwwwwww' + w(4) + 'dd' + w(9) + 'dd' + w(8),
+    w(4) + 'wwwwwwwwww' + w(5) + 'dd' + w(9) + 'dd' + w(8),
     w(19) + 'dd' + w(9) + 'dd' + w(8),
     w(19) + 'dd' + w(9) + 'dP' + w(8),
     w(19) + 'dd' + w(9) + 'DD' + w(8),
@@ -177,6 +177,7 @@ export const wickham: MapData = {
     },
   ],
   spawns: [
+    { species: 'riggle', habitat: ['shallows'], levels: [9, 12], weight: 14, time: ['night'], region: { x: 3, y: 25, w: 12, h: 2 }, visitor: true, cond: { flag: 'chapter1' } },
     { species: 'snailor', habitat: ['shore', 'dock'], levels: [3, 5], weight: 30, pair: 0.2, cond: { flag: 'got_starter' } },
     { species: 'mimicrate', habitat: ['sand'], levels: [4, 5], weight: 16, cond: { flag: 'got_starter' } },
     { species: 'snailor', habitat: ['shore', 'sand'], levels: [3, 5], weight: 20, time: ['morning'], pair: 0.5, cond: { flag: 'got_starter' } },

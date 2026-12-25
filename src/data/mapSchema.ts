@@ -1,6 +1,6 @@
 import type { Facing, TimeOfDay } from '../engine/state';
 
-export type Habitat = 'fern' | 'floor' | 'grass' | 'garden' | 'sand' | 'dock' | 'shore' | 'water' | 'rock';
+export type Habitat = 'fern' | 'floor' | 'grass' | 'garden' | 'sand' | 'dock' | 'shore' | 'water' | 'shallows' | 'rock';
 
 export type Cond =
   | { flag: string }

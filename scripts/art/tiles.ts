@@ -220,6 +220,40 @@ function waterTile(c: Canvas, p: AreaPal, ox: number, oy: number, mask: number, 
     }
 }
 
+/** Ankle-deep water you can walk through. Sides that face deep water (mask bit off) darken into it. */
+function shallowTile(c: Canvas, p: AreaPal, ox: number, oy: number, mask: number, frame: number) {
+  waterTile(c, p, ox, oy, 15, frame, p.bankKind);
+  const depth = (a: number) => 2 + Math.floor(hash(a, mask, 7) * 3);
+  for (let y = 0; y < T; y++)
+    for (let x = 0; x < T; x++) {
+      if (edgeMask(x, y, mask, depth)) continue;
+      const wave = (x + y * 3 + frame * 5) % 16;
+      const h = hash(x, y, 19);
+      c.set(ox + x, oy + y, y % 5 === 1 && wave < 4 ? p.water[3] : h > 0.95 ? p.sand[1] : h < 0.06 ? p.water[1] : p.water[2]);
+    }
+}
+
+/** A street the sea gives back at low tide: dark wet cobbles and puddles, or a hint of them through deep water. */
+function tideStreet(c: Canvas, p: AreaPal, ox: number, oy: number, mask: number) {
+  shallowTile(c, p, ox, oy, mask, 0);
+  const depth = (a: number) => 2 + Math.floor(hash(a, mask, 9) * 2);
+  for (let y = 0; y < T; y++)
+    for (let x = 0; x < T; x++) {
+      if (edgeMask(x, y, mask, depth)) continue;
+      const row = Math.floor(y / 4);
+      const xo = (x + (row % 2) * 3) % 6;
+      const gap = xo === 0 || y % 4 === 0;
+      const puddle = ((x - 11) / 4) ** 2 + ((y - 10) / 2.6) ** 2 < 1;
+      c.set(ox + x, oy + y, puddle ? p.water[(x + y) % 7 === 0 ? 3 : 2] : gap ? p.path[0] : y % 4 === 1 && xo < 3 ? p.path[2] : p.path[1]);
+    }
+}
+
+function drownedStreet(c: Canvas, p: AreaPal, ox: number, oy: number, frame: number) {
+  waterTile(c, p, ox, oy, 15, frame, p.bankKind);
+  for (let y = 0; y < T; y += 4) for (let x = 0; x < T; x++) if ((x + frame) % 3) c.set(ox + x, oy + y, p.water[0]);
+  for (let y = 0; y < T; y++) if ((y + (y >> 2) * 3) % 5 < 3) c.set(ox + ((y >> 2) % 2 ? 4 : 11), oy + y, p.water[0]);
+}
+
 /** Inner-corner overlay: a small piece of bank in one corner (transparent elsewhere). */
 function innerCorner(c: Canvas, ox: number, oy: number, corner: 'ne' | 'se' | 'sw' | 'nw', land: C, lip: C) {
   const cx = corner.includes('e') ? 15 : 0;
@@ -467,6 +501,7 @@ function outdoor(area: string): Tileset {
   for (let m = 0; m < 16; m++) b.add(`sand_${m}`, (c, x, y) => pathTile(c, p, x, y, m, 'sand'));
   const { bankKind } = p;
   for (let f = 0; f < 2; f++) for (let m = 0; m < 16; m++) b.add(`water_${m}_${f}`, (c, x, y) => waterTile(c, p, x, y, m, f, bankKind));
+  for (let f = 0; f < 2; f++) for (let m = 0; m < 16; m++) b.add(`shallows_${m}_${f}`, (c, x, y) => shallowTile(c, p, x, y, m, f));
   for (const k of ['ne', 'se', 'sw', 'nw'] as const) {
     b.add(`water_ic_${k}`, (c, x, y) => innerCorner(c, x, y, k, bankKind === 'sand' ? p.sand[1] : p.grass[1], p.bank[0]));
     b.add(`path_ic_${k}`, (c, x, y) => innerCorner(c, x, y, k, p.grass[1], p.grass[0]));
@@ -618,6 +653,19 @@ function ferry(b: Builder) {
 
 /** Tiles only the Drowned Market has: stalls, planters, flooded rooftops, the old clock and the stairs into the water. */
 function marketTown(b: Builder, p: AreaPal) {
+  for (let m = 0; m < 16; m++) b.add(`tidestreet_${m}`, (c, x, y) => tideStreet(c, p, x, y, m));
+  for (let f = 0; f < 2; f++) b.add(`tidedeep_${f}`, (c, x, y) => drownedStreet(c, p, x, y, f));
+  b.add('rail', (c, x, y) => onGrass(c, p, x, y, (t) => { t.fillRect(0, 4, 16, 3, col('brown', 4)); t.fillRect(0, 7, 16, 1, col('brown', 1)); for (const rx of [1, 7, 13]) t.shade(t.rect(rx, 6, 2, 8), 'brown', { levels: [1, 2, 3, 3] }); t.fillRect(0, 13, 16, 3, col('brown', 2)); }));
+  b.add2x2('mast', (c) => {
+    const t = new Canvas(32, 32);
+    t.shade(t.poly([[3, 7], [29, 7], [26, 14], [28, 21], [19, 18], [13, 23], [5, 19], [6, 13]]), 'ink', { levels: [2, 3, 4, 5], round: 5 });
+    t.line(10, 9, 9, 18, col('ink', 3)); t.line(22, 9, 23, 17, col('ink', 3));
+    t.shade(t.rect(14, 0, 4, 30), 'brown', { levels: [0, 1, 2, 3], round: 1.5 });
+    t.shade(t.rect(1, 5, 30, 3), 'brown', { levels: [1, 2, 3, 3], round: 1 });
+    t.shade(t.ellipse(16, 29, 6, 2.4), 'brown', { levels: [0, 1, 1, 2] });
+    t.outline();
+    c.blit(t, 0, 0);
+  });
   const stall = (cloth: RampName, goods: (t: Canvas) => void) => (c: Canvas) => {
     const t = new Canvas(32, 32);
     t.fillRect(2, 8, 2, 22, col('brown', 1)); t.fillRect(28, 8, 2, 22, col('brown', 1));

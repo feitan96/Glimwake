@@ -42,6 +42,10 @@ export const MOVE_LIST: MoveData[] = [
   m({ id: 'echo_call', name: 'Echo Call', type: 'plain', category: 'status', power: 0, accuracy: 0, cost: 2, target: 'self', anim: 'buff', doubles: true,
     effects: [{ kind: 'echoCall' }], description: "Sings a memory into the air: leaves an Echo of this Glim's own type." }),
 
+  m({ id: 'sea_shanty', name: 'Sea Shanty', type: 'plain', category: 'status', power: 0, accuracy: 0, cost: 3, target: 'allySide', anim: 'buff', doubles: true,
+    effects: [{ kind: 'stage', stat: 'atk', amount: 1, who: 'allySide' }, { kind: 'stage', stat: 'mag', amount: 1, who: 'allySide' }],
+    description: 'Heave, ho! You and your partner raise Attack and Magic.' }),
+
   // ── Ember ────────────────────────────────────────────────
   m({ id: 'cinder', name: 'Cinder', type: 'ember', category: 'magic', power: 40, accuracy: 100, cost: 1, anim: 'projectile',
     effects: [{ kind: 'status', status: 'burn', chance: 0.1 }], description: 'Flicks a hot spark. 10% chance to Burn.' }),
@@ -156,6 +160,9 @@ export const MOVE_LIST: MoveData[] = [
     description: 'A bell no one else can hear.' }),
   m({ id: 'gill_glow', name: 'Gill Glow', type: 'shade', category: 'magic', power: 50, accuracy: 100, cost: 3, anim: 'heal',
     effects: [{ kind: 'drain', fraction: 0.5 }], description: 'A dim light that drinks warmth. Heals half the damage dealt.' }),
+
+  m({ id: 'long_lament', name: 'Long Lament', type: 'shade', category: 'magic', power: 60, accuracy: 100, cost: 4, target: 'enemies', anim: 'wave', doubles: true,
+    effects: [{ kind: 'stage', stat: 'atk', amount: -1, who: 'target', chance: 0.3 }], description: 'A slow, sad song over both foes. 30% chance to lower Attack.' }),
 
   // ── Frost ────────────────────────────────────────────────
   m({ id: 'frost_nip', name: 'Frost Nip', type: 'frost', category: 'magic', power: 40, accuracy: 100, cost: 1, anim: 'projectile',

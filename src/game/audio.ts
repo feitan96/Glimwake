@@ -216,6 +216,7 @@ class Audio {
       case 'deny': seq([180, 150], 0.07, 0.08, 0.14, 'pulse50'); break;
       case 'bump': p(110, 0, 0.07, 0.25, 70, 'triangle'); break;
       case 'step': n(0, 0.03, 0.05, 900); break;
+      case 'wade': n(0, 0.08, 0.07, 1500, 'bandpass'); break;
       case 'rustle': n(0, 0.09, 0.09, 3500, 'highpass'); break;
       case 'door': n(0, 0.06, 0.3, 500); p(200, 0.07, 0.09, 0.2, 130, 'triangle'); break;
       case 'alert': seq([880, 1320], 0.07, 0.13, 0.17); break;

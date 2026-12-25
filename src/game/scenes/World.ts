@@ -13,6 +13,7 @@ import { evolutionTarget, formAtLevel } from '../../engine/progression';
 import type { BattleResult, BattleSetup, PartyRef } from '../../engine/battle';
 import { followsClock, npcNow, restTargets, restUntil } from '../../engine/daytime';
 import { claimAreas } from '../../engine/journal';
+import { hasTide, tideIsLow } from '../../engine/tide';
 import { bondSteps, currentQuest, dueQuests } from '../../engine/quests';
 import { addItem, INFINITE_ITEMS, isInfinite, isNight, MINUTES_PER_REAL_SECOND, receiveGlim, removeItem, type Facing } from '../../engine/state';
 import { Actor, DIRS, EMOTE, OPP, TILE, dirTo } from '../actor';
@@ -67,6 +68,10 @@ export class World extends Phaser.Scene {
   private tint!: Phaser.GameObjects.Rectangle;
   private clockHud!: ClockHud;
   private night = false;
+  /** Streets under water are open. */
+  private low = false;
+  /** Where the tide was last checked, so it is worked out once per step. */
+  private tideSpot = '';
   /** Villagers still have to change places for the time of day. */
   private npcsDue = false;
   private animT = 0;
@@ -126,6 +131,8 @@ export class World extends Phaser.Scene {
     this.map = MAPS[id];
     const begun = dueQuests(session.state);
     for (const q of begun) session.state.quests[q] = { stage: 0, done: false };
+    this.low = tideIsLow(this.map, this.tileNames(), check, x, y, isNight(session.state.clock));
+    this.tideSpot = '';
     this.rebuildTiles();
     this.player = new Actor(this, `chars/player${session.state.player.look}`, x, y, facing, 3);
     this.night = isNight(session.state.clock);
@@ -172,9 +179,31 @@ export class World extends Phaser.Scene {
       this.npcsDue = true;
       audio.music(this.song());
       this.refreshPickups();
-      if (!this.map.indoor) ui.toast(night ? 'Night falls.' : 'The sun is coming up.');
+      const sea = hasTide(this.map);
+      if (!this.map.indoor) ui.toast(night ? `Night falls.${sea ? ' The tide goes out.' : ''}` : 'The sun is coming up.');
+    }
+    if (this.moveTide()) {
+      audio.sfx('splash');
+      if (!this.low) ui.toast('The tide comes back in.');
     }
     if (this.npcsDue) this.npcsDue = !this.moveNpcs(false);
+  }
+
+  /** Lets the sea out at night and back in once nobody needs the streets. Returns true if it moved. */
+  private moveTide(): boolean {
+    const spot = `${this.player.x},${this.player.y},${this.night}`;
+    if ((!this.night && !this.low) || this.player.moving || spot === this.tideSpot) return false;
+    this.tideSpot = spot;
+    const low = tideIsLow(this.map, this.tileNames(), check, this.player.x, this.player.y, this.night);
+    if (low === this.low) return false;
+    this.low = low;
+    this.rebuildTiles();
+    for (const g of [...this.wild.list]) if (this.solid(g.x, g.y)) this.wild.remove(g);
+    return true;
+  }
+
+  private tileNames(): Record<string, number> {
+    return this.cache.json.get(`tiles/${this.map.tileset}`) as Record<string, number>;
   }
 
   /** Puts villagers where they belong right now. Unless `all`, waits for those in view. Returns true once everyone has moved. */
@@ -210,6 +239,7 @@ export class World extends Phaser.Scene {
     this.night = isNight(s.clock);
     this.npcsDue = !this.moveNpcs(true);
     this.refreshPickups();
+    this.moveTide();
     this.wild.clear();
     this.wild.fill(true);
     this.updateTint();
@@ -234,8 +264,8 @@ export class World extends Phaser.Scene {
     for (const g of this.glows) g.destroy();
     this.layers = [];
     this.glows = [];
-    const names = this.cache.json.get(`tiles/${this.map.tileset}`) as Record<string, number>;
-    const b = (this.built = buildMap(this.map, names, check));
+    const names = this.tileNames();
+    const b = (this.built = buildMap(this.map, names, check, this.low));
     ([[b.ground, 0], [b.deco, 1], [b.over, 5000]] as const).forEach(([arr, depth]) => {
       const data: number[][] = [];
       for (let y = 0; y < b.h; y++) data.push(Array.from(arr.slice(y * b.w, (y + 1) * b.w)));
@@ -432,6 +462,7 @@ export class World extends Phaser.Scene {
     this.savePos();
     const i = p.y * this.built.w + p.x;
     if (this.built.habitats[i].includes('fern')) audio.sfx('rustle');
+    if (this.built.habitats[i].includes('shallows')) audio.sfx('wade');
     const item = (this.map.items ?? []).find((it) => it.x === p.x && it.y === p.y && this.pickups.has(it.id));
     if (item) return void this.guard(() => this.pick(item.id));
     const warp = this.map.warps.find((w) => w.x === p.x && w.y === p.y);

@@ -113,6 +113,22 @@ describe('older saves', () => {
     expect(evolutionTarget(toad, using('hearth_coal'))).toBeNull();
   });
 
+  it('grow a Snailor and a Shroudsail with the two new items', () => {
+    const using = (item?: string) => ({ area: 'sunken_streets', time: 'night' as const, item });
+    const [snail, ghost] = [createGlim('snailor', 16, new Rng(1)), createGlim('shroudsail', 22, new Rng(1))];
+    expect(evolutionTarget(snail, using('song_shell'))).toBe('conchord');
+    expect(evolutionTarget(ghost, using('old_compass'))).toBe('figurehaunt');
+    expect(evolutionTarget(snail, using('old_compass'))).toBeNull();
+    expect(evolutionTarget(ghost, using())).toBeNull();
+    expect(formAtLevel('riggle', 17)).toBe('riggle');
+    expect(formAtLevel('riggle', 18)).toBe('shroudsail');
+  });
+
+  it('keep the Wickham journal page as it was, though Riggle now visits', () => {
+    expect(MAPS.wickham.spawns!.find((s) => s.species === 'riggle')).toMatchObject({ visitor: true, time: ['night'], cond: { flag: 'chapter1' } });
+    expect(glimsOf(MAPS.wickham)).not.toContain('riggle');
+  });
+
   it('let a Glim already past its new evolution level evolve at the next level-up', () => {
     for (const [from, into, level] of [['puffkin', 'toadstoic', 20], ['rivetoad', 'bellowtoad', 20], ['cocoil', 'porchmoth', 25], ['mimicrate', 'cargolem', 30]] as const) {
       const g = createGlim(from, level, new Rng(1));
