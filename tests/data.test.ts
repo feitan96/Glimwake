@@ -11,6 +11,7 @@ import { MAPS } from '../src/data/maps';
 import { QUESTS } from '../src/data/quests';
 import { SONGS } from '../src/data/music';
 import type { Cmd, Cond, MapData } from '../src/data/mapSchema';
+import { npcNow, spawnsAt } from '../src/engine/daytime';
 import { buildMap, reachable } from '../src/engine/mapgrid';
 
 const ASSETS = join(process.cwd(), 'public', 'assets');
@@ -162,6 +163,7 @@ describe('maps', () => {
       it('has valid music, warps and NPC placement', () => {
         const errs: string[] = [];
         if (!SONGS[m.music]) errs.push(`music ${m.music}`);
+        if (m.nightMusic && !SONGS[m.nightMusic]) errs.push(`night music ${m.nightMusic}`);
         for (const w of m.warps) {
           const t = MAPS[w.to];
           if (!t) { errs.push(`warp to missing map ${w.to}`); continue; }
@@ -221,10 +223,25 @@ describe('maps', () => {
         let sy = start.y;
         const seen = reachable(tb, sx, sy);
         const reach = (x: number, y: number) => seen[y * tb.w + x] === 1;
+        const nearReach = (n: { x: number; y: number }) => adjReach(n.x, n.y) || reach(n.x, n.y);
         const adjReach = (x: number, y: number) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => x + dx >= 0 && y + dy >= 0 && x + dx < tb.w && y + dy < tb.h && reach(x + dx, y + dy));
         const errs: string[] = [];
         for (const w of m.warps) if (!reach(w.x, w.y)) errs.push(`warp ${w.x},${w.y}`);
         for (const n of m.npcs) if (!n.cond && !adjReach(n.x, n.y) && !reach(n.x, n.y)) errs.push(`npc ${n.id}`);
+        const taken = new Set(m.warps.map((w) => `${w.x},${w.y}`));
+        for (const n of m.npcs) {
+          const night = npcNow(n, true);
+          if (!night || night === n) continue;
+          const spot = `${night.x},${night.y}`;
+          if (!walk(night.x, night.y) || !nearReach(night) || taken.has(spot)) errs.push(`npc ${n.id} at night ${spot}`);
+          taken.add(spot);
+          // Someone standing in a gap must not wall off the rest of the map.
+          const blocked = { ...tb, solid: tb.solid.slice() };
+          blocked.solid[night.y * tb.w + night.x] = 1;
+          const left = reachable(blocked, sx, sy);
+          const lost = seen.reduce((k, v, i) => k + (v === 1 && left[i] !== 1 ? 1 : 0), 0);
+          if (lost > 1) errs.push(`npc ${n.id} at night blocks ${lost - 1} tiles`);
+        }
         for (const it of m.items ?? []) if (!(it.hidden ? adjReach(it.x, it.y) || reach(it.x, it.y) : adjReach(it.x, it.y))) errs.push(`item ${it.id}`);
         for (const t of m.triggers ?? []) if (!reach(t.x, t.y)) errs.push(`trigger ${t.x},${t.y}`);
         for (const s of m.signs ?? []) if (!adjReach(s.x, s.y)) errs.push(`sign ${s.x},${s.y}`);
@@ -234,6 +251,15 @@ describe('maps', () => {
       });
     });
   }
+
+  it('every time of day has its own mix of wild Glims', () => {
+    for (const m of Object.values(MAPS)) {
+      if (!m.spawns) continue;
+      const mixes = [6, 12, 18, 23].map((h) => m.spawns!.filter((r) => spawnsAt(r, h * 60)).map((r) => `${r.species}${r.weight}`).join());
+      expect(mixes.every((x) => x.length > 0), m.id).toBe(true);
+      expect(new Set(mixes).size, m.id).toBe(4);
+    }
+  });
 
   it('the map graph connects every map', () => {
     const seen = new Set(['bree_house']);

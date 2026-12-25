@@ -1502,6 +1502,15 @@
   "cols": 3
  },
  {
+  "path": "assets/ui/daytime.png",
+  "group": "UI",
+  "name": "clock: sunrise, sun, sunset, moon",
+  "frameW": 13,
+  "frameH": 13,
+  "frames": 4,
+  "cols": 4
+ },
+ {
   "path": "assets/ui/shadow.png",
   "group": "UI",
   "name": "shadow"

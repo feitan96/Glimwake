@@ -12,6 +12,7 @@ export const mossback: MapData = {
   area: 'mossback',
   tileset: 'mossback',
   music: 'mossback',
+  nightMusic: 'mossback_night',
   battleBg: 'mossback',
   rows: [
     T(40) + 'xx' + T(6),
@@ -72,7 +73,7 @@ export const mossback: MapData = {
     { x: 41, y: 1, script: [{ say: 'The boulders are warm, as if something inside the mountain is dreaming.' }] },
     { x: 37, y: 4, script: [{ if: { flag: 'shrine_done' }, then: [{ say: 'The shrine wick burns bright and steady. The air feels like a good memory.' }], else: [{ say: "The shrine's wick is guttering, almost out." }] }] },
     { x: 38, y: 4, script: [{ if: { flag: 'shrine_done' }, then: [{ say: 'The shrine wick burns bright and steady. The air feels like a good memory.' }], else: [{ say: "The shrine's wick is guttering, almost out." }] }] },
-    { x: 20, y: 27, script: [{ say: 'The campfire pops and crackles.' }] },
+    { x: 20, y: 27, script: [{ say: 'The campfire pops and crackles.' }, { rest: true }] },
   ],
   items: [
     { id: 'mb_float', x: 5, y: 5, item: 'lucky_float', cond: { quest: 'lucky_float' }, onPick: [{ quest: 'lucky_float', stage: 1 }] },
@@ -94,14 +95,14 @@ export const mossback: MapData = {
     },
     {
       id: 'camper', sprite: 'camper', name: 'Camper Bryn', x: 19, y: 28, facing: 'down',
-      script: [{ say: "Sit by the fire a while. There. Everyone's warm again.", who: 'Camper Bryn' }, { heal: true }, { sfx: 'heal' }],
+      script: [{ if: { night: true }, then: [{ say: "Buzzbat are out, and they don't take no for an answer. You can sleep by the fire until morning.", who: 'Camper Bryn' }], else: [{ say: "Sit by the fire a while. There. Everyone's warm again. You can sleep by it too, if you like.", who: 'Camper Bryn' }] }, { heal: true }, { sfx: 'heal' }],
     },
     {
-      id: 'ivo', sprite: 'ivo', name: 'Forager Ivo', x: 21, y: 23, facing: 'down',
+      id: 'ivo', sprite: 'ivo', name: 'Forager Ivo', x: 21, y: 23, facing: 'down', night: { x: 21, y: 28, facing: 'left' },
       script: [
         {
           if: { quest: 'fernlight', done: true },
-          then: [{ say: 'My survey is complete! Fourteen Puffkin, one sneeze, total chaos.', who: 'Forager Ivo' }],
+          then: [{ if: { night: true }, then: [{ say: 'Everyone counts Puffkin to fall asleep. I counted them for work, and now I am wide awake.', who: 'Forager Ivo' }], else: [{ say: 'My survey is complete! Fourteen Puffkin, one sneeze, total chaos.', who: 'Forager Ivo' }] }],
           else: [{
             if: { partyHas: 'puffkin' },
             then: [
@@ -115,6 +116,7 @@ export const mossback: MapData = {
                 { quest: 'fernlight', stage: 1 },
               ],
               else: [
+                { if: { night: true }, then: [{ emote: 'ivo', icon: 'sleep' }] },
                 { say: ["I'm surveying Puffkin for the Fernlight Survey. Could you bond with one and bring it to me?", 'They nap on the forest floor. Sneak up and they never wake until you touch them.'], who: 'Forager Ivo' },
                 { quest: 'fernlight', stage: 0 },
               ],
@@ -150,10 +152,13 @@ export const mossback: MapData = {
   spawns: [
     { species: 'filamite', habitat: ['fern'], levels: [3, 7], weight: 30, pair: 0.15 },
     { species: 'puffkin', habitat: ['floor'], levels: [3, 7], weight: 30, pair: 0.35 },
-    { species: 'kitefinch', habitat: ['fern', 'grass'], levels: [3, 8], weight: 20, time: 'day', pair: 0.35 },
-    { species: 'scarfox', habitat: ['grass', 'fern'], levels: [3, 7], weight: 12, time: 'day' },
+    { species: 'kitefinch', habitat: ['fern', 'grass'], levels: [3, 8], weight: 20, time: ['morning', 'day'], pair: 0.35 },
+    { species: 'puffkin', habitat: ['floor', 'grass'], levels: [3, 7], weight: 20, time: ['morning'], pair: 0.6 },
+    { species: 'scarfox', habitat: ['grass', 'fern'], levels: [3, 7], weight: 12, time: ['morning', 'day'] },
+    { species: 'scarfox', habitat: ['grass', 'fern', 'floor'], levels: [3, 7], weight: 34, time: ['evening'], pair: 0.3 },
+    { species: 'rivetoad', habitat: ['rock', 'shore', 'grass'], levels: [4, 8], weight: 16, time: ['evening'] },
     { species: 'rivetoad', habitat: ['rock', 'shore'], levels: [4, 8], weight: 18 },
-    { species: 'buzzbat', habitat: ['grass', 'fern', 'floor'], levels: [4, 8], weight: 26, time: 'night', pair: 0.2 },
+    { species: 'buzzbat', habitat: ['grass', 'fern', 'floor'], levels: [4, 8], weight: 26, time: ['night'], pair: 0.2 },
     { species: 'cocoil', habitat: ['fern', 'floor'], levels: [9, 10], weight: 40, region: { x: 2, y: 2, w: 8, h: 8 } },
   ],
   maxWild: 8,

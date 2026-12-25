@@ -1,4 +1,5 @@
 import type { MapData } from '../mapSchema';
+import { dunnScript } from './wickham';
 
 // Legend: # wall top  W wall  w window  P picture  K clock  H wall shelf  . floor  m exit mat  r rug
 // B/b bed  t/T table  c chair  S/s bookshelf  F/f hearth  p plant  C counter  k barrel  x crate
@@ -23,7 +24,11 @@ export const breeHouse: MapData = {
       script: [
         {
           if: { flag: 'got_starter' },
-          then: [{ say: ['A real Lamplighter! Come here, let me fuss over you.', '...There. Fussed. Now eat something. You look peaky.'], who: 'Aunt Bree' }, { heal: true }, { sfx: 'heal' }],
+          then: [{
+            if: { night: true },
+            then: [{ say: ['Out past dark again! There, let me see to your team.', "Your bed's made. Sleep, or don't. I'm not your mother, I'm worse."], who: 'Aunt Bree' }],
+            else: [{ say: ['A real Lamplighter! Come here, let me fuss over you.', '...There. Fussed. Now eat something. You look peaky.'], who: 'Aunt Bree' }],
+          }, { heal: true }, { sfx: 'heal' }],
           else: [{ say: "Orlo's at the Lamp House. Big green roof, smells of burnt tea. Off you go!", who: 'Aunt Bree' }],
         },
       ],
@@ -32,7 +37,7 @@ export const breeHouse: MapData = {
   interacts: [
     { x: 3, y: 2, script: [{ say: "Fresh bread. Aunt Bree's famous 'mostly not burnt' loaf." }] },
     { x: 8, y: 2, script: [{ say: "Books about the old lighthouse. One is titled 'Why Is It Dark: A Guess'." }] },
-    { x: 1, y: 3, script: [{ say: 'Your bed. Still warm. Tempting.' }] },
+    { x: 1, y: 3, script: [{ if: { flag: 'got_starter' }, then: [{ rest: true }], else: [{ say: 'Your bed. Still warm. Tempting.' }] }] },
   ],
   onEnter: [
     {
@@ -96,9 +101,13 @@ export const lampHouse: MapData = {
               { set: 'chapter1' }, { quest: 'main', done: true }, { chapter: 'Chapter 1 complete', sub: 'Thank you for playing the Glimwake vertical slice!' }, { autosave: true },
             ],
             else: [{
+              if: { night: true },
+              then: [{ say: ["Can't sleep either? I never do, much. The dark is very loud at my age.", 'Sit by the hearth as long as you like. It is good to have footsteps in here at night.'], who: 'Keeper Orlo' }],
+              else: [{
               if: { flag: 'chapter1' },
               then: [{ say: ['The hearth will patch you up any time.', 'And {player}... thank you for checking on the shrine.'], who: 'Keeper Orlo' }],
               else: [{ say: ['The shrine is north, through Mossback Trail. Walk softly near Glims; run, and they hear you.', 'If your team gets hurt, the hearth here will warm them right up.'], who: 'Keeper Orlo' }],
+              }],
             }],
           }],
         },
@@ -130,7 +139,7 @@ export const dunnShack: MapData = {
     '###m####',
   ],
   warps: [{ x: 3, y: 6, to: 'wickham', tx: 31, ty: 19, facing: 'down', sfx: 'door' }],
-  npcs: [],
+  npcs: [{ id: 'dunn', sprite: 'dunn', name: 'Fisher Dunn', x: 4, y: 3, facing: 'down', cond: { night: true }, script: dunnScript }],
   interacts: [
     { x: 2, y: 4, script: [{ say: 'A photo of Fisher Dunn holding a fish bigger than himself. The fish looks smug.' }] },
     { x: 1, y: 2, script: [{ say: 'Fishing nets, carefully mended. Some knots look like Snailor shells.' }] },

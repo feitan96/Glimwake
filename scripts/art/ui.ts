@@ -78,6 +78,26 @@ export function categories(): Canvas {
   }), 3);
 }
 
+/** Clock icons: sunrise, sun, sunset, moon. */
+export function daytime(): Canvas {
+  const sun = (disc: number, rays: number, horizon?: number) => {
+    const c = new Canvas(13, 13);
+    for (const [x, y] of [[6, 0], [6, 12], [0, 6], [12, 6], [2, 2], [10, 2], [2, 10], [10, 10]] as const) c.set(x, y, rays);
+    c.flat(c.circle(6.5, 6.5, 3.6), disc);
+    if (horizon !== undefined) {
+      c.fillRect(0, 8, 13, 5, 0);
+      c.fillRect(0, 8, 13, 1, horizon);
+      c.fillRect(3, 10, 7, 1, horizon);
+    }
+    return c;
+  };
+  const moon = new Canvas(13, 13);
+  const crescent = ['....###', '..###..', '.###...', '.###...', '####...', '####...', '####...', '.####..', '.#####.', '..#####', '....##.'];
+  crescent.forEach((row, y) => [...row].forEach((ch, x) => ch === '#' && moon.set(x + 2, y + 1, col('frost', y < 7 ? 1 : 2))));
+  moon.set(9, 5, col('gold', 2));
+  return sheet([sun(col('gold', 2), col('pink', 2), col('pink', 1)), sun(col('gold', 2), col('gold', 1)), sun(col('red', 3), col('red', 4), col('purple', 3)), moon], 4);
+}
+
 export function shadow(): Canvas {
   const c = new Canvas(16, 6);
   c.flat(c.ellipse(8, 3, 7, 2.6), col('ink', 0));

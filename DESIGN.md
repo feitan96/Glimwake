@@ -102,12 +102,16 @@ side. A tip explains this near the first wild Glim, and Journal > Sneaking keeps
 - Habitats: beach sand, docks & crates, shoreline, cottage gardens.
 - Secret: a loose plank on the east pier hides a Tonic; a gap behind the
   Lamp House leads to a lookout with a view of the dark lighthouse.
+- After dark: Tobin sneaks to the lookout (a hint at the hedge gap), Mara waits
+  under a street lamp, Old Gil sits at the end of the pier, Wenna goes home and
+  Fisher Dunn is in his shack. Nell keeps her shop open.
 - Side quest: **The Lucky Float** — Fisher Dunn lost his lucky float in the
   forest. Find it in Mossback's hidden glade. Reward: Brass Lantern.
 
 **2. Mossback Trail** — forest route from Wickham's north road.
 - Ferns (tall cover), forest floor, a stream with stepping stones, a rest camp
   (healing tent), the Mossback Shrine at the far end.
+- After dark: Forager Ivo moves to the campfire. Quests work at any hour.
 - Hidden paths: thin hedges you can walk through (look for the lighter leaves),
   leading to the hidden glade.
 - Trainers: Cadet Pip (single), Forager-in-training Lyle (single),
@@ -355,6 +359,14 @@ the end of Act 1. Filamite → Cocoil at 9 comes earlier.
   contact only.
 - Each map has spawn tables by **habitat** (fern, forest floor, sand, dock,
   shore, garden, water, rock), **time of day** and **story flag**.
+- **Day and night:** morning 05–09, day 09–17, evening 17–20, night 20–05. One real
+  second is one minute, only while walking around, and time starts with the first
+  Glim. The map shows a sun or moon and the time. A spawn rule can name any of the
+  four times. Morning brings Snailor pairs and Puffkin, evening Scarfox and Rivetoad,
+  night Filamite (Wickham) and Buzzbat (Mossback).
+- **Resting** at Aunt Bree's bed or the Mossback campfire is free: sleep until 06:00
+  or 21:00, heal the team and save.
+- Villagers with night plans only change places while out of view.
 - 4–8 Glims are kept active near the player. They spawn off-screen, never on the
   player, in doorways, near warps, or on narrow corridor tiles.
 - Behaviours (per species): **Curious** (approaches slowly), **Timid** (flees
@@ -397,7 +409,7 @@ BST = base stat total.
 ### Three-stage lines (12)
 | # | Name | Type | Concept | Evolution | Habitat · behaviour |
 |---|---|---|---|---|---|
-| 10 | **Filamite** ✅ | Volt | caterpillar with a glowing bulb filament; porch-light memory | → Cocoil at 9 | Mossback ferns · Curious |
+| 10 | **Filamite** ✅ | Volt | caterpillar with a glowing bulb filament; porch-light memory | → Cocoil at 9 | Mossback ferns, Wickham lawns at night · Curious |
 | 11 | **Cocoil** ✅ | Volt/Stone | copper-coil cocoon that hums; stubborn | → Porchmoth at 22 | Mossback ferns (rare) · Sleepy |
 | 12 | **Porchmoth** ⬜[M3] | Volt/Gale | great moth carrying a lamp in its legs; dreamy | final | Galehook night · Curious |
 | 13 | **Rivetoad** ✅ | Stone | toad studded with rivets, strayed from the forge | → Bellowtoad at 16 | Mossback stream rocks · Aggressive |
@@ -415,11 +427,11 @@ BST = base stat total.
 |---|---|---|---|---|---|
 | 22 | **Puffkin** ✅ | Grove | tiny mushroom with a puffball cap; memory of a fairy ring | → Toadstoic at 13 | Mossback forest floor · Sleepy |
 | 23 | **Toadstoic** ⬜[M3] | Grove/Shade | stoic toadstool hermit with a lantern-gill hat | final | Mossback night |
-| 24 | **Kitefinch** ✅ | Gale | finch with a ribboned kite tail; memory of a kite-flying day | → Gustrel when levelled at Galehook (18+) | Wickham beach, Mossback clearings · Timid |
+| 24 | **Kitefinch** ✅ | Gale | finch with a ribboned kite tail; memory of a kite-flying day | → Gustrel when levelled at Galehook (18+) | Wickham beach, Mossback clearings, by day · Timid |
 | 25 | **Gustrel** ⬜[M4] | Gale/Volt | storm kestrel | final (location) | Galehook · Aggressive |
 | 26 | **Snailor** ✅ | Tide | snail whose shell is a sailor's knot | → Conchord with Song Shell | Wickham shore · Curious |
 | 27 | **Conchord** ⬜[M3] | Tide/Plain | conch that plays sea-shanties | final (item) | Drowned Market |
-| 28 | **Scarfox** ✅ | Plain | fox wrapped in a grandmother's knitted scarf | → Yarnulf by friendship | Wickham gardens · Timid |
+| 28 | **Scarfox** ✅ | Plain | fox wrapped in a grandmother's knitted scarf | → Yarnulf by friendship | Wickham gardens, Mossback edges, most at dusk · Timid |
 | 29 | **Yarnulf** ⬜[M4] | Plain/Frost | wolf whose fur unravels into yarn | final (friendship) | Palefrost |
 | 30 | **Teakit** ⬜[M3] | Ember | kitten shaped like a teapot; family teatime | → Samovarr with Hearth Coal | Cindermouth homes · Curious |
 | 31 | **Samovarr** ⬜[M3] | Ember/Plain | grand samovar cat that hosts everyone | final (item) | — |
@@ -456,7 +468,7 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
 | Bonding with timing input | ✅ M1 |
 | Shared XP, level-up moves, evolution scene | ✅ M1 |
 | Party, Bag, Quests (basic), Save, Options menu | ✅ M1 |
-| Day/night clock (affects spawns, tint) | 🟡 M1 basic, polish M2 |
+| Day/night: map clock, resting, dawn and dusk spawns, night villagers and music | ✅ M2 |
 | Storage Vault, Nell's shop, journal, quest log, options | 🟡 M1 working, polish M2 |
 | Areas 3–7, Wardens, endings, legendaries, post-game | ⬜ M3–M5 |
 
@@ -473,7 +485,8 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
   `public/assets/`. The game only loads PNGs, so any PNG can be replaced.
 - `/gallery` shows every asset.
 - Music and SFX are synthesized live with Web Audio (pulse, triangle, noise
-  channels); songs are note data in `src/data/music.ts`.
+  channels); songs are note data in `src/data/music.ts`. A map can have a
+  `nightMusic`: Wickham and Mossback play a slower, sparser version after dark.
 
 ---
 

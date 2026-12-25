@@ -1,7 +1,26 @@
-import type { MapData } from '../mapSchema';
+import type { Cmd, MapData } from '../mapSchema';
 
 const s = (n: number) => 's'.repeat(n);
 const w = (n: number) => '~'.repeat(n);
+
+/** Dunn fishes by day and sits in his shack at night, with the same quest. */
+export const dunnScript: Cmd[] = [
+  {
+    if: { quest: 'lucky_float', done: true },
+    then: [{ say: 'The fish are biting again. Coincidence? I think not.', who: 'Fisher Dunn' }],
+    else: [{
+      if: { item: 'lucky_float' },
+      then: [
+        { say: ['My float! You found it! Look at that little painted smile.', "Here. This was my mum's lantern. It'll serve a Lamplighter better than a fisherman."], who: 'Fisher Dunn' },
+        { take: 'lucky_float' }, { give: 'brass_lantern', n: 2 }, { quest: 'lucky_float', done: true }, { sfx: 'jingle' },
+      ],
+      else: [
+        { say: ['Lost my lucky float in Mossback, chasing a Kitefinch that stole my sandwich.', "It's got a smiling fish painted on it. If you spot it, I'd be grateful."], who: 'Fisher Dunn' },
+        { quest: 'lucky_float', stage: 0 },
+      ],
+    }],
+  },
+];
 
 // Legend: . grass  , flowers  " fern  : path  s sand  ~ sea  d dock  D dock end  P loose plank
 // T tree  b bush  h secret hedge  l lamp  S sign  B building  c crate  k barrel  n nets  p tidepool  e shell
@@ -11,6 +30,7 @@ export const wickham: MapData = {
   area: 'wickham',
   tileset: 'wickham',
   music: 'wickham',
+  nightMusic: 'wickham_night',
   battleBg: 'wickham',
   rows: [
     'TTTTTTTT::TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
@@ -74,44 +94,28 @@ export const wickham: MapData = {
   ],
   npcs: [
     {
-      id: 'tobin', sprite: 'tobin', name: 'Tobin', x: 10, y: 3, facing: 'down',
-      script: [{ if: { flag: 'got_starter' }, then: [{ say: "Bring me back a cool feather from Mossback! Or a cool rock. I'm not picky.", who: 'Tobin' }], else: [{ say: "Orlo's been waiting for you! The Lamp House is the big one with the green roof.", who: 'Tobin' }] }],
+      id: 'tobin', sprite: 'tobin', name: 'Tobin', x: 10, y: 3, facing: 'down', night: { x: 33, y: 4, facing: 'up' },
+      script: [{ if: { night: true }, then: [{ say: ["Shh! There's a gap in the hedge. Don't tell my mum.", "You can almost see the big lighthouse from here. It's the bit with no stars in it."], who: 'Tobin' }], else: [{ if: { flag: 'got_starter' }, then: [{ say: "Bring me back a cool feather from Mossback! Or a cool rock. I'm not picky.", who: 'Tobin' }], else: [{ say: "Orlo's been waiting for you! The Lamp House is the big one with the green roof.", who: 'Tobin' }] }] }],
     },
     {
-      id: 'mara', sprite: 'mara', name: 'Mara', x: 13, y: 8, facing: 'down', wander: 2,
-      script: [{ say: ["My gran says the lighthouse kept the memories safe. Now they just... wander off and turn into Glims.", 'Honestly? The Glims are cuter than most memories.'], who: 'Mara' }],
+      id: 'mara', sprite: 'mara', name: 'Mara', x: 13, y: 8, facing: 'down', wander: 2, night: { x: 12, y: 11, facing: 'down' },
+      script: [{ if: { night: true }, then: [{ say: ['Hear that? The street lamps hum at night.', "Filamite come and sit under them. I think they're waiting for somebody."], who: 'Mara' }], else: [{ say: ["My gran says the lighthouse kept the memories safe. Now they just... wander off and turn into Glims.", 'Honestly? The Glims are cuter than most memories.'], who: 'Mara' }] }],
     },
     {
-      id: 'gil', sprite: 'gil', name: 'Old Gil', x: 24, y: 20, facing: 'down',
-      script: [{ say: ['Every Glim is a memory that is still warm.', "Treat 'em kindly. Somebody loved whatever they used to be."], who: 'Old Gil' }],
+      id: 'gil', sprite: 'gil', name: 'Old Gil', x: 24, y: 20, facing: 'down', night: { x: 19, y: 29, facing: 'down' },
+      script: [{ if: { night: true }, then: [{ say: ['My grandfather could read a newspaper out here at midnight, the light was that strong.', 'I bring a chair some nights. Just in case it comes back.'], who: 'Old Gil' }], else: [{ say: ['Every Glim is a memory that is still warm.', "Treat 'em kindly. Somebody loved whatever they used to be."], who: 'Old Gil' }] }],
     },
     {
       id: 'nell', sprite: 'nell', name: 'Nell', x: 24, y: 13, facing: 'down',
-      script: [{ say: ['Glims hear footsteps. Walk and they barely notice you. Run and they hear you coming, even from behind.', 'Circle around and walk into its back and your team gets the jump on it! Now, need any trail supplies?'], who: 'Nell' }, { shop: ['salve', 'clear_tea', 'stamina_tonic', 'tin_lantern', 'brass_lantern', 'rekindle'] }],
+      script: [{ if: { night: true }, then: [{ say: 'Lamplighters keep odd hours, so I do too. Need anything for the dark?', who: 'Nell' }], else: [{ say: ['Glims hear footsteps. Walk and they barely notice you. Run and they hear you coming, even from behind.', 'Circle around and walk into its back and your team gets the jump on it! Now, need any trail supplies?'], who: 'Nell' }] }, { shop: ['salve', 'clear_tea', 'stamina_tonic', 'tin_lantern', 'brass_lantern', 'rekindle'] }],
     },
     {
-      id: 'wenna', sprite: 'wenna', name: 'Wenna', x: 4, y: 16, facing: 'right',
-      script: [{ say: ['Scarfox nap in my garden. Shy little things.', "If one bolts, don't chase it. Come back slowly. That's how my husband courted me."], who: 'Wenna' }],
+      id: 'wenna', sprite: 'wenna', name: 'Wenna', x: 4, y: 16, facing: 'right', night: 'home',
+      script: [{ say: ['Scarfox nap in my garden. Most of them turn up around sunset. Shy little things.', "If one bolts, don't chase it. Come back slowly. That's how my husband courted me."], who: 'Wenna' }],
     },
     {
-      id: 'dunn', sprite: 'dunn', name: 'Fisher Dunn', x: 34, y: 21, facing: 'left',
-      script: [
-        {
-          if: { quest: 'lucky_float', done: true },
-          then: [{ say: "The fish are biting again. Coincidence? I think not.", who: 'Fisher Dunn' }],
-          else: [{
-            if: { item: 'lucky_float' },
-            then: [
-              { say: ['My float! You found it! Look at that little painted smile.', "Here. This was my mum's lantern. It'll serve a Lamplighter better than a fisherman."], who: 'Fisher Dunn' },
-              { take: 'lucky_float' }, { give: 'brass_lantern', n: 2 }, { quest: 'lucky_float', done: true }, { sfx: 'jingle' },
-            ],
-            else: [
-              { say: ['Lost my lucky float in Mossback, chasing a Kitefinch that stole my sandwich.', "It's got a smiling fish painted on it. If you spot it, I'd be grateful."], who: 'Fisher Dunn' },
-              { quest: 'lucky_float', stage: 0 },
-            ],
-          }],
-        },
-      ],
+      id: 'dunn', sprite: 'dunn', name: 'Fisher Dunn', x: 34, y: 21, facing: 'left', night: 'home',
+      script: dunnScript,
     },
   ],
   triggers: [
@@ -127,7 +131,10 @@ export const wickham: MapData = {
   spawns: [
     { species: 'snailor', habitat: ['shore', 'dock'], levels: [3, 5], weight: 30, pair: 0.2, cond: { flag: 'got_starter' } },
     { species: 'mimicrate', habitat: ['sand'], levels: [4, 5], weight: 16, cond: { flag: 'got_starter' } },
-    { species: 'kitefinch', habitat: ['sand'], levels: [3, 5], weight: 18, time: 'day', pair: 0.3, cond: { flag: 'got_starter' } },
+    { species: 'snailor', habitat: ['shore', 'sand'], levels: [3, 5], weight: 20, time: ['morning'], pair: 0.5, cond: { flag: 'got_starter' } },
+    { species: 'kitefinch', habitat: ['sand'], levels: [3, 5], weight: 18, time: ['morning', 'day'], pair: 0.3, cond: { flag: 'got_starter' } },
+    { species: 'scarfox', habitat: ['garden', 'grass'], levels: [3, 5], weight: 26, time: ['evening'], pair: 0.3, cond: { flag: 'got_starter' } },
+    { species: 'filamite', habitat: ['garden', 'grass'], levels: [3, 5], weight: 26, time: ['night'], pair: 0.2, cond: { flag: 'got_starter' } },
     { species: 'scarfox', habitat: ['garden', 'grass'], levels: [3, 5], weight: 22, cond: { flag: 'got_starter' } },
   ],
   maxWild: 6,

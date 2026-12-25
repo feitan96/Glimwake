@@ -1,4 +1,4 @@
-import type { Facing } from '../engine/state';
+import type { Facing, TimeOfDay } from '../engine/state';
 
 export type Habitat = 'fern' | 'floor' | 'grass' | 'garden' | 'sand' | 'dock' | 'shore' | 'water' | 'rock';
 
@@ -24,6 +24,7 @@ export type Cmd =
   | { take: string; n?: number }
   | { money: number }
   | { heal: true }
+  | { rest: true } // offers to sleep until morning or night
   | { shop: string[] } // buy items by id
   | { vault: true } // swap Glims between the party and Orlo's Vault
   | { battle: string; ally?: string; with?: string; lose?: 'continue' | 'blackout'; bg?: string }
@@ -57,6 +58,7 @@ export interface NpcDef {
   wander?: number; // radius
   cond?: Cond;
   spin?: boolean; // looks around periodically
+  night?: { x: number; y: number; facing: Facing } | 'home'; // where they go after dark
 }
 
 export interface WarpDef {
@@ -84,7 +86,7 @@ export interface SpawnRule {
   habitat: Habitat[];
   levels: [number, number];
   weight: number;
-  time?: 'day' | 'night' | 'any';
+  time?: TimeOfDay[]; // any time if left out
   cond?: Cond;
   pair?: number; // chance this spawn travels with a partner
   region?: { x: number; y: number; w: number; h: number };
@@ -118,6 +120,7 @@ export interface MapData {
   area: string; // area id for evolution/location rules
   tileset: 'wickham' | 'mossback' | 'interior';
   music: string;
+  nightMusic?: string;
   battleBg: string;
   indoor?: boolean;
   rows: string[];
