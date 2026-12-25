@@ -105,6 +105,10 @@ side. A tip explains this near the first wild Glim, and Journal > Sneaking keeps
 - After dark: Tobin sneaks to the lookout (a hint at the hedge gap), Mara waits
   under a street lamp, Old Gil sits at the end of the pier, Wenna goes home and
   Fisher Dunn is in his shack. Nell keeps her shop open.
+- Side quest, after dark: **The Midnight Paper**. Old Gil lost a page of his
+  grandfather's last newspaper. It shines only at night, by the lamp near the
+  Mossback road (Mara gives the hint). Read together at the pier, it mentions the
+  keeper's little girl, an early hint at Lise. Reward: 3 Big Salves.
 - Side quest: **The Lucky Float** — Fisher Dunn lost his lucky float in the
   forest. Find it in Mossback's hidden glade. Reward: Brass Lantern.
 
@@ -472,7 +476,9 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
 | Day/night: map clock, resting, dawn and dusk spawns, night villagers and music | ✅ M2 |
 | Storage Vault: team and Vault on one screen, sorting, type filter, release | ✅ M2 |
 | Shops (Nell, Hob) with stock that grows, bag pockets | ✅ M2 |
-| Journal, quest log, options | 🟡 M1 working, polish M2 |
+| Journal: places and times, behavior, evolutions, area pages with gifts | ✅ M2 |
+| Quests: follow one, objective on arrival, a night-time side quest | ✅ M2 |
+| Options | 🟡 M1 working, polish M2 |
 | Areas 3–7, Wardens, endings, legendaries, post-game | ⬜ M3–M5 |
 
 ---
@@ -508,6 +514,13 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
   Big Salves after the Pell Twins and Rekindles once the shrine is lit, but no Brass
   Lanterns, so Nell stays worth a visit. Items sell for half price.
 - **The Bag** has four pockets: Healing, Battle, Lanterns and Key items.
+- **The journal** works out places and times from the maps' spawn rules, so it is never
+  out of date. Evolutions are named only once met. Area pages hint at when unmet Glims appear.
+- **Area gifts** (`src/data/areas.ts`): bonding with every wild Glim of an area pays once,
+  right away (Wickham 2 Brass Lanterns, Mossback 2 Rekindles). Evolved Glims count too.
+  Older saves with a full page get theirs on loading.
+- **Following a quest** picks what shows in the menu and on arriving in an area. With
+  none picked, or once it is done, the first open quest is followed (main story first).
 - **Releasing** a Glim is final and asks first. The starter (and its evolutions)
   never leaves, and the team always keeps a Glim that can battle.
 - **Frost and Shade** are strong against each other; strength beats resistance.

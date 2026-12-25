@@ -29,6 +29,14 @@ export const QUEST_LIST: QuestData[] = [
     onBond: { species: 'puffkin', stage: 1 },
     doneText: 'Ivo completed the survey and shared Stamina Tonics.',
   },
+  {
+    id: 'midnight_paper', name: 'The Midnight Paper', kind: 'side', area: 'Wickham',
+    stages: [
+      "Find Old Gil's lost page in Wickham after dark. Ask Mara, by her street lamp.",
+      'Bring the page to Old Gil at the end of the pier, after dark.',
+    ],
+    doneText: "Read the last news from the lighthouse days with Old Gil. He shared his gran's salve.",
+  },
 ];
 
 export const QUESTS: Record<string, QuestData> = Object.fromEntries(QUEST_LIST.map((q) => [q.id, q]));

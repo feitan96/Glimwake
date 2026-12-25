@@ -1,15 +1,18 @@
 // Every full-screen menu outside battle. Each screen is one async function
 // that resolves when the player leaves it.
 import { ABILITIES } from '../data/abilities';
+import { AREA_LIST } from '../data/areas';
 import { ITEM_LIST, ITEMS, POCKETS } from '../data/items';
 import { MOVES } from '../data/moves';
 import { RAMPS, UI, hex } from '../data/palette';
-import { QUEST_LIST, QUESTS } from '../data/quests';
+import { QUEST_LIST, QUESTS, type QuestData } from '../data/quests';
 import { SPECIES, SPECIES_LIST } from '../data/species';
 import { REACTIONS, STRONG_AGAINST, TYPES, TYPE_INFO } from '../data/types';
 import type { SpeciesData, StatKey } from '../data/schema';
 import type { Difficulty } from '../engine/battle';
 import { calcStat, calcStats, displayName, healFull, MAX_LEVEL, maxHp, maxStamina, speciesOf, STAT_KEYS, xpForLevel, type GlimInstance } from '../engine/glim';
+import { areaProgress, glimsOf, glimTimes, placesOf, timesText } from '../engine/journal';
+import { currentQuest } from '../engine/quests';
 import { evolutionTarget, evolve, learnableMoves, tryLearn } from '../engine/progression';
 import { SaveError, SLOT_COUNT } from '../engine/save';
 import { clockText, countText, isNight, itemCount, markBonded, removeItem } from '../engine/state';
@@ -59,8 +62,8 @@ export async function mainMenu(): Promise<void> {
     ui.text(side, 246, 18, `Day ${Math.floor(s.clock / 1440) + 1}  ${clockText(s.clock)}`, UI.text, 1);
     ui.text(side, 20, 32, `${s.player.name}`, UI.text);
     ui.text(side, 246, 32, `${s.money} @`, RAMPS.gold[1], 1);
-    const next = QUEST_LIST.find((q) => s.quests[q.id] && !s.quests[q.id].done);
-    ui.para(side, 20, 48, next ? `Next: ${next.stages[s.quests[next.id].stage]}` : 'No open quests. Explore!', 226, UI.textDim);
+    const next = currentQuest(s);
+    ui.para(side, 20, 48, next ? `Next: ${next.objective}` : 'No open quests. Explore!', 226, UI.textDim);
     const labels = ['Glims', 'Bag', 'Journal', 'Quests', 'Save', 'Options', 'Title screen', 'Close'];
     const i = await ui.menu({ x: 362, y: 8, w: 110, cursor: cur, parent: b, items: labels.map((label, n) => ({ label, disabled: n === 0 && !s.party.length })) });
     b.destroy();
@@ -520,20 +523,43 @@ export async function starterSelect(): Promise<string> {
 
 // ── Journal ──────────────────────────────────────────────────
 
+const AREA_ROW = 25;
+
 export async function journalScreen(): Promise<void> {
   let tab = 0;
   for (;;) {
     const b = page('Journal');
     const j = session.state.journal;
     ui.text(b, W - 12, 7, `Seen ${j.seen.length}   Bonded ${j.bonded.length}`, UI.text, 1);
-    tab = await ui.menu({ x: 8, y: 28, w: 140, rowH: 18, cursor: tab, parent: b, items: [{ label: 'Glims' }, { label: 'Echo reactions' }, { label: 'Type chart' }, { label: 'Sneaking' }] });
+    tab = await ui.menu({ x: 8, y: 28, w: 140, rowH: 18, cursor: tab, parent: b, items: ['Glims', 'Areas', 'Echo reactions', 'Type chart', 'Sneaking'].map((label) => ({ label })) });
     if (tab === 0) await glimPages();
-    else if (tab === 1) await reactionPage();
-    else if (tab === 2) await typePage();
-    else if (tab === 3) await sneakPage();
+    else if (tab === 1) await areaPages();
+    else if (tab === 2) await reactionPage();
+    else if (tab === 3) await typePage();
+    else if (tab === 4) await sneakPage();
     b.destroy();
     if (tab < 0) return;
   }
+}
+
+const BEHAVIOR: Record<SpeciesData['overworld']['behavior'], string> = {
+  curious: 'Curious. It wanders over to have a look at you.',
+  timid: 'Timid. It runs away if it sees or hears you.',
+  aggressive: 'Fierce. It chases you if it sees or hears you.',
+  sleepy: 'Sleepy. It naps a lot and is easy to surprise.',
+  hidden: 'Sly. It hides in plain sight until you come close.',
+};
+
+/** What it grows from and into, naming only Glims the player has met. */
+function evolutionText(s: SpeciesData): string {
+  const seen = (id: string) => session.state.journal.seen.includes(id);
+  const from = SPECIES_LIST.find((p) => p.evolutions.some((e) => e.into === s.id));
+  const parts = from && seen(from.id) ? [`Grows from ${from.name}.`] : [];
+  for (const e of s.evolutions) {
+    const at = e.trigger.kind === 'level' ? ` at level ${e.trigger.level}` : '';
+    parts.push(seen(e.into) ? `Grows into ${SPECIES[e.into].name}${at}.` : 'It can still grow into something new.');
+  }
+  return parts.join(' ');
 }
 
 async function glimPages(): Promise<void> {
@@ -557,8 +583,49 @@ async function glimPages(): Promise<void> {
       else img.setTintFill(hex(RAMPS.brown[2]));
       ui.text(d, 322, 42, k ? s.name : 'Not yet seen', ink);
       if (k) s.types.forEach((t, n) => ui.typeChip(d, 322 + n * 42, 56, t));
-      if (k) ui.para(d, 322, 78, `Found: ${s.habitat}`, 140, ink);
-      ui.para(d, 182, 184, k === 2 ? s.journal : k ? 'Bond with this Glim to learn its story.' : 'A blank page, waiting for a memory.', 278, ink);
+      if (!k) return void ui.para(d, 182, 184, 'A blank page, waiting for a memory.', 278, ink);
+      let y = ui.para(d, 322, 76, s.habitat, 140, ink).getBounds().bottom + 6;
+      for (const p of placesOf(s.id)) {
+        ui.text(d, 322, y, p.name, RAMPS.red[1]);
+        y = ui.para(d, 322, y + 11, p.when, 140, ink).getBounds().bottom + 5;
+      }
+      ui.para(d, 182, 180, k === 2 ? s.journal : 'Bond with this Glim to learn its story.', 278, ink);
+      ui.para(d, 182, 218, BEHAVIOR[s.overworld.behavior], 278, RAMPS.brown[1]);
+      ui.para(d, 182, 232, evolutionText(s), 278, RAMPS.brown[1]);
+    },
+  });
+  b.destroy();
+}
+
+/** The wild Glims of each area, how many are bonded, and the gift for a full page. */
+async function areaPages(): Promise<void> {
+  const s = session.state;
+  const b = page('Journal: Areas', 'X: Back');
+  const d = live(b);
+  const cells = AREA_LIST.map((a) => areaProgress(s, a));
+  await ui.menu({
+    x: 8, y: 28, w: 154, rowH: 18, rows: 11, parent: b, staysOpen: true,
+    items: AREA_LIST.map((a, i) => ({ label: areaName(a.map), right: `${cells[i].bonded}/${cells[i].total}` })),
+    onMove: (i) => {
+      d.removeAll(true);
+      const a = AREA_LIST[i];
+      const map = MAPS[a.map];
+      ui.panel(d, 168, 28, 304, 224, 'paper');
+      ui.text(d, 182, 40, map.name, UI.textDark);
+      ui.text(d, 458, 40, `Bonded ${cells[i].bonded} of ${cells[i].total}`, UI.textDark, 1);
+      glimsOf(map).forEach((id, n) => {
+        const y = 56 + n * AREA_ROW;
+        const seen = s.journal.seen.includes(id);
+        const size = SPECIES[id].overworld.size;
+        ui.rect(d, 180, y, 280, AREA_ROW - 2, RAMPS.brown[4]);
+        const img = ui.image(d, 193 - size / 2, y + AREA_ROW - 3 - size, glimKey(ui, id, false, true));
+        if (!seen) img.setTintFill(hex(RAMPS.brown[2]));
+        ui.text(d, 208, y + 6, seen ? SPECIES[id].name : '???', UI.textDark);
+        ui.text(d, 263, y + 6, timesText(glimTimes(map.spawns!, id)!), RAMPS.brown[1]);
+        if (s.journal.bonded.includes(id)) ui.text(d, 452, y + 6, '*', RAMPS.red[1], 0.5);
+      });
+      const gift = `${a.reward.n} x ${ITEMS[a.reward.item].name}`;
+      ui.text(d, 182, 236, cells[i].rewarded ? `Page complete! Orlo sent you ${gift}.` : `Bond with them all for a gift: ${gift}.`, UI.textDark);
     },
   });
   b.destroy();
@@ -621,15 +688,17 @@ async function sneakPage(): Promise<void> {
 export async function questScreen(): Promise<void> {
   const q = session.state.quests;
   const list = QUEST_LIST.filter((x) => q[x.id]).sort((a, b) => Number(q[a.id].done) - Number(q[b.id].done));
-  const b = page('Quests', 'X: Back');
+  const b = page('Quests', list.some((x) => !q[x.id].done) ? 'Z: Follow   X: Back' : 'X: Back');
   if (!list.length) {
     ui.text(b, 20, 40, 'No quests yet.');
     await ui.key();
     return b.destroy();
   }
   const d = live(b);
-  await ui.menu({
-    x: 8, y: 28, w: 170, rowH: 18, rows: 11, parent: b, items: list.map((x) => ({ label: x.name, right: q[x.id].done ? 'Done' : '' })),
+  const right = (x: QuestData) => (q[x.id].done ? 'Done' : currentQuest(session.state)?.quest === x ? '*' : '');
+  let cur = 0;
+  const pick = () => ui.menu({
+    x: 8, y: 28, w: 170, rowH: 18, rows: 11, cursor: cur, parent: b, items: list.map((x) => ({ label: x.name, right: right(x), disabled: q[x.id].done })),
     onMove: (i) => {
       d.removeAll(true);
       const x = QUESTS[list[i].id];
@@ -646,8 +715,10 @@ export async function questScreen(): Promise<void> {
       };
       for (let n = 0; n < x.stages.length && (st.done || n <= st.stage); n++) line(x.stages[n], st.done || n < st.stage);
       if (st.done) line(x.doneText, true);
+      else ui.para(d, 184, 188, right(x) ? '* You are following this quest. Its next step shows in the menu and when you arrive somewhere new.' : 'Press Z to follow this quest.', 288, UI.textDim);
     },
   });
+  while ((cur = await pick()) >= 0) session.state.pinned = list[cur].id;
   b.destroy();
 }
 

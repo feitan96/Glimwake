@@ -1,0 +1,10 @@
+/** Thank-you gifts for bonding with every wild Glim of an area. */
+export interface AreaData {
+  map: string; // map id; its spawns decide which Glims count
+  reward: { item: string; n: number };
+}
+
+export const AREA_LIST: AreaData[] = [
+  { map: 'wickham', reward: { item: 'brass_lantern', n: 2 } },
+  { map: 'mossback', reward: { item: 'rekindle', n: 2 } },
+];

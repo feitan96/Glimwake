@@ -94,6 +94,7 @@ function migrate(s: GameState): void {
   // Version 1 is current. Fill any fields added later with safe defaults.
   s.vault ??= [];
   s.quests ??= {};
+  s.pinned ??= null;
   s.defeated ??= [];
   s.picked ??= [];
   s.journal ??= { seen: [], bonded: [] };

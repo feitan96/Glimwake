@@ -18,6 +18,7 @@ export const ITEM_LIST: ItemData[] = [
   { id: 'brass_lantern', name: 'Brass Lantern', pocket: 'lantern', price: 500, description: 'A warm brass lantern. Bonding is 1.5x as likely.', use: { kind: 'lantern', multiplier: 1.5 }, usableInBattle: true },
   { id: 'lucky_float', name: 'Lucky Float', pocket: 'key', price: 0, description: "Fisher Dunn's lucky float. Painted with a smiling fish." },
   { id: 'lamplighter_badge', name: 'Lamplighter Pin', pocket: 'key', price: 0, description: 'A brass pin shaped like a flame. Proof you are a Lamplighter.' },
+  { id: 'glowing_page', name: 'Glowing Page', pocket: 'key', price: 0, description: "A page of an old newspaper. It soaked up the lighthouse's light and shines after dark." },
 ];
 
 export const ITEMS: Record<string, ItemData> = Object.fromEntries(ITEM_LIST.map((i) => [i.id, i]));

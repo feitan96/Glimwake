@@ -145,7 +145,7 @@ export function disguises(): Canvas {
 }
 
 export function itemIcons(): { canvas: Canvas; order: string[] } {
-  const order = ['salve', 'big_salve', 'clear_tea', 'stamina_tonic', 'rekindle', 'tin_lantern', 'brass_lantern', 'lucky_float', 'lamplighter_badge'];
+  const order = ['salve', 'big_salve', 'clear_tea', 'stamina_tonic', 'rekindle', 'tin_lantern', 'brass_lantern', 'lucky_float', 'lamplighter_badge', 'glowing_page'];
   const f: Canvas[] = [];
   const jar = (ramp: 'green' | 'teal' | 'blue' | 'red' | 'gold', big: boolean) => {
     const c = new Canvas(16, 16);
@@ -185,6 +185,15 @@ export function itemIcons(): { canvas: Canvas; order: string[] } {
   c = new Canvas(16, 16);
   c.shade(c.ellipse(8, 9, 4.5, 5.5), 'gold');
   c.shade(c.ellipse(8, 8, 2, 3), 'red', { levels: [2, 3, 4, 4], inner: 'none' });
+  c.outline(); f.push(c);
+  // glowing newspaper page
+  c = new Canvas(16, 16);
+  c.flat(c.rect(3, 2, 10, 12), col('gold', 2));
+  c.fillRect(4, 3, 8, 2, col('brown', 2));
+  c.fillRect(4, 6, 3, 3, col('gold', 1));
+  for (const y of [6, 8]) c.fillRect(8, y, 4, 1, col('brown', 3));
+  for (const y of [10, 12]) c.fillRect(4, y, y === 12 ? 5 : 8, 1, col('brown', 3));
+  c.fillRect(11, 12, 2, 2, col('ink', 5));
   c.outline(); f.push(c);
   return { canvas: sheet(f, 8), order };
 }
