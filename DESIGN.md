@@ -393,6 +393,10 @@ each other).
 
 All statuses clear at the end of battle, so Clear Tea can only be used in battle.
 
+### Choosing a Glim
+Swapping and using an item in battle, and Glims > Move to..., share one list (`src/game/glimList.ts`): each Glim's
+map sprite, types, level and HP, with its status in battle and who is fighting or fainted.
+
 ### Learning moves
 Team > a Glim > **Learn moves**, always available, free, on every difficulty. It lists
 everything the Glim (or a form it evolved from) can learn; moves at or below its

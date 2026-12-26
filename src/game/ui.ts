@@ -52,6 +52,8 @@ export interface MenuOpts {
   staysOpen?: boolean;
   parent?: Box;
   allowDisabled?: boolean;
+  /** Draws a row's contents in place of its icon and texts. */
+  drawRow?: (b: Box, i: number, x: number, y: number, color: string) => void;
 }
 
 /** Height of one line of the game font. */
@@ -326,6 +328,10 @@ export class UiScene extends Phaser.Scene {
         if (on) this.rect(live, x - 2, y - 2, colW, rowH - 1, UI.panelLight);
         const col = it.disabled ? UI.textDim : on ? UI.accent : UI.text;
         if (on) this.text(live, x + 1, y + 1, '{', UI.accent);
+        if (o.drawRow) {
+          o.drawRow(live, i, x, y, col);
+          continue;
+        }
         let tx = x + 9;
         if (it.icon) {
           this.image(live, tx - 1, y - 4, it.icon.key, it.icon.frame);
