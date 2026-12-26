@@ -2,7 +2,7 @@
 import { Canvas, col, INK, type Pt } from '../canvas';
 import { blob, BRASS, IRON_LIT, streaks, stroke, tint, tones } from '../detail';
 import { arm, head, hipArm, legs, smile, torso, wideHat } from './body';
-import { battleEyes, bust, DEEP_SKIN, FAIR_SKIN, portraitEye, portraitHead, portraitNose, TAN_SKIN } from './face';
+import { battleEyes, bust, DEEP_SKIN, FAIR_SKIN, goggles, portraitEye, portraitHead, portraitNose, TAN_SKIN } from './face';
 import type { PersonArt } from './types';
 
 const BOOTS = tones('brown', 0, 0, 1, 2, 3);
@@ -136,11 +136,6 @@ export const vera: PersonArt = {
 const TORV_SHIRT = [INK(0), INK(1), INK(2), INK(3), INK(3)];
 const TORV_BEARD = [INK(0), INK(0), INK(1), INK(2)];
 const HOT = [...tones('red', 2, 3, 4), col('gold', 2), INK(5)];
-
-/** Smith's goggles pushed up on the brow. */
-function goggles(c: Canvas, xs: number[], y: number, r: number): void {
-  for (const x of xs) { c.paint(c.circle(x, y, r), BRASS, { round: 2 }); c.paint(c.circle(x, y, r * 0.6), tones('green', 0, 1, 3), { round: 2, line: false }); c.set(x - 1, y - 1, INK(5)); }
-}
 
 // Torv: patient smith who tests everything twice.
 export const torv: PersonArt = {

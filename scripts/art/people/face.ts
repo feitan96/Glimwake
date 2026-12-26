@@ -1,6 +1,6 @@
 // Shared parts for people: skin tones and portrait features.
 import { col, INK, type Canvas, type Pt } from '../canvas';
-import { blob, stamp, stroke, tones } from '../detail';
+import { blob, BRASS, stamp, stroke, tones } from '../detail';
 
 /** Skin, dark to light. Each has six steps so shading can use the same positions for everyone. */
 export const FAIR_SKIN = tones('tan', 1, 2, 3, 4, 5, 5);
@@ -60,3 +60,17 @@ export function battleEyes(c: Canvas, far: Pt, near: Pt, iris: number): void {
 
 /** Rosy cheek for portraits. */
 export const blush = (c: Canvas, x: number, y: number, w: number): void => c.fillRect(x, y, w, 2, col('pink', 2));
+
+/** Brass goggles pushed up on the brow. */
+export function goggles(c: Canvas, xs: number[], y: number, r: number): void {
+  for (const x of xs) { c.paint(c.circle(x, y, r), BRASS, { round: 2 }); c.paint(c.circle(x, y, r * 0.6), tones('green', 0, 1, 3), { round: 2, line: false }); c.set(x - 1, y - 1, INK(5)); }
+}
+
+/** Round portrait spectacles around eyes drawn at x = 21 and 36. */
+export function portraitGlasses(c: Canvas, y: number, frame: number): void {
+  for (const x of [24, 39.5]) {
+    for (let a = 0; a < 32; a++) c.set(Math.round(x + Math.cos((a / 32) * Math.PI * 2) * 6), Math.round(y + Math.sin((a / 32) * Math.PI * 2) * 5.4), frame);
+    c.line(x - 4, y - 2, x - 2, y - 4, INK(5));
+  }
+  c.line(30, y - 1, 33, y - 1, frame); c.line(16, y - 1, 18, y - 1, frame); c.line(46, y - 1, 49, y - 2, frame);
+}
