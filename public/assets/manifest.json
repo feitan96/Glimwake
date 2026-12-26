@@ -3584,6 +3584,101 @@
   "name": "ysolde"
  },
  {
+  "path": "assets/portraits/ash.png",
+  "group": "People — portraits (64x64)",
+  "name": "ash"
+ },
+ {
+  "path": "assets/portraits/bram.png",
+  "group": "People — portraits (64x64)",
+  "name": "bram"
+ },
+ {
+  "path": "assets/portraits/bree.png",
+  "group": "People — portraits (64x64)",
+  "name": "bree"
+ },
+ {
+  "path": "assets/portraits/camper.png",
+  "group": "People — portraits (64x64)",
+  "name": "camper"
+ },
+ {
+  "path": "assets/portraits/cole.png",
+  "group": "People — portraits (64x64)",
+  "name": "cole"
+ },
+ {
+  "path": "assets/portraits/dunn.png",
+  "group": "People — portraits (64x64)",
+  "name": "dunn"
+ },
+ {
+  "path": "assets/portraits/flint.png",
+  "group": "People — portraits (64x64)",
+  "name": "flint"
+ },
+ {
+  "path": "assets/portraits/gil.png",
+  "group": "People — portraits (64x64)",
+  "name": "gil"
+ },
+ {
+  "path": "assets/portraits/guildhand.png",
+  "group": "People — portraits (64x64)",
+  "name": "guildhand"
+ },
+ {
+  "path": "assets/portraits/hettie.png",
+  "group": "People — portraits (64x64)",
+  "name": "hettie"
+ },
+ {
+  "path": "assets/portraits/hob.png",
+  "group": "People — portraits (64x64)",
+  "name": "hob"
+ },
+ {
+  "path": "assets/portraits/ivo.png",
+  "group": "People — portraits (64x64)",
+  "name": "ivo"
+ },
+ {
+  "path": "assets/portraits/mara.png",
+  "group": "People — portraits (64x64)",
+  "name": "mara"
+ },
+ {
+  "path": "assets/portraits/marl.png",
+  "group": "People — portraits (64x64)",
+  "name": "marl"
+ },
+ {
+  "path": "assets/portraits/nell.png",
+  "group": "People — portraits (64x64)",
+  "name": "nell"
+ },
+ {
+  "path": "assets/portraits/odda.png",
+  "group": "People — portraits (64x64)",
+  "name": "odda"
+ },
+ {
+  "path": "assets/portraits/orlo.png",
+  "group": "People — portraits (64x64)",
+  "name": "orlo"
+ },
+ {
+  "path": "assets/portraits/tobin.png",
+  "group": "People — portraits (64x64)",
+  "name": "tobin"
+ },
+ {
+  "path": "assets/portraits/wenna.png",
+  "group": "People — portraits (64x64)",
+  "name": "wenna"
+ },
+ {
   "path": "assets/tiles/wickham.png",
   "group": "Tilesets (16x16)",
   "name": "wickham"

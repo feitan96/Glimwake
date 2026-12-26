@@ -3,6 +3,7 @@ import { Canvas, col, INK, type Mask } from '../canvas';
 import { blob, BRASS, IRON_LIT, SNOW, streaks, stroke, tones } from '../detail';
 import { arm, head, hipArm, legs, shout, smile, torso } from './body';
 import { battleEyes, blush, BROWN_SKIN, bust, FAIR_SKIN, portraitEye, portraitGlasses, portraitHead, portraitNose, TAN_SKIN } from './face';
+import { curls } from './portraitKit';
 import type { PersonArt } from './types';
 
 const BOOTS = tones('brown', 0, 0, 1, 2, 3);
@@ -123,9 +124,6 @@ const TANSY_HAIR = tones('brown', 0, 0, 1, 1, 2);
 const TANSY_TOP = tones('blue', 0, 0, 1, 2, 3);
 const ROPE_TONES = tones('brown', 2, 3, 4, 5);
 
-/** Tight curls: every circle is shaded on its own. */
-const curls = (c: Canvas, at: Array<[number, number, number]>): void => at.forEach(([x, y, r]) => { c.paint(c.circle(x, y, r), TANSY_HAIR, { round: r * 0.8, bias: 0.06 }); });
-
 /** Coil of rope worn across the body. */
 function coil(c: Canvas, turns: Mask[]): void {
   for (const m of turns) c.paint(m, ROPE_TONES, { round: 2, tex: streaks(0.8, 2, 0.4, 3, 2) });
@@ -146,9 +144,9 @@ export const tansy: PersonArt = {
     arm(c, TANSY_TOP, BROWN_SKIN, [[23, 29 + b], [15, 36 + b], [10, 30 + b]], { bare: true, r: 5 });
     c.paint(c.rect(5, 28 + b, 9, 3), WOOD, { round: 1.5 }); c.paint(c.capsule(9, 27 + b, 9, 20 + b, 1.3), IRON_LIT, { round: 2 });
     c.paint(Canvas.sub(Canvas.sub(c.circle(6, 16 + b, 5.4), c.circle(6, 16 + b, 2.8)), c.rect(0, 16 + b, 4, 8)), IRON_LIT, { round: 2 });
-    curls(c, [[40, 18, 4.4], [43, 12, 4.6], [38, 5, 5]].map(([x, y, r]) => [x, y + b, r]));
+    curls(c, TANSY_HAIR, [[40, 18, 4.4], [43, 12, 4.6], [38, 5, 5]].map(([x, y, r]) => [x, y + b, r]));
     head(c, BROWN_SKIN, b);
-    curls(c, [[36, 10, 4], [33, 4, 4.6], [27, 3, 4.6], [22, 6, 4], [20, 10, 2.8], [29, 8, 3.4], [39, 13, 3]].map(([x, y, r]) => [x, y + b, r]));
+    curls(c, TANSY_HAIR, [[36, 10, 4], [33, 4, 4.6], [27, 3, 4.6], [22, 6, 4], [20, 10, 2.8], [29, 8, 3.4], [39, 13, 3]].map(([x, y, r]) => [x, y + b, r]));
     battleEyes(c, [22, 14 + b], [29, 14 + b], col('brown', 1)); smile(c, b, col('red', 1)); c.set(25, 17 + b, BROWN_SKIN[1]); c.line(29, 12 + b, 32, 12 + b, INK(0));
     c.outline({ lit: false });
     return c;
@@ -156,7 +154,7 @@ export const tansy: PersonArt = {
 
   portrait() {
     const c = new Canvas(64, 64);
-    curls(c, [[13, 34, 6], [10, 25, 7], [13, 15, 8], [52, 34, 6], [55, 25, 7], [52, 15, 8], [22, 7, 8], [43, 7, 8], [32, 5, 8]]);
+    curls(c, TANSY_HAIR, [[13, 34, 6], [10, 25, 7], [13, 15, 8], [52, 34, 6], [55, 25, 7], [52, 15, 8], [22, 7, 8], [43, 7, 8], [32, 5, 8]]);
     bust(c, TANSY_TOP);
     portraitHead(c, BROWN_SKIN, [[16, 24], [19, 13], [32, 8], [46, 13], [49, 24], [47, 35], [41, 44], [32, 48], [23, 44], [17, 35]], [[23, 40], [42, 40], [44, 56], [21, 56]]);
     const look = { skin: BROWN_SKIN, iris: [col('brown', 1), col('brown', 3)] as [number, number], calm: true };
@@ -167,7 +165,7 @@ export const tansy: PersonArt = {
     stroke(c, [[27, 40], [32, 41], [37, 40], [40, 38]], col('red', 0)); c.fillRect(30, 42, 6, 1, col('red', 1));
     c.paint(c.poly([[36, 44], [42, 41], [43, 43], [37, 46]]), tones('brown', 4, 5), { round: 1.5, line: false });
     blush(c, 19, 34, 3); blush(c, 43, 34, 3);
-    curls(c, [[17, 21, 4.6], [47, 21, 4.6], [21, 15, 5.4], [43, 15, 5.4], [28, 12, 5.4], [36, 12, 5.4], [32, 17, 3.6], [25, 19, 3.2], [40, 19, 3.2]]);
+    curls(c, TANSY_HAIR, [[17, 21, 4.6], [47, 21, 4.6], [21, 15, 5.4], [43, 15, 5.4], [28, 12, 5.4], [36, 12, 5.4], [32, 17, 3.6], [25, 19, 3.2], [40, 19, 3.2]]);
     for (const x of [14, 50]) c.paint(c.circle(x, 38, 2), BRASS, { round: 1.5 });
     coil(c, [c.curve([49, 51], [42, 62], [20, 68], 2.4), c.curve([54, 53], [49, 66], [30, 72], 2.4)]);
     c.outline({ lit: false });
