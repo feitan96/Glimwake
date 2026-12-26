@@ -12,8 +12,9 @@
 // 17: the travel map, lighting a Waylamp, and travelling between towns.
 // 18: Act 3 from the ferry to the scarf. 19: Warden Ysolde, the end of the chapter and what people say after.
 // 20: rebattles from the menu: a win, a loss, giving up, and nothing changed afterwards.
-// 21: the level cap in menus and battle, on every difficulty, and raised by Warden Ysolde. Default: all.
-// Parts 1 and 4 to 21 need nothing from each other, so they can run side by side in separate folders.
+// 21: the level cap in menus and battle, on every difficulty, and raised by Warden Ysolde.
+// 22: the list of Glims to swap, in battle and in the menu, and to use an item on. Default: all.
+// Parts 1 and 4 to 22 need nothing from each other, so they can run side by side in separate folders.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { Driver } from './driver';
 import { Bot } from './bot';
@@ -1500,6 +1501,63 @@ async function partTwentyOne(): Promise<void> {
   await log('Cap raised');
 }
 
+async function partTwentyTwo(): Promise<void> {
+  await resume('m3-chapter3-done', 'tests/fixtures');
+  // A full team with every sprite size, one and two types, a fainted Glim and a long nickname.
+  await d.eval(`(() => { const s = glimwake.session.state; const [lead] = s.party; const kinds = ['wickhound', 'cargolem', 'shroudsail', 'porchmoth', 'puffkin', 'snailor'];
+    s.party = kinds.map((species, i) => ({ ...structuredClone(lead), uid: lead.uid + i, species, level: 26 - i, hp: [60, 70, 50, 0, 25, 9][i], alt: i === 5, nickname: i === 2 ? 'Wwwwwwwwww' : undefined })); })()`);
+  const order = () => d.eval<string>(`glimwake.session.state.party.map((g) => g.species).join(' ')`);
+  await enter('mossback', 8, 18);
+  await d.press('m', 400);
+  await d.press('z', 400);
+  await d.press('z', 300);
+  for (let i = 0; i < 3; i++) await d.press('ArrowDown', 80); // Move to...
+  await d.press('z', 400);
+  await d.shot('250_menu_swap');
+  await d.press('ArrowDown', 100);
+  await d.press('z', 400);
+  check((await order()).startsWith('cargolem wickhound'), `swapped in the menu: ${await order()}`);
+  for (let i = 0; i < 8 && (await b.st()).captured; i++) await d.press('x', 250);
+
+  await d.eval(`(() => { const w = ${world}; w.wild.clear(); w.safe = 0; const g = w.debugSpawn('filamite', 12, 0, 1); void w.engage(g, true, 'down'); })()`);
+  await command();
+  await d.eval(`(() => { const e = glimwake.game.scene.getScene('Battle').engine; e.status.set(e.setup.player.glims[2].uid, { id: 'poison', turns: 3 }); })()`);
+  await d.press('ArrowDown', 100);
+  await d.press('z', 400);
+  await d.shot('251_battle_swap');
+  await d.press('ArrowDown', 150);
+  await d.shot('252_battle_swap_next');
+  await d.press('z', 200);
+  await command();
+  check(await d.eval<boolean>(`glimwake.game.scene.getScene('Battle').engine.active[0][0].glim.species === 'shroudsail'`), 'the chosen Glim is fighting');
+
+  // The same list for items: a Rekindle is only for the fainted one.
+  await d.eval(`(() => { const s = glimwake.game.scene.getScene('Battle').engine.setup; Object.keys(s.bag).forEach((k) => delete s.bag[k]); s.bag.rekindle = 1; })()`);
+  await d.press('x', 200);
+  await d.press('z', 200); // Fight and back, which reads the bag again
+  await d.press('x', 200);
+  await d.press('ArrowRight', 100);
+  await d.press('z', 300);
+  await d.press('z', 300);
+  await d.shot('254_use_item_on');
+  await d.press('z', 200);
+  await command();
+  check(await d.eval<boolean>(`glimwake.game.scene.getScene('Battle').engine.setup.player.glims[3].hp > 0`), 'Porchmoth is up again');
+
+  // A fainted Glim must be replaced, and X does not close that list.
+  await d.eval(`(() => { const e = glimwake.game.scene.getScene('Battle').engine; e.active[0][0].glim.hp = 1; e.status.set(e.active[0][0].glim.uid, { id: 'poison', turns: 3 }); })()`);
+  await d.press('z', 200); // Fight
+  for (let i = 0; i < 4; i++) await d.press('ArrowDown', 60); // Rest, so that the poison decides
+  await d.press('z', 200);
+  await d.until(uiShows('Who goes next?'), 30000, () => d.wait(80));
+  await d.press('x', 200);
+  check(await d.eval<boolean>(uiShows('Who goes next?')), 'someone has to go');
+  await d.shot('253_who_goes_next');
+  await d.press('z', 200);
+  await b.settle();
+  await log('Swaps');
+}
+
 try {
   if (part === 'all' || part === '1') await partOne();
   if (part === 'all' || part === '2') await partTwo();
@@ -1522,6 +1580,7 @@ try {
   if (part === 'all' || part === '19') await partNineteen();
   if (part === 'all' || part === '20') await partTwenty();
   if (part === 'all' || part === '21') await partTwentyOne();
+  if (part === 'all' || part === '22') await partTwentyTwo();
 } catch (e) {
   console.log('FAILED:', e);
   process.exitCode = 1;

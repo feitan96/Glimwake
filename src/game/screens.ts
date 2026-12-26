@@ -23,6 +23,7 @@ import { clockText, countText, isNight, itemCount, markBonded, removeItem } from
 import { MAPS } from '../data/maps';
 import { audio } from './audio';
 import { areaName, save, session, STARTERS } from './session';
+import { glimList } from './glimList';
 import { canFullscreen, isFullscreen, toggleFullscreen } from './fullscreen';
 import { resetSettings, saveSettings, settings, type Settings } from './settings';
 import { glimKey, idle, itemIcon } from './sprites';
@@ -201,7 +202,7 @@ export async function partyScreen(): Promise<void> {
       await learnScreen(g);
       continue;
     } else if (a === 3) {
-      const to = await ui.menu({ x: 8, y: 140, w: 154, parent: b, title: 'Swap with', cursor: cur, items: partyItems(list) });
+      const to = await glimList(list, { x: 170, y: 28, parent: b, title: `Swap ${displayName(g)} with...`, cursor: cur, note: (i) => (list[i] === g ? 'Swapping' : '') });
       if (to >= 0 && to !== cur) {
         [list[cur], list[to]] = [list[to], list[cur]];
         cur = to;

@@ -14,6 +14,7 @@ import { markSeen } from '../../engine/state';
 import { effectivenessLabel, typeMultiplier } from '../../engine/typechart';
 import { audio } from '../audio';
 import { input, type Handler } from '../input';
+import { glimList } from '../glimList';
 import { session } from '../session';
 import { settings } from '../settings';
 import { countText } from '../../engine/state';
@@ -556,13 +557,20 @@ export class BattleScene extends Phaser.Scene {
   private async pickSwap(title: string, others: Action[], cancel: boolean): Promise<number | typeof BACK> {
     const party = this.d.setup.player.glims;
     const can = (i: number) => party[i].hp > 0 && !this.e.isActive(party[i]) && !others.some((o) => o.kind === 'swap' && o.partyIndex === i);
-    const first = party.findIndex((_, i) => can(i));
     this.line.setText('');
-    const i = await ui.menu({
-      x: 120, y: 60, w: 240, rowH: 16, title, cancel, cursor: Math.max(0, first),
-      items: party.map((g, n) => ({ label: `${displayName(g)}  Lv${g.level}`, right: g.hp <= 0 ? 'Fainted' : this.e.isActive(g) ? 'Fighting' : `HP ${g.hp}/${maxHp(g)}`, disabled: !can(n) })),
-    });
+    const i = await this.teamList(title, can, (n) => (can(n) ? '' : 'Going in'), cancel);
     return i < 0 ? BACK : i;
+  }
+
+  /** The player's team to choose from, starting on the first Glim that can be chosen. */
+  private teamList(title: string, can: (i: number) => boolean, note: (i: number) => string = () => '', cancel = true): Promise<number> {
+    const party = this.d.setup.player.glims;
+    return glimList(party, {
+      x: 90, y: 2, title, cancel, cursor: Math.max(0, party.findIndex((_, i) => can(i))),
+      disabled: (i) => !can(i),
+      note: (i) => (this.e.isActive(party[i]) ? 'Fighting' : note(i)),
+      status: (g) => this.e.status.get(g.uid)?.id,
+    });
   }
 
   private async pickItem(items: string[], have: (id: string) => number): Promise<Action | typeof BACK> {
@@ -592,7 +600,7 @@ export class BattleScene extends Phaser.Scene {
         if (use.kind === 'stamina') return !!act && act.stamina < act.maxStamina;
         return false;
       };
-      const t = await ui.menu({ x: 120, y: 60, w: 240, rowH: 16, title: `Use ${ITEMS[items[i]].name} on...`, cursor: Math.max(0, party.findIndex((_, n) => ok(n))), items: party.map((g, n) => ({ label: displayName(g), right: g.hp <= 0 ? 'Fainted' : `HP ${g.hp}/${maxHp(g)}`, disabled: !ok(n) })) });
+      const t = await this.teamList(`Use ${ITEMS[items[i]].name} on...`, ok);
       if (t >= 0) return { kind: 'item', item: items[i], partyIndex: t };
     }
   }
