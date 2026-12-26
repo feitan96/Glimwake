@@ -26,6 +26,8 @@ const NEXT_TURN_SETUP = 14;
 /** Score for drawing attacks away from a hurt partner that is about to react. */
 const GUARD_REACTOR = 65;
 const HURT = 0.8;
+/** Score for a Warden to start a Gust Lane, high enough to open with it unless a knockout is on offer. */
+const WARDEN_LANE = 75;
 
 function reactsTo(c: Combatant, echo: TypeId): boolean {
   return c.glim.moves.some((m) => MOVES[m] && MOVES[m].category !== 'status' && !!findReaction(echo, MOVES[m].type));
@@ -121,7 +123,7 @@ function scoreMove(b: Battle, c: Combatant, mv: MoveData, targetId: string | und
           if (ally && planned.get(ally.id)?.kind === 'move') score += 30;
           break;
         case 'gustLane':
-          if (ally && b.gustLane[c.side] === 0) score += 34;
+          if (ally && b.gustLane[c.side] === 0) score += c.party.ai === 'warden' ? WARDEN_LANE : 34;
           break;
         case 'echoCall': {
           const t = speciesOf(c.glim).types[0];

@@ -356,6 +356,7 @@ export const CHARACTERS: Record<string, CharSpec> = {
   tuck: { skin: FAIR, hair: ['brown', 3], style: 'spiky', top: ['blue', 3], bottom: ['brown', 2], shoes: ['brown', 1], accent: { tone: ['red', 2], kind: 'scarf' } },
   hale: { skin: BROWN, hair: ['blue', 1], style: 'hood', top: ['blue', 1], bottom: ['slate', 1], shoes: ['ink', 1], coat: true, accent: { tone: ['gold', 1], kind: 'belt' } },
   linnet: { skin: TAN, hair: ['purple', 1], style: 'long', top: ['teal', 1], bottom: ['slate', 1], shoes: ['brown', 1], coat: true, hat: { tone: ['gold', 1], kind: 'beanie' } },
+  kestra: { skin: BROWN, hair: ['frost', 0], style: 'ponytail', top: ['brown', 2], bottom: ['slate', 1], shoes: ['ink', 1], coat: true, accent: { tone: ['red', 2], kind: 'scarf' } },
   rudi: { skin: TAN, hair: ['gold', 0], style: 'curly', top: ['gold', 1], bottom: ['blue', 1], shoes: ['ink', 1], hat: { tone: ['red', 2], kind: 'cap' }, accent: { tone: ['red', 2], kind: 'satchel' } },
   ansel: { skin: BROWN, hair: ['ink', 1], style: 'short', top: ['green', 1], bottom: ['brown', 2], shoes: ['brown', 1], glasses: true, hat: { tone: ['brown', 3], kind: 'wide' }, accent: { tone: ['brown', 2], kind: 'satchel' } },
   petra: { skin: DEEP, hair: ['red', 1], style: 'ponytail', top: ['pink', 1], bottom: ['slate', 1], shoes: ['ink', 1], accent: { tone: ['gold', 1], kind: 'belt' } },

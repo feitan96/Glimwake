@@ -44,6 +44,18 @@ export const QUEST_LIST: QuestData[] = [
     doneText: 'Chapter 3 complete. The Market keeps its lamps lit for everyone who is missed.',
   },
   {
+    id: 'wind', name: 'The Wind', kind: 'main', area: 'Galehook', after: 'low_tide',
+    at: ['galehook', 'galehook_cliffs', 'galehook_cliffs', 'galehook_cliffs', 'galehook_cliffs'],
+    stages: [
+      'Ride the sky-lift from the Drowned Market to Galehook, and ask Linnet the bell-ringer about the pass north.',
+      'Climb the Galehook Cliffs to the summit bell. Gatekeeper Hale opens the way, north of the village.',
+      'Take what the Hush left out of the summit bell, and ring it.',
+      'Talk to Tamsin by the summit bell.',
+      'Battle Warden Kestra by the summit bell. Bring two Glims that can fight.',
+    ],
+    doneText: 'Chapter 4 complete. The bell rings again, and Warden Kestra is back in the sky, laughing.',
+  },
+  {
     id: 'lucky_float', name: 'The Lucky Float', kind: 'side', area: 'Wickham',
     at: ['mossback', 'wickham'],
     stages: ["Find Fisher Dunn's lucky float somewhere in Mossback Trail.", 'Bring the float back to Fisher Dunn on Wickham beach.'],

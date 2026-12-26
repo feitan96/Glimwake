@@ -249,6 +249,7 @@ class Audio {
       case 'lift': n(0, 0.9, 0.16, 700, 'bandpass'); seq([165, 175, 185, 196, 208], 0.16, 0.16, 0.12, 'triangle'); p(988, 0.85, 0.3, 0.1, undefined, 'triangle'); break;
       case 'vane': n(0, 0.12, 0.2, 900); seq([311, 415, 554], 0.09, 0.14, 0.11, 'triangle'); n(0.25, 0.45, 0.16, 1500, 'bandpass'); break;
       case 'wind': n(0, 0.55, 0.22, 1300, 'bandpass'); p(260, 0, 0.4, 0.05, 620, 'triangle'); break;
+      case 'bell': for (const [f, vol, len] of [[131, 0.24, 2.6], [262, 0.14, 2.2], [314, 0.09, 1.6], [523, 0.07, 1.2]] as const) p(f, 0, len, vol, undefined, 'triangle'); n(0, 0.06, 0.3, 2400); break;
       case 'coin': seq([988, 1319], 0.06, 0.12, 0.11); break;
       case 'relight': seq([262, 330, 392, 523, 659, 784, 1047], 0.1, 0.4, 0.12, 'triangle'); n(0, 0.5, 0.2, 800); break;
       default: break;

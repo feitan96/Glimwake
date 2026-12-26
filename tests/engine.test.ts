@@ -287,6 +287,24 @@ describe('battle flow', () => {
     expect(surges / turns).toBeGreaterThan(0.4);
   });
 
+  it('Kestra opens with Gust Lane and keeps Firewhirls coming', () => {
+    const team = TRAINERS.kestra.team.map((g): [string, number, string[]] => [g.species, g.level, g.moves!]);
+    let lanes = 0;
+    let whirls = 0;
+    let turns = 0;
+    for (let seed = 1; seed <= 40; seed++) {
+      const b = battle({ seed, format: 'double', player: party('P', [['cargolem', 34, ['glare']], ['cargolem', 34, ['glare']]], 'player'), enemies: [party('E', team, 'ai', 'warden')] });
+      for (let t = 0; t < 6 && !b.result; t++) {
+        const ev = b.submitTurn(new Map<string, Action>([['0-0', { kind: 'rest' }], ['0-1', { kind: 'rest' }]]));
+        turns++;
+        if (t === 0 && b.gustLane[1] > 0) lanes++;
+        if (ev.some((e) => e.t === 'reaction' && e.reaction === 'firewhirl')) whirls++;
+      }
+    }
+    expect(lanes).toBeGreaterThan(35);
+    expect(whirls / turns).toBeGreaterThan(0.2);
+  });
+
   it('a Warden uses Beckon to cover a hurt partner that is about to react', () => {
     const beckons = (ai: PartyRef['ai'], hurt: boolean, echo: boolean) => {
       let n = 0;

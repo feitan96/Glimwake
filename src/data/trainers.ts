@@ -225,7 +225,44 @@ export const TRAINER_LIST: TrainerData[] = [
     team: [{ species: 'scarfox', level: 30 }, { species: 'belfright', level: 31 }, { species: 'bellwether', level: 31 }],
     intro: ['Keep your voice down, the flock is asleep. We can battle, though. They like a bit of noise that means something.'],
     defeat: ['Softly done. Not one of them woke up.'],
-    after: ['They used to face the bell when they slept. Now they all face different ways. I do not like it.'],
+    after: ['They sleep facing the bell, all of them, even when it is quiet. On bad days I find that a comfort.'],
+  },
+
+  // ── Act 4 ────────────────────────────────────────────────
+  {
+    id: 'hush_e', name: 'Hush Agent', title: 'The Hush', sprite: 'hush', ai: 'trainer', reward: 900, music: 'hush',
+    team: [{ species: 'belfright', level: 30 }, { species: 'cargolem', level: 31 }],
+    intro: ['She has not slept in three weeks, Lamplighter. Let her put it down.'],
+    defeat: ['Then you hold it for her. See how heavy it gets.'],
+    after: ['...'],
+  },
+  {
+    id: 'hush_f', name: 'Hush Agent', title: 'The Hush', sprite: 'hush2', ai: 'trainer', reward: 900, music: 'hush',
+    team: [{ species: 'figurehaunt', level: 30 }, { species: 'toadstoic', level: 31 }],
+    intro: ['Quietly, please.'],
+    defeat: ['...'],
+    after: ['...'],
+  },
+  {
+    id: 'tamsin_3', name: 'Tamsin', title: 'Rival', sprite: 'tamsin', ai: 'trainer', reward: 1300, music: 'rival',
+    team: [{ species: 'gustrel', level: 30 }, { species: 'yarnulf', level: 30 }, { species: '$rival', level: 32 }],
+    intro: ["We've all grown a bit. Mine grew a LOT. Come on, look at the size of that!"],
+    defeat: ["That's three. Out of three hundred. I'm pacing myself."],
+    after: ['Race you over the pass!'],
+  },
+  {
+    id: 'kestra', name: 'Warden Kestra', title: 'Warden of Galehook', sprite: 'kestra', ai: 'warden', reward: 3200, music: 'warden', doublesSpecialist: true,
+    team: [
+      { species: 'gustrel', level: 32, moves: ['gust_lane', 'storm_stoop', 'thunder_talon', 'feather_feint'] },
+      { species: 'foundrake', level: 32, moves: ['ladle_pour', 'slag_spit', 'rockfall', 'bellows_blast'] },
+      { species: 'samovarr', level: 32, moves: ['ember_spray', 'kettle_shriek', 'high_tea', 'kiln_breath'] },
+      { species: 'porchmoth', level: 32, moves: ['kite_string', 'moth_dust', 'arc_lash', 'gust_lane'] },
+      { species: 'bellwether', level: 32, moves: ['gust_lane', 'weather_chime', 'cyclone', 'bell_toll'] },
+    ],
+    intro: ["Two at once, on a cliff, in the wind! Oh, I've MISSED this!"],
+    defeat: ['HA! Again! No, wait. First I have to go and do something stupid.'],
+    after: ['Best battle in three weeks. Best battle in YEARS.'],
+    waitForTwo: ["It's no fun with one! Bring two Glims that can fight, and I'll bring the weather."],
   },
 ];
 
