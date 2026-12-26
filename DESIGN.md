@@ -200,6 +200,20 @@ each floor is a remembered room of Orlo's life.
   the towns among those start lit. Rules: `src/engine/travel.ts`, places: `src/data/places.ts`.
   A new outdoor map needs a place there, and each quest step names its place (`at`).
 
+### Rebattles ✅
+
+- **Rebattle** in the main menu lists every trainer and Warden beaten so far, by area, with the
+  Glims and levels they would bring now. It works from anywhere, indoors too. Story battles that
+  go on after a loss are listed once the story has passed them.
+- It is **practice**: no XP, money, friendship or items. The team starts healed, and afterwards
+  everything is as it was. Losing costs nothing, and **Give up** replaces Run.
+- **Levels:** a trainer's team averages the party's average level, keeping its own small gaps.
+  A Warden's strongest matches the player's strongest, and none is more than 2 levels below it.
+- Their Glims take the form that fits the new level (level evolutions only). Wardens keep their
+  moves; other trainers switch to newer ones once they are 5 levels above their first battle.
+- List: `src/data/rematches.ts` (a test checks that no trainer is missing). Rules:
+  `src/engine/rematch.ts`.
+
 ## 5. Story beats
 
 Main cast:
@@ -280,7 +294,8 @@ gently: "I only wanted it to stop hurting." Final battle beside the legendary.
   the point.
 
 Post-game: legendary Phaross at the lighthouse crown, Mournwell in the Drowned
-Market's deepest tide at night, Warden rematches, Tamsin's final battle.
+Market's deepest tide at night, Tamsin's final battle. (Warden rematches: see Rebattles in
+section 4.)
 
 ---
 
@@ -565,6 +580,7 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
 | Journal: places and times, behavior, evolutions, area pages with gifts | ✅ M2 |
 | Quests: follow one, objective on arrival, a night-time side quest | ✅ M2 |
 | Options: fullscreen, controls page, clock and screen shake switches, reset | ✅ M2 |
+| Rebattles from the menu, scaled to the team | ✅ before M4 |
 | Areas 3–7, Wardens, endings, legendaries, post-game | ⬜ M3–M5 |
 
 ---

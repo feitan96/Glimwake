@@ -37,6 +37,8 @@ export interface BattleSetup {
   infinite?: string[];
   /** Areas where bonding is impossible (story battles). */
   noBond?: boolean;
+  /** A rebattle for practice: no XP, no change in friendship, and the player can give up. */
+  practice?: boolean;
 }
 
 export type Action =
@@ -303,7 +305,7 @@ export class Battle {
   }
 
   canRun(): boolean {
-    return this.setup.kind === 'wild';
+    return this.setup.kind === 'wild' || !!this.setup.practice;
   }
 
   /** Valid target ids for a move chosen by `c` (single-target moves only). */
@@ -481,6 +483,10 @@ export class Battle {
   }
 
   private doRun(c: Combatant): void {
+    if (this.setup.practice) {
+      this.msg('You ended the practice battle.');
+      return this.finish(0, 'run');
+    }
     this.runAttempts++;
     const mySpeed = Math.max(...this.active[0].filter(Boolean).map((x) => this.effectiveSpeed(x!)));
     const foeSpeed = Math.max(1, ...this.foesOf(c).map((x) => this.effectiveSpeed(x)));
@@ -983,6 +989,7 @@ export class Battle {
       this.changeStage(ally, 'atk', 2);
       this.changeStage(ally, 'mag', 2);
     }
+    if (this.setup.practice) return;
     if (t.side === 1) this.awardXp(t.glim);
     // Friendship falls a little when a player's Glim faints.
     if (t.side === 0 && t.party === this.setup.player) t.glim.friendship = Math.max(0, t.glim.friendship - 2);

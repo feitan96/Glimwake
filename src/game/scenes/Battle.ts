@@ -341,7 +341,7 @@ export class BattleScene extends Phaser.Scene {
         if (a.kind === 'move') {
           const r = this.e.previewReaction(c, a.move, plan).reaction;
           tag = MOVES[a.move].name + (r ? ` > ${r.name}` : '');
-        } else tag = { rest: 'Rest', swap: 'Swap', item: 'Item', bond: 'Bond', run: 'Run' }[a.kind];
+        } else tag = { rest: 'Rest', swap: 'Swap', item: 'Item', bond: 'Bond', run: this.runLabel() }[a.kind];
       }
       this.drawHud(m, tag);
     }
@@ -361,7 +361,7 @@ export class BattleScene extends Phaser.Scene {
       const canBond = this.e.canBond() && lamps.length > 0 && !others.some((o) => o.kind === 'bond');
       const list: MenuItem[] = [
         { label: 'Fight' }, { label: 'Item', disabled: !items.length }, { label: 'Bond', disabled: !canBond },
-        { label: 'Swap', disabled: !bench.length }, { label: 'Run', disabled: !this.e.canRun() }, { label: 'Team' },
+        { label: 'Swap', disabled: !bench.length }, { label: this.runLabel(), disabled: !this.e.canRun() }, { label: 'Team' },
       ];
       this.probe.stage = 'command';
       this.probe.id = c.id;
@@ -391,7 +391,12 @@ export class BattleScene extends Phaser.Scene {
     }
   }
 
+  private runLabel(): string {
+    return this.d.setup.practice ? 'Give up' : 'Run';
+  }
+
   private whyNot(i: number, lamps: number): string {
+    if (i === 1 && this.d.setup.practice) return 'Practice battles are fought without items.';
     if (i === 1) return 'You have nothing to use in battle.';
     if (i === 3) return 'No one else is ready to fight.';
     if (i === 4) return "You can't walk away from a trainer battle.";

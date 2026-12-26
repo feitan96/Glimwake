@@ -6,12 +6,14 @@ import { TRAINERS } from '../../data/trainers';
 import { SPECIES } from '../../data/species';
 import type { Cmd, MapData, NpcDef } from '../../data/mapSchema';
 import type { TrainerData } from '../../data/schema';
+import type { RematchData } from '../../data/rematches';
 import { RAMPS, UI } from '../../data/palette';
 import { buildMap, type BuiltMap } from '../../engine/mapgrid';
 import { createGlim, healFull, type GlimInstance } from '../../engine/glim';
 import { evolutionTarget, formAtLevel } from '../../engine/progression';
 import type { BattleResult, BattleSetup, PartyRef } from '../../engine/battle';
 import { followsClock, npcNow, restTargets, restUntil } from '../../engine/daytime';
+import { rematchTrainer } from '../../engine/rematch';
 import { claimAreas } from '../../engine/journal';
 import { arrivalAt, markFound } from '../../engine/travel';
 import { hasTide, tideIsLow } from '../../engine/tide';
@@ -22,6 +24,7 @@ import { audio } from '../audio';
 import { ClockHud } from '../clockHud';
 import { input, type Action } from '../input';
 import { evolveInto, learnMove, starterSelect, mainMenu, mapScreen } from '../screens';
+import { rematchScreen } from '../rematchScreen';
 import { shopScreen } from '../shopScreen';
 import { vaultScreen } from '../vaultScreen';
 import { check, fillText, rivalId, save, session, setStarter, usable } from '../session';
@@ -46,7 +49,7 @@ interface Npc extends Actor {
   def: NpcDef;
 }
 
-type FightOpts = Pick<BattleSetup, 'kind' | 'format' | 'enemies' | 'ambush' | 'ally'> & {
+type FightOpts = Pick<BattleSetup, 'kind' | 'format' | 'enemies' | 'ambush' | 'ally' | 'practice'> & {
   music: string;
   bg?: string;
   intro: string;
@@ -530,8 +533,10 @@ export class World extends Phaser.Scene {
       void this.guard(async () => {
         audio.sfx('confirm');
         this.savePos();
-        const to = await mainMenu();
-        if (to) await this.travel(to);
+        let choice = await mainMenu();
+        // Leaving the list without a battle goes back to the menu.
+        while (choice === 'rebattle' && !(await this.rebattle())) choice = await mainMenu('Rebattle');
+        if (choice && choice !== 'rebattle') await this.travel(choice.travel);
       });
     } else if (a === 'ok') this.interact();
   }
@@ -654,18 +659,35 @@ export class World extends Phaser.Scene {
     return { name: t.name, glims, controller: 'ai', ai: t.ai };
   }
 
-  private async fightTrainers(ts: TrainerData[], ally: TrainerData | undefined, bg?: string): Promise<BattleResult> {
+  private trainerFightOpts(ts: TrainerData[], ally: TrainerData | undefined, bg?: string): FightOpts {
     const double = ts.length > 1 || !!ts[0].doublesSpecialist || !!ally;
     const same = ts.length > 1 && ts[0].name === ts[1].name;
     const enemies = ts.map((t) => this.party(t));
     // Two unnamed agents need telling apart in battle text.
     if (same) enemies[1].name = `Other ${ts[1].name}`;
     const people = ts.flatMap((t) => (t.partner ? [t.sprite, t.partner] : [t.sprite]));
-    const res = await this.fight({
+    return {
       kind: 'trainer', format: double ? 'double' : 'single', enemies, ally: ally && this.party(ally), bg,
       music: ts[0].music ?? 'trainer', trainers: people,
       intro: `${same ? `Two ${ts[0].name}s` : ts.map((t) => t.name).join(' and ')} ${people.length > 1 ? 'want' : 'wants'} to battle!`,
-    });
+    };
+  }
+
+  /** Fights old opponents again for as long as the player likes. Returns whether there was a battle. */
+  private async rebattle(): Promise<boolean> {
+    let last: RematchData | undefined;
+    for (;;) {
+      const r = await rematchScreen(last);
+      if (!r) return !!last;
+      last = r;
+      const grown = (id: string) => rematchTrainer(TRAINERS[id], session.state.party);
+      const ts = [grown(r.trainer), ...(r.with ? [grown(r.with)] : [])];
+      await this.fight({ ...this.trainerFightOpts(ts, r.ally ? grown(r.ally) : undefined, MAPS[r.map].battleBg), practice: true });
+    }
+  }
+
+  private async fightTrainers(ts: TrainerData[], ally: TrainerData | undefined, bg?: string): Promise<BattleResult> {
+    const res = await this.fight(this.trainerFightOpts(ts, ally, bg));
     if (res.winner !== 0) return res;
     let money = 0;
     for (const t of ts) {
@@ -734,6 +756,9 @@ export class World extends Phaser.Scene {
     audio.music(o.music);
     audio.sfx('battle');
     await ui.battleWipe();
+    // Practice uses copies, so nothing that happens in it reaches the real team or bag.
+    const team = o.practice ? structuredClone(s.party) : s.party;
+    if (o.practice) team.forEach(healFull);
     const levels = new Map(s.party.map((g) => [g.uid, g.level]));
     const result = await new Promise<BattleResult>((resolve) => {
       const data: BattleData = {
@@ -742,16 +767,16 @@ export class World extends Phaser.Scene {
         bg: `bg/battle_${o.bg ?? this.map.battleBg}`,
         done: resolve,
         setup: {
-          kind: o.kind, format: o.format, enemies: o.enemies, ally: o.ally, ambush: o.ambush,
-          player: { name: s.player.name, glims: s.party, controller: 'player', ai: 'trainer' },
-          difficulty: s.difficulty, seed: Math.floor(Math.random() * 2 ** 31), night: isNight(s.clock), bag: s.bag, infinite: INFINITE_ITEMS.filter((i) => isInfinite(s, i)),
+          kind: o.kind, format: o.format, enemies: o.enemies, ally: o.ally, ambush: o.ambush, practice: o.practice,
+          player: { name: s.player.name, glims: team, controller: 'player', ai: 'trainer' },
+          difficulty: s.difficulty, seed: Math.floor(Math.random() * 2 ** 31), night: isNight(s.clock), bag: o.practice ? {} : s.bag, infinite: o.practice ? [] : INFINITE_ITEMS.filter((i) => isInfinite(s, i)),
         },
       };
       this.scene.launch('Battle', data);
       this.scene.sleep();
     });
     for (const k of Object.keys(s.bag)) if (s.bag[k] <= 0) delete s.bag[k];
-    if (result.winner === 0) {
+    if (result.winner === 0 && !o.practice) {
       for (const { uid, move } of result.pendingLearns) {
         const g = s.party.find((q) => q.uid === uid);
         if (g) await learnMove(g, move);
