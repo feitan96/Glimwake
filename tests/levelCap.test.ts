@@ -17,17 +17,17 @@ describe('level cap', () => {
   it('rises with each chapter, and Story has none', () => {
     const flags: Record<string, boolean> = {};
     const caps = [levelCap({ difficulty: 'normal', flags })];
-    for (const f of ['chapter1', 'chapter2', 'chapter3']) {
+    for (const f of ['chapter1', 'chapter2', 'chapter3', 'chapter4']) {
       flags[f] = true;
       caps.push(levelCap({ difficulty: 'normal', flags }));
       expect(levelCap({ difficulty: 'story', flags })).toBe(MAX_LEVEL);
     }
-    expect(caps).toEqual([15, 25, 30, 34]);
-    expect(LEVEL_CAPS.map((c) => c.caps.hard)).toEqual([13, 23, 28, 32]);
+    expect(caps).toEqual([15, 25, 30, 34, 39]);
+    expect(LEVEL_CAPS.map((c) => c.caps.hard)).toEqual([13, 23, 28, 32, 37]);
   });
 
   it('is the Warden’s strongest Glim on Hard and 2 more on Normal', () => {
-    for (const [until, warden] of [['chapter2', 'brannoc'], ['chapter3', 'ysolde']]) {
+    for (const [until, warden] of [['chapter2', 'brannoc'], ['chapter3', 'ysolde'], ['chapter4', 'kestra']]) {
       expect(LEVEL_CAPS.find((c) => c.until === until)!.caps).toEqual({ normal: best(warden) + 2, hard: best(warden) });
     }
   });
@@ -74,8 +74,8 @@ describe('level cap', () => {
   });
 
   it('fits the older saves without touching a level', () => {
-    const caps = { 'm2-mid-chapter1': 15, 'm2-chapter1-done': 25, 'm3-chapter2-done': 30, 'm3-chapter3-done': 34 };
-    const levels = { 'm2-mid-chapter1': [9, 9, 9, 7], 'm2-chapter1-done': [12, 12, 11, 11], 'm3-chapter2-done': [21, 20, 19, 18], 'm3-chapter3-done': [26, 25, 24, 23] };
+    const caps = { 'm2-mid-chapter1': 15, 'm2-chapter1-done': 25, 'm3-chapter2-done': 30, 'm3-chapter3-done': 34, 'm4-chapter4-done': 39 };
+    const levels = { 'm2-mid-chapter1': [9, 9, 9, 7], 'm2-chapter1-done': [12, 12, 11, 11], 'm3-chapter2-done': [21, 20, 19, 18], 'm3-chapter3-done': [26, 25, 24, 23], 'm4-chapter4-done': [32, 31, 30, 29] };
     for (const name of Object.keys(caps) as Array<keyof typeof caps>) {
       const s = deserialize(readFileSync(join(process.cwd(), 'tests', 'fixtures', `${name}.json`), 'utf8'));
       expect(levelCap(s), name).toBe(caps[name]);

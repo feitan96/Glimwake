@@ -198,6 +198,18 @@ export function cliffTown(b: TileBuilder): void {
     t.outline();
     c.blit(t, 0, 0);
   });
+  // a bank of snow between the gate posts, with a shovel standing in it
+  b.add2x2('snowdrift', (c) => {
+    const t = new Canvas(32, 32);
+    for (const x of [0, 26]) { t.shade(t.rect(x, 5, 6, 26), 'slate', { round: 2 }); t.shade(t.rect(x, 2, 6, 4), 'slate', { levels: [1, 2, 2], round: 1 }); }
+    t.shade(t.ellipse(16, 21, 14, 10), 'frost', { levels: [0, 0, 1, 1], round: 6 });
+    t.shade(t.ellipse(9, 26, 8, 5), 'frost', { levels: [0, 1, 1, 1], round: 3 }); t.shade(t.ellipse(23, 27, 8, 4), 'frost', { levels: [0, 1, 1, 1], round: 3 });
+    for (const [x, y] of [[12, 14], [18, 13], [15, 17], [9, 22], [22, 24]] as const) t.fillRect(x, y, 3, 1, INK(5));
+    t.shade(t.rect(20, 3, 2, 15), 'brown', { levels: [1, 2, 3], round: 1 }); t.shade(t.rect(18, 1, 6, 2), 'brown', { levels: [1, 2, 3], round: 1 });
+    t.fillRect(17, 8, 6, 5, INK(5)); t.fillRect(18, 9, 4, 1, col('slate', 1)); t.fillRect(18, 11, 3, 1, col('slate', 1));
+    t.outline();
+    c.blit(t, 0, 0);
+  });
   // two stone posts and a barred gate
   b.add2x2('windgate', (c) => {
     const t = new Canvas(32, 32);

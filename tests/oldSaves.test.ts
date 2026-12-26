@@ -18,7 +18,7 @@ import { markBonded, type GameState } from '../src/engine/state';
 const load = (name: string) => deserialize(readFileSync(join(process.cwd(), 'tests', 'fixtures', `${name}.json`), 'utf8'));
 
 describe('older saves', () => {
-  for (const name of ['m2-mid-chapter1', 'm2-chapter1-done', 'm3-chapter2-done', 'm3-chapter3-done'])
+  for (const name of ['m2-mid-chapter1', 'm2-chapter1-done', 'm3-chapter2-done', 'm3-chapter3-done', 'm4-chapter4-done'])
     it(`${name} loads and survives another save`, () => {
       const s = load(name);
       expect(MAPS[s.pos.map]).toBeDefined();
@@ -112,6 +112,8 @@ describe('older saves', () => {
     expect(dueQuests(s)).toEqual([]);
     const done = load('m3-chapter3-done');
     expect(done.flags.chapter3).toBe(true);
+    expect(dueQuests(done)).toEqual(['wind']); // and so begins Act 4
+    done.quests.wind = { stage: 0, done: false };
     expect(dueQuests(done)).toEqual([]);
   });
 

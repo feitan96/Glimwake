@@ -15,6 +15,7 @@ const [WARDENS, MOSSBACK, CINDERMOUTH, MARKET, GALEHOOK] = REMATCH_TABS;
 export const REMATCH_LIST: RematchData[] = [
   { trainer: 'brannoc', map: 'cindermouth', tab: WARDENS },
   { trainer: 'ysolde', map: 'drowned_market', tab: WARDENS },
+  { trainer: 'kestra', map: 'galehook_cliffs', tab: WARDENS },
 
   { trainer: 'tamsin_1', map: 'wickham', tab: MOSSBACK, passed: { flag: 'got_starter' } },
   { trainer: 'pip', map: 'mossback', tab: MOSSBACK },
@@ -44,4 +45,6 @@ export const REMATCH_LIST: RematchData[] = [
   { trainer: 'cosmo', map: 'galehook_cliffs', tab: GALEHOOK },
   { trainer: 'rope_team', map: 'galehook_cliffs', tab: GALEHOOK },
   { trainer: 'nettie', map: 'galehook_cliffs', tab: GALEHOOK },
+  { trainer: 'hush_e', with: 'hush_f', map: 'galehook_cliffs', tab: GALEHOOK },
+  { trainer: 'tamsin_3', map: 'galehook_cliffs', tab: GALEHOOK, passed: { quest: 'wind', stage: 4 } },
 ];

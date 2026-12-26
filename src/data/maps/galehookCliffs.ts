@@ -1,4 +1,5 @@
 import type { Cmd, MapData } from '../mapSchema';
+import { summit } from './theWind';
 import { turningWind, windvanes } from './windvane';
 
 const RIDGE = 'wind_ridge';
@@ -105,7 +106,7 @@ export const galehookCliffs: MapData = {
   objects: [
     ...windvanes(RIDGE, ['down', 'up'], [[22, 23], [25, 15]]).objects,
     ...windvanes(GULLY, ['right', 'left'], [[40, 8]]).objects,
-    { x: 16, y: 4, tile: 'windbell' }, { x: 29, y: 0, tile: 'windgate' }, { x: 12, y: 38, tile: 'tent' },
+    ...summit.objects, { x: 12, y: 38, tile: 'tent' },
     ...[[2, 3], [16, 7], [28, 7], [44, 2], [40, 20], [1, 14], [9, 13], [12, 18], [29, 19], [1, 33], [41, 34], [22, 34], [5, 40], [42, 42]].map(([x, y]) => ({ x, y, tile: 'cloud' })),
     ...[[38, 2], [19, 7], [36, 12], [1, 24], [3, 18], [18, 19], [34, 20], [45, 21], [26, 35], [41, 31], [3, 36], [6, 44], [43, 38], [2, 9]].map(([x, y]) => ({ x, y, tile: 'cloudb' })),
   ],
@@ -118,14 +119,12 @@ export const galehookCliffs: MapData = {
     { x: 17, y: 30, text: ['Lanes only go one way. To turn a lane round, turn its vane.', 'West nook: that wind comes in gusts. Watch the grass, then walk.'] },
     { x: 26, y: 25, text: ['UP: the ridge. The brass vane points where the wind blows.'] },
     { x: 26, y: 13, text: ['NORTH: the gully. EAST: a very small island with a very good view.', 'The way to the summit starts at the wrong end. That is not a riddle. Just go and see.'] },
-    { x: 28, y: 2, text: ['THE PASS. North to Palefrost. Safe while the bell rings.', 'Under it, in fresh chalk: IT IS NOT RINGING.'] },
   ],
   interacts: [
     ...windvanes(RIDGE, ['down', 'up'], [[22, 23], [25, 15]]).interacts,
     ...windvanes(GULLY, ['right', 'left'], [[40, 8]]).interacts,
     { x: 14, y: 40, script: [{ say: 'A small fire, tucked in behind stones where the wind cannot find it.' }, { rest: true }] },
-    ...[[16, 4], [17, 4], [16, 5], [17, 5]].map(([x, y]) => ({ x, y, script: [{ say: ['The summit bell, taller than you are. It should be ringing. The wind goes right through it without a sound.', 'You knock on the bronze. You feel it in your hand, but you hear nothing at all.'] }] })),
-    ...[29, 30].map((x) => ({ x, y: 1, script: [{ say: 'Past the gate the wind is so strong that the snow falls sideways. Nobody could walk there now.' }] })),
+    ...summit.interacts,
   ],
   items: [
     ...([[45, 27], [45, 15], [9, 5]] as const).map(([x, y], i) => ({ id: FEATHERS[i], x, y, item: 'storm_feather', shines: true, cond: { quest: 'weathervane', done: false }, onPick: feather(FEATHERS[i]) })),
@@ -137,7 +136,9 @@ export const galehookCliffs: MapData = {
     { id: 'gc_terrace', x: 36, y: 32, item: 'stamina_tonic', n: 2 },
     { id: 'gc_bell', x: 18, y: 5, item: 'clear_tea', n: 3, hidden: true },
   ],
+  triggers: summit.triggers,
   npcs: [
+    ...summit.npcs,
     { id: 'ansel', sprite: 'ansel', name: 'Ansel', x: 22, y: 27, facing: 'down', trainer: 'ansel', sight: 3 },
     { id: 'petra', sprite: 'petra', name: 'Petra', x: 33, y: 25, facing: 'down', trainer: 'petra', sight: 3 },
     { id: 'cosmo', sprite: 'cosmo', name: 'Cosmo', x: 32, y: 12, facing: 'down', trainer: 'cosmo', sight: 4 },
@@ -151,7 +152,7 @@ export const galehookCliffs: MapData = {
       id: 'rudi', sprite: 'rudi', name: 'Marshal Rudi', x: 29, y: 13, facing: 'down',
       script: [{
         if: { quest: 'kite_race', done: true },
-        then: [{ say: "Want to fly it again? No prize this time. It's better without one.", who: 'Marshal Rudi' }, ...raceStart],
+        then: [{ if: { flag: 'chapter4' }, then: [{ say: "Kestra flew my course this morning. Four seconds. My clock has handed in its notice.", who: 'Marshal Rudi' }] }, { say: "Want to fly it again? No prize this time. It's better without one.", who: 'Marshal Rudi' }, ...raceStart],
         else: [
           { if: { quest: 'kite_race' }, then: [{ say: ['From here to the camp in the south meadow, before my clock runs out. Run like you mean it!', 'And do look at the vane first. Winners make the wind work for them.'], who: 'Marshal Rudi' }],
             else: [{ say: ["I'm the marshal of the Galehook Kite Race! This year's field: nobody. The pass is shut and people are gloomy.", 'You have legs. From here to the camp in the south meadow, nine seconds. Try as often as you like!'], who: 'Marshal Rudi' }, { quest: 'kite_race', stage: 0 }] },

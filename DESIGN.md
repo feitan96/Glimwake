@@ -188,7 +188,7 @@ from Mossback. Boulders block the road until Chapter 1 is done.
   the planks of the lift platform.
 - **Galehook Cliffs** ✅ (wild map): four high meadows and some small islands with open sky between.
   A camp in the south meadow heals and rests. Five trainer battles, levels 29-31; Otis and Faye fight
-  as a doubles pair. The silent bell and the shut pass stand at the summit. Music: "Above the Weather".
+  as a doubles pair. The bell and the pass stand at the summit (see Act 4). Music: "Above the Weather".
 - **Wind** ✅: a lane of steady wind carries the player to its end, over the sky too. Brass vanes turn
   a lane around: one for the way between terrace and ridge, one for the gully below the summit. The
   way down always blows. Timed gusts only guard two nooks with items, and the grass stirs before each
@@ -295,11 +295,21 @@ without asking what for.
 Afterwards Maren teaches Lark the words of an old song, and Orlo does not like being asked
 about silver.
 
-### Act 4 — The Wind [M4]
+### Act 4 — The Wind ✅ (Milestone 4)
 Rowan went north, and the only way is over Galehook. Warden **Kestra** has not flown since a
-bad fall, and the Hush offered to take that memory. They have silenced the great wind bell at
-the summit, which closes the pass. Climb the cliffs, beat two agents, ring the bell. Tamsin
-battle 3 (win or lose, it goes on). Kestra fights, laughs into the storm again and opens the pass.
+bad fall three weeks ago, and sits by the silent summit bell every day.
+1. The quest starts by itself once Act 3 is done. Linnet, the bell-ringer, sends you up the
+   cliffs. (Climbing there first also works.)
+2. At the bell two **Hush** agents offer to take Kestra's memory of the fall. **Doubles battle.**
+   A kind letter sent them, with "a little lamp pressed into the wax" (that is Orlo).
+3. Unhook the Hush's grey lantern from the bell and ring it. The wild wind in the pass lies down;
+   the small winds in the lanes keep blowing. Tamsin hears it and jumps into the wind.
+4. **Tamsin battle 3** (her starter has its last form). Win or lose, it goes on.
+5. **Warden battle** (doubles). Losing sends you to your last healing spot. Kestra tells how Rowan
+   lied to the other agents so they would let her be, then jumps, and flies. *Chapter 4 complete.*
+
+Afterwards Kestra is by the kite pole (at her door after dark), the village and Orlo have new
+lines, and three weeks of snow fill the pass. Hale is digging: that opens with Palefrost.
 
 ### Act 5 — The Snow [M4]
 In Palefrost everything has a name tag, because people forget. Warden **Edda** is forgetting
@@ -336,7 +346,7 @@ section 4.)
 |---|---|---|---|---|
 | **Brannoc** | Cindermouth | gruff smith, proud, soft spot for apprentices | knew Orlo; first hint about the Hush's founder | ✅ *Slow burn*: Cocoil walls up with Iron Hide, Samovarr burns and heals with High Tea, Bellowtoad sets a Stone Echo and answers it with Bellows Blast (Stone→Gale "Sandblast"). Swaps out of bad matchups. Singles. |
 | **Ysolde** | Drowned Market | charming merchant queen, haggles mid-battle | funds the ferry; trades info about Rowan | **Doubles.** Tide setter + Volt reactor for repeated *Surge*; Beckon to protect her reactor. |
-| **Kestra** | Galehook | daredevil, laughs into storms | lost her nerve after a fall; regains it | **Doubles.** Gust Lane on turn 1, priority moves, Firewhirl spread pressure, swaps to reset Gust Lane. |
+| **Kestra** | Galehook | daredevil, laughs into storms | lost her nerve after a fall; regains it | **Doubles.** ✅ Opens with Gust Lane (Gustrel, and later Porchmoth or Bellwether, renew it). Foundrake and Samovarr leave Ember Echoes that the Gale moves turn into *Firewhirl* on both foes. Five Glims. |
 | **Edda** | Palefrost | elderly, kind, forgetting | sympathises with the Hush; gives the twist clue | Status lockdown: Sleep/Chill, Frost→Shade *Hollow* to drain Stamina, then Rest-punish. |
 | **Rowan** | Lighthouse | Tamsin's brother; tired, earnest | Hush lieutenant; redeemed | **Doubles.** Echo stealing: deliberately goes after your setters, uses Echo Call to bait and overwrite. |
 
@@ -481,7 +491,7 @@ be outlevelled by much. Story has no cap.
 | Chapter 1 is done | none | 15 | 13 |
 | Chapter 2 is done | Brannoc, 23 | 25 | 23 |
 | Chapter 3 is done | Ysolde, 28 | 30 | 28 |
-| Chapter 4 is done | Kestra, 32 (planned) | 34 | 32 |
+| Chapter 4 is done | Kestra, 32 | 34 | 32 |
 | Chapter 5 is done | Edda, 37 (planned) | 39 | 37 |
 | Milestone 5 sets it | Rowan, 43 (planned) | 45 | 43 |
 
@@ -489,7 +499,7 @@ be outlevelled by much. Story has no cap.
   share, so weaker Glims catch up.
 - A Glim at the cap can still evolve: it is checked after every won battle it fought in. If the
   player stops the change, it is not asked again until the journey is loaded.
-- Built up to 34 / 32. The last two rows come with Kestra and Edda; until then 34 / 32 stays.
+- Built up to 39 / 37. The last row comes with Edda; until then 39 / 37 stays.
 - Nobody loses a level: Glims above the cap (older saves, or a switch from Story) wait for it.
 - Shown in the main menu, on the Glim pages, in battle when reached, and after a chapter ends.
 - Steps: `src/data/levelCaps.ts`. A test ties them to the Wardens' levels, so changing a Warden
@@ -505,7 +515,8 @@ be outlevelled by much. Story has no cap.
 | Tamsin 2 | 19-20 (hers 17, 17, 19) |
 | Brannoc | 21-22 (his 23, 21, 20) |
 | Ysolde | 27-29 (hers 25, 24, 27, 28) |
-| Kestra | 31-32 (hers up to 32) |
+| Tamsin 3 | 31-34 (hers 30, 30, 32) |
+| Kestra | 32-34 (hers all 32) |
 | Edda | 36-37 (hers up to 37) |
 | Rowan / Orlo | 43 / 47 |
 | Post-game | 45–60 |
@@ -647,6 +658,7 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
 | Last forms of six families, evolving at the level cap | ✅ M4 |
 | Galehook village, the sky-lift, Summit Salve | ✅ M4 |
 | Galehook Cliffs: wind lanes, vanes, the Kite Race | ✅ M4 |
+| Act 4: the summit bell, Tamsin 3, Warden Kestra | ✅ M4 |
 | Areas 3–7, Wardens, endings, legendaries, post-game | ⬜ M3–M5 |
 
 ---
@@ -720,7 +732,7 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
 - `npm run simulate`: about 69,000 battles. Even matrices at levels 9, 16, 24 and 34 (evolved),
   then whole journeys through Acts 1 to 3 for each starter, difficulty and skill level. Fails
   on engine errors or stalemates. Parts 1 to 5 can run side by side (`npm run simulate -- 2`).
-- `tests/fixtures/`: real saves from the end of Milestone 2 and of Chapters 2 and 3. They must
+- `tests/fixtures/`: real saves from the end of Milestone 2 and of Chapters 2, 3 and 4. They must
   always load and be able to continue.
 - `npm run playtest` (needs `npm run dev` and Microsoft Edge): a bot plays the
   chapter with real key presses, takes screenshots and fails on console errors.
@@ -736,6 +748,11 @@ Hard (careful). From 400 journeys per starter:
 |---|---|---|---|---|
 | Brannoc | 74% | 45% | 92% | 52% |
 | Ysolde | 68% | 35% | 94% | 46% |
+| Kestra (100 journeys) | 87% | 62% | 100% | 42% |
+
+Kestra is above the Normal target and near the Hard one. By then every Glim of the simulated team
+is at the cap, which is 2 levels above her on Normal and none on Hard, so a team that hits one
+target misses the other. Left for `balance/m4-final-pass`.
 
 The level cap came later. Side by side (100 journeys per starter) it changes nothing on Normal
 and moves Ysolde on Hard from 51% to 49%, so it only holds back teams that train far ahead.
@@ -748,7 +765,8 @@ prepare.
 
 Other battles (Normal, careful / careless): Tamsin 1 73% / 68%, first wild alone 92% / 89%,
 Hush finale 99% / 83%, Cinder Depths trainers 97-100% / 88-94%, Hush agent (Act 2) 93% / 71%,
-Tamsin 2 98% / 88%, Sunken Streets trainers 99-100% / 92-98%, Hush agent (Act 3) 99% / 86%.
+Tamsin 2 98% / 88%, Sunken Streets trainers 99-100% / 92-98%, Hush agent (Act 3) 99% / 86%,
+Hush pair (Act 4) 99% / 97%, Tamsin 3 100% / 96%.
 On Hard Tamsin 1 is won 20% of the time, but losing to her is allowed.
 
 Even matrix: at level 9, 24% (Puffkin, which evolves at 13) to 58% (Teakit), leaving out

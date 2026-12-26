@@ -17,8 +17,9 @@
 // 23: how the last forms of Milestone 4 arrive, and evolving at the level cap. 24: how they look.
 // 25: every journal page fits on its paper.
 // 26: the sky-lift and Galehook by day. 27: Galehook at night, and the lift back down.
-// 28: up the Galehook Cliffs and the Kite Race. 29: gusts and trainers there. 30: the islands, the summit and the feathers. Default: all.
-// Parts 1 and 4 to 30 need nothing from each other, so they can run side by side in separate folders.
+// 28: up the Galehook Cliffs and the Kite Race. 29: gusts and trainers there. 30: the islands, the summit and the feathers.
+// 31: Act 4 from Linnet to Tamsin at the summit. 32: Warden Kestra, the end of the chapter and what people say after. Default: all.
+// Parts 1 and 4 to 32 need nothing from each other, so they can run side by side in separate folders.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { Driver } from './driver';
 import { Bot } from './bot';
@@ -1872,7 +1873,7 @@ async function partThirty(): Promise<void> {
   await setHour(12);
   // As part 28 leaves it: one feather found, the ridge wind turned up.
   await d.eval(`(() => { const s = glimwake.session.state; ['ansel', 'petra', 'cosmo', 'rope_team', 'nettie'].forEach((t) => { s.flags['beat_' + t] = true; });
-    Object.assign(s.flags, { cliff_gate: true, wind_ridge: true, gc_feather_a: true, found_galehook: true }); s.picked.push('gc_feather_a'); s.bag.storm_feather = 1; s.quests.weathervane = { stage: 0, done: false }; })()`);
+    Object.assign(s.flags, { cliff_gate: true, wind_ridge: true, gc_feather_a: true, found_galehook: true }); s.picked.push('gc_feather_a'); s.bag.storm_feather = 1; s.quests.weathervane = { stage: 0, done: false }; s.quests.wind = { stage: 2, done: false }; })()`);
   await enter(G, 29, 14);
   await noWilds();
   // The second feather, the gully from its far end, and the summit.
@@ -1893,9 +1894,11 @@ async function partThirty(): Promise<void> {
   await d.wait(300);
   await d.shot('300_bell');
   await b.use(17, 5);
+  await d.until(uiShows('rings over the cliffs'), 15000, () => d.press('z', 300));
   await d.wait(900);
-  await d.shot('301_bell_silent');
+  await d.shot('301_bell_rings');
   await b.settle();
+  check((await quest('wind'))?.stage === 3, 'the bell rings');
   await b.goTo(29, 2);
   await d.wait(300);
   await d.shot('302_pass');
@@ -1989,6 +1992,123 @@ async function partTwentyNine(): Promise<void> {
   await d.shot('310_night');
 }
 
+const cliffTrainersBeaten = () => d.eval(`['ansel', 'petra', 'cosmo', 'rope_team', 'nettie'].forEach((t) => { glimwake.session.state.flags['beat_' + t] = true; })`);
+
+async function partThirtyOne(): Promise<void> {
+  const G = 'galehook_cliffs';
+  await resume('m3-chapter3-done', 'tests/fixtures');
+  await setHour(12);
+  check((await quest('wind'))?.stage === 0, 'Act 4 starts by itself in an old save');
+  await d.eval(`void ${world}.enter('galehook', 24, 14, 'up')`);
+  await d.wait(1600);
+  await d.shot('311_chapter_card');
+  await b.settle();
+  check(await flag('chapter4_card'), 'the chapter card played');
+  await b.use(24, 12);
+  await d.wait(900);
+  await d.shot('312_linnet');
+  await b.settle();
+  check((await quest('wind'))?.stage === 1, 'Linnet sends you up the cliffs');
+
+  await surelyWins();
+  await cliffTrainersBeaten();
+  await enter(G, 8, 3, 'right');
+  await noWilds();
+  await d.shot('313_summit');
+  b.shots = { command: '314_hush_battle' };
+  await b.goTo(12, 3);
+  await b.settle();
+  check((await flag('beat_hush_e')) && (await flag('beat_hush_f')) && (await quest('wind'))?.stage === 2, 'both agents are beaten');
+  check(!(await d.eval<boolean>(`${world}.npcs.has('hushG')`)), 'the agents have gone');
+  await b.use(15, 5);
+  await d.wait(900);
+  await d.shot('315_kestra_asks');
+  await b.settle();
+  await b.use(17, 5);
+  await d.until(uiShows('NEVER'), 20000, () => d.press('z', 300));
+  await d.wait(900);
+  await d.shot('316_tamsin_lands');
+  await b.settle();
+  check((await quest('wind'))?.stage === 3, 'the bell rings');
+
+  // Losing to Tamsin is allowed.
+  await d.eval(`glimwake.session.state.party.forEach((g) => { g.level = 5; g.hp = 1; g.xp = 100; })`);
+  await b.use(14, 3);
+  b.shots = { command: '317_tamsin_battle' };
+  await b.settle();
+  check((await b.st()).map === G && (await quest('wind'))?.stage === 4, 'the story goes on after Tamsin, win or lose');
+  check(!(await d.eval<boolean>(`${world}.npcs.has('tamsin')`)), 'Tamsin has gone ahead');
+  await b.use(28, 2);
+  await b.settle();
+  await b.use(29, 1);
+  await d.wait(900);
+  await d.shot('318_gate_still_shut');
+  await b.settle();
+  await log('Act 4 up to Tamsin');
+}
+
+async function partThirtyTwo(): Promise<void> {
+  const G = 'galehook_cliffs';
+  await resume('m3-chapter3-done', 'tests/fixtures');
+  await setHour(12);
+  await cliffTrainersBeaten();
+  await d.eval(`(() => { const s = glimwake.session.state; s.quests.wind = { stage: 4, done: false }; for (const f of ['chapter4_card', 'cliff_gate', 'beat_hush_e', 'beat_hush_f', 'found_galehook', 'found_galehook_cliffs']) s.flags[f] = true; s.lastHeal = { map: 'gale_inn', x: 3, y: 5 }; })()`);
+  // With one usable Glim she waits.
+  await d.eval(`glimwake.session.state.party.forEach((g, i) => { g.hp = i ? 0 : 30; })`);
+  await enter(G, 14, 5, 'right');
+  await noWilds();
+  await b.use(15, 5);
+  await d.until(uiShows('no fun with one'), 20000, () => d.press('z', 300));
+  await d.shot('321_waits_for_two');
+  await b.settle();
+  check((await b.st()).map === G && !(await flag('beat_kestra')), 'no battle with a single Glim');
+  await d.eval(`glimwake.session.state.party.forEach((g) => { g.level = 5; g.hp = 1; })`);
+  await b.use(15, 5);
+  await arrive('gale_inn');
+  check((await flag('kestra_told')) && !(await flag('chapter4')), 'losing to Kestra is not the end');
+  await log('Lost once');
+
+  await d.eval(`glimwake.session.state.party.forEach((g) => { g.level = 60; g.xp = Math.floor(0.8 * 60 ** 3); g.hp = 130; })`);
+  await enter(G, 14, 5, 'right');
+  await noWilds();
+  b.shots = { command: '322_kestra_battle' };
+  await b.use(15, 5);
+  await winAgainst('kestra');
+  await d.until(uiShows('starts to laugh'), 15000, () => d.press('z', 300));
+  await d.wait(900);
+  await d.shot('323_she_laughs');
+  await d.until(uiShows('She jumps'), 15000, () => d.press('z', 300));
+  await d.wait(900);
+  await d.shot('324_she_jumps');
+  await b.settle();
+  check((await flag('chapter4')) && !!(await quest('wind'))?.done && (await bag('summit_salve')) === 5, 'Chapter 4 is complete');
+  await b.goTo(29, 2);
+  await b.use(29, 1);
+  await d.wait(900);
+  await d.shot('325_snow_in_the_pass');
+  await b.settle();
+  // The save that later chapters start from, with a team at a normal level.
+  await d.eval(`glimwake.session.state.party.forEach((g, i) => { g.level = 32 - i; g.xp = Math.floor(0.8 * g.level ** 3); g.hp = 70; }); glimwake.session.saves.save(1, glimwake.session.state)`);
+  writeFileSync(`${dir}/chapter4.json`, await d.eval<string>(`localStorage.getItem('glimwake.save.1')`));
+  await log('Kestra');
+
+  for (const [map, x, y, tx, ty, hour, words, shot] of [
+    ['galehook', 31, 22, 31, 23, 12, 'Forty laps', '326_kestra_after'], ['galehook', 24, 13, 24, 12, 12, 'You rang it', '327_linnet_after'], ['galehook', 27, 8, 27, 6, 12, 'Every hour', '328_hale_after'],
+    ['kite_shop', 6, 5, 6, 3, 12, 'off the wall', '329_fenna_after'], ['galehook', 23, 12, 23, 10, 22, 'hat full of eggs', '330_kestra_night'], ['lamp_house', 6, 6, 6, 4, 12, 'count along', '331_orlo_after'],
+  ] as const) {
+    await setHour(hour);
+    await enter(map, x, y, 'up');
+    const at = map === 'lamp_house' ? await d.eval<{ x: number; y: number }>(`(({ x, y }) => ({ x, y }))(${world}.npcs.get('orlo'))`) : { x: tx, y: ty };
+    await b.use(at.x, at.y);
+    await d.until(uiShows(words), 12000, () => d.press('z', 300));
+    await d.wait(700);
+    await d.shot(shot);
+    for (let i = 0; i < 8 && (await b.st()).captured; i++) await d.press('x', 250);
+    await b.settle();
+  }
+  await log('Afterwards');
+}
+
 try {
   if (part === 'all' || part === '1') await partOne();
   if (part === 'all' || part === '2') await partTwo();
@@ -2020,6 +2140,8 @@ try {
   if (part === 'all' || part === '28') await partTwentyEight();
   if (part === 'all' || part === '29') await partTwentyNine();
   if (part === 'all' || part === '30') await partThirty();
+  if (part === 'all' || part === '31') await partThirtyOne();
+  if (part === 'all' || part === '32') await partThirtyTwo();
 } catch (e) {
   console.log('FAILED:', e);
   process.exitCode = 1;

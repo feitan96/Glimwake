@@ -1,9 +1,10 @@
 import type { Cmd, MapData } from '../mapSchema';
+import { kestraHome } from './theWind';
 import { waylamp } from './waylamp';
 
 const osricChat: Cmd[] = [{
   if: { night: true },
-  then: [{ say: ["I can hear all of them from bed. Forty-one vanes. Number nine squeaks. I'll get to it.", 'The big one on the summit used to sing along with the bell. It has been a quiet winter up there.'], who: 'Osric' }],
+  then: [{ say: ["I can hear all of them from bed. Forty-one vanes. Number nine squeaks. I'll get to it.", 'The big ones up on the cliffs sing along with the summit bell. You learn to miss it when it stops.'], who: 'Osric' }],
   else: [{ say: ["That's my mill. It grinds nothing. I just like to know somebody's keeping busy.", 'A weathervane only does one thing: it admits which way the wind is blowing. More people should try it.'], who: 'Osric' }],
 }];
 
@@ -37,9 +38,24 @@ const osricScript: Cmd[] = [{
 }];
 
 const linnetTalk: Cmd[] = [{
+  if: { quest: 'wind', stage: 0, done: false },
+  then: [
+    { say: ["The pass? It's shut. The summit bell calls the wild wind down, and it hasn't made a sound in three weeks. I pull the rope and nothing comes. I oiled it twice!", 'People in grey went up there, just before. And Warden Kestra climbs up every morning and just sits. She used to fly. Then she fell.', "They're still up there with her. I'm not brave. Would you go? Hale will open the gate, if you ask."], who: 'Linnet' },
+    { quest: 'wind', stage: 1 },
+  ],
+  else: [{
+  if: { any: [{ quest: 'wind', stage: 3 }, { quest: 'wind', stage: 4 }, { quest: 'wind', done: true }] },
+  then: [{
+    if: { night: true },
+    then: [{ say: "One last ring at bedtime. Did you feel it, in your feet? Now I can go to sleep. ...In a minute. I'm still listening to it.", who: 'Linnet' }],
+    else: [{ say: ['You rang it! I was hanging up washing, and I just sat down in the grass and cried on a pillowcase.', "The big wind lies still now. The little ones are only playing, so the lanes still blow. I'm to ring it every hour. I might do it every half hour."], who: 'Linnet' }],
+  }],
+  else: [{
   if: { night: true },
   then: [{ say: ['There was always one last ring at bedtime. You felt it in the pillow.', "Now I lie there and wait for it. Isn't that silly? Waiting for a sound to go to sleep."], who: 'Linnet' }],
   else: [{ say: ["I ring the summit bell. Well. I pull the rope. It hasn't made a sound in three weeks.", 'The bell calls the wind down, and then the pass is safe to walk. No bell, no pass. I oiled it twice!'], who: 'Linnet' }],
+  }],
+  }],
 }];
 
 // Legend: ~ open sky  . high meadow  , flowers  : cobbles  = and i rope bridges  d lift platform  D its edge
@@ -125,7 +141,14 @@ export const galehook: MapData = {
     ...[3, 4, 5, 6].map((x) => ({ x, y: 16, script: [{ say: 'The windmill turns and turns. Inside, something goes clonk, happily, once per round.' }] })),
     ...[28, 29].map((x) => ({ x, y: 4, script: [{ if: { not: { flag: 'cliff_gate' } }, then: [{ say: 'The gate is barred on this side. On the other side, the wind is trying the handle.' }] }] })),
     ...[30, 31].map((x) => ({ x, y: 25, script: [{ say: 'A pole for tying up kites. Three are flying from it. One of them is a tablecloth.' }] })),
-    { x: 22, y: 9, script: [{ say: ["THE WEATHER HOUSE. Warden Kestra. A slate hangs on the door: 'Up top. Back when the wind is.'", 'Under it, in small letters: a tally of days. There are twenty-two.'] }] },
+    {
+      x: 22, y: 9,
+      script: [{
+        if: { flag: 'chapter4' },
+        then: [{ say: ["THE WEATHER HOUSE. Warden Kestra. A slate hangs on the door: 'OUT. LOOK UP.'", 'The tally of days underneath has been rubbed out with a sleeve.'] }],
+        else: [{ say: ["THE WEATHER HOUSE. Warden Kestra. A slate hangs on the door: 'Up top. Back when the wind is.'", 'Under it, in small letters: a tally of days. There are twenty-two.'] }],
+      }],
+    },
   ],
   items: [
     { id: 'gh_ledge', x: 40, y: 15, item: 'silver_lantern', n: 2 },
@@ -148,6 +171,9 @@ export const galehook: MapData = {
     {
       id: 'hale', sprite: 'hale', name: 'Gatekeeper Hale', x: 27, y: 6, facing: 'down',
       script: [{
+        if: { flag: 'chapter4' },
+        then: [{ say: ['Hear that? Every hour. My hat has not moved since Tuesday.', "The pass is full of snow, mind. I've dug eleven feet. Only a mile to go. I keep stopping to watch her fly."], who: 'Gatekeeper Hale' }],
+        else: [{
         if: { flag: 'cliff_gate' },
         then: [{ say: "Turn a vane and the wind turns with it. If you get lost, go down. Down always works here.", who: 'Gatekeeper Hale' }],
         else: [
@@ -155,6 +181,7 @@ export const galehook: MapData = {
           { set: 'cliff_gate' }, { sfx: 'door' }, { shake: 200 },
           { say: "There. It's open. Let the wind carry you, and keep your hat in your pocket.", who: 'Gatekeeper Hale' },
         ],
+        }],
       }],
     },
     {
@@ -163,10 +190,12 @@ export const galehook: MapData = {
     },
     {
       id: 'tuck', sprite: 'tuck', name: 'Tuck', x: 28, y: 25, facing: 'right', wander: 1, night: 'home',
-      script: [{ if: { quest: 'kite_race', done: true }, then: [{ say: "You WON? You beat Rudi's clock? Teach me. Teach me everything. Start with running.", who: 'Tuck' }], else: [{ say: ["I'm going to win the Kite Race! Warden Kestra won it six times. Then she stopped flying. Nobody will say why.", "Want to see the best launching spot? Go through the hedge by Fenna's shop. Don't tell. I already told everybody."], who: 'Tuck' }] }],
+      script: [{ if: { flag: 'chapter4' }, then: [{ say: "SHE'S FLYING! Did you see? She went upside down and waved! At ME! She said tomorrow I can hold the string!", who: 'Tuck' }], else: [{ if: { quest: 'kite_race', done: true }, then: [{ say: "You WON? You beat Rudi's clock? Teach me. Teach me everything. Start with running.", who: 'Tuck' }], else: [{ say: ["I'm going to win the Kite Race! Warden Kestra won it six times. Then she stopped flying. Nobody will say why.", "Want to see the best launching spot? Go through the hedge by Fenna's shop. Don't tell. I already told everybody."], who: 'Tuck' }] }] }],
     },
     { id: 'osric', sprite: 'osric', name: 'Osric', x: 7, y: 17, facing: 'left', night: 'home', script: osricScript },
+    kestraHome,
   ],
+  onEnter: [{ if: { all: [{ quest: 'wind', done: false }, { not: { flag: 'chapter4_card' } }] }, then: [{ set: 'chapter4_card' }, { chapter: 'Chapter 4', sub: 'The Wind' }] }],
 };
 
 export const galeInn: MapData = {
@@ -217,11 +246,11 @@ export const kiteShop: MapData = {
   npcs: [
     {
       id: 'fenna', sprite: 'fenna', name: 'Fenna', x: 6, y: 3, facing: 'down',
-      script: [{ if: { night: true }, then: [{ say: "Can't fly a kite in the dark. You can still hold the string, though. It's nearly as nice.", who: 'Fenna' }], else: [{ say: "Kites, string, more string, and salves for people who ran out of string. Try the Summit Salve. It'd fix a cliff.", who: 'Fenna' }] }, { shop: 'fenna' }],
+      script: [{ if: { all: [{ flag: 'chapter4' }, { not: { flag: 'fenna_kite' } }] }, then: [{ say: ['Kestra came in this morning. Took the red one off the wall, looked at the patches, and hugged me till my hat fell off.', "I've sold four hundred kites. That's the first one I ever gave back."], who: 'Fenna' }, { set: 'fenna_kite' }] }, { if: { night: true }, then: [{ say: "Can't fly a kite in the dark. You can still hold the string, though. It's nearly as nice.", who: 'Fenna' }], else: [{ say: "Kites, string, more string, and salves for people who ran out of string. Try the Summit Salve. It'd fix a cliff.", who: 'Fenna' }] }, { shop: 'fenna' }],
     },
   ],
   interacts: [
-    { x: 3, y: 1, script: [{ say: "A red kite in a frame. The label says 'NOT FOR SALE. SHE MAY WANT IT BACK.'" }] },
+    { x: 3, y: 1, script: [{ if: { flag: 'chapter4' }, then: [{ say: "An empty frame. The label says 'SHE WANTED IT BACK.'" }], else: [{ say: "A red kite in a frame. The label says 'NOT FOR SALE. SHE MAY WANT IT BACK.'" }] }] },
     { x: 6, y: 1, script: [{ say: 'A drawing of every kind of knot. Half of them are labelled "no".' }] },
   ],
 };

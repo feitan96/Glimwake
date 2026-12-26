@@ -11,5 +11,6 @@ export const LEVEL_CAPS: LevelCap[] = [
   { until: 'chapter1', caps: { normal: 15, hard: 13 } }, // no Warden yet: room for the first evolutions
   { until: 'chapter2', caps: { normal: 25, hard: 23 } }, // Brannoc
   { until: 'chapter3', caps: { normal: 30, hard: 28 } }, // Ysolde
-  { caps: { normal: 34, hard: 32 } },
+  { until: 'chapter4', caps: { normal: 34, hard: 32 } }, // Kestra
+  { caps: { normal: 39, hard: 37 } },
 ];
