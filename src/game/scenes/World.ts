@@ -14,6 +14,7 @@ import { evolutionTarget, formAtLevel } from '../../engine/progression';
 import type { BattleResult, BattleSetup, PartyRef } from '../../engine/battle';
 import { followsClock, npcNow, restTargets, restUntil } from '../../engine/daytime';
 import { rematchTrainer } from '../../engine/rematch';
+import { levelCap } from '../../engine/levelCap';
 import { claimAreas } from '../../engine/journal';
 import { arrivalAt, markFound } from '../../engine/travel';
 import { hasTide, tideIsLow } from '../../engine/tide';
@@ -72,6 +73,8 @@ export class World extends Phaser.Scene {
   private tint!: Phaser.GameObjects.Rectangle;
   private clockHud!: ClockHud;
   private night = false;
+  /** A chapter just ended; told once its title card is gone. */
+  private capRaised = false;
   /** Streets under water are open. */
   private low = false;
   /** Where the tide was last checked, so it is worked out once per step. */
@@ -767,7 +770,7 @@ export class World extends Phaser.Scene {
         bg: `bg/battle_${o.bg ?? this.map.battleBg}`,
         done: resolve,
         setup: {
-          kind: o.kind, format: o.format, enemies: o.enemies, ally: o.ally, ambush: o.ambush, practice: o.practice,
+          kind: o.kind, format: o.format, enemies: o.enemies, ally: o.ally, ambush: o.ambush, practice: o.practice, levelCap: levelCap(s),
           player: { name: s.player.name, glims: team, controller: 'player', ai: 'trainer' },
           difficulty: s.difficulty, seed: Math.floor(Math.random() * 2 ** 31), night: isNight(s.clock), bag: o.practice ? {} : s.bag, infinite: o.practice ? [] : INFINITE_ITEMS.filter((i) => isInfinite(s, i)),
         },
@@ -851,7 +854,9 @@ export class World extends Phaser.Scene {
       else if ('if' in c) {
         if (!(await this.exec((check(c.if) ? c.then : c.else) ?? []))) return false;
       } else if ('set' in c) {
+        const cap = levelCap(s);
         s.flags[c.set] = c.value ?? true;
+        if (levelCap(s) > cap) this.capRaised = true;
         if (this.map.objects?.some((o) => o.cond)) this.rebuildTiles();
       } else if ('unset' in c) delete s.flags[c.unset];
       else if ('give' in c) await this.give(c.give, c.n ?? 1);
@@ -910,7 +915,11 @@ export class World extends Phaser.Scene {
       else if ('music' in c) audio.music(c.music === this.map.music ? this.song() : c.music);
       else if ('sfx' in c) audio.sfx(c.sfx);
       else if ('quest' in c) this.quest(c.quest, c.stage, c.done);
-      else if ('chapter' in c) await ui.chapter(c.chapter, c.sub);
+      else if ('chapter' in c) {
+        await ui.chapter(c.chapter, c.sub);
+        if (this.capRaised) ui.toast(`Level cap raised to ${levelCap(s)}`);
+        this.capRaised = false;
+      }
       else if ('autosave' in c) {
         this.savePos();
         if (save()) audio.sfx('save');

@@ -4,6 +4,7 @@
 // Parts can run side by side.
 import { Battle, type BattleSetup, type PartyRef, type Action, type AiLevel, type Difficulty } from '../src/engine/battle';
 import { createGlim, healFull, wildLevel, type GlimInstance } from '../src/engine/glim';
+import { levelCap } from '../src/engine/levelCap';
 import { Rng } from '../src/engine/rng';
 import { evolutionTarget, evolve, formAtLevel, learnableMoves } from '../src/engine/progression';
 import { MOVES } from '../src/data/moves';
@@ -93,6 +94,8 @@ const ROUTE: Array<{ wild?: number; first?: boolean; depths?: boolean; streets?:
   { wild: 3, depths: true }, { id: 'dell' }, { wild: 2, depths: true }, { id: 'torv' }, { id: 'vera' }, { wild: 2, depths: true }, { id: 'isolde' }, { wild: 2, depths: true }, { id: 'haul_crew' }, { wild: 1, depths: true }, { id: 'hush_c' }, { wild: 1, depths: true }, { id: 'tamsin_2' }, { id: 'brannoc' },
   { wild: 2, streets: true }, { id: 'clem' }, { wild: 1, streets: true }, { id: 'sedge' }, { wild: 1, streets: true }, { id: 'odo' }, { wild: 1, streets: true }, { id: 'perla' }, { wild: 1, streets: true }, { id: 'lamp_patrol' }, { id: 'hush_d' }, { id: 'ysolde' },
 ];
+/** The battle that ends each chapter, and so raises the level cap. */
+const CHAPTER_ENDS: Record<string, string> = { hush_a: 'chapter1', brannoc: 'chapter2', ysolde: 'chapter3' };
 const wildPool = ['filamite', 'puffkin', 'kitefinch', 'scarfox', 'rivetoad'];
 const depthsPool = ['teakit', 'rivetoad', 'cocoil', 'mimicrate', 'buzzbat'];
 const streetsPool = ['snailor', 'mimicrate', 'riggle', 'lampret', 'shroudsail', 'scarfox'];
@@ -120,6 +123,7 @@ function bestMoves(g: GlimInstance): string[] {
 
 function journey(starter: string, difficulty: Difficulty, policy: AiLevel, out: Record<string, Stat>): GlimInstance[] {
   const party = [createGlim(starter, 5, rng)];
+  const flags: Record<string, boolean> = {};
   const foeTeam = (id: string) => side(TRAINERS[id].name, TRAINERS[id].team.map((t) => createGlim(t.species === '$rival' ? formAtLevel(RIVAL_PICK[starter], t.level) : t.species, t.level, rng, { moves: t.moves })), TRAINERS[id].ai);
   const after = () => {
     for (const g of party) {
@@ -142,7 +146,7 @@ function journey(starter: string, difficulty: Difficulty, policy: AiLevel, out: 
       const order = step.wild ? [party[lead], ...party.filter((_, q) => q !== lead)] : [...party].sort((a, b) => b.level - a.level);
       const enemies = step.id ? [foeTeam(step.id), ...(step.with ? [foeTeam(step.with)] : [])] : [side('Wild', [createGlim(rng.pick(pool), wildLevel(range, party, rng), rng)], 'wild')];
       const double = !!step.with || !!(step.id && TRAINERS[step.id].doublesSpecialist);
-      const r = run({ kind: step.id ? 'trainer' : 'wild', format: double ? 'double' : 'single', player: side('You', order, policy), enemies, ally: step.ally ? foeTeam(step.ally) : undefined, difficulty });
+      const r = run({ kind: step.id ? 'trainer' : 'wild', format: double ? 'double' : 'single', player: side('You', order, policy), enemies, ally: step.ally ? foeTeam(step.ally) : undefined, difficulty, levelCap: levelCap({ difficulty, flags }) });
       const s = (out[key] ??= { w: 0, n: 0, turns: 0, re: 0, lv: 0 });
       s.n++;
       if (r.win) s.w++;
@@ -151,6 +155,7 @@ function journey(starter: string, difficulty: Difficulty, policy: AiLevel, out: 
       s.lv += Math.max(...party.map((g) => g.level));
       after();
     }
+    if (step.id && CHAPTER_ENDS[step.id]) flags[CHAPTER_ENDS[step.id]] = true;
   }
   return party;
 }

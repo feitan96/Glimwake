@@ -2,7 +2,7 @@ import type { MoveData, ReactionData, StageKey, StatusId, Stats, TypeId } from '
 import { MOVES } from '../data/moves';
 import { ITEMS } from '../data/items';
 import type { GlimInstance } from './glim';
-import { calcStats, displayName, maxStamina, speciesOf } from './glim';
+import { calcStats, displayName, MAX_LEVEL, maxStamina, speciesOf } from './glim';
 import { Rng } from './rng';
 import { effectivenessLabel, findReaction, typeMultiplier } from './typechart';
 import { bondChance, bondShakes, gainXp, lanternMultiplier, xpShare, xpYield, type Timing } from './progression';
@@ -39,6 +39,8 @@ export interface BattleSetup {
   noBond?: boolean;
   /** A rebattle for practice: no XP, no change in friendship, and the player can give up. */
   practice?: boolean;
+  /** The player's Glims gain no XP from this level on. */
+  levelCap?: number;
 }
 
 export type Action =
@@ -998,15 +1000,19 @@ export class Battle {
 
   private awardXp(foe: GlimInstance): void {
     const party = this.setup.player.glims;
+    const cap = this.setup.levelCap ?? MAX_LEVEL;
     const base = xpYield(foe, this.setup.kind === 'trainer');
     const fought = this.participants.get(foe.uid) ?? new Set<string>();
     const diffMult = this.difficulty === 'story' ? 1.2 : 1;
     for (const g of party) {
       if (g.hp <= 0) continue;
+      if (fought.has(g.uid)) g.friendship = Math.min(255, g.friendship + 1);
+      if (g.level >= cap) continue;
       const amount = xpShare(base, g.level, foe.level, fought.has(g.uid), diffMult);
-      const res = gainXp(g, amount);
+      const res = gainXp(g, amount, cap);
       this.emit({ t: 'xp', uid: g.uid, amount, levels: res.levelsGained, level: g.level, xp: g.xp, hp: g.hp, maxHp: calcStats(g).hp });
       for (const lv of res.levelsGained) this.msg(`${displayName(g)} grew to level ${lv}!`);
+      if (g.level >= cap && cap < MAX_LEVEL) this.msg(`${displayName(g)} reached the level cap!`);
       const c = this.all().find((x) => x.glim === g);
       if (c && res.levelsGained.length) {
         c.stats = calcStats(g);
@@ -1018,7 +1024,6 @@ export class Battle {
           this.msg(`${displayName(g)} learned ${MOVES[mv]?.name ?? mv}!`);
         } else this.pendingLearns.push({ uid: g.uid, move: mv });
       }
-      if (fought.has(g.uid)) g.friendship = Math.min(255, g.friendship + 1);
     }
   }
 

@@ -11,8 +11,9 @@
 // 16: night in the shallows and on the wreck, a bond with Riggle, and Riggle in Wickham.
 // 17: the travel map, lighting a Waylamp, and travelling between towns.
 // 18: Act 3 from the ferry to the scarf. 19: Warden Ysolde, the end of the chapter and what people say after.
-// 20: rebattles from the menu: a win, a loss, giving up, and nothing changed afterwards. Default: all.
-// Parts 1 and 4 to 20 need nothing from each other, so they can run side by side in separate folders.
+// 20: rebattles from the menu: a win, a loss, giving up, and nothing changed afterwards.
+// 21: the level cap in menus and battle, on every difficulty, and raised by Warden Ysolde. Default: all.
+// Parts 1 and 4 to 21 need nothing from each other, so they can run side by side in separate folders.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { Driver } from './driver';
 import { Bot } from './bot';
@@ -464,7 +465,8 @@ async function partFour(): Promise<void> {
   check(await flag('chapter1'), 'a Milestone 2 save loads');
 
   // Four Glims, each one XP short of a level past its evolution, share the XP of one real battle.
-  await d.eval(`(() => { const s = glimwake.session.state; const lead = s.party[0];
+  // On Story, because some of those levels are past the cap of this chapter.
+  await d.eval(`(() => { const s = glimwake.session.state; const lead = s.party[0]; s.difficulty = 'story';
     const make = (species, level) => ({ ...structuredClone(lead), uid: lead.uid + species, species, level, xp: Math.floor(0.8 * (level + 1) ** 3) - 1, hp: 60, nickname: undefined, moves: ['bump'] });
     s.party = [{ ...lead, level: 30, xp: Math.floor(0.8 * 30 ** 3), hp: 90 }, make('puffkin', 12), make('rivetoad', 16), make('cocoil', 23), make('mimicrate', 26)];
     ${world}.debugSpawn('filamite', 12, 0, 3); })()`);
@@ -1442,6 +1444,62 @@ async function partTwenty(): Promise<void> {
   await log('Rebattles');
 }
 
+async function partTwentyOne(): Promise<void> {
+  await resume('m3-chapter2-done', 'tests/fixtures');
+  await setHour(12);
+  const levels = () => d.eval<string>("glimwake.session.state.party.map((g) => g.level + ':' + g.xp).join(' ')");
+  // At the cap, one XP short of it, above it, and far below.
+  await d.eval(`glimwake.session.state.party.forEach((g, i) => { g.level = [30, 29, 33, 18][i]; g.xp = Math.floor(0.8 * g.level ** 3); g.hp = 70; if (i === 1) g.xp = Math.floor(0.8 * 30 ** 3) - 1; })`);
+  const before = (await levels()).split(' ');
+  await enter('mossback', 8, 18);
+  await d.press('m', 400);
+  await d.shot('240_menu_cap');
+  await d.press('z', 400);
+  await d.shot('241_at_the_cap');
+  await d.press('z', 300);
+  await d.press('z', 500);
+  await d.shot('242_stats');
+  for (let i = 0; i < 8 && (await b.st()).captured; i++) await d.press('x', 250);
+
+  await d.eval(`(() => { const w = ${world}; w.wild.clear(); w.safe = 0; const g = w.debugSpawn('filamite', 12, 0, 1); void w.engage(g, true, 'down'); })()`);
+  await d.until(uiShows('reached the level cap'), 60000, async () => {
+    const s = await b.st();
+    if (s.battle && s.stage) await b.battleStep(s);
+    else await d.wait(30);
+  });
+  await d.shot('243_reached');
+  await b.settle();
+  const after = (await levels()).split(' ');
+  check(after[0] === before[0] && after[2] === before[2], `Glims at or above the cap stay as they are: ${before} -> ${after}`);
+  check(after[1] === `30:${Math.floor(0.8 * 30 ** 3)}` && after[3] !== before[3], `the others grow up to it: ${before} -> ${after}`);
+  await log('Cap in battle');
+
+  // Each difficulty in turn.
+  for (const [difficulty, text] of [['hard', 'Level cap 28'], ['story', ''], ['normal', 'Level cap 30']]) {
+    await d.eval(`glimwake.session.state.difficulty = '${difficulty}'`);
+    await d.press('m', 400);
+    check((await d.eval<boolean>(uiShows('Level cap'))) === !!text && (!text || (await d.eval<boolean>(uiShows(text)))), `${difficulty}: ${text || 'no cap'}`);
+    for (let i = 0; i < 3; i++) await d.press('ArrowUp', 60);
+    await d.press('z', 400);
+    for (let i = 0; i < 3; i++) await d.press('ArrowUp', 60);
+    await d.shot(`244_options_${difficulty}`);
+    for (let i = 0; i < 8 && (await b.st()).captured; i++) await d.press('x', 250);
+  }
+
+  // Beating the Warden raises it.
+  await d.eval(`(() => { const s = glimwake.session.state; s.quests.low_tide = { stage: 3, done: false }; for (const f of ['met_ysolde', 'chapter3_card', 'beat_hush_d']) s.flags[f] = true; })()`);
+  await surelyWins();
+  await enter('counting_house', 6, 6, 'up');
+  await b.use(6, 4);
+  await winAgainst('ysolde');
+  await d.until(uiShows('Level cap raised to 34'), 60000, () => d.press('z', 150));
+  await d.wait(400);
+  await d.shot('245_raised');
+  await b.settle();
+  check((await levels()).split(' ').every((g) => g.startsWith('45:')), 'no Glim above the cap lost a level');
+  await log('Cap raised');
+}
+
 try {
   if (part === 'all' || part === '1') await partOne();
   if (part === 'all' || part === '2') await partTwo();
@@ -1463,6 +1521,7 @@ try {
   if (part === 'all' || part === '18') await partEighteen();
   if (part === 'all' || part === '19') await partNineteen();
   if (part === 'all' || part === '20') await partTwenty();
+  if (part === 'all' || part === '21') await partTwentyOne();
 } catch (e) {
   console.log('FAILED:', e);
   process.exitCode = 1;
