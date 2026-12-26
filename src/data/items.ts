@@ -11,6 +11,7 @@ export const POCKETS: Array<{ id: ItemPocket; name: string; empty: string }> = [
 export const ITEM_LIST: ItemData[] = [
   { id: 'salve', name: 'Salve', pocket: 'heal', price: 200, description: 'Heals 25 HP.', use: { kind: 'heal', amount: 25 }, usableInBattle: true, usableInField: true },
   { id: 'big_salve', name: 'Big Salve', pocket: 'heal', price: 600, description: 'Heals 70 HP.', use: { kind: 'heal', amount: 70 }, usableInBattle: true, usableInField: true },
+  { id: 'summit_salve', name: 'Summit Salve', pocket: 'heal', price: 1100, description: 'Climbers swear by it. Heals 140 HP.', use: { kind: 'heal', amount: 140 }, usableInBattle: true, usableInField: true },
   { id: 'clear_tea', name: 'Clear Tea', pocket: 'heal', price: 250, description: 'Cures any status condition in battle.', use: { kind: 'cure' }, usableInBattle: true },
   { id: 'stamina_tonic', name: 'Stamina Tonic', pocket: 'battle', price: 300, description: 'Restores 6 Stamina in battle.', use: { kind: 'stamina', amount: 6 }, usableInBattle: true },
   { id: 'forge_tonic', name: 'Forge Tonic', pocket: 'battle', price: 550, description: 'A fiery miners\' drink. Restores 12 Stamina in battle.', use: { kind: 'stamina', amount: 12 }, usableInBattle: true },

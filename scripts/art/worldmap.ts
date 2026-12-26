@@ -15,6 +15,9 @@ function land(x: number, y: number): number {
 }
 const shoal = (x: number, y: number) => 30 - Math.hypot((x - 65) * 0.62, (y - 164) * 0.5) + wobble(x, y);
 
+/** Galehook: a tall island of cliffs in the northwest. */
+const cliffs = (x: number, y: number) => 27 - Math.hypot((x - 48) * 0.78, (y - 62) * 0.62) + wobble(x, y) * 0.6;
+
 export function worldMap(): Canvas {
   const c = new Canvas(MAP_W, MAP_H);
   for (let y = 0; y < MAP_H; y++) for (let x = 0; x < MAP_W; x++) {
@@ -27,6 +30,9 @@ export function worldMap(): Canvas {
       else if (ember) v = h > 0.93 ? col('ink', 3) : h < 0.08 ? col('brown', 1) : (x + y) % 7 === 0 ? col('ink', 1) : col('ink', 2);
       else if (l < 9 && y > 130) v = col('brown', 4);
       else v = h > 0.94 ? col('green', 4) : h < 0.05 ? col('green', 2) : col('green', 3);
+    } else if (cliffs(x, y) > 0) {
+      // meadow on top, and rock wherever the ground drops off to the south
+      v = cliffs(x, y + 6) <= 0 ? (h > 0.7 ? col('slate', 0) : col('slate', 1)) : cliffs(x, y + 8) <= 0 ? col('slate', 2) : h > 0.93 ? col('gold', 2) : h < 0.07 ? col('green', 3) : col('green', 4);
     } else if (shoal(x, y) > 0) v = shoal(x, y) < 2 ? col('teal', 2) : h > 0.93 ? col('teal', 2) : col('teal', 1);
     else if (l > -3) v = col('blue', 4);
     else if (l > -9) v = col('blue', 3);
@@ -44,6 +50,8 @@ export function worldMap(): Canvas {
   trail([[176, 164], [178, 148], [192, 136], [200, 116], [196, 98], [180, 84], [173, 58]], col('brown', 4));
   trail([[174, 58], [196, 62], [222, 54], [250, 54]], col('brown', 4));
   trail([[170, 184], [150, 196], [116, 190], [96, 166], [78, 146]], col('blue', 5), 4);
+  // the sky-lift, on its long cable
+  trail([[62, 130], [54, 92]], INK(5), 2);
   // peaks around Cindermouth
   for (const [x, y, s] of [[134, 24, 13], [152, 14, 15], [206, 18, 16], [232, 24, 13], [272, 20, 17], [290, 40, 12], [284, 72, 11], [222, 78, 9], [140, 70, 10]] as const) {
     c.shade(c.poly([[x - s, y + s], [x, y - s], [x + s, y + s]]), 'slate', { levels: [0, 0, 1, 2], round: 4 });
@@ -75,11 +83,16 @@ export function worldMap(): Canvas {
   // drowned roofs, and the wreck
   for (const [x, y] of [[40, 182], [80, 181], [86, 198], [36, 200]] as const) { c.flat(c.poly([[x, y + 5], [x + 4, y], [x + 10, y + 5]]), col('slate', 1)); c.line(x - 1, y + 6, x + 11, y + 6, col('teal', 2)); }
   c.line(104, 176, 107, 186, col('brown', 2)); c.line(100, 180, 109, 178, col('brown', 2)); c.flat(c.poly([[97, 185], [112, 183], [109, 189], [100, 189]]), col('brown', 1));
+  // Galehook: peaks, houses and a windmill
+  for (const [x, y, s] of [[34, 48, 12], [58, 42, 15], [46, 34, 10]] as const) c.shade(c.poly([[x - s, y + s], [x - 2, y - s], [x + 3, y - s + 2], [x + s, y + s]]), 'slate', { levels: [0, 1, 2, 2], round: 4 });
+  for (const [x, y, r] of [[30, 76, 'red'], [64, 78, 'teal'], [56, 68, 'blue']] as const) house(x, y, r);
+  c.flat(c.poly([[38, 80], [40, 70], [44, 70], [46, 80]]), INK(4)); for (const s of [-1, 1]) { c.line(42 - 5, 70 - 5 * s, 42 + 5, 70 + 5 * s, col('brown', 1)); }
   // smoke over the depths, and a compass rose in the open sea
   for (const [x, y, r] of [[262, 34, 3], [266, 28, 2.4], [264, 23, 1.8]] as const) c.flat(c.circle(x, y, r), col('ink', 3));
-  c.flat(c.poly([[34, 22], [37, 34], [34, 46], [31, 34]]), col('ink', 5));
-  c.flat(c.poly([[22, 34], [34, 31], [46, 34], [34, 37]]), col('ink', 4));
-  c.flat(c.poly([[34, 22], [37, 34], [31, 34]]), col('red', 2));
+  const [rx, ry] = [212, 207];
+  c.flat(c.poly([[rx, ry - 12], [rx + 3, ry], [rx, ry + 12], [rx - 3, ry]]), col('ink', 5));
+  c.flat(c.poly([[rx - 12, ry], [rx, ry - 3], [rx + 12, ry], [rx, ry + 3]]), col('ink', 4));
+  c.flat(c.poly([[rx, ry - 12], [rx + 3, ry], [rx - 3, ry]]), col('red', 2));
   return c;
 }
 

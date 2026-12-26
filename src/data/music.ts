@@ -194,6 +194,31 @@ export const SONGS: Record<string, SongData> = {
     ],
   },
 
+  // Galehook — "Kites at the Edge": bright and quick, in G with a raised fourth.
+  galehook: {
+    bpm: 138, stepsPerBeat: 4, loop: true,
+    tracks: [
+      { wave: 'pulse25', vol: 0.12, notes: [
+        'D5:2 G5:2 A5:2 B5:4 A5:2 G5:2 D5:2 | E5:2 G5:2 C#6:2 B5:6 A5:4 | D6:4 B5:2 A5:2 G5:4 A5:2 B5:2 | A5:10 .:2 D5:2 E5:2',
+        'G5:2 A5:2 B5:2 D6:4 B5:2 A5:2 G5:2 | E5:2 G5:2 A5:2 C6:6 B5:2 A5:2 | B5:4 G5:2 E5:2 F#5:4 A5:2 D5:2 | G5:12 .:4',
+      ].join(' ') },
+      { wave: 'pulse12', vol: 0.05, notes: [arp('G4 B4 D5 B4', 16), arp('A4 C#5 E5 C#5', 16), arp('G4 B4 D5 B4', 16), arp('F#4 A4 D5 A4', 16), arp('G4 B4 D5 B4', 16), arp('E4 A4 C5 A4', 16), arp('E4 G4 B4 G4', 16), arp('G4 B4 D5 B4', 16)].join(' ') },
+      { wave: 'triangle', vol: 0.22, notes: ['G2 D3', 'A2 E3', 'G2 D3', 'D2 A2', 'G2 D3', 'A2 E3', 'E2 D2', 'G2 D3'].map((bar) => bar.split(' ').map((n) => `${n}:3 .:1 ${n}:2 .:2`).join(' ')).join(' ') },
+      { wave: 'noise', vol: 0.045, notes: rep('k:2 h:1 h:1 s:2 h:2', 16) },
+    ],
+  },
+
+  // Galehook at night — "The Wind Goes Round": the same tune with most of it blown away.
+  galehook_night: {
+    bpm: 72, stepsPerBeat: 4, loop: true,
+    tracks: [
+      { wave: 'pulse12', vol: 0.085, notes: 'D5:6 G5:6 B5:4 | A5:12 .:4 | D6:6 B5:6 G5:4 | A5:12 .:4 | G5:6 E5:6 D5:4 | C5:8 E5:8 | B4:6 D5:6 F#5:4 | G5:12 .:4' },
+      { wave: 'pulse25', vol: 0.026, notes: [arp('G3 . D4 . B3 . D4 .', 16), arp('A3 . E4 . C#4 . E4 .', 16), arp('G3 . D4 . B3 . D4 .', 16), arp('F#3 . D4 . A3 . D4 .', 16), arp('E3 . B3 . G3 . B3 .', 16), arp('A3 . E4 . C4 . E4 .', 16), arp('D3 . A3 . F#3 . A3 .', 16), arp('G3 . D4 . B3 . D4 .', 16)].join(' ') },
+      { wave: 'triangle', vol: 0.18, notes: 'G2:16 A2:16 G2:16 D2:16 E2:16 A2:16 D2:16 G2:16' },
+      { wave: 'noise', vol: 0.014, notes: rep('h:3 .:13', 8) },
+    ],
+  },
+
   // Houses — "Hearthside": slow and warm, F major.
   home: {
     bpm: 84, stepsPerBeat: 2, loop: true,

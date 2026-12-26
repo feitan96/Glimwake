@@ -3,7 +3,7 @@ import { waylamp } from './waylamp';
 
 const ysoldeTalk: Cmd[] = [{
   if: { all: [{ flag: 'chapter3' }, { not: { night: true } }] },
-  then: [{ say: ['North, he said. One way. I have written to every harbor I know, and I know all of them.', 'In the meantime I am very well, very busy, and still not giving discounts.'], who: 'Warden Ysolde' }],
+  then: [{ say: ['North, he said. One way. The sea stops at the cliffs, so he went up. My sky-lift runs to Galehook, and Wim has my word that you ride free.', 'Behind the Counting House. Do take a coat. And no, still no discounts.'], who: 'Warden Ysolde' }],
   else: [{
   if: { night: true },
   then: [{ say: ['I like the square best with the stalls shut. You can hear the old city knocking about underneath.', 'My shop was down there. Third door past the clock. I still pay rent on it. A promise is a promise.'], who: 'Warden Ysolde' }],
@@ -167,11 +167,11 @@ export const drownedMarket: MapData = {
     '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~.,.,.TT~~',
     '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~b.....b~~',
     '~~~~~~~~~~~~~~~ddHHHHHHHHHdd~~~~~~~~~~O~~~~~',
-    '~~~~~~~~~~~~~~~ddHHHHHHHHHdd~~~~~~~~~~O~~~~~',
-    '~~~ddHHHHHddN~~ddHHHHHHHHHdd~~~~~~~~~~O~~~~~',
-    '~~~ddHHHHHddu~~ddHHHHHHHHHdd~~~dHHHHHddKK~~~',
-    '~~~ddHHHHHdNd~~ddHHHHHHHHHdd~~~WHHHHHdddd~~~',
-    '~~~ddHHHHHddd~~dudddddddddud~~~dHHHHHddNd~~~',
+    '~~~~~~~~~~~~~~~ddHHHHHHHHHddddd~~~~~~~O~~~~~',
+    '~~~ddHHHHHddN~~ddHHHHHHHHHddddd~~~~~~~O~~~~~',
+    '~~~ddHHHHHddu~~ddHHHHHHHHHdddddWHHHHHddKK~~~',
+    '~~~ddHHHHHdNd~~ddHHHHHHHHHdddddWHHHHHdddd~~~',
+    '~~~ddHHHHHddd~~dudddddddddudddLSHHHHHddNd~~~',
     '~~~ddddddddddddLdddddddddddLddddHHHHHdddd~~~',
     '~~~LuddddddddddddddddddSddddddddddddddddd~~~',
     '~~~ddddddddLdDddddddddddddddddDdddddSdddd~~~',
@@ -210,9 +210,10 @@ export const drownedMarket: MapData = {
     { x: 16, y: 14, tile: 'stall_fish' }, { x: 19, y: 14, tile: 'stall_fruit' },
     { x: 23, y: 14, tile: 'stall_cloth' }, { x: 26, y: 14, tile: 'stall_odds' },
     { x: 23, y: 30, tile: 'ferry_stern' }, { x: 25, y: 30, tile: 'ferry_bow' },
+    { x: 28, y: 4, tile: 'gondola' }, { x: 30, y: 4, tile: 'liftpost' },
     { x: 37, y: 12, tile: 'stairsdown' }, // the bottom half leads to the Sunken Streets
     { x: 1, y: 2, tile: 'sunkroof' }, { x: 11, y: 2, tile: 'sunkroofb' }, { x: 29, y: 2, tile: 'sunkroof' },
-    { x: 31, y: 5, tile: 'sunkroofb' }, { x: 9, y: 4, tile: 'sunkroof' }, { x: 42, y: 15, tile: 'sunkroof' },
+    { x: 33, y: 5, tile: 'sunkroofb' }, { x: 9, y: 4, tile: 'sunkroof' }, { x: 42, y: 15, tile: 'sunkroof' },
     { x: 14, y: 30, tile: 'sunkroofb' }, { x: 3, y: 29, tile: 'sunkroof' }, { x: 28, y: 33, tile: 'sunkroof' },
     { x: 39, y: 29, tile: 'sunkroofb' }, { x: 0, y: 14, tile: 'sunkroofb' },
   ],
@@ -226,6 +227,7 @@ export const drownedMarket: MapData = {
   ],
   signs: [
     { x: 20, y: 27, text: ['THE DROWNED MARKET. Ground floor closed until further notice.', 'South: the ferry to Wickham.'] },
+    { x: 31, y: 10, text: ['THE SKY-LIFT, up to Galehook. Property of Warden Ysolde. Do not rock it. Do not dare each other to rock it.'] },
     { x: 33, y: 24, text: ["LENNA'S LANTERNS. Silver made here. Fingerprints polished off for free."] },
     { x: 23, y: 12, text: ['THE COUNTING HOUSE. Warden Ysolde. Fair prices, and she decides what is fair.'] },
     { x: 36, y: 13, text: ['LANTERN STREET, and the Sunken Streets below. Wild Glims. Wet feet guaranteed.'] },
@@ -256,6 +258,22 @@ export const drownedMarket: MapData = {
           else: [{ unset: 'ferry_choice' }, { say: "Take your time. I'm not going anywhere without you.", who: 'Skipper Juno' }],
         },
       ],
+    },
+    {
+      id: 'wim', sprite: 'wim', name: 'Liftkeeper Wim', x: 29, y: 6, facing: 'down',
+      script: [{
+        if: { flag: 'chapter3' },
+        then: [
+          { say: "Ysolde says you ride free. She said it out loud, in front of people! Up to Galehook, then?", who: 'Liftkeeper Wim' },
+          { choice: ['Ride to Galehook', 'Stay in the Market'], into: 'lift_choice' },
+          {
+            if: { var: 'lift_choice', eq: 0 },
+            then: [{ unset: 'lift_choice' }, { sfx: 'lift' }, { wait: 900 }, { warp: 'galehook', x: 21, y: 33, facing: 'up' }],
+            else: [{ unset: 'lift_choice' }, { say: 'Wise. Have lunch after, not before.', who: 'Liftkeeper Wim' }],
+          },
+        ],
+        else: [{ say: ["This is the sky-lift. It goes up to Galehook, if Warden Ysolde says so. She hasn't said so.", 'She does like you, though. Find out what she wants, and then look very helpful.'], who: 'Liftkeeper Wim' }],
+      }],
     },
     {
       id: 'bibi', sprite: 'bibi', name: 'Bibi', x: 18, y: 15, facing: 'down',

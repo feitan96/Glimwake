@@ -92,7 +92,7 @@ side. A tip explains this near the first wild Glim, and Journal > Sneaking keeps
 | 2 | Mossback Trail ✅ | deep greens, moss teal, mushroom pink | "Under the Fernlight" (modal, woodsy) | 4–10 | — |
 | 3 | Cindermouth ✅ | ember red, basalt grey, brass | "Anvil Heartbeat" (driving 4/4) | 10–17 | Brannoc |
 | 4 | Drowned Market and Sunken Streets ✅ | blue-green, rust, lantern gold | "Coins Under Water" (swung) | 16–23 | Ysolde |
-| 5 | Galehook Cliffs ⬜[M4] | pale sky, slate, straw yellow | "Kites at the Edge" (bright, fast) | 26–32 | Kestra |
+| 5 | Galehook ✅ and its cliffs ⬜[M4] | pale sky, slate, straw yellow | "Kites at the Edge" (bright, fast) | 26–32 | Kestra |
 | 6 | Palefrost ⬜[M4] | white, ice blue, lavender shade | "What Was Her Name" (sparse waltz) | 31–37 | Edda |
 | 7 | Unlit Lighthouse ⬜[M5] | ink blue, gold light | "Hundred-Year Dark" | 37–47 | Rowan |
 
@@ -173,9 +173,20 @@ from Mossback. Boulders block the road until Chapter 1 is done.
   and never take the first offer (a yes only means trying again). Reward: a Song Shell. Bibi
   sells more afterwards.
 
-**5. Galehook Cliffs** [M4] — windy peaks. Gust puzzles: wind vents push the
-player along lines; timing gusts opens new ledges. Side quests: "Kite Race",
-"Feathers for the Weathervane".
+**5. Galehook** [M4] — a village on cliff tops above the clouds, tied together with rope.
+- **The sky-lift** ✅ leaves from behind the Counting House in the Drowned Market. Liftkeeper Wim
+  refuses until Chapter 3 is done, then it is free both ways. Riding back never needs anything.
+- **Galehook village** ✅ (safe town, Waylamp in the square): the Anchored Inn (healing, beds, a desk
+  to Orlo's Vault), Fenna's Kites (supplies and the Summit Salve, which heals 140), Osric's house and
+  windmill, and the Weather House of Warden Kestra, who is "up top". Nothing wild roams in town.
+- The north gate is shut: the summit bell that calms the wind has gone silent. Gatekeeper Hale and
+  Linnet, the bell-ringer, explain it. The cliffs behind it come in the next branch [M4].
+- After dark: Linnet waits in the square, Osric is at home, Tuck goes to bed. Inn, shop and lift stay
+  open. Music: "Kites at the Edge", and "The Wind Goes Round" at night.
+- Secrets ✅: a ledge behind the hedge by Fenna's shop (Tuck gives the hint), and something between
+  the planks of the lift platform.
+- **The cliffs** ⬜: steady wind pushes the player along lanes and levers turn it; timed gusts only guard
+  secrets and shortcuts. Side quests: "Kite Race", "Feathers for the Weathervane".
 
 **6. Palefrost** [M4] — snowy town where people are losing their memories (Hush
 experiments). Secrets: frozen echo-rooms replaying old scenes. Side quests:
@@ -190,12 +201,12 @@ each floor is a remembered room of Orlo's life.
 
 - **Map** in the main menu: a drawn map with a marker for every place found, the player, and
   where the followed quest leads. Places not found yet are under clouds.
-- **Waylamps:** one in every town (Wickham, Cindermouth, the Drowned Market; later towns get
+- **Waylamps:** one in every town (Wickham, Cindermouth, the Drowned Market, Galehook; later towns get
   one too). A lamp is dark until it is touched, then lit for good. Touching a lit one opens
   the map.
 - **Travelling** to a lit Waylamp is free, takes no in-game time and works from any outdoor
   place. Not from indoors, battles or story scenes. Wild areas have a marker but no lamp.
-- A town has to be reached on foot or by ferry first, so travelling never skips the story.
+- A town has to be reached on foot, by ferry or by lift first, so travelling never skips the story.
 - Saves from before the map are filled in once, from what they show the player has reached;
   the towns among those start lit. Rules: `src/engine/travel.ts`, places: `src/data/places.ts`.
   A new outdoor map needs a place there, and each quest step names its place (`at`).
@@ -622,6 +633,7 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
 | Rebattles from the menu, scaled to the team | ✅ before M4 |
 | Level cap per chapter on Normal and Hard | ✅ before M4 |
 | Last forms of six families, evolving at the level cap | ✅ M4 |
+| Galehook village, the sky-lift, Summit Salve | ✅ M4 |
 | Areas 3–7, Wardens, endings, legendaries, post-game | ⬜ M3–M5 |
 
 ---

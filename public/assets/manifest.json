@@ -3346,6 +3346,251 @@
   ]
  },
  {
+  "path": "assets/chars/wim.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "wim",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/brisa.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "brisa",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/fenna.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "fenna",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/osric.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "osric",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/tuck.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "tuck",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/hale.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "hale",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/linnet.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "linnet",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
   "path": "assets/chars/wenna.png",
   "group": "Characters (16x24, 4-direction walk)",
   "name": "wenna",
@@ -3986,6 +4231,41 @@
   "name": "tove"
  },
  {
+  "path": "assets/portraits/brisa.png",
+  "group": "People — portraits (64x64)",
+  "name": "brisa"
+ },
+ {
+  "path": "assets/portraits/fenna.png",
+  "group": "People — portraits (64x64)",
+  "name": "fenna"
+ },
+ {
+  "path": "assets/portraits/hale.png",
+  "group": "People — portraits (64x64)",
+  "name": "hale"
+ },
+ {
+  "path": "assets/portraits/linnet.png",
+  "group": "People — portraits (64x64)",
+  "name": "linnet"
+ },
+ {
+  "path": "assets/portraits/osric.png",
+  "group": "People — portraits (64x64)",
+  "name": "osric"
+ },
+ {
+  "path": "assets/portraits/tuck.png",
+  "group": "People — portraits (64x64)",
+  "name": "tuck"
+ },
+ {
+  "path": "assets/portraits/wim.png",
+  "group": "People — portraits (64x64)",
+  "name": "wim"
+ },
+ {
   "path": "assets/tiles/wickham.png",
   "group": "Tilesets (16x16)",
   "name": "wickham"
@@ -4004,6 +4284,11 @@
   "path": "assets/tiles/market.png",
   "group": "Tilesets (16x16)",
   "name": "market"
+ },
+ {
+  "path": "assets/tiles/galehook.png",
+  "group": "Tilesets (16x16)",
+  "name": "galehook"
  },
  {
   "path": "assets/tiles/interior.png",
@@ -4100,7 +4385,7 @@
   "name": "item icons",
   "frameW": 16,
   "frameH": 16,
-  "frames": 22,
+  "frames": 23,
   "cols": 8
  },
  {
@@ -4146,6 +4431,11 @@
   "path": "assets/bg/battle_market.png",
   "group": "Backdrops",
   "name": "battle — Drowned Market"
+ },
+ {
+  "path": "assets/bg/battle_galehook.png",
+  "group": "Backdrops",
+  "name": "battle — Galehook"
  },
  {
   "path": "assets/bg/title.png",

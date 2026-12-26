@@ -1,5 +1,6 @@
 import type { PersonArt } from './types';
 import { brannoc } from './brannoc';
+import { brisa, fenna, hale, linnet, osric, tuck, wim } from './cliffFolk';
 import { ash, bram, cole, flint, guildhand, hettie, marl, odda } from './cindermouth';
 import { dell, torv, vera } from './delvers';
 import { bo, isolde, tansy } from './foundry';
@@ -18,4 +19,5 @@ export const PEOPLE_ART: Record<string, PersonArt> = {
   // townspeople: portrait only
   ash, bram, bree, camper, cole, dunn, flint, gil, guildhand, hettie, hob, ivo, mara, marl, nell, odda, orlo, tobin, wenna,
   ama, bibi, corvin, juno, lark, lenna, maren, nim, posy, stig, tove,
+  brisa, fenna, hale, linnet, osric, tuck, wim,
 };

@@ -15,11 +15,13 @@
 // 21: the level cap in menus and battle, on every difficulty, and raised by Warden Ysolde.
 // 22: the list of Glims to swap, in battle and in the menu, and to use an item on.
 // 23: how the last forms of Milestone 4 arrive, and evolving at the level cap. 24: how they look.
-// 25: every journal page fits on its paper. Default: all.
-// Parts 1 and 4 to 25 need nothing from each other, so they can run side by side in separate folders.
+// 25: every journal page fits on its paper.
+// 26: the sky-lift and Galehook by day. 27: Galehook at night, and the lift back down. Default: all.
+// Parts 1 and 4 to 27 need nothing from each other, so they can run side by side in separate folders.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { Driver } from './driver';
 import { Bot } from './bot';
+import { lampFlag } from '../src/data/places';
 import { SPECIES_LIST } from '../src/data/species';
 
 const dir = process.argv[2] ?? 'playtest-shots';
@@ -307,10 +309,11 @@ async function partTwo(): Promise<void> {
   // Jory and Sel spot the player together.
   b.shots = { command: '24_two_trainers' };
   const n = b.battles;
+  const metEarly = (await flag('beat_jory')) || (await flag('beat_sel')); // part 1 can run into them while following a wild Glim
   await b.goTo(33, 15);
   await b.goTo(33, 17);
   await b.settle();
-  check(b.battles > n, 'Jory and Sel started a battle');
+  check(metEarly || b.battles > n, 'Jory and Sel started a battle');
   await log(`Jory ${await flag('beat_jory')} Sel ${await flag('beat_sel')}`);
   if ((await b.st()).map !== 'mossback') {
     await b.goTo(6, 9);
@@ -1338,7 +1341,7 @@ async function partNineteen(): Promise<void> {
   // The story goes on in what people say, and nothing is left hanging.
   await setHour(12);
   await d.eval(`glimwake.session.state.quests.lost_ledger = { stage: 1, done: true }`); // or she would offer that job first
-  for (const [map, x, y, tx, ty, words, shot] of [['drowned_market', 9, 30, 8, 30, 'the price of eels', '215_maren_after'], ['drowned_market', 25, 19, 25, 18, 'a goose', '216_lark_after'], ['counting_house', 6, 6, 6, 4, 'every harbor', '217_ysolde_after'], ['lamp_house', 6, 6, 6, 4, 'Old silver', '218_orlo_after']] as const) {
+  for (const [map, x, y, tx, ty, words, shot] of [['drowned_market', 9, 30, 8, 30, 'the price of eels', '215_maren_after'], ['drowned_market', 25, 19, 25, 18, 'a goose', '216_lark_after'], ['counting_house', 6, 6, 6, 4, 'runs to Galehook', '217_ysolde_after'], ['lamp_house', 6, 6, 6, 4, 'Old silver', '218_orlo_after']] as const) {
     await enter(map, x, y, 'up');
     const at = map === 'lamp_house' ? await d.eval<{ x: number; y: number }>(`(({ x, y }) => ({ x, y }))(${world}.npcs.get('orlo'))`) : { x: tx, y: ty };
     await b.use(at.x, at.y);
@@ -1661,6 +1664,129 @@ async function partTwentyFive(): Promise<void> {
   await log('Journal pages fit');
 }
 
+async function partTwentySix(): Promise<void> {
+  const close = async () => { for (let i = 0; i < 10 && (await b.st()).captured; i++) await d.press('x', 300); };
+  // Before the end of Chapter 3 the lift stays where it is.
+  await resume('m3-chapter2-done', 'tests/fixtures');
+  await setHour(12);
+  await enter('drowned_market', 29, 8, 'up');
+  await d.shot('270_market_station');
+  await b.use(29, 6);
+  await d.wait(900);
+  await d.shot('271_lift_refused');
+  await b.settle();
+  check((await b.st()).map === 'drowned_market', 'no lift before Chapter 3 is done');
+
+  await resume('m3-chapter3-done', 'tests/fixtures');
+  await setHour(12);
+  await enter('drowned_market', 29, 8, 'up');
+  await askSkipper(29, 6, 'Stay in the Market', 1);
+  await d.press('z', 400);
+  await b.settle();
+  check((await b.st()).map === 'drowned_market', 'you can stay in the Market');
+  await askSkipper(29, 6, 'Stay in the Market', 0);
+  await d.press('z', 400);
+  await arrive('galehook');
+  await d.wait(700);
+  await d.shot('272_arrival');
+  await log('Rode the lift to Galehook');
+
+  await b.goTo(21, 24);
+  await d.wait(400);
+  await d.shot('273_square');
+  await b.use(22, 21);
+  await b.settle();
+  check(await flag(lampFlag('galehook')), 'the Waylamp is lit');
+  await d.press('m', 400);
+  for (let i = 0; i < 4; i++) await d.press('ArrowDown', 80);
+  await d.press('z', 500);
+  await d.until(uiShows('Arrows: Look around'), 5000);
+  await d.shot('274_travel_map');
+  await close();
+
+  await b.goTo(16, 19);
+  await arrive('gale_inn');
+  await d.shot('275_inn');
+  await d.eval(`glimwake.session.state.party.forEach((g) => { g.hp = 1; })`);
+  await b.use(3, 4);
+  await d.wait(900);
+  await d.shot('276_brisa');
+  await b.settle();
+  const inn = await d.eval<{ map: string; hp: number }>(`({ map: glimwake.session.state.lastHeal.map, hp: Math.min(...glimwake.session.state.party.map((g) => g.hp)) })`);
+  check(inn.map === 'gale_inn' && inn.hp > 1, 'the inn heals the team and is remembered');
+  await b.use(11, 5);
+  await d.until(uiShows('Stored:'), 8000, () => d.press('z', 400));
+  await close();
+  await b.goTo(6, 8);
+  await arrive('galehook');
+
+  await b.goTo(27, 18);
+  await arrive('kite_shop');
+  await d.eval('glimwake.session.state.money = 5000');
+  await b.use(6, 3);
+  await d.until(uiShows('In bag:'), 8000, () => d.press('z', 400));
+  await d.press('ArrowDown', 200);
+  await d.shot('277_summit_salve');
+  await d.press('z', 350);
+  await d.press('z', 350);
+  await close();
+  check((await bag('summit_salve')) === 1 && (await b.st()).money === 3900, 'Fenna sells a Summit Salve');
+  await b.goTo(4, 7);
+  await arrive('galehook');
+
+  // The ledge behind the hedge, the mill, and the gate that stays shut.
+  const lanterns = await bag('silver_lantern');
+  await b.goTo(40, 16);
+  await d.shot('278_ledge');
+  await b.use(40, 15);
+  await b.settle();
+  check((await bag('silver_lantern')) === lanterns + 2, 'two Silver Lanterns on the ledge');
+  await b.use(3, 18);
+  await b.settle();
+  await d.shot('279_mill');
+  check((await bag('summit_salve')) === 2, 'a Summit Salve by the mill');
+  await b.use(27, 6);
+  await d.wait(900);
+  await d.shot('280_gate');
+  await b.settle();
+  await b.use(28, 4);
+  await b.settle();
+  await b.use(24, 12);
+  await d.wait(900);
+  await d.shot('281_linnet');
+  await b.settle();
+  await b.use(22, 9);
+  await d.wait(900);
+  await d.shot('282_weather_house');
+  await b.settle();
+  await log('Saw Galehook by day');
+}
+
+async function partTwentySeven(): Promise<void> {
+  await resume('m3-chapter3-done', 'tests/fixtures');
+  await setHour(23);
+  await enter('galehook', 21, 24, 'down');
+  await d.wait(900);
+  await d.shot('283_night');
+  await b.use(22, 25);
+  await b.settle();
+  await b.goTo(4, 22);
+  await arrive('osric_house');
+  await b.use(6, 3);
+  await d.wait(900);
+  await d.shot('284_osric_night');
+  await b.settle();
+  await b.goTo(4, 7);
+  await arrive('galehook');
+  await askSkipper(20, 33, 'Stay here', 0);
+  await d.press('z', 400);
+  await arrive('drowned_market');
+  await d.wait(500);
+  await d.shot('285_back');
+  await b.goTo(21, 10);
+  await log('Rode back down');
+}
+
 try {
   if (part === 'all' || part === '1') await partOne();
   if (part === 'all' || part === '2') await partTwo();
@@ -1687,6 +1813,8 @@ try {
   if (part === 'all' || part === '23') await partTwentyThree();
   if (part === 'all' || part === '24') await partTwentyFour();
   if (part === 'all' || part === '25') await partTwentyFive();
+  if (part === 'all' || part === '26') await partTwentySix();
+  if (part === 'all' || part === '27') await partTwentySeven();
 } catch (e) {
   console.log('FAILED:', e);
   process.exitCode = 1;

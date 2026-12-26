@@ -68,6 +68,10 @@ const OUT: Record<string, CharDef> = {
   R: { kind: 'dock', deco: 'rail', solid: true },
   w: { kind: 'shallows', habitat: 'shallows' },
   t: { kind: 'tide' }, // deep water, or a wet street while the tide is low
+  // Galehook: rope bridges that run sideways, and things that move in the wind.
+  i: { kind: 'water', deco: 'bridge_h' },
+  V: { kind: 'inherit', deco: 'windsock', solid: true, anim: ['windsock', 'windsock2'] },
+  j: { kind: 'inherit', deco: 'pinwheel', solid: true, anim: ['pinwheel', 'pinwheel2'] },
   B: { kind: 'grass', solid: true },
   A: { kind: 'grass', solid: true },
   Q: { kind: 'grass', solid: true },
@@ -110,9 +114,9 @@ export function charDefs(map: MapData): Record<string, CharDef> {
   return map.tileset === 'interior' ? IN : OUT;
 }
 
-const PATH_SAME = new Set([':', 'l', 'B', 's', 'e', 'x', '=', 'd', 'S', 'H', 't']);
+const PATH_SAME = new Set([':', 'l', 'B', 's', 'e', 'x', '=', 'i', 'd', 'S', 'H', 't']);
 const SAND_SAME = new Set(['s', 'e', 'p', '~', 'd', 'D', 'P', 'c', 'k', 'n', '=', 'O', ':', 'S', 'r', 'w']);
-const WATER_SAME = new Set(['~', 'd', 'D', 'P', '=', 'O', 'L', 'W', 'K', 'N', 'u', 'H', 'R', 'w', 't']);
+const WATER_SAME = new Set(['~', 'd', 'D', 'P', '=', 'i', 'O', 'L', 'W', 'K', 'N', 'u', 'H', 'R', 'w', 't']);
 /** What counts as deep water next to a shallow or a tide street. */
 const DEEP = new Set(['~', 'D']);
 
@@ -262,6 +266,7 @@ export function buildMap(map: MapData, names: Record<string, number>, check: (c:
     for (const [n, dx, dy] of [['tl', 0, 0], ['tr', 1, 0], ['bl', 0, 1], ['br', 1, 1]] as const) {
       const i = (o.y + dy) * w + (o.x + dx);
       deco[i] = id(`${o.tile}_${n}`);
+      if (o.frames) anims.push({ i, layer: 'deco', frames: [o.tile, ...o.frames].map((t) => id(`${t}_${n}`)) });
       solid[i] = 1;
     }
   }
