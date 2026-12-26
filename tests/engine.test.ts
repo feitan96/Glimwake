@@ -7,7 +7,7 @@ import { TRAINERS } from '../src/data/trainers';
 import { Battle, type Action, type BattleSetup, type PartyRef } from '../src/engine/battle';
 import { MOVES } from '../src/data/moves';
 import { SPECIES } from '../src/data/species';
-import { bondChance, bondShakes, catchUpFactor, evolutionTarget, evolve, gainXp, learnableMoves, xpShare, xpYield } from '../src/engine/progression';
+import { bondChance, bondShakes, catchUpFactor, evolutionTarget, evolve, gainXp, learnableMoves, mayEvolve, xpShare, xpYield } from '../src/engine/progression';
 import { MemoryStore, SaveManager, serialize, deserialize, SaveError } from '../src/engine/save';
 import { bondSteps } from '../src/engine/quests';
 import { countText, isInfinite, itemCount, newGameState } from '../src/engine/state';
@@ -319,6 +319,18 @@ describe('battle flow', () => {
     expect(tea(false)).toEqual([true]);
   });
 
+  it('Cold Snap hits harder while the foe has done nothing since it rested', () => {
+    const b = battle({ player: party('P', [['cocoil', 30, ['iron_hide']]], 'player'), enemies: [party('E', [['yarnulf', 30, ['cold_snap']]])] });
+    const [me, foe] = [b.active[0][0]!, b.active[1][0]!];
+    const hit = (move: string) => b.computeDamage(foe, me, MOVES[move], { roll: 1 }).damage;
+    const [normal, other] = [hit('cold_snap'), hit('snow_pounce')];
+    b.submitTurn(new Map<string, Action>([['0-0', { kind: 'rest' }]]));
+    expect(me.resting).toBe(true);
+    expect(hit('cold_snap')).toBeGreaterThan(normal * 1.6);
+    expect(hit('snow_pounce')).toBe(other);
+    b.submitTurn(new Map<string, Action>([['0-0', { kind: 'move', move: 'iron_hide' }]]));
+    expect(me.resting).toBe(false);
+  });
   it('Stamina: Rest restores half, and a tired Glim rests instead of failing', () => {
     const b = battle({ player: party('P', [['cindle', 12, ['kiln_breath']]], 'player'), enemies: [party('E', [['snailor', 30, ['glare']]])] });
     const me = b.active[0][0]!;
@@ -448,6 +460,29 @@ describe('XP & evolution', () => {
       expect(wildLevel([3, 8], [{ level: 5 }, { level: 4 }], r)).toBeLessThanOrEqual(6);
       expect(wildLevel([9, 10], [{ level: 5 }], r)).toBe(9);
     }
+  });
+  it('last forms arrive by level, after dark, or with trust', () => {
+    const at = { area: 'mossback', time: 'day' as const };
+    for (const [from, level, into] of [['wickhound', 32, 'hearthorn'], ['dispatter', 32, 'moorwhal'], ['thornquill', 32, 'verdantome'], ['bellowtoad', 30, 'foundrake']] as const) {
+      expect(evolutionTarget(createGlim(from, level - 1, rng()), at), from).toBeNull();
+      expect(evolutionTarget(createGlim(from, level, rng()), at)).toBe(into);
+    }
+    expect(evolutionTarget(createGlim('buzzbat', 30, rng()), at)).toBeNull();
+    expect(evolutionTarget(createGlim('buzzbat', 19, rng()), { ...at, time: 'night' })).toBeNull();
+    expect(evolutionTarget(createGlim('buzzbat', 20, rng()), { ...at, time: 'night' })).toBe('belfright');
+    const fox = createGlim('scarfox', 30, rng());
+    expect(evolutionTarget(fox, at)).toBeNull();
+    fox.friendship = 160;
+    expect(evolutionTarget(fox, at)).toBe('yarnulf');
+  });
+  it('a Glim evolves after gaining a level, or by fighting at the level cap', () => {
+    const g = { hp: 10, level: 34 };
+    expect(mayEvolve(g, 33, 39, false)).toBe(true);
+    expect(mayEvolve(g, 34, 39, true)).toBe(false); // it can still level up
+    expect(mayEvolve(g, 34, 34, true)).toBe(true);
+    expect(mayEvolve(g, 34, 32, true)).toBe(true); // above the cap, from a switch of difficulty
+    expect(mayEvolve(g, 34, 34, false)).toBe(false);
+    expect(mayEvolve({ hp: 0, level: 34 }, 33, 34, true)).toBe(false);
   });
   it('starters evolve at 12, not before', () => {
     for (const s of ['cindle', 'corkle', 'pressprig']) {

@@ -54,9 +54,15 @@ const pct = (n: number, d: number) => `${((100 * n) / Math.max(1, d)).toFixed(0)
 const firstForms = Object.keys(SPECIES).filter((id) => !Object.values(SPECIES).some((s) => s.evolutions.some((e) => e.into === id)));
 /** Players find the first evolution items around this level. */
 const ITEM_FORMS_FROM = 16;
+/** A Scarfox that comes along from the start trusts its player around this level. */
+const FRIENDS_FROM = 24;
 /** The form a Glim has reached by a level. */
 const formAt = (id: string, level: number): string => {
-  const e = SPECIES[id].evolutions.find((q) => (q.trigger.kind === 'level' ? q.trigger.level <= level : q.trigger.kind === 'item' && level >= ITEM_FORMS_FROM));
+  const e = SPECIES[id].evolutions.find(({ trigger: t }) => {
+    if (t.kind === 'level') return t.level <= level;
+    if (t.kind === 'item') return level >= ITEM_FORMS_FROM;
+    return level >= (t.kind === 'friendship' ? FRIENDS_FROM : t.minLevel);
+  });
   return e ? formAt(e.into, level) : id;
 };
 
@@ -83,7 +89,7 @@ function evenMatrix(ids: string[], level: number, label: string): void {
 }
 
 if (playing(1)) evenMatrix(firstForms, 9, 'first forms');
-if (playing(1)) for (const level of [16, 24]) evenMatrix([...new Set(firstForms.map((id) => formAt(id, level)))], level, 'evolved where possible');
+if (playing(1)) for (const level of [16, 24, 34]) evenMatrix([...new Set(firstForms.map((id) => formAt(id, level)))], level, 'evolved where possible');
 
 // ── 2. The whole slice, played as a journey ─────────────────
 interface Stat { w: number; n: number; turns: number; re: number; lv: number }

@@ -35,7 +35,8 @@ export type MoveEffect =
   | { kind: 'flinchFirst' } // only works on the user's first turn out
   | { kind: 'recoil'; fraction: number }
   | { kind: 'drain'; fraction: number }
-  | { kind: 'highCrit' };
+  | { kind: 'highCrit' }
+  | { kind: 'restPunish'; mult: number }; // more power against a foe that has done nothing since it rested
 
 export interface MoveData {
   id: string;

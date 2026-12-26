@@ -92,8 +92,8 @@ side. A tip explains this near the first wild Glim, and Journal > Sneaking keeps
 | 2 | Mossback Trail ✅ | deep greens, moss teal, mushroom pink | "Under the Fernlight" (modal, woodsy) | 4–10 | — |
 | 3 | Cindermouth ✅ | ember red, basalt grey, brass | "Anvil Heartbeat" (driving 4/4) | 10–17 | Brannoc |
 | 4 | Drowned Market and Sunken Streets ✅ | blue-green, rust, lantern gold | "Coins Under Water" (swung) | 16–23 | Ysolde |
-| 5 | Galehook Cliffs ⬜[M4] | pale sky, slate, straw yellow | "Kites at the Edge" (bright, fast) | 22–30 | Kestra |
-| 6 | Palefrost ⬜[M4] | white, ice blue, lavender shade | "What Was Her Name" (sparse waltz) | 29–37 | Edda |
+| 5 | Galehook Cliffs ⬜[M4] | pale sky, slate, straw yellow | "Kites at the Edge" (bright, fast) | 26–32 | Kestra |
+| 6 | Palefrost ⬜[M4] | white, ice blue, lavender shade | "What Was Her Name" (sparse waltz) | 31–37 | Edda |
 | 7 | Unlit Lighthouse ⬜[M5] | ink blue, gold light | "Hundred-Year Dark" | 37–47 | Rowan |
 
 ### Area details
@@ -272,13 +272,21 @@ without asking what for.
 Afterwards Maren teaches Lark the words of an old song, and Orlo does not like being asked
 about silver.
 
-### Act 4 — The Wind and the Snow [M4]
-Galehook: Warden **Kestra** races the wind. Palefrost: people forget names.
-Warden **Edda** is forgetting too — and half-agrees with the Hush. In a frozen
-echo-room, the player sees a young Orlo carrying a girl's lantern. Tamsin finds
-Rowan, who chose to forget something and joined the Hush.
+### Act 4 — The Wind [M4]
+Rowan went north, and the only way is over Galehook. Warden **Kestra** has not flown since a
+bad fall, and the Hush offered to take that memory. They have silenced the great wind bell at
+the summit, which closes the pass. Climb the cliffs, beat two agents, ring the bell. Tamsin
+battle 3 (win or lose, it goes on). Kestra fights, laughs into the storm again and opens the pass.
 
-### Act 5 — The Light [M5]
+### Act 5 — The Snow [M4]
+In Palefrost everything has a name tag, because people forget. Warden **Edda** is forgetting
+too, and half agrees with the Hush. In a frozen echo-room the player sees a young Orlo carrying
+a little girl's lantern; its tag matches the "Lise" tag in the Lamp House. A tag battle with
+Tamsin against a Hush pair, then Rowan: he talks and leaves, with no battle, and does not know
+her. After her battle Edda recalls that the first person who asked to forget was a lighthouse
+keeper. Orlo's full confession waits for Act 6.
+
+### Act 6 — The Light [M5]
 The Lighthouse. Each floor is a memory: Orlo and Lise, Lise's illness, the night
 Orlo put out the light so no one would have to remember her. Warden **Rowan**
 blocks the stairs (Tamsin talks him down after the battle). At the top, Orlo,
@@ -393,6 +401,10 @@ each other).
 
 All statuses clear at the end of battle, so Clear Tea can only be used in battle.
 
+**Resting is a risk ✅:** *Cold Snap* (Frost, power 60) hits ×1.75 while its target has rested
+and not acted since. A slower attacker catches the rest in the same turn, a faster
+one at the start of the next.
+
 ### Choosing a Glim
 Swapping and using an item in battle, and Glims > Move to..., share one list (`src/game/glimList.ts`): each Glim's
 map sprite, types, level and HP, with its status in battle and who is fighting or fainted.
@@ -446,10 +458,15 @@ be outlevelled by much. Story has no cap.
 | Chapter 1 is done | none | 15 | 13 |
 | Chapter 2 is done | Brannoc, 23 | 25 | 23 |
 | Chapter 3 is done | Ysolde, 28 | 30 | 28 |
-| Milestone 4 sets it | (Kestra) | 34 | 32 |
+| Chapter 4 is done | Kestra, 32 (planned) | 34 | 32 |
+| Chapter 5 is done | Edda, 37 (planned) | 39 | 37 |
+| Milestone 5 sets it | Rowan, 43 (planned) | 45 | 43 |
 
 - A Glim at the cap gains no XP, and none is saved up. The rest of the team still gets its
   share, so weaker Glims catch up.
+- A Glim at the cap can still evolve: it is checked after every won battle it fought in. If the
+  player stops the change, it is not asked again until the journey is loaded.
+- Built up to 34 / 32. The last two rows come with Kestra and Edda; until then 34 / 32 stays.
 - Nobody loses a level: Glims above the cap (older saves, or a switch from Story) wait for it.
 - Shown in the main menu, on the Glim pages, in battle when reached, and after a chapter ends.
 - Steps: `src/data/levelCaps.ts`. A test ties them to the Wardens' levels, so changing a Warden
@@ -465,9 +482,9 @@ be outlevelled by much. Story has no cap.
 | Tamsin 2 | 19-20 (hers 17, 17, 19) |
 | Brannoc | 21-22 (his 23, 21, 20) |
 | Ysolde | 27-29 (hers 25, 24, 27, 28) |
-| Kestra | 30 (raise in Milestone 4: players now leave Act 3 at about 29) |
-| Edda | 37 |
-| Rowan / Orlo | 45 / 47 |
+| Kestra | 31-32 (hers up to 32) |
+| Edda | 36-37 (hers up to 37) |
+| Rowan / Orlo | 43 / 47 |
 | Post-game | 45–60 |
 
 Starters evolve at 12 and 32, so the first starter evolution lands around
@@ -518,21 +535,21 @@ the end of Act 1. Filamite → Cocoil at 9 comes earlier.
 ## 11. Glim roster (40)
 
 Columns: # · name · type · concept · stage/evolution · habitat & map behaviour.
-BST = base stat total. Built so far: 27, all of Milestone 3; the four forms that
-need level 30 or more moved to M4, because players cannot reach them before that.
+BST = base stat total. Built so far: 33. The first branch of Milestone 4 added the last forms of
+six families; the other five Glims of Milestone 4 come with Galehook and Palefrost.
 
 ### Starter lines (9)
 | # | Name | Type | Concept | Evolution | Behaviour |
 |---|---|---|---|---|---|
 | 1 | **Cindle** ✅ | Ember | wax pup with a lit wick on its head; memory of a birthday candle | → Wickhound at 12 | starter |
 | 2 | **Wickhound** ✅ | Ember | lanky hound whose ribcage is a lantern cage; loyal guard | → Hearthorn at 32 | — |
-| 3 | **Hearthorn** ⬜[M4] | Ember/Stone | great elk with a fireplace-mantel crown of antlers; solemn | final | — |
+| 3 | **Hearthorn** ✅ | Ember/Stone | great elk with a fireplace-mantel crown of antlers; solemn | final | — |
 | 4 | **Corkle** ✅ | Tide | round seal pup with a cork on its head; memory of a message in a bottle | → Dispatter at 12 | starter |
 | 5 | **Dispatter** ✅ | Tide | upright otter courier with a kelp satchel; chatty | → Moorwhal at 32 | — |
-| 6 | **Moorwhal** ⬜[M4] | Tide/Stone | whale carrying a moored jetty on its back; memory of homecoming | final | — |
+| 6 | **Moorwhal** ✅ | Tide/Stone | whale carrying a moored jetty on its back; memory of homecoming | final | — |
 | 7 | **Pressprig** ✅ | Grove | hedgehog with pressed-leaf quills and a ribbon-bookmark tail; memory of flowers kept in a diary | → Thornquill at 12 | starter |
 | 8 | **Thornquill** ✅ | Grove | wiry porcupine-fox with quill-pen thorns; prickly scholar | → Verdantome at 32 | — |
-| 9 | **Verdantome** ⬜[M4] | Grove/Gale | owl-like tree spirit with open-book leaf wings; wise | final | — |
+| 9 | **Verdantome** ✅ | Grove/Gale | owl-like tree spirit with open-book leaf wings; wise | final | — |
 
 ### Three-stage lines (12)
 | # | Name | Type | Concept | Evolution | Habitat · behaviour |
@@ -542,7 +559,7 @@ need level 30 or more moved to M4, because players cannot reach them before that
 | 12 | **Porchmoth** ✅ | Volt/Gale | great moth carrying a lamp in its legs; dreamy | final | Galehook night · Curious |
 | 13 | **Rivetoad** ✅ | Stone | toad studded with rivets, strayed from the forge | → Bellowtoad at 16 | Mossback stream rocks · Aggressive |
 | 14 | **Bellowtoad** ✅ | Stone/Ember | toad whose throat is a forge bellows; boastful | → Foundrake at 30 | Cinder Depths, evening and night · Aggressive |
-| 15 | **Foundrake** ⬜[M4] | Stone/Ember | squat dragon of cooling slag; proud | final | Cindermouth depths |
+| 15 | **Foundrake** ✅ | Stone/Ember | squat dragon of cooling slag; proud | final | — |
 | 16 | **Riggle** ✅ | Shade | ghost jellyfish tangled in ship rope | → Shroudsail at 18 | Wickham/Market water night · Hidden (ripple) |
 | 17 | **Shroudsail** ✅ | Shade/Tide | hooded ghost of barnacled sailcloth | → Figurehaunt with Old Compass | Drowned Market wreck · Timid |
 | 18 | **Figurehaunt** ✅ | Shade/Tide | ship's figurehead come to mournful life | final | — |
@@ -559,12 +576,12 @@ need level 30 or more moved to M4, because players cannot reach them before that
 | 25 | **Gustrel** ⬜[M4] | Gale/Volt | storm kestrel | final (location) | Galehook · Aggressive |
 | 26 | **Snailor** ✅ | Tide | snail whose shell is a sailor's knot | → Conchord with Song Shell | Wickham shore · Curious |
 | 27 | **Conchord** ✅ | Tide/Plain | conch that plays sea-shanties | final (item) | Drowned Market |
-| 28 | **Scarfox** ✅ | Plain | fox wrapped in a grandmother's knitted scarf | → Yarnulf by friendship | Wickham gardens, Mossback edges, most at dusk · Timid |
-| 29 | **Yarnulf** ⬜[M4] | Plain/Frost | wolf whose fur unravels into yarn | final (friendship) | Palefrost |
+| 28 | **Scarfox** ✅ | Plain | fox wrapped in a grandmother's knitted scarf | → Yarnulf at friendship 160 | Wickham gardens, Mossback edges, most at dusk · Timid |
+| 29 | **Yarnulf** ✅ | Plain/Frost | wolf whose fur unravels into yarn | final (friendship) | Palefrost [M4] |
 | 30 | **Teakit** ✅ | Ember | kitten shaped like a teapot; family teatime | → Samovarr with Hearth Coal | Cinder Depths vents, mostly mornings · Curious |
 | 31 | **Samovarr** ✅ | Ember/Plain | grand samovar cat that hosts everyone | final (item) | — |
-| 32 | **Buzzbat** ✅ | Volt | bat made of telegraph wire and a bell clapper | → Belfright at 20 at night | Mossback at night · Aggressive |
-| 33 | **Belfright** ⬜[M4] | Volt/Shade | belfry ghoul-bat that rings at midnight | final (time) | Galehook night |
+| 32 | **Buzzbat** ✅ | Volt | bat made of telegraph wire and a bell clapper | → Belfright from 20, at night | Mossback at night · Aggressive |
+| 33 | **Belfright** ✅ | Volt/Shade | belfry ghoul-bat that rings at midnight | final (time) | Galehook night [M4] |
 | 34 | **Mimicrate** ✅ | Stone | shy crab living in a cargo crate | → Cargolem at 24 | Wickham docks · Hidden (crate) |
 | 35 | **Cargolem** ✅ | Stone/Tide | golem of stacked cargo and nets | final | Drowned Market |
 
@@ -579,7 +596,7 @@ need level 30 or more moved to M4, because players cannot reach them before that
 
 Evolution trigger mix: level (20 transitions), item (Snailor, Teakit,
 Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
-(Buzzbat).
+(Buzzbat). The journal hints at night and trust before the new form has been met.
 
 ---
 
@@ -604,6 +621,7 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
 | Options: fullscreen, controls page, clock and screen shake switches, reset | ✅ M2 |
 | Rebattles from the menu, scaled to the team | ✅ before M4 |
 | Level cap per chapter on Normal and Hard | ✅ before M4 |
+| Last forms of six families, evolving at the level cap | ✅ M4 |
 | Areas 3–7, Wardens, endings, legendaries, post-game | ⬜ M3–M5 |
 
 ---
@@ -674,7 +692,7 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
 
 - `npm test`: rules (damage, types, capture, XP, evolution, saves) and data
   references (every move, item, map, script and sprite id must exist).
-- `npm run simulate`: about 66,000 battles. Even matrices at levels 9, 16 and 24 (evolved),
+- `npm run simulate`: about 69,000 battles. Even matrices at levels 9, 16, 24 and 34 (evolved),
   then whole journeys through Acts 1 to 3 for each starter, difficulty and skill level. Fails
   on engine errors or stalemates. Parts 1 to 5 can run side by side (`npm run simulate -- 2`).
 - `tests/fixtures/`: real saves from the end of Milestone 2 and of Chapters 2 and 3. They must
@@ -709,6 +727,6 @@ Tamsin 2 98% / 88%, Sunken Streets trainers 99-100% / 92-98%, Hush agent (Act 3)
 On Hard Tamsin 1 is won 20% of the time, but losing to her is allowed.
 
 Even matrix: at level 9, 24% (Puffkin, which evolves at 13) to 58% (Teakit), leaving out
-Lampret and Hollowstag, which are only met from level 18. At level 24, 31% to 69%
-(Porchmoth). Kitefinch and Buzzbat (31%) stay weakest until their later forms arrive in
-Milestone 4.
+Lampret and Hollowstag, which are only met from level 18. At level 24, 34% (Dispatter)
+to 64% (Yarnulf, Belfright). At level 34 the new forms win 49% (Moorwhal) to 68% (Verdantome).
+Kitefinch (30% at 24, 17% at 34) stays weakest until Gustrel arrives with Galehook.

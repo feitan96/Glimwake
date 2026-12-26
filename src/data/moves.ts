@@ -13,6 +13,8 @@ export const MOVE_LIST: MoveData[] = [
     description: 'Darts in before the foe can react. Moves first.' }),
   m({ id: 'headbutt', name: 'Headbutt', type: 'plain', category: 'physical', power: 70, accuracy: 90, cost: 3, anim: 'strike',
     effects: [{ kind: 'status', status: 'daze', chance: 0.2 }], description: 'A hard knock. 20% chance to Daze.' }),
+  m({ id: 'unravel', name: 'Unravel', type: 'plain', category: 'physical', power: 65, accuracy: 100, cost: 3, anim: 'strike',
+    effects: [{ kind: 'stage', stat: 'spe', amount: -1, who: 'target', chance: 0.3 }], description: 'Tangles the foe in loose yarn. 30% chance to lower Speed.' }),
   m({ id: 'glare', name: 'Glare', type: 'plain', category: 'status', power: 0, accuracy: 100, cost: 1, anim: 'buff',
     effects: [{ kind: 'stage', stat: 'atk', amount: -1, who: 'target' }], description: "A withering look. Lowers the foe's Attack." }),
   m({ id: 'steady_breath', name: 'Steady Breath', type: 'plain', category: 'status', power: 0, accuracy: 0, cost: 2, target: 'self', anim: 'buff',
@@ -66,6 +68,8 @@ export const MOVE_LIST: MoveData[] = [
     effects: [{ kind: 'stage', stat: 'spi', amount: -1, who: 'target', chance: 0.3 }], description: 'A piercing jet of steam. 30% chance to lower Spirit.' }),
   m({ id: 'slag_spit', name: 'Slag Spit', type: 'ember', category: 'physical', power: 65, accuracy: 95, cost: 3, anim: 'projectile',
     effects: [{ kind: 'status', status: 'burn', chance: 0.2 }], description: 'Spits a glob of molten slag. 20% chance to Burn.' }),
+  m({ id: 'ladle_pour', name: 'Ladle Pour', type: 'ember', category: 'physical', power: 80, accuracy: 90, cost: 4, anim: 'burst',
+    effects: [{ kind: 'status', status: 'burn', chance: 0.3 }], description: 'Tips a ladle of molten slag. 30% chance to Burn.' }),
 
   // ── Tide ─────────────────────────────────────────────────
   m({ id: 'splash_shot', name: 'Splash Shot', type: 'tide', category: 'magic', power: 40, accuracy: 100, cost: 1, anim: 'projectile',
@@ -82,6 +86,8 @@ export const MOVE_LIST: MoveData[] = [
     effects: [{ kind: 'stage', stat: 'spi', amount: 2, who: 'self' }], description: 'Wraps up in bubbles. Sharply raises Spirit.' }),
   m({ id: 'bottle_rocket', name: 'Bottle Rocket', type: 'tide', category: 'magic', power: 80, accuracy: 90, cost: 4, anim: 'burst',
     description: 'Uncorks a pressurised blast of sea.' }),
+  m({ id: 'homecoming', name: 'Homecoming', type: 'tide', category: 'magic', power: 70, accuracy: 100, cost: 4, anim: 'wave',
+    effects: [{ kind: 'heal', fraction: 0.12, who: 'self' }], description: 'The wave that carries boats home. Also heals 12% of its own HP.' }),
 
   // ── Grove ────────────────────────────────────────────────
   m({ id: 'leaf_nick', name: 'Leaf Nick', type: 'grove', category: 'physical', power: 40, accuracy: 100, cost: 1, anim: 'strike',
@@ -116,6 +122,10 @@ export const MOVE_LIST: MoveData[] = [
     description: 'Slams its whole crate down.' }),
   m({ id: 'cargo_drop', name: 'Cargo Drop', type: 'stone', category: 'physical', power: 75, accuracy: 90, cost: 4, anim: 'strike',
     description: 'This side up. Drops a heavy load on the foe.' }),
+  m({ id: 'mantel_crash', name: 'Mantel Crash', type: 'stone', category: 'physical', power: 80, accuracy: 95, cost: 4, anim: 'strike',
+    description: 'Brings the whole fireplace down on the foe.' }),
+  m({ id: 'anchor_drop', name: 'Anchor Drop', type: 'stone', category: 'physical', power: 75, accuracy: 90, cost: 4, anim: 'strike',
+    effects: [{ kind: 'stage', stat: 'spe', amount: -1, who: 'target' }], description: 'Nobody drifts far after this. Lowers the foe\'s Speed.' }),
 
   // ── Volt ─────────────────────────────────────────────────
   m({ id: 'zap', name: 'Zap', type: 'volt', category: 'magic', power: 40, accuracy: 100, cost: 1, anim: 'projectile',
@@ -148,6 +158,8 @@ export const MOVE_LIST: MoveData[] = [
     description: 'A great forge breath. After a Stone Echo it becomes a Sandblast.' }),
   m({ id: 'moth_dust', name: 'Moth Dust', type: 'gale', category: 'magic', power: 60, accuracy: 100, cost: 3, anim: 'wave',
     effects: [{ kind: 'stage', stat: 'acc', amount: -1, who: 'target', chance: 0.3 }], description: "Beats out glittering dust. 30% chance to lower accuracy." }),
+  m({ id: 'last_chapter', name: 'Last Chapter', type: 'gale', category: 'magic', power: 75, accuracy: 100, cost: 4, anim: 'wave',
+    effects: [{ kind: 'stage', stat: 'spi', amount: -1, who: 'target', chance: 0.3 }], description: 'Every page turns at once. 30% chance to lower Spirit.' }),
 
   // ── Shade ────────────────────────────────────────────────
   m({ id: 'gloom_bite', name: 'Gloom Bite', type: 'shade', category: 'physical', power: 55, accuracy: 100, cost: 2, anim: 'strike',
@@ -163,10 +175,16 @@ export const MOVE_LIST: MoveData[] = [
 
   m({ id: 'long_lament', name: 'Long Lament', type: 'shade', category: 'magic', power: 60, accuracy: 100, cost: 4, target: 'enemies', anim: 'wave', doubles: true,
     effects: [{ kind: 'stage', stat: 'atk', amount: -1, who: 'target', chance: 0.3 }], description: 'A slow, sad song over both foes. 30% chance to lower Attack.' }),
+  m({ id: 'midnight_toll', name: 'Midnight Toll', type: 'shade', category: 'magic', power: 80, accuracy: 95, cost: 4, anim: 'wave',
+    effects: [{ kind: 'status', status: 'daze', chance: 0.2 }], description: 'Twelve strokes, all at once. 20% chance to Daze.' }),
 
   // ── Frost ────────────────────────────────────────────────
   m({ id: 'frost_nip', name: 'Frost Nip', type: 'frost', category: 'magic', power: 40, accuracy: 100, cost: 1, anim: 'projectile',
     effects: [{ kind: 'status', status: 'chill', chance: 0.1 }], description: 'A cold pinch. 10% chance to Chill.' }),
+  m({ id: 'snow_pounce', name: 'Snow Pounce', type: 'frost', category: 'physical', power: 55, accuracy: 100, cost: 2, anim: 'strike',
+    effects: [{ kind: 'status', status: 'chill', chance: 0.1 }], description: 'Leaps out of a drift. 10% chance to Chill.' }),
+  m({ id: 'cold_snap', name: 'Cold Snap', type: 'frost', category: 'physical', power: 60, accuracy: 100, cost: 3, anim: 'burst',
+    effects: [{ kind: 'restPunish', mult: 1.75 }], description: 'Much stronger if the foe rested and has not moved since.' }),
 ];
 
 export const MOVES: Record<string, MoveData> = Object.fromEntries(MOVE_LIST.map((mv) => [mv.id, mv]));

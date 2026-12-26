@@ -56,7 +56,8 @@ describe('visiting Glims', () => {
   it('show where they live but do not count toward the area page', () => {
     const map = { ...MAPS.mossback, spawns: [rule('puffkin', 5), { ...rule('toadstoic', 5, ['night']), visitor: true }] };
     expect(glimsOf(map)).toEqual(['puffkin']);
-    expect(placesOf('toadstoic', [map])).toEqual([{ name: map.name, when: 'At night' }]);
+    expect(placesOf('toadstoic', [map])).toEqual([{ name: map.name, when: 'At night', brief: 'At night' }]);
+    expect(placesOf('scarfox').map((p) => p.brief)).toContain('Mostly in the evening');
   });
   it('still count where another rule makes them residents', () => {
     expect(glimsOf({ ...MAPS.mossback, spawns: [rule('puffkin', 5), { ...rule('puffkin', 5), visitor: true }] })).toEqual(['puffkin']);

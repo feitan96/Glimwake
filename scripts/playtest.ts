@@ -13,11 +13,14 @@
 // 18: Act 3 from the ferry to the scarf. 19: Warden Ysolde, the end of the chapter and what people say after.
 // 20: rebattles from the menu: a win, a loss, giving up, and nothing changed afterwards.
 // 21: the level cap in menus and battle, on every difficulty, and raised by Warden Ysolde.
-// 22: the list of Glims to swap, in battle and in the menu, and to use an item on. Default: all.
-// Parts 1 and 4 to 22 need nothing from each other, so they can run side by side in separate folders.
+// 22: the list of Glims to swap, in battle and in the menu, and to use an item on.
+// 23: how the last forms of Milestone 4 arrive, and evolving at the level cap. 24: how they look.
+// 25: every journal page fits on its paper. Default: all.
+// Parts 1 and 4 to 25 need nothing from each other, so they can run side by side in separate folders.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { Driver } from './driver';
 import { Bot } from './bot';
+import { SPECIES_LIST } from '../src/data/species';
 
 const dir = process.argv[2] ?? 'playtest-shots';
 const part = process.argv[3] ?? 'all';
@@ -1558,6 +1561,106 @@ async function partTwentyTwo(): Promise<void> {
   await log('Swaps');
 }
 
+const LAST_FORMS = ['hearthorn', 'moorwhal', 'verdantome', 'foundrake', 'belfright', 'yarnulf'];
+/** A team for testing evolution: one XP short of a level, or at the cap. */
+const makeTeam = (list: Array<[string, number]>, atCap = false) => d.eval(`(() => { const s = glimwake.session.state; const lead = s.party[0];
+  s.party = ${JSON.stringify(list)}.map(([species, level], i) => ({ ...structuredClone(lead), uid: lead.uid + species, species, level, xp: Math.floor(0.8 * (level + ${atCap ? 0 : 1}) ** 3) - ${atCap ? 0 : 1}, hp: 70, nickname: undefined, friendship: species === 'scarfox' ? 170 : 70, moves: ['bump', 'quick_dash'] })); })()`);
+
+/** The last forms: by level, after dark, by trust, and at the level cap. */
+async function partTwentyThree(): Promise<void> {
+  await resume('m3-chapter3-done', 'tests/fixtures');
+  const party = async () => (await b.st()).party;
+  const fightOne = async () => {
+    await d.eval(`(() => { const w = ${world}; w.wild.clear(); w.safe = 0; const g = w.debugSpawn('filamite', 12, 0, 1); void w.engage(g, true, 'down'); })()`);
+    await d.until(`${world.replace('World', 'Battle')}.scene.isActive()`);
+  };
+  await enter('mossback', 8, 18);
+
+  await setHour(12);
+  await makeTeam([['wickhound', 31], ['dispatter', 31], ['thornquill', 31], ['bellowtoad', 29], ['buzzbat', 24], ['scarfox', 24]]);
+  await fightOne();
+  await b.settle();
+  let now = await party();
+  for (const into of ['hearthorn', 'moorwhal', 'verdantome', 'foundrake', 'yarnulf', 'buzzbat']) check(now.includes(into), `${into} by day: ${now}`);
+  await setHour(23);
+  await makeTeam([['cargolem', 31], ['buzzbat', 24]]);
+  await fightOne();
+  await b.settle();
+  now = await party();
+  check(now.includes('belfright'), `Buzzbat changes at night: ${now}`);
+  await log('Six last forms');
+
+  // At the cap (34 on Normal) no level can be gained, but the change must still come. Saying no is respected.
+  await makeTeam([['wickhound', 34], ['thornquill', 34]], true);
+  await fightOne();
+  await d.until(uiShows('memory is growing brighter'), 240000, async () => { const s = await b.st(); if (s.battle) await b.battleStep(s); else await d.press('z', 60); });
+  await d.wait(300);
+  await d.press('z', 400);
+  await d.shot('260_evolving');
+  await d.press('x', 200);
+  await b.settle();
+  check((await party()).startsWith('wickhound34'), 'the change can be stopped at the cap');
+  await fightOne();
+  await b.settle();
+  check((await party()).startsWith('wickhound34'), 'it does not ask again');
+  await d.eval(`glimwake.session.state.party.reverse()`);
+  await fightOne();
+  await b.settle();
+  now = await party();
+  check(now.includes('verdantome34') && now.includes('wickhound34'), `only the one that fought changes at the cap: ${now}`);
+  await log('At the cap');
+}
+
+/** How the last forms look on the map, in battle, and in the menu. */
+async function partTwentyFour(): Promise<void> {
+  await resume('m3-chapter3-done', 'tests/fixtures');
+  await enter('mossback', 8, 18);
+  await setHour(12);
+  await d.eval(`(() => { const w = ${world}; w.wild.clear(); w.safe = 60; ${JSON.stringify(LAST_FORMS)}.forEach((n, i) => { const g = w.debugSpawn(n, 30, (i % 3 - 1) * 3, i < 3 ? -2 : 2); g.calm = 60; g.mode = 'idle'; g.wait = 60; g.face('down'); }); })()`);
+  await d.wait(300);
+  await d.shot('261_map');
+  await makeTeam([['hearthorn', 34], ['moorwhal', 34], ['verdantome', 34], ['foundrake', 34], ['belfright', 34], ['yarnulf', 34]], true);
+  for (const [i, foe] of LAST_FORMS.entries()) {
+    await d.eval(`(() => { const s = glimwake.session.state; const t = ${JSON.stringify(LAST_FORMS)}; s.party.forEach((g) => { g.hp = 90; }); s.party.unshift(s.party.splice(s.party.findIndex((g) => g.species === t[(${i} + 1) % 6]), 1)[0]); const w = ${world}; w.wild.clear(); w.safe = 0; const g = w.debugSpawn('${foe}', 20, 0, 1); void w.engage(g, true, 'down'); })()`);
+    b.shots = { command: `262_battle_${foe}` };
+    await d.until(`${world.replace('World', 'Battle')}.scene.isActive()`);
+    await b.settle();
+  }
+  await d.press('m', 400);
+  await d.press('z', 400);
+  await d.press('z', 300);
+  await d.press('z', 500);
+  await d.shot('263_stats');
+  for (let i = 0; i < 8 && (await b.st()).captured; i++) await d.press('x', 250);
+  for (let i = 0; i < 8 && (await b.st()).captured; i++) await d.press('x', 250);
+  await log('Last forms seen');
+}
+
+/** Every journal page must fit on its paper: once with every Glim met, once with only those that still give a hint. */
+async function partTwentyFive(): Promise<void> {
+  await resume('m3-chapter3-done', 'tests/fixtures');
+  await enter('mossback', 8, 18);
+  const PAPER_BOTTOM = 250;
+  const STORY_TOP = 177; // the list of places on the right must end above the story
+  const pages = [...SPECIES_LIST].sort((a, b) => a.num - b.num);
+  for (const hints of [false, true]) {
+    const seen = pages.filter((s) => !hints || s.evolutions.length).map((s) => s.id);
+    await d.eval(`Object.assign(glimwake.session.state.journal, { seen: ${JSON.stringify(seen)}, bonded: ${JSON.stringify(seen)} })`);
+    await d.press('m', 400);
+    for (let i = 0; i < 2; i++) await d.press('ArrowDown', 80);
+    await d.press('z', 500);
+    await d.press('z', 500);
+    for (const { id } of pages) {
+      const low = await d.eval<string[]>(`(() => { const out = []; const walk = (o) => { if (o.type === 'BitmapText') { const r = o.getBounds(); if (r.x > 175 && r.bottom > (r.x > 300 ? ${STORY_TOP} : ${PAPER_BOTTOM})) out.push(o.text); } (o.list ?? []).forEach(walk); }; glimwake.game.scene.getScenes(true).forEach((q) => q.children.list.forEach(walk)); return out; })()`);
+      check(!low.length, `the ${id} page fits: ${low.join(' / ')}`);
+      if (['wickhound', 'buzzbat', 'scarfox', 'yarnulf'].includes(id)) await d.shot(`264_journal_${id}_${hints ? 'hint' : 'met'}`);
+      await d.press('ArrowDown', 60);
+    }
+    for (let i = 0; i < 8 && (await b.st()).captured; i++) await d.press('x', 250);
+  }
+  await log('Journal pages fit');
+}
+
 try {
   if (part === 'all' || part === '1') await partOne();
   if (part === 'all' || part === '2') await partTwo();
@@ -1581,6 +1684,9 @@ try {
   if (part === 'all' || part === '20') await partTwenty();
   if (part === 'all' || part === '21') await partTwentyOne();
   if (part === 'all' || part === '22') await partTwentyTwo();
+  if (part === 'all' || part === '23') await partTwentyThree();
+  if (part === 'all' || part === '24') await partTwentyFour();
+  if (part === 'all' || part === '25') await partTwentyFive();
 } catch (e) {
   console.log('FAILED:', e);
   process.exitCode = 1;

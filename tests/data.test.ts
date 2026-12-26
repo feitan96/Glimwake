@@ -131,8 +131,7 @@ describe('moves & abilities', () => {
     const learnable = new Set(SPECIES_LIST.flatMap((s) => s.learnset.map(([, m]) => m)));
     const trainerMoves = new Set(TRAINER_LIST.flatMap((t) => t.team.flatMap((g) => g.moves ?? [])));
     const unused = MOVE_LIST.filter((m) => !learnable.has(m.id) && !trainerMoves.has(m.id)).map((m) => m.id);
-    // Reserved for later milestones' Glims.
-    expect(unused.filter((m) => !['frost_nip'].includes(m))).toEqual([]);
+    expect(unused).toEqual([]);
   });
 });
 

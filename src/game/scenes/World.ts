@@ -10,7 +10,7 @@ import type { RematchData } from '../../data/rematches';
 import { RAMPS, UI } from '../../data/palette';
 import { buildMap, type BuiltMap } from '../../engine/mapgrid';
 import { createGlim, healFull, type GlimInstance } from '../../engine/glim';
-import { evolutionTarget, formAtLevel } from '../../engine/progression';
+import { evolutionTarget, formAtLevel, mayEvolve } from '../../engine/progression';
 import type { BattleResult, BattleSetup, PartyRef } from '../../engine/battle';
 import { followsClock, npcNow, restTargets, restUntil } from '../../engine/daytime';
 import { rematchTrainer } from '../../engine/rematch';
@@ -87,6 +87,8 @@ export class World extends Phaser.Scene {
   private bumpT = 0;
   private npcTimer = new Map<string, number>();
   private autoT = 0;
+  /** Glims at the level cap whose player stopped the change. They are not asked again until the journey is loaded. */
+  private keepForm = new Set<string>();
 
   constructor() {
     super('World');
@@ -100,6 +102,7 @@ export class World extends Phaser.Scene {
     this.player = undefined as unknown as Actor;
     this.map = undefined as unknown as MapData;
     this.safe = 0;
+    this.keepForm.clear();
     this.wild = new WildManager(this);
     this.tint = this.add.rectangle(0, 0, 480, 270, 0xffffff).setOrigin(0).setScrollFactor(0).setDepth(8000).setBlendMode(Phaser.BlendModes.MULTIPLY);
     this.clockHud = new ClockHud(this);
@@ -787,9 +790,12 @@ export class World extends Phaser.Scene {
       for (const g of s.party) if (result.participants.includes(g.uid)) g.friendship = Math.min(255, g.friendship + 2);
       if (result.bonded) await this.bonded(result.bonded);
       for (const g of s.party) {
-        if (g.hp <= 0 || (levels.get(g.uid) ?? 99) >= g.level) continue;
+        const before = levels.get(g.uid);
+        if (before === undefined || !mayEvolve(g, before, levelCap(s), result.participants.includes(g.uid))) continue;
+        const grew = g.level > before;
+        if (!grew && this.keepForm.has(g.uid)) continue;
         const into = evolutionTarget(g, { area: this.map.area, time: isNight(s.clock) ? 'night' : 'day' });
-        if (into) await evolveInto(g, into);
+        if (into && !(await evolveInto(g, into)) && !grew) this.keepForm.add(g.uid);
       }
     }
     await ui.fade(1, 180);
