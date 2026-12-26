@@ -100,6 +100,7 @@ export interface Combatant {
   turnsOut: number;
   hitTaken: boolean;
   lastWasProtect: boolean;
+  resting: boolean; // rested, and has not acted since
   // per-turn volatiles
   protecting: boolean;
   spurred: boolean;
@@ -210,6 +211,7 @@ export class Battle {
       turnsOut: 0,
       hitTaken: false,
       lastWasProtect: false,
+      resting: false,
       protecting: false,
       spurred: false,
       acted: false,
@@ -593,6 +595,7 @@ export class Battle {
   private doRest(c: Combatant): void {
     const gain = Math.ceil(c.maxStamina / 2);
     c.stamina = Math.min(c.maxStamina, c.stamina + gain);
+    c.resting = true;
     this.msg(`${this.label(c)} rests and catches its breath.`);
     this.emit({ t: 'stamina', id: c.id, value: c.stamina, max: c.maxStamina });
   }
@@ -634,6 +637,7 @@ export class Battle {
     const mv = MOVES[moveId];
     if (!mv) return;
     const st = this.statusOf(c);
+    c.resting = false;
 
     // Sleep: skip up to 2 turns, then wake.
     if (st?.id === 'sleep') {
@@ -820,6 +824,7 @@ export class Battle {
     const D = (physical ? t.stats.def * stageMult(t.stages.def) : t.stats.spi * stageMult(t.stages.spi));
     let power = mv.power;
     if (o.pincer) power *= 2;
+    if (t.resting) for (const ef of mv.effects) if (ef.kind === 'restPunish') power *= ef.mult;
     const base = (((2 * c.glim.level) / 5 + 2) * power * (A / Math.max(1, D))) / 50 + 2;
     const typeMult = typeMultiplier(mv.type, defSp.types);
     let m = typeMult;
@@ -868,6 +873,7 @@ export class Battle {
     if (eff === 'strong') this.msg("It's strong!");
     else if (eff === 'weak') this.msg("It's resisted...");
     if (pincer) this.msg('A perfect pincer!');
+    if (t.resting && mv.effects.some((e) => e.kind === 'restPunish')) this.msg(`It caught ${this.label(t)} resting!`);
     if (t.glim.hp > 0 && speciesOf(t.glim).ability === 'skittish') this.changeStage(t, 'spe', 1);
     return dealt;
   }

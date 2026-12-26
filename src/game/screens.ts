@@ -9,7 +9,7 @@ import { PLACE_LIST } from '../data/places';
 import { QUEST_LIST, QUESTS, type QuestData } from '../data/quests';
 import { SPECIES, SPECIES_LIST } from '../data/species';
 import { REACTIONS, STRONG_AGAINST, TYPES, TYPE_INFO } from '../data/types';
-import type { SpeciesData, StatKey } from '../data/schema';
+import type { EvolutionTrigger, SpeciesData, StatKey } from '../data/schema';
 import type { Difficulty } from '../engine/battle';
 import { calcStat, calcStats, displayName, healFull, MAX_LEVEL, maxHp, maxStamina, speciesOf, STAT_KEYS, xpForLevel, type GlimInstance } from '../engine/glim';
 import { areaProgress, glimsOf, glimTimes, placesOf, timesText } from '../engine/journal';
@@ -572,14 +572,25 @@ const BEHAVIOR: Record<SpeciesData['overworld']['behavior'], string> = {
   hidden: 'Sly. It hides in plain sight until you come close.',
 };
 
+/** How a Glim changes: said in full once the new form is met, and as a hint before that. */
+function triggerText(t: EvolutionTrigger): { when: string; hint: string } {
+  const more = 'It can still grow into something new';
+  switch (t.kind) {
+    case 'level': return { when: ` at level ${t.level}`, hint: `${more}.` };
+    case 'time': return { when: ` at ${t.time === 'night' ? 'night' : 'daytime'}, from level ${t.minLevel}`, hint: `${more}, but only ${t.time === 'night' ? 'after dark' : 'by day'}.` };
+    case 'friendship': return { when: ' once it trusts you', hint: `${more}, once it trusts you. Battle beside it often.` };
+    default: return { when: '', hint: `${more}.` };
+  }
+}
+
 /** What it grows from and into, naming only Glims the player has met. */
 function evolutionText(s: SpeciesData): string {
   const seen = (id: string) => session.state.journal.seen.includes(id);
   const from = SPECIES_LIST.find((p) => p.evolutions.some((e) => e.into === s.id));
   const parts = from && seen(from.id) ? [`Grows from ${from.name}.`] : [];
   for (const e of s.evolutions) {
-    const at = e.trigger.kind === 'level' ? ` at level ${e.trigger.level}` : '';
-    parts.push(seen(e.into) ? `Grows into ${SPECIES[e.into].name}${at}.` : 'It can still grow into something new.');
+    const { when, hint } = triggerText(e.trigger);
+    parts.push(seen(e.into) ? `Grows into ${SPECIES[e.into].name}${when}.` : hint);
   }
   return parts.join(' ');
 }
@@ -607,13 +618,15 @@ async function glimPages(): Promise<void> {
       if (k) s.types.forEach((t, n) => ui.typeChip(d, 322 + n * 42, 56, t));
       if (!k) return void ui.para(d, 182, 184, 'A blank page, waiting for a memory.', 278, ink);
       let y = ui.para(d, 322, 76, s.habitat, 140, ink).getBounds().bottom + 6;
-      for (const p of placesOf(s.id)) {
+      const places = placesOf(s.id);
+      const crowded = places.length > 2;
+      for (const p of places) {
         ui.text(d, 322, y, p.name, RAMPS.red[1]);
-        y = ui.para(d, 322, y + 11, p.when, 140, ink).getBounds().bottom + 5;
+        y = ui.para(d, 322, y + 11, crowded ? p.brief : p.when, 140, ink).getBounds().bottom + (crowded ? 2 : 5);
       }
-      ui.para(d, 182, 180, k === 2 ? s.journal : 'Bond with this Glim to learn its story.', 278, ink);
-      ui.para(d, 182, 218, BEHAVIOR[s.overworld.behavior], 278, RAMPS.brown[1]);
-      ui.para(d, 182, 232, evolutionText(s), 278, RAMPS.brown[1]);
+      ui.para(d, 182, 177, k === 2 ? s.journal : 'Bond with this Glim to learn its story.', 278, ink);
+      ui.para(d, 182, 212, BEHAVIOR[s.overworld.behavior], 278, RAMPS.brown[1]);
+      ui.para(d, 182, 225, evolutionText(s), 278, RAMPS.brown[1]);
     },
   });
   b.destroy();

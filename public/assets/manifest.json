@@ -1092,6 +1092,258 @@
   ]
  },
  {
+  "path": "assets/glims/hearthorn.png",
+  "group": "Glims — battle (64x64, 2-frame idle)",
+  "name": "Hearthorn",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/hearthorn_ow.png",
+  "group": "Glims — overworld (4 directions)",
+  "name": "Hearthorn",
+  "frameW": 32,
+  "frameH": 32,
+  "frames": 8,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    6,
+    7
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/moorwhal.png",
+  "group": "Glims — battle (64x64, 2-frame idle)",
+  "name": "Moorwhal",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/moorwhal_ow.png",
+  "group": "Glims — overworld (4 directions)",
+  "name": "Moorwhal",
+  "frameW": 32,
+  "frameH": 32,
+  "frames": 8,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    6,
+    7
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/verdantome.png",
+  "group": "Glims — battle (64x64, 2-frame idle)",
+  "name": "Verdantome",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/verdantome_ow.png",
+  "group": "Glims — overworld (4 directions)",
+  "name": "Verdantome",
+  "frameW": 32,
+  "frameH": 32,
+  "frames": 8,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    6,
+    7
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/foundrake.png",
+  "group": "Glims — battle (64x64, 2-frame idle)",
+  "name": "Foundrake",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/foundrake_ow.png",
+  "group": "Glims — overworld (4 directions)",
+  "name": "Foundrake",
+  "frameW": 32,
+  "frameH": 32,
+  "frames": 8,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    6,
+    7
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/belfright.png",
+  "group": "Glims — battle (64x64, 2-frame idle)",
+  "name": "Belfright",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/belfright_ow.png",
+  "group": "Glims — overworld (4 directions)",
+  "name": "Belfright",
+  "frameW": 24,
+  "frameH": 24,
+  "frames": 8,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    6,
+    7
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/yarnulf.png",
+  "group": "Glims — battle (64x64, 2-frame idle)",
+  "name": "Yarnulf",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/yarnulf_ow.png",
+  "group": "Glims — overworld (4 directions)",
+  "name": "Yarnulf",
+  "frameW": 24,
+  "frameH": 24,
+  "frames": 8,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    6,
+    7
+   ]
+  ]
+ },
+ {
   "path": "assets/glims/hollowstag.png",
   "group": "Glims — battle (64x64, 2-frame idle)",
   "name": "Hollowstag",

@@ -32,11 +32,11 @@ export function timesText({ times, best }: GlimTimes): string {
   return best.length ? `${when}, mostly ${best.map((t) => AT[t]).join(' and ')}` : when;
 }
 
-/** Every map where a Glim lives in the wild. */
-export function placesOf(species: string, maps: MapData[] = Object.values(MAPS)): Array<{ name: string; when: string }> {
+/** Every map where a Glim lives in the wild. `brief` is only its best time, for pages with little room. */
+export function placesOf(species: string, maps: MapData[] = Object.values(MAPS)): Array<{ name: string; when: string; brief: string }> {
   return maps.flatMap((m) => {
     const t = glimTimes(m.spawns ?? [], species);
-    return t ? [{ name: m.name, when: timesText(t) }] : [];
+    return t ? [{ name: m.name, when: timesText(t), brief: t.best.length ? `Mostly ${t.best.map((b) => AT[b]).join(' and ')}` : timesText(t) }] : [];
   });
 }
 

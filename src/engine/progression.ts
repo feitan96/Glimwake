@@ -109,6 +109,14 @@ export function evolutionTarget(g: GlimInstance, ctx: EvoContext): string | null
   return null;
 }
 
+/**
+ * Whether a Glim may evolve after a battle that was won: when it gained a level, or when it
+ * fought at the level cap, where it cannot gain any.
+ */
+export function mayEvolve(g: Pick<GlimInstance, 'hp' | 'level'>, levelBefore: number, cap: number, fought: boolean): boolean {
+  return g.hp > 0 && (g.level > levelBefore || (fought && g.level >= cap));
+}
+
 /** The form a Glim has grown into by a level, counting only evolutions that need nothing but levels. */
 export function formAtLevel(id: string, level: number): string {
   const next = SPECIES[id].evolutions.find((e) => e.trigger.kind === 'level' && e.trigger.level <= level);

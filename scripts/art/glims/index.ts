@@ -5,6 +5,7 @@ import { filamite, cocoil, rivetoad, puffkin, kitefinch, snailor, scarfox, buzzb
 import { toadstoic, bellowtoad, porchmoth, cargolem } from './evolved';
 import { teakit, samovarr } from './depths';
 import { hollowstag } from './story';
+import { hearthorn, moorwhal, verdantome, foundrake, belfright, yarnulf } from './finals';
 import { riggle, shroudsail, figurehaunt, lampret, conchord } from './sunken';
 
 export const GLIM_ART: Record<string, GlimArt> = {
@@ -14,4 +15,5 @@ export const GLIM_ART: Record<string, GlimArt> = {
   teakit, samovarr,
   hollowstag,
   riggle, shroudsail, figurehaunt, lampret, conchord,
+  hearthorn, moorwhal, verdantome, foundrake, belfright, yarnulf,
 };
