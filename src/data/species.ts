@@ -136,7 +136,7 @@ export const SPECIES_LIST: SpeciesData[] = [
     learnset: [[1, 'nip'], [1, 'gust'], [5, 'feather_feint'], [8, 'peck_dive'], [11, 'cyclone'], [15, 'kite_string'], [19, 'gust_lane']],
     habitat: 'Lives on beaches, grass and ferns.',
     catchRate: 180, baseXp: 48,
-    evolutions: [],
+    evolutions: [{ into: 'gustrel', trigger: { kind: 'location', area: 'galehook', minLevel: 18 } }],
     journal: 'Its tail ribbon is always tangled in something — a fence, a branch, your hair. It sings loudest on days with exactly the right amount of wind.',
     overworld: { behavior: 'timid', size: 16, speed: 5, sight: 5 },
   },
@@ -399,6 +399,32 @@ export const SPECIES_LIST: SpeciesData[] = [
     evolutions: [],
     journal: 'Yarnulf unpicks a little of its own coat for anyone who is cold, and knits it back by morning. The initials on its scarf are yours now, in slightly crooked stitches.',
     overworld: { behavior: 'timid', size: 24, speed: 4, sight: 6 },
+  },
+
+  // ── Galehook ─────────────────────────────────────────────
+  {
+    id: 'gustrel', num: 25, name: 'Gustrel', types: ['gale', 'volt'], rarity: 'uncommon',
+    concept: 'A storm kestrel with a kite for a tail and lightning for a string.',
+    base: { hp: 64, atk: 80, def: 56, mag: 66, spi: 56, spe: 88 },
+    ability: 'tailwind_heart',
+    learnset: [[1, 'nip'], [1, 'gust'], [1, 'feather_feint'], [8, 'peck_dive'], [11, 'cyclone'], [15, 'kite_string'], [18, 'static_nip'], [19, 'gust_lane'], [27, 'thunder_talon'], [31, 'storm_stoop'], [36, 'arc_lash']],
+    habitat: 'Hunts over the rocks of the Galehook Cliffs.',
+    catchRate: 75, baseXp: 165,
+    evolutions: [],
+    journal: 'It is the kite that got away in the storm, and it has never once been sorry. Gustrel hangs perfectly still in winds that knock over goats.',
+    overworld: { behavior: 'aggressive', size: 24, speed: 6, sight: 6 },
+  },
+  {
+    id: 'bellwether', num: 38, name: 'Bellwether', types: ['gale', 'plain'], rarity: 'rare',
+    concept: 'A sheep made of cloud with a storm bell at its neck — the memory of being called home before the rain.',
+    base: { hp: 84, atk: 46, def: 66, mag: 80, spi: 80, spe: 54 },
+    ability: 'chorus',
+    learnset: [[1, 'bump'], [1, 'gust'], [1, 'steady_breath'], [8, 'snuggle_up'], [14, 'cyclone'], [18, 'bell_toll'], [23, 'shelter'], [27, 'weather_chime'], [32, 'gust_lane'], [36, 'headbutt']],
+    habitat: 'Naps in the grass at the summit of the Galehook Cliffs.',
+    catchRate: 60, baseXp: 175,
+    evolutions: [],
+    journal: 'Shepherds watch which way a Bellwether faces and bring the washing in. Its bell sounds just like someone calling your name from the kitchen door.',
+    overworld: { behavior: 'sleepy', size: 24, speed: 3, sight: 3 },
   },
 
   // ── Glims that come back with the story ──────────────────

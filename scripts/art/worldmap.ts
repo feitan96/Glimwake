@@ -87,6 +87,7 @@ export function worldMap(): Canvas {
   for (const [x, y, s] of [[34, 48, 12], [58, 42, 15], [46, 34, 10]] as const) c.shade(c.poly([[x - s, y + s], [x - 2, y - s], [x + 3, y - s + 2], [x + s, y + s]]), 'slate', { levels: [0, 1, 2, 2], round: 4 });
   for (const [x, y, r] of [[30, 76, 'red'], [64, 78, 'teal'], [56, 68, 'blue']] as const) house(x, y, r);
   c.flat(c.poly([[38, 80], [40, 70], [44, 70], [46, 80]]), INK(4)); for (const s of [-1, 1]) { c.line(42 - 5, 70 - 5 * s, 42 + 5, 70 + 5 * s, col('brown', 1)); }
+  trail([[54, 72], [48, 58], [46, 50]], col('gold', 2), 1);
   // smoke over the depths, and a compass rose in the open sea
   for (const [x, y, r] of [[262, 34, 3], [266, 28, 2.4], [264, 23, 1.8]] as const) c.flat(c.circle(x, y, r), col('ink', 3));
   const [rx, ry] = [212, 207];

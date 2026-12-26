@@ -19,7 +19,7 @@ Original pixel-art monster-taming RPG: Phaser 3 + Vite + TypeScript, offline, 48
 - **Before Milestone 4** (asked for by the user): `feat/rebattle` (merged), then `feat/level-cap`
   (merged), then `feat/battle-swap-list` (merged).
 - **Milestone 4 has started.** Branches, in order: `feat/m4-new-evolutions` (merged), then
-  `-galehook-village` (built), `-galehook-cliffs`, `-wind-and-kestra`, `-palefrost-town`, `-snowfields`,
+  `-galehook-village` (merged), `-galehook-cliffs` (built), `-wind-and-kestra`, `-palefrost-town`, `-snowfields`,
   `-echo-rooms`, `-snow-and-edda`, and `balance/m4-final-pass`.
 - Agreed for M4: 38 Glims (the 2 legendaries are Milestone 5); a town map and a wild map per
   area; required wind puzzles use steady wind and levers, timed gusts only guard secrets and
@@ -53,8 +53,8 @@ Original pixel-art monster-taming RPG: Phaser 3 + Vite + TypeScript, offline, 48
 - `npm run dev` (port 5173, usually the user's own server: do not stop it; use
   `npx vite --port 5199` for tests, with `GLIMWAKE_URL=http://localhost:5199/`).
 - `npm run typecheck`, `npm test`, `npm run simulate` (balance),
-  `npm run playtest -- <shots folder> [1 to 27]` (real browser; 2 needs the save from 1, 3
-  the one from 2, 4 to 27 start from `tests/fixtures/` and can run side by side).
+  `npm run playtest -- <shots folder> [1 to 30]` (real browser; 2 needs the save from 1, 3
+  the one from 2, 4 to 30 start from `tests/fixtures/` and can run side by side).
 - Do not edit `src/` or `public/` during a playtest: hot reload breaks the run.
 - Art is generated: edit `scripts/art/`, then `npm run art`. Do not edit PNGs in `public/assets/`.
 - Existing saves must keep loading. Content lives in `src/data/`, not in the engine.

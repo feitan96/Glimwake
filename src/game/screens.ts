@@ -12,7 +12,7 @@ import { REACTIONS, STRONG_AGAINST, TYPES, TYPE_INFO } from '../data/types';
 import type { EvolutionTrigger, SpeciesData, StatKey } from '../data/schema';
 import type { Difficulty } from '../engine/battle';
 import { calcStat, calcStats, displayName, healFull, MAX_LEVEL, maxHp, maxStamina, speciesOf, STAT_KEYS, xpForLevel, type GlimInstance } from '../engine/glim';
-import { areaProgress, glimsOf, glimTimes, placesOf, timesText } from '../engine/journal';
+import { areaProgress, glimsOf, glimTimes, groupedPlaces, placesOf, timesText } from '../engine/journal';
 import { levelCap, xpProgress } from '../engine/levelCap';
 import { currentQuest } from '../engine/quests';
 import { availableRematches } from '../engine/rematch';
@@ -620,13 +620,16 @@ async function glimPages(): Promise<void> {
       let y = ui.para(d, 322, 76, s.habitat, 140, ink).getBounds().bottom + 6;
       const places = placesOf(s.id);
       const crowded = places.length > 2;
-      for (const p of places) {
-        ui.text(d, 322, y, p.name, RAMPS.red[1]);
-        y = ui.para(d, 322, y + 11, crowded ? p.brief : p.when, 140, ink).getBounds().bottom + (crowded ? 2 : 5);
+      const lines = crowded ? groupedPlaces(places).map((g) => [g.names, g.brief]) : places.map((p) => [p.name, p.when]);
+      for (const [where, when] of lines) {
+        y = ui.para(d, 322, y, where, 140, RAMPS.red[1]).getBounds().bottom;
+        y = ui.para(d, 322, y, when, 140, ink).getBounds().bottom + (crowded ? 2 : 5);
       }
-      ui.para(d, 182, 177, k === 2 ? s.journal : 'Bond with this Glim to learn its story.', 278, ink);
-      ui.para(d, 182, 212, BEHAVIOR[s.overworld.behavior], 278, RAMPS.brown[1]);
-      ui.para(d, 182, 225, evolutionText(s), 278, RAMPS.brown[1]);
+      const story = ui.para(d, 182, 177, k === 2 ? s.journal : 'Bond with this Glim to learn its story.', 278, ink).getBounds().bottom;
+      // A story of four lines pushes the rest down.
+      const below = Math.max(212, Math.ceil(story) + 1);
+      ui.para(d, 182, below, BEHAVIOR[s.overworld.behavior], 278, RAMPS.brown[1]);
+      ui.para(d, 182, below + 13, evolutionText(s), 278, RAMPS.brown[1]);
     },
   });
   b.destroy();

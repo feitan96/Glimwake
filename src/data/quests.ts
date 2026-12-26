@@ -100,6 +100,21 @@ export const QUEST_LIST: QuestData[] = [
     ],
     doneText: 'Turned a kettle with no lid into a Song Shell, without ever taking the first offer.',
   },
+  {
+    id: 'weathervane', name: 'Feathers for the Weathervane', kind: 'side', area: 'Galehook',
+    at: ['galehook_cliffs', 'galehook'],
+    stages: [
+      'Find three storm feathers on the Galehook Cliffs. The wind drops them on two small islands and at the summit.',
+      'Bring the three feathers to Osric. He is by his windmill by day and at home after dark.',
+    ],
+    doneText: 'Osric finished the big weathervane. It faced the right way on the first try, and he pretended not to be surprised.',
+  },
+  {
+    id: 'kite_race', name: 'The Kite Race', kind: 'side', area: 'Galehook',
+    at: ['galehook_cliffs'],
+    stages: ['Race from Marshal Rudi, on the ridge of the Galehook Cliffs, to the camp in the south meadow before the clock runs out.'],
+    doneText: "Won the Galehook Kite Race, the first winner since Warden Kestra. Rudi's clock has asked for a rest.",
+  },
 ];
 
 export const QUESTS: Record<string, QuestData> = Object.fromEntries(QUEST_LIST.map((q) => [q.id, q]));

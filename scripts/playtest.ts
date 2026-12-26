@@ -16,8 +16,9 @@
 // 22: the list of Glims to swap, in battle and in the menu, and to use an item on.
 // 23: how the last forms of Milestone 4 arrive, and evolving at the level cap. 24: how they look.
 // 25: every journal page fits on its paper.
-// 26: the sky-lift and Galehook by day. 27: Galehook at night, and the lift back down. Default: all.
-// Parts 1 and 4 to 27 need nothing from each other, so they can run side by side in separate folders.
+// 26: the sky-lift and Galehook by day. 27: Galehook at night, and the lift back down.
+// 28: up the Galehook Cliffs and the Kite Race. 29: gusts and trainers there. 30: the islands, the summit and the feathers. Default: all.
+// Parts 1 and 4 to 30 need nothing from each other, so they can run side by side in separate folders.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { Driver } from './driver';
 import { Bot } from './bot';
@@ -1656,7 +1657,9 @@ async function partTwentyFive(): Promise<void> {
     for (const { id } of pages) {
       const low = await d.eval<string[]>(`(() => { const out = []; const walk = (o) => { if (o.type === 'BitmapText') { const r = o.getBounds(); if (r.x > 175 && r.bottom > (r.x > 300 ? ${STORY_TOP} : ${PAPER_BOTTOM})) out.push(o.text); } (o.list ?? []).forEach(walk); }; glimwake.game.scene.getScenes(true).forEach((q) => q.children.list.forEach(walk)); return out; })()`);
       check(!low.length, `the ${id} page fits: ${low.join(' / ')}`);
-      if (['wickhound', 'buzzbat', 'scarfox', 'yarnulf'].includes(id)) await d.shot(`264_journal_${id}_${hints ? 'hint' : 'met'}`);
+      const over = await d.eval<string[]>(`(() => { const t = []; const walk = (o) => { if (o.type === 'BitmapText' && o.text) { const r = o.getBounds(); if (r.x > 175 && r.y > 170) t.push({ r, s: o.text }); } (o.list ?? []).forEach(walk); }; glimwake.game.scene.getScenes(true).forEach((q) => q.children.list.forEach(walk)); t.sort((p, q) => p.r.y - q.r.y); return t.filter((q, i) => i && q.r.y < t[i - 1].r.bottom - 2).map((q) => q.s); })()`);
+      check(!over.length, `nothing on the ${id} page overlaps: ${over.join(' / ')}`);
+      if (['wickhound', 'hearthorn', 'buzzbat', 'kitefinch', 'scarfox', 'yarnulf', 'gustrel', 'bellwether'].includes(id)) await d.shot(`264_journal_${id}_${hints ? 'hint' : 'met'}`);
       await d.press('ArrowDown', 60);
     }
     for (let i = 0; i < 8 && (await b.st()).captured; i++) await d.press('x', 250);
@@ -1787,6 +1790,205 @@ async function partTwentySeven(): Promise<void> {
   await log('Rode back down');
 }
 
+const onSolidGround = () => d.eval<boolean>(`(() => { const { x, y } = glimwake.session.state.pos; return !${world}.built.solid[y * ${world}.built.w + x]; })()`);
+/** Wild Glims get in the way of timing, so some checks play without them. */
+const noWilds = () => d.eval(`(() => { const w = ${world}; w.wild.clear(); w.wild.update = () => {}; })()`);
+
+async function partTwentyEight(): Promise<void> {
+  const G = 'galehook_cliffs';
+  await resume('m3-chapter3-done', 'tests/fixtures');
+  await setHour(12);
+  await surelyWins();
+  await enter('galehook', 27, 9, 'up');
+  await b.use(27, 6);
+  await b.settle();
+  check(await flag('cliff_gate'), 'Hale opens the gate');
+  await d.shot('290_gate_open');
+  await askSkipper(7, 17, 'Maybe later', 0);
+  await d.press('z', 300);
+  await b.settle();
+  check((await quest('weathervane'))?.stage === 0, 'Osric asks for feathers');
+  // Part 29 fights the trainers.
+  await d.eval(`['ansel', 'petra', 'cosmo', 'rope_team', 'nettie'].forEach((t) => { glimwake.session.state.flags['beat_' + t] = true; })`);
+  await b.goTo(28, 0);
+  await arrive(G);
+  await noWilds();
+  await d.wait(900);
+  await d.shot('291_meadow');
+  check(await onSolidGround(), 'the way in is on the ground');
+
+  // Up to the terrace. A picture halfway, and the save must not remember the sky.
+  await b.goTo(18, 38);
+  await d.page.keyboard.down('ArrowUp');
+  await d.until(`${world}.player.y <= 36`, 5000);
+  await d.shot('292_flying');
+  await d.page.keyboard.up('ArrowUp');
+  check(await onSolidGround(), 'the saved place is never in the sky');
+  await d.until(`${world}.player.y === 33 && !${world}.player.moving`, 5000);
+  await b.goTo(45, 28);
+  await b.use(45, 27);
+  await b.settle();
+  check((await bag('storm_feather')) === 1, 'a feather on the south island');
+  await b.goTo(21, 24);
+  await d.wait(300);
+  await d.shot('293_vane_down');
+  await b.use(22, 24);
+  await d.wait(500);
+  await d.shot('294_vane_up');
+  check(await flag('wind_ridge'), 'the vane turns the ridge wind');
+  await b.goTo(29, 14);
+  await b.settle();
+  await d.shot('295_ridge');
+  await log('Flew up to the ridge');
+
+  // The race: give up once, then win it.
+  await askSkipper(29, 13, 'Not now', 0);
+  await d.press('z', 300);
+  await d.until(`!!${world}.race`, 15000, () => d.press('z', 200));
+  await d.wait(1200);
+  await d.shot('296_race');
+  await d.until(`!${world}.race`, 15000);
+  await d.until(uiShows('sandwich'), 5000);
+  await d.shot('297_time_up');
+  await b.settle();
+  check((await b.st()).map === G && !(await quest('kite_race'))?.done, 'losing the race costs nothing');
+  const salves = await bag('summit_salve');
+  await b.use(26, 15);
+  await d.wait(400);
+  check(!(await flag('wind_ridge')), 'the same wind can be turned from the ridge');
+  await askSkipper(29, 13, 'Not now', 0);
+  await d.press('z', 300);
+  await d.until(`!!${world}.race`, 15000, () => d.press('z', 200));
+  await b.goTo(16, 41, { run: true });
+  await b.settle();
+  check(!!(await quest('kite_race'))?.done && (await bag('summit_salve')) === salves + 3, 'the race can be won');
+  await d.shot('298_race_won');
+  await log('Won the Kite Race');
+}
+
+async function partThirty(): Promise<void> {
+  const G = 'galehook_cliffs';
+  await resume('m3-chapter3-done', 'tests/fixtures');
+  await setHour(12);
+  // As part 28 leaves it: one feather found, the ridge wind turned up.
+  await d.eval(`(() => { const s = glimwake.session.state; ['ansel', 'petra', 'cosmo', 'rope_team', 'nettie'].forEach((t) => { s.flags['beat_' + t] = true; });
+    Object.assign(s.flags, { cliff_gate: true, wind_ridge: true, gc_feather_a: true, found_galehook: true }); s.picked.push('gc_feather_a'); s.bag.storm_feather = 1; s.quests.weathervane = { stage: 0, done: false }; })()`);
+  await enter(G, 29, 14);
+  await noWilds();
+  // The second feather, the gully from its far end, and the summit.
+  await b.goTo(44, 15);
+  await b.use(45, 15);
+  await b.settle();
+  await b.goTo(39, 9);
+  await d.wait(300);
+  await d.shot('299_gully_vane');
+  await b.use(40, 9);
+  await d.wait(400);
+  check(await flag('wind_gully'), 'the vane turns the gully wind');
+  await b.goTo(10, 6);
+  await b.use(9, 5);
+  await b.settle();
+  check((await quest('weathervane'))?.stage === 1 && (await bag('storm_feather')) === 3, 'three feathers');
+  await b.goTo(17, 6);
+  await d.wait(300);
+  await d.shot('300_bell');
+  await b.use(17, 5);
+  await d.wait(900);
+  await d.shot('301_bell_silent');
+  await b.settle();
+  await b.goTo(29, 2);
+  await d.wait(300);
+  await d.shot('302_pass');
+  await b.use(29, 1);
+  await b.settle();
+  await log('Reached the summit');
+
+  // Save, reload, and go all the way down.
+  const text = await saveNow();
+  writeFileSync(`${dir}/cliffs.json`, text);
+  await resume('cliffs');
+  check((await b.st()).map === G && (await flag('wind_gully')), 'the vanes stay as they were after loading');
+  await d.press('m', 400);
+  for (let i = 0; i < 4; i++) await d.press('ArrowDown', 80);
+  await d.press('z', 500);
+  await d.until(uiShows('Arrows: Look around'), 5000);
+  await d.shot('303_travel_map');
+  for (let i = 0; i < 6 && (await b.st()).captured; i++) await d.press('x', 300);
+  await b.goTo(24, 45);
+  await arrive('galehook');
+  await b.use(7, 17);
+  await d.wait(900);
+  await d.shot('304_osric');
+  await b.settle();
+  check(!!(await quest('weathervane'))?.done && !(await bag('storm_feather')), 'Osric finishes his weathervane');
+  await log('Back in the village');
+}
+
+async function partTwentyNine(): Promise<void> {
+  const G = 'galehook_cliffs';
+  await resume('m3-chapter3-done', 'tests/fixtures');
+  await setHour(12);
+  await surelyWins();
+  await enter(G, 13, 31, 'left');
+  await noWilds();
+  // Stepping into a gust carries you off; between gusts there is time to walk through.
+  const phase = (from: number, to: number) => d.until(`(() => { const t = ${world}.gustT % 3.6; return t >= ${from} && t < ${to}; })()`, 9000);
+  await phase(1.5, 1.8);
+  await d.shot('305_gust_warning');
+  await phase(2.1, 2.4);
+  await d.press('ArrowLeft', 900);
+  const blown = await b.st();
+  await d.shot('306_blown');
+  check(blown.y < 30, `the gust carries you off (${blown.x},${blown.y})`);
+  await b.goTo(13, 31);
+  await phase(0, 0.2);
+  await d.shot('307_calm');
+  await d.page.keyboard.down('Shift');
+  await d.hold('ArrowLeft', 900);
+  await d.page.keyboard.up('Shift');
+  const through = await b.st();
+  check(through.x <= 10 && through.y === 31, `you can cross between gusts (${through.x},${through.y})`);
+  const silver = await bag('silver_lantern');
+  await b.use(6, 30);
+  await b.settle();
+  check((await bag('silver_lantern')) === silver + 3, 'Silver Lanterns in the nook');
+  await log('Crossed the gusts');
+
+  for (const [id, x, y, at] of [['ansel', 22, 27, [21, 27]], ['petra', 33, 25, [32, 25]], ['cosmo', 32, 12, [31, 12]], ['rope_team', 22, 12, [22, 13]], ['nettie', 23, 2, [22, 2]]] as const) {
+    await enter(G, at[0], at[1], 'down');
+    await noWilds();
+    await surelyWins();
+    b.shots = { command: `308_${id}` };
+    await b.use(x, y);
+    await winAgainst(id);
+  }
+  await log('Beat the cliff trainers');
+  await b.settle();
+  await openRebattle();
+  await d.press('z', 500);
+  for (let i = 0; i < 4; i++) await d.press('ArrowRight', 200);
+  await d.shot('308_rebattle_tab');
+  for (let i = 0; i < 8 && (await b.st()).captured; i++) await d.press('x', 300);
+
+  for (const [i, sp] of [[0, 'gustrel'], [1, 'bellwether']] as const) {
+    await enter(G, 16, 3, 'down');
+    await noWilds();
+    await d.eval(`${world}.debugSpawn('${sp}', 30, 1, 0)`);
+    await d.wait(200);
+    await d.shot(`309_${sp}_map`);
+    b.shots = { command: `309_${sp}_battle` };
+    const w = (await wilds())[0];
+    if (w) await b.goTo(w.x, w.y, { near: true, bump: true }).catch(() => {});
+    if (w) await b.use(w.x, w.y).catch(() => {});
+    await b.settle();
+    if (i) await log('Met the new Glims');
+  }
+  await enter(G, 24, 40, 'up');
+  await setHour(23);
+  await d.wait(900);
+  await d.shot('310_night');
+}
+
 try {
   if (part === 'all' || part === '1') await partOne();
   if (part === 'all' || part === '2') await partTwo();
@@ -1815,6 +2017,9 @@ try {
   if (part === 'all' || part === '25') await partTwentyFive();
   if (part === 'all' || part === '26') await partTwentySix();
   if (part === 'all' || part === '27') await partTwentySeven();
+  if (part === 'all' || part === '28') await partTwentyEight();
+  if (part === 'all' || part === '29') await partTwentyNine();
+  if (part === 'all' || part === '30') await partThirty();
 } catch (e) {
   console.log('FAILED:', e);
   process.exitCode = 1;

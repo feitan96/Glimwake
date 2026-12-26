@@ -141,6 +141,9 @@ export const MOVE_LIST: MoveData[] = [
   m({ id: 'bell_toll', name: 'Bell Toll', type: 'volt', category: 'magic', power: 60, accuracy: 100, cost: 3, target: 'enemies', anim: 'wave', doubles: true,
     effects: [{ kind: 'status', status: 'daze', chance: 0.1 }], description: 'A ringing shock wave over both foes. 10% Daze.' }),
 
+  m({ id: 'thunder_talon', name: 'Thunder Talon', type: 'volt', category: 'physical', power: 70, accuracy: 95, cost: 3, anim: 'strike',
+    effects: [{ kind: 'status', status: 'daze', chance: 0.1 }], description: 'Grabs with sparking claws. 10% chance to Daze.' }),
+
   // ── Gale ─────────────────────────────────────────────────
   m({ id: 'gust', name: 'Gust', type: 'gale', category: 'magic', power: 40, accuracy: 100, cost: 1, anim: 'wave',
     description: 'A sharp puff of wind.' }),
@@ -160,6 +163,11 @@ export const MOVE_LIST: MoveData[] = [
     effects: [{ kind: 'stage', stat: 'acc', amount: -1, who: 'target', chance: 0.3 }], description: "Beats out glittering dust. 30% chance to lower accuracy." }),
   m({ id: 'last_chapter', name: 'Last Chapter', type: 'gale', category: 'magic', power: 75, accuracy: 100, cost: 4, anim: 'wave',
     effects: [{ kind: 'stage', stat: 'spi', amount: -1, who: 'target', chance: 0.3 }], description: 'Every page turns at once. 30% chance to lower Spirit.' }),
+
+  m({ id: 'storm_stoop', name: 'Storm Stoop', type: 'gale', category: 'physical', power: 80, accuracy: 95, cost: 4, anim: 'strike',
+    effects: [{ kind: 'highCrit' }], description: 'Folds its wings and drops. Lands critical hits more often.' }),
+  m({ id: 'weather_chime', name: 'Weather Chime', type: 'gale', category: 'magic', power: 65, accuracy: 100, cost: 4, target: 'enemies', anim: 'wave', doubles: true,
+    effects: [{ kind: 'stage', stat: 'spe', amount: -1, who: 'target', chance: 0.2 }], description: 'Rings up a squall over both foes. 20% chance to lower Speed.' }),
 
   // ── Shade ────────────────────────────────────────────────
   m({ id: 'gloom_bite', name: 'Gloom Bite', type: 'shade', category: 'physical', power: 55, accuracy: 100, cost: 2, anim: 'strike',

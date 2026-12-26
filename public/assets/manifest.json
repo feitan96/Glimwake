@@ -1344,6 +1344,90 @@
   ]
  },
  {
+  "path": "assets/glims/gustrel.png",
+  "group": "Glims — battle (64x64, 2-frame idle)",
+  "name": "Gustrel",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/gustrel_ow.png",
+  "group": "Glims — overworld (4 directions)",
+  "name": "Gustrel",
+  "frameW": 24,
+  "frameH": 24,
+  "frames": 8,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    6,
+    7
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/bellwether.png",
+  "group": "Glims — battle (64x64, 2-frame idle)",
+  "name": "Bellwether",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/bellwether_ow.png",
+  "group": "Glims — overworld (4 directions)",
+  "name": "Bellwether",
+  "frameW": 24,
+  "frameH": 24,
+  "frames": 8,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    6,
+    7
+   ]
+  ]
+ },
+ {
   "path": "assets/glims/hollowstag.png",
   "group": "Glims — battle (64x64, 2-frame idle)",
   "name": "Hollowstag",
@@ -3591,6 +3675,251 @@
   ]
  },
  {
+  "path": "assets/chars/rudi.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "rudi",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/ansel.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "ansel",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/petra.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "petra",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/cosmo.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "cosmo",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/otis.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "otis",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/faye.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "faye",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/nettie.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "nettie",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
   "path": "assets/chars/wenna.png",
   "group": "Characters (16x24, 4-direction walk)",
   "name": "wenna",
@@ -4266,6 +4595,131 @@
   "name": "wim"
  },
  {
+  "path": "assets/people/ansel.png",
+  "group": "People — battle (64x64, 2-frame idle)",
+  "name": "ansel",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/portraits/ansel.png",
+  "group": "People — portraits (64x64)",
+  "name": "ansel"
+ },
+ {
+  "path": "assets/people/cosmo.png",
+  "group": "People — battle (64x64, 2-frame idle)",
+  "name": "cosmo",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/portraits/cosmo.png",
+  "group": "People — portraits (64x64)",
+  "name": "cosmo"
+ },
+ {
+  "path": "assets/people/faye.png",
+  "group": "People — battle (64x64, 2-frame idle)",
+  "name": "faye",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/portraits/faye.png",
+  "group": "People — portraits (64x64)",
+  "name": "faye"
+ },
+ {
+  "path": "assets/people/nettie.png",
+  "group": "People — battle (64x64, 2-frame idle)",
+  "name": "nettie",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/portraits/nettie.png",
+  "group": "People — portraits (64x64)",
+  "name": "nettie"
+ },
+ {
+  "path": "assets/people/otis.png",
+  "group": "People — battle (64x64, 2-frame idle)",
+  "name": "otis",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/portraits/otis.png",
+  "group": "People — portraits (64x64)",
+  "name": "otis"
+ },
+ {
+  "path": "assets/people/petra.png",
+  "group": "People — battle (64x64, 2-frame idle)",
+  "name": "petra",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/portraits/petra.png",
+  "group": "People — portraits (64x64)",
+  "name": "petra"
+ },
+ {
+  "path": "assets/portraits/rudi.png",
+  "group": "People — portraits (64x64)",
+  "name": "rudi"
+ },
+ {
   "path": "assets/tiles/wickham.png",
   "group": "Tilesets (16x16)",
   "name": "wickham"
@@ -4385,7 +4839,7 @@
   "name": "item icons",
   "frameW": 16,
   "frameH": 16,
-  "frames": 23,
+  "frames": 24,
   "cols": 8
  },
  {

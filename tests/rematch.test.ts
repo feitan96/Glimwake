@@ -39,7 +39,7 @@ describe('rebattle list', () => {
   });
 
   it('knows which battles are doubles', () => {
-    expect(REMATCH_LIST.filter(isDouble).map((r) => r.trainer)).toEqual(['ysolde', 'twins', 'hush_a', 'haul_crew', 'lamp_patrol']);
+    expect(REMATCH_LIST.filter(isDouble).map((r) => r.trainer)).toEqual(['ysolde', 'twins', 'hush_a', 'haul_crew', 'lamp_patrol', 'rope_team']);
   });
 });
 

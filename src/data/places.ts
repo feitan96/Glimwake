@@ -18,6 +18,7 @@ export const PLACE_LIST: PlaceData[] = [
   { map: 'drowned_market', kind: 'town', x: 66, y: 138, from: 'wickham', about: 'A city on stilts over a city under water. Everything is for sale.', lamp: { x: 24, y: 21 }, proof: 'met_ysolde' },
   { map: 'sunken_streets', kind: 'wild', x: 62, y: 192, from: 'drowned_market', about: 'The old streets below the Market. Some only open at low tide.' },
   { map: 'galehook', kind: 'town', x: 50, y: 86, from: 'drowned_market', about: 'Cliff-top houses tied together with rope. The wind does most of the talking.', lamp: { x: 21, y: 21 } },
+  { map: 'galehook_cliffs', kind: 'wild', x: 46, y: 46, from: 'galehook', about: 'High meadows with sky between them. Step into the wind and it does the rest.' },
 ];
 
 export const PLACES: Record<string, PlaceData> = Object.fromEntries(PLACE_LIST.map((p) => [p.map, p]));

@@ -42,6 +42,7 @@ export type Cmd =
   | { quest: string; stage?: number; done?: boolean }
   | { chapter: string; sub?: string }
   | { autosave: true }
+  | { race: string } // starts one of the map's races
   | { shake: number }
   | { flash: true }
   | { requireSpace: true }; // stop if party+vault full (unused guard)
@@ -117,6 +118,25 @@ export interface ItemPickup {
   onPick?: Cmd[];
 }
 
+/** A lane of wind, one tile wide. It carries the player along, even over open sky. */
+export interface WindDef {
+  x: number; // where the wind comes from
+  y: number;
+  dir: Facing;
+  len: number;
+  cond?: Cond;
+  pulse?: { off: number; on: number }; // blows in gusts: seconds of calm, then seconds of wind
+}
+
+/** A run against the clock. Leaving the map calls it off. */
+export interface RaceDef {
+  id: string;
+  seconds: number;
+  goal: { x: number; y: number; w: number; h: number };
+  win: Cmd[];
+  lose: Cmd[];
+}
+
 export interface MapData {
   id: string;
   name: string;
@@ -130,6 +150,8 @@ export interface MapData {
   rows: string[];
   buildings?: BuildingDef[];
   objects?: Array<{ x: number; y: number; tile: string; frames?: string[]; cond?: Cond }>; // frames: more tiles to cycle through
+  winds?: WindDef[];
+  races?: RaceDef[];
   warps: WarpDef[];
   npcs: NpcDef[];
   signs?: Array<{ x: number; y: number; text: string[] }>;

@@ -141,13 +141,30 @@ export class Bot {
           }
           continue;
         }
+        // On a map with wind the search runs forward, and a lane counts as one step to where it ends. Timed gusts count as walls.
+        const fly = (avoid: boolean) => d.eval<string | null>(`(() => { const w = glimwake.game.scene.getScene('World'), b = w.built, W = b.w; const from = w.player.y * W + w.player.x, goal = ${y} * W + ${x};
+          const D = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: W, ArrowUp: -W }, K = { right: 1, left: -1, down: W, up: -W };
+          const on = (i) => { const q = b.winds.get(i); return q && q.on && !q.pulse ? q : null; };
+          const rest = (i) => { for (let q = on(i); q; q = on(i)) { const n = i + K[q.dir]; if (b.solid[n] && !on(n)) break; i = n; } return i; };
+          if (from === goal || rest(from) !== from) return '';
+          const first = new Map([[from, '']]); const q = [from];
+          while (q.length) { const i = q.shift(); for (const [key, k] of Object.entries(D)) { const n = i + k; const nx = n % W, ny = Math.floor(n / W); if (n < 0 || n >= W * b.h || Math.abs(nx - i % W) > 1) continue;
+            if (n === goal) return first.get(i) || key;
+            if (w.blocked(nx, ny) || b.winds.get(n)?.pulse || w.map.warps.some(o => o.x === nx && o.y === ny) || (${avoid} && w.wild.list.some(g => Math.abs(g.x - nx) + Math.abs(g.y - ny) < 2))) continue;
+            const to = rest(n); if (first.has(to)) continue; first.set(to, first.get(i) || key); q.push(to); if (to === goal) return first.get(to); } }
+          return null; })()`);
         const find = (avoid: boolean) => d.eval<string | null>(`(() => { const w = glimwake.game.scene.getScene('World'), b = w.built, W = b.w; const from = w.player.y * W + w.player.x, goal = ${y} * W + ${x};
           const prev = new Map([[goal, -1]]); const q = [goal]; const D = [1, -1, W, -W];
           while (q.length && !prev.has(from)) { const i = q.shift(); for (const k of D) { const n = i + k; if (prev.has(n) || n < 0 || n >= b.w * b.h) continue; const nx = n % W, ny = Math.floor(n / W);
             if (Math.abs(nx - i % W) > 1) continue; if (n !== from && (w.blocked(nx, ny) || (${avoid} && w.wild.list.some(g => Math.abs(g.x - nx) + Math.abs(g.y - ny) < 2)) || w.map.warps.some(o => o.x === nx && o.y === ny))) continue; prev.set(n, i); q.push(n); } }
           if (from === goal) return ''; if (!prev.has(from)) return null; const n = prev.get(from); return { [1]: 'ArrowRight', [-1]: 'ArrowLeft', [W]: 'ArrowDown', [-W]: 'ArrowUp' }[n - from]; })()`);
-        const dir = (o.bump ? null : await find(true)) ?? (await find(false));
-        if (dir === '') continue;
+        const search = (await d.eval<boolean>(`glimwake.game.scene.getScene('World').built.winds.size > 0`)) ? fly : find;
+        const dir = (o.bump ? null : await search(true)) ?? (await search(false));
+        if (dir === '') {
+          await release();
+          await d.wait(16);
+          continue;
+        }
         if (!dir) throw new Error(`No path in ${s.map} from ${s.x},${s.y} to ${x},${y}`);
         if (dir !== held) {
           await release();
