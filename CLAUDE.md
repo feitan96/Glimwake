@@ -12,10 +12,12 @@ Original pixel-art monster-taming RPG: Phaser 3 + Vite + TypeScript, offline, 48
 - **Milestone 1 is done**, plus a feedback round.
 - **Milestone 2 is done** and tested by the user: day/night, Vault, shops and Bag,
   journal and quests, settings.
-- **Milestone 3 is built** and waits for the user's feedback, in this order: `feat/m3-new-evolutions` (merged),
+- **Milestone 3 is done** and accepted by the user. Its branches, in order: `feat/m3-new-evolutions` (merged),
   `-cindermouth-town` (merged), `-cinder-depths` (merged), `-embers-and-brannoc` (merged), `-drowned-market-town` (merged),
   `-sunken-streets` (merged), `-map-and-waylamps` (merged, added by the user),
-  `-low-tide-and-ysolde` (merged), `balance/m3-final-pass` (built).
+  `-low-tide-and-ysolde` (merged), `balance/m3-final-pass` (merged).
+- **Before Milestone 4** (asked for by the user): `feat/rebattle` (built), then `feat/level-cap`
+  (agreed, not started).
 - Agreed for M3: 27 Glims in total; a town map and a wild map per area; Wardens won about
   70% of the time on Normal by a careful player (Story over 90%, Hard about 45%).
 - Work goes one branch at a time; the user merges each before the next starts.
@@ -31,6 +33,12 @@ Original pixel-art monster-taming RPG: Phaser 3 + Vite + TypeScript, offline, 48
   Enter still confirms in menus and dialogue.
 - Tin Lanterns are endless on Normal. Claude chose Story too; Hard counts them.
 - Glim menu has Stats and Learn moves (free, always there, all difficulties).
+- Rebattles are safe practice: no XP, money or items, team healed first, nothing changes after.
+  Trainers scale to the party's average level; a Warden's Glims are never more than 2 levels
+  below the player's strongest.
+- Level cap (agreed design for `feat/level-cap`): Story none. Normal / Hard: 15 / 13 until
+  Chapter 1 is done, 25 / 23 until Chapter 2, 30 / 28 until Chapter 3, then 34 / 32 until
+  Milestone 4 sets it. Glims at the cap gain no XP; nobody ever loses a level.
 - Icons mark physical, magic and support moves in move lists and in battle.
 
 ## Working here
@@ -38,8 +46,8 @@ Original pixel-art monster-taming RPG: Phaser 3 + Vite + TypeScript, offline, 48
 - `npm run dev` (port 5173, usually the user's own server: do not stop it; use
   `npx vite --port 5199` for tests, with `GLIMWAKE_URL=http://localhost:5199/`).
 - `npm run typecheck`, `npm test`, `npm run simulate` (balance),
-  `npm run playtest -- <shots folder> [1 to 19]` (real browser; 2 needs the save from 1, 3
-  the one from 2, 4 to 19 start from `tests/fixtures/` and can run side by side).
+  `npm run playtest -- <shots folder> [1 to 20]` (real browser; 2 needs the save from 1, 3
+  the one from 2, 4 to 20 start from `tests/fixtures/` and can run side by side).
 - Do not edit `src/` or `public/` during a playtest: hot reload breaks the run.
 - Art is generated: edit `scripts/art/`, then `npm run art`. Do not edit PNGs in `public/assets/`.
 - Existing saves must keep loading. Content lives in `src/data/`, not in the engine.

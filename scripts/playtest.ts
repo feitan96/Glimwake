@@ -10,8 +10,9 @@
 // 14: the Sunken Streets by day, with the haggling quest. 15: low tide, the ledger, and dawn on the wrong side.
 // 16: night in the shallows and on the wreck, a bond with Riggle, and Riggle in Wickham.
 // 17: the travel map, lighting a Waylamp, and travelling between towns.
-// 18: Act 3 from the ferry to the scarf. 19: Warden Ysolde, the end of the chapter and what people say after. Default: all.
-// Parts 1 and 4 to 19 need nothing from each other, so they can run side by side in separate folders.
+// 18: Act 3 from the ferry to the scarf. 19: Warden Ysolde, the end of the chapter and what people say after.
+// 20: rebattles from the menu: a win, a loss, giving up, and nothing changed afterwards. Default: all.
+// Parts 1 and 4 to 20 need nothing from each other, so they can run side by side in separate folders.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { Driver } from './driver';
 import { Bot } from './bot';
@@ -96,7 +97,7 @@ const backToTrail = async () => {
 async function saveNow(): Promise<string> {
   await b.settle();
   await d.press('m', 400);
-  for (let i = 0; i < 5; i++) await d.press('ArrowDown', 60);
+  for (let i = 0; i < 6; i++) await d.press('ArrowDown', 60);
   await d.press('z', 400);
   await d.shot('s_save');
   await d.press('z', 700);
@@ -253,7 +254,7 @@ async function partTwo(): Promise<void> {
   await log('Continued from the save');
 
   // Every menu page.
-  const pages = ['party', 'bag', 'journal', 'quests', 'map', 'save', 'options'];
+  const pages = ['party', 'bag', 'journal', 'quests', 'map', 'rebattle', 'save', 'options'];
   for (let i = 0; i < pages.length; i++) {
     await d.press('m', 350);
     if (i === 0) await d.shot('21_menu');
@@ -1342,6 +1343,105 @@ async function partNineteen(): Promise<void> {
   await log('Afterwards');
 }
 
+/** Everything a rebattle must leave alone. */
+const untouched = () => d.eval<string>(`(() => { const { party, bag, money, flags, defeated, quests, pos, lastHeal, clock } = glimwake.session.state; return JSON.stringify({ party, bag, money, flags, defeated, quests, pos, lastHeal, clock: Math.floor(clock / 5) }); })()`);
+const foes = () => d.eval<number[]>(`glimwake.game.scene.getScene('Battle').engine.setup.enemies.flatMap((p) => p.glims.map((g) => g.level))`);
+const openRebattle = async () => {
+  await d.press('m', 400);
+  await d.press('ArrowUp', 80); // the cursor wraps from the top to Close
+  for (let i = 0; i < 4; i++) await d.press('ArrowUp', 80);
+};
+/** Plays the running battle until the Rebattle list is back. */
+const finishPractice = async () => {
+  await d.until(uiShows('Practice: no XP'), 240000, async () => {
+    const s = await b.st();
+    if (s.battle && !(await d.eval<boolean>(uiShows('Practice: no XP')))) await b.battleStep(s);
+    else await d.wait(80);
+  });
+  await d.wait(500);
+};
+const command = () => d.until(`glimwake.game.scene.isActive('Battle') && glimwake.game.scene.getScene('Battle').probe.stage === 'command'`, 30000, () => d.press('z', 100));
+
+async function partTwenty(): Promise<void> {
+  await resume('m3-chapter3-done', 'tests/fixtures');
+  await setHour(12);
+  await enter('counting_house', 6, 6, 'up'); // indoors, far from every trainer
+  // A tired team: practice heals a copy and leaves the real one tired.
+  await d.eval(`glimwake.session.state.party.forEach((g, i) => { g.hp = i ? 0 : 7; })`);
+  await openRebattle();
+  await d.shot('220_menu');
+  await d.press('z', 500);
+  const before = await untouched();
+  await d.shot('221_wardens');
+  await d.press('ArrowDown', 200);
+  await d.shot('222_ysolde');
+  await d.press('ArrowRight', 300);
+  await d.shot('223_mossback');
+  for (let i = 0; i < 6; i++) await d.press('ArrowDown', 80);
+  await d.shot('224_last_of_mossback');
+  await d.press('ArrowRight', 300);
+  await d.shot('225_cindermouth');
+  await d.press('ArrowRight', 300);
+  await d.shot('226_market');
+  await log('Rebattle list');
+
+  // Brannoc: round to the first tab, look at the closed buttons, then give up.
+  await d.press('ArrowRight', 300);
+  await d.press('z', 200);
+  await command();
+  check(JSON.stringify(await foes()) === '[26,24,24]', `Brannoc's levels: ${await foes()}`);
+  await d.press('ArrowRight', 100);
+  await d.press('z', 300);
+  await d.shot('227_no_items');
+  await d.press('ArrowLeft', 100);
+  await d.press('ArrowDown', 100);
+  await d.press('ArrowRight', 100);
+  await d.shot('228_give_up');
+  await d.press('z', 200);
+  await finishPractice();
+  await d.shot('229_back_on_the_list');
+  check((await untouched()) === before, 'giving up changed nothing');
+  await log('Gave up');
+
+  // Kit and Kay: a win, in doubles.
+  await d.press('ArrowRight', 300);
+  const row = await d.eval<number>(`(() => { const f = glimwake.session.state.flags; return ['tamsin_1', 'pip', 'lyle', 'jory', 'sel'].filter((t) => f['beat_' + t]).length; })()`);
+  for (let i = 0; i < row; i++) await d.press('ArrowDown', 80);
+  await d.shot('230_twins');
+  await d.press('z', 200);
+  await command();
+  await d.eval(`glimwake.game.scene.getScene('Battle').engine.setup.enemies[0].glims.forEach((g) => { g.hp = 1; })`);
+  await d.shot('231_twins_battle');
+  await finishPractice();
+  check((await untouched()) === before, 'winning changed nothing');
+  await log('Won');
+
+  // The same again, but the team is worn out: a loss is no blackout.
+  await d.press('z', 200);
+  await command();
+  await d.eval(`glimwake.game.scene.getScene('Battle').engine.setup.player.glims.forEach((g) => { g.hp = 1; g.level = 1; })`);
+  await finishPractice();
+  check((await untouched()) === before, 'losing changed nothing');
+  await d.press('x', 500);
+  await b.settle();
+  check((await b.st()).map === 'counting_house', 'still indoors after a loss');
+  await d.shot('232_after');
+
+  // Leaving the list without a battle returns to the menu, and doubles need two Glims.
+  await d.eval(`glimwake.session.state.party.splice(1)`);
+  await openRebattle();
+  await d.press('z', 500);
+  await d.press('ArrowDown', 200);
+  await d.shot('233_needs_two');
+  await d.press('z', 400);
+  check(!(await b.st()).battle, 'no doubles with a single Glim');
+  await d.press('x', 400);
+  check(await d.eval<boolean>(uiShows('Title screen')), 'back in the menu');
+  await d.press('x', 400);
+  await b.settle();
+  await log('Rebattles');
+}
+
 try {
   if (part === 'all' || part === '1') await partOne();
   if (part === 'all' || part === '2') await partTwo();
@@ -1362,6 +1462,7 @@ try {
   if (part === 'all' || part === '17') await partSeventeen();
   if (part === 'all' || part === '18') await partEighteen();
   if (part === 'all' || part === '19') await partNineteen();
+  if (part === 'all' || part === '20') await partTwenty();
 } catch (e) {
   console.log('FAILED:', e);
   process.exitCode = 1;

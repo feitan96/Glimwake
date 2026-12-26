@@ -14,6 +14,7 @@ import type { Difficulty } from '../engine/battle';
 import { calcStat, calcStats, displayName, healFull, MAX_LEVEL, maxHp, maxStamina, speciesOf, STAT_KEYS, xpForLevel, type GlimInstance } from '../engine/glim';
 import { areaProgress, glimsOf, glimTimes, placesOf, timesText } from '../engine/journal';
 import { currentQuest } from '../engine/quests';
+import { availableRematches } from '../engine/rematch';
 import { isFound, isLit, nextPlace, placeOf, questPlace, travelBlock } from '../engine/travel';
 import { evolutionTarget, evolve, learnableMoves, tryLearn } from '../engine/progression';
 import { SaveError, SLOT_COUNT } from '../engine/save';
@@ -52,11 +53,16 @@ export function portrait(b: Box, x: number, y: number, species: string, alt = fa
 
 // ── Main menu ────────────────────────────────────────────────
 
-/** The menu while walking around. Returns a town to travel to, or null. */
-export async function mainMenu(): Promise<string | null> {
+/** What the main menu asks the world to do: travel to a town, or open the Rebattle list. */
+export type MenuChoice = { travel: string } | 'rebattle';
+const MENU = ['Glims', 'Bag', 'Journal', 'Quests', 'Map', 'Rebattle', 'Save', 'Options', 'Title screen', 'Close'] as const;
+type MenuLabel = (typeof MENU)[number];
+
+/** The menu while walking around, with the cursor on `start`. Returns null when it just closes. */
+export async function mainMenu(start: MenuLabel = 'Glims'): Promise<MenuChoice | null> {
   ui.clearToast();
   const s = session.state;
-  let cur = 0;
+  let cur = MENU.indexOf(start);
   for (;;) {
     const b = ui.box(140);
     const side = ui.box();
@@ -68,21 +74,23 @@ export async function mainMenu(): Promise<string | null> {
     ui.text(side, 246, 32, `${s.money} @`, RAMPS.gold[1], 1);
     const next = currentQuest(s);
     ui.para(side, 20, 48, next ? `Next: ${next.objective}` : 'No open quests. Explore!', 226, UI.textDim);
-    const labels = ['Glims', 'Bag', 'Journal', 'Quests', 'Map', 'Save', 'Options', 'Title screen', 'Close'];
-    const i = await ui.menu({ x: 362, y: 8, w: 110, cursor: cur, parent: b, items: labels.map((label, n) => ({ label, disabled: n === 0 && !s.party.length })) });
+    const off = (label: MenuLabel) => (label === 'Glims' && !s.party.length) || (label === 'Rebattle' && !availableRematches(s).length);
+    const i = await ui.menu({ x: 362, y: 8, w: 110, cursor: cur, parent: b, items: MENU.map((label) => ({ label, disabled: off(label) })) });
     b.destroy();
-    if (i === -1 || i === 8) return null;
+    const picked = MENU[i];
+    if (!picked || picked === 'Close') return null;
     cur = i;
-    if (i === 0) await partyScreen();
-    else if (i === 1) await bagScreen();
-    else if (i === 2) await journalScreen();
-    else if (i === 3) await questScreen();
-    else if (i === 4) {
+    if (picked === 'Glims') await partyScreen();
+    else if (picked === 'Bag') await bagScreen();
+    else if (picked === 'Journal') await journalScreen();
+    else if (picked === 'Quests') await questScreen();
+    else if (picked === 'Map') {
       const to = await mapScreen();
-      if (to) return to;
-    } else if (i === 5) {
+      if (to) return { travel: to };
+    } else if (picked === 'Rebattle') return 'rebattle';
+    else if (picked === 'Save') {
       if (await saveScreen()) return null;
-    } else if (i === 6) await optionsScreen(true);
+    } else if (picked === 'Options') await optionsScreen(true);
     else if ((await ui.ask('Return to the title screen? Unsaved progress will be lost.', ['Yes', 'No'])) === 0) {
       await ui.fade(1);
       ui.scene.stop('World');
