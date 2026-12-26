@@ -228,6 +228,13 @@ describe('maps', () => {
         expect(errs).toEqual([]);
       });
 
+      it('has nothing standing inside its buildings', () => {
+        // Anything else drawn there would show on top of the roof or the wall.
+        const errs = (m.buildings ?? []).flatMap((b) => m.rows.slice(b.y, b.y + b.h)
+          .filter((r) => /[^BH]/.test(r.slice(b.x, b.x + b.w))).map((r) => `building ${b.x},${b.y}: ${r.slice(b.x, b.x + b.w)}`));
+        expect(errs).toEqual([]);
+      });
+
       it('has no blocked paths: every warp, NPC, item and trigger is reachable', () => {
         const start = m.warps[0];
         const tb = built;

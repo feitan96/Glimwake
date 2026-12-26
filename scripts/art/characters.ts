@@ -349,5 +349,12 @@ export const CHARACTERS: Record<string, CharSpec> = {
   perla: { skin: DEEP, hair: ['blue', 3], style: 'bob', top: ['blue', 2], bottom: ['blue', 1], shoes: ['slate', 1], accent: { tone: ['gold', 1], kind: 'belt' } },
   ines: { skin: TAN, hair: ['ink', 1], style: 'ponytail', top: ['blue', 1], bottom: ['ink', 1], shoes: ['ink', 1], coat: true, hat: { tone: ['blue', 2], kind: 'cap' }, accent: { tone: ['gold', 2], kind: 'belt' } },
   tull: { skin: BROWN, hair: ['brown', 1], style: 'short', top: ['blue', 1], bottom: ['ink', 1], shoes: ['ink', 1], coat: true, beard: ['brown', 1], hat: { tone: ['blue', 2], kind: 'cap' }, accent: { tone: ['gold', 2], kind: 'belt' } },
+  wim: { skin: FAIR, hair: ['red', 2], style: 'short', top: ['red', 1], bottom: ['slate', 1], shoes: ['ink', 1], hat: { tone: ['teal', 1], kind: 'cap' }, accent: { tone: ['gold', 1], kind: 'belt' } },
+  brisa: { skin: DEEP, hair: ['ink', 1], style: 'curly', top: ['blue', 2], bottom: ['brown', 1], shoes: ['brown', 1], coat: true, accent: { tone: ['ink', 4], kind: 'apron' } },
+  fenna: { skin: TAN, hair: ['gold', 1], style: 'ponytail', top: ['green', 2], bottom: ['brown', 2], shoes: ['brown', 1], accent: { tone: ['gold', 1], kind: 'scarf' } },
+  osric: { skin: FAIR, hair: ['ink', 4], style: 'spiky', top: ['brown', 2], bottom: ['slate', 1], shoes: ['ink', 1], beard: ['ink', 4], coat: true },
+  tuck: { skin: FAIR, hair: ['brown', 3], style: 'spiky', top: ['blue', 3], bottom: ['brown', 2], shoes: ['brown', 1], accent: { tone: ['red', 2], kind: 'scarf' } },
+  hale: { skin: BROWN, hair: ['blue', 1], style: 'hood', top: ['blue', 1], bottom: ['slate', 1], shoes: ['ink', 1], coat: true, accent: { tone: ['gold', 1], kind: 'belt' } },
+  linnet: { skin: TAN, hair: ['purple', 1], style: 'long', top: ['teal', 1], bottom: ['slate', 1], shoes: ['brown', 1], coat: true, hat: { tone: ['gold', 1], kind: 'beanie' } },
   wenna: { skin: FAIR, hair: ['ink', 4], style: 'bun', top: ['purple', 1], bottom: ['purple', 1], shoes: ['ink', 1], coat: true, glasses: true },
 };

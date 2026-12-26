@@ -147,7 +147,7 @@ export function disguises(): Canvas {
 }
 
 export function itemIcons(): { canvas: Canvas; order: string[] } {
-  const order = ['salve', 'big_salve', 'clear_tea', 'stamina_tonic', 'forge_tonic', 'rekindle', 'tin_lantern', 'brass_lantern', 'silver_lantern', 'lucky_float', 'lamplighter_badge', 'glowing_page', 'hearth_coal', 'old_bellows', 'bell_clapper', 'song_shell', 'old_compass', 'lost_ledger', 'lidless_kettle', 'mended_net', 'striped_scarf', 'ferry_ticket'];
+  const order = ['salve', 'big_salve', 'summit_salve', 'clear_tea', 'stamina_tonic', 'forge_tonic', 'rekindle', 'tin_lantern', 'brass_lantern', 'silver_lantern', 'lucky_float', 'lamplighter_badge', 'glowing_page', 'hearth_coal', 'old_bellows', 'bell_clapper', 'song_shell', 'old_compass', 'lost_ledger', 'lidless_kettle', 'mended_net', 'striped_scarf', 'ferry_ticket'];
   const f: Canvas[] = [];
   const jar = (ramp: 'green' | 'teal' | 'blue' | 'red' | 'gold', big: boolean) => {
     const c = new Canvas(16, 16);
@@ -157,7 +157,7 @@ export function itemIcons(): { canvas: Canvas; order: string[] } {
     c.outline();
     return c;
   };
-  f.push(jar('green', false), jar('green', true));
+  f.push(jar('green', false), jar('green', true), jar('gold', true));
   // clear tea cup
   let c = new Canvas(16, 16);
   c.shade(c.rect(3, 6, 9, 7), 'ink', { levels: [3, 4, 5, 5], round: 2 });
@@ -290,12 +290,13 @@ function lighthouse(c: Canvas, x: number, base: number, h: number, body: number,
   c.fillRect(x - 1, base - h - 17, 2, 4, dark);
 }
 
-type BackdropArea = 'wickham' | 'mossback' | 'cindermouth' | 'market';
+type BackdropArea = 'wickham' | 'mossback' | 'cindermouth' | 'market' | 'galehook';
 const PLATES: Record<BackdropArea, { ramp: 'brown' | 'green' | 'ink' | 'slate'; rim: number[]; top: number[] }> = {
   wickham: { ramp: 'brown', rim: [2, 3, 3, 4], top: [3, 4, 4, 5] },
   mossback: { ramp: 'green', rim: [0, 1, 2, 2], top: [1, 2, 3, 3] },
   cindermouth: { ramp: 'ink', rim: [0, 1, 1, 2], top: [1, 2, 2, 3] },
   market: { ramp: 'slate', rim: [0, 0, 1, 1], top: [0, 1, 1, 2] },
+  galehook: { ramp: 'green', rim: [2, 2, 3, 3], top: [3, 4, 4, 5] },
 };
 
 export function battleBg(area: BackdropArea): Canvas {
@@ -370,6 +371,21 @@ export function battleBg(area: BackdropArea): Canvas {
         c.set(x, y, y < 152 ? col('brown', 4) : seam || joint ? col('brown', 1) : hash(x >> 3, y, 8) > 0.94 ? col('brown', 3) : col('brown', 2));
       }
     }
+  } else if (area === 'galehook') {
+    // high above everything: pale sky, far peaks standing in cloud, a meadow at the edge
+    bands(c, 0, 150, [col('blue', 3), col('blue', 4), col('blue', 4), col('blue', 5), INK(5)]);
+    const puff = (x: number, y: number, s: number, v: number) => { for (const [dx, dy, r] of [[0, 0, 10], [12, -5, 12], [27, 0, 10], [14, 3, 11]] as const) c.flat(c.ellipse(x + dx * s, y + dy * s, r * s * 1.5, r * s * 0.6), v); };
+    for (const [x, y, s] of [[40, 34, 1.2], [250, 22, 0.9], [404, 52, 1.3]] as const) puff(x, y, s, INK(5));
+    for (const [x, w, top, far] of [[60, 66, 74, 1], [178, 44, 58, 1], [262, 58, 82, 1], [420, 74, 66, 1], [120, 50, 104, 0], [330, 62, 98, 0]] as const) {
+      c.shade(c.poly([[x - w / 2, 152], [x - w * 0.34, top + 14], [x - 6, top], [x + w * 0.26, top + 8], [x + w * 0.4, 118], [x + w / 2, 152]]), 'slate', { levels: far ? [1, 1, 2, 2] : [0, 1, 1, 2], round: 10, inner: 'none' });
+      c.flat(c.ellipse(x - 2, top + 7, w * 0.27, 6), col('green', far ? 4 : 3));
+    }
+    for (let i = 0; i < 9; i++) puff(i * 60 - 20, 142 + (i % 3) * 4, 1.1, i % 2 ? INK(5) : col('blue', 5));
+    // a line of small kites
+    for (const [x, y, r] of [[196, 30, 'red'], [214, 38, 'gold'], [232, 48, 'pink']] as const) { c.flat(c.poly([[x, y - 6], [x + 4, y], [x, y + 6], [x - 4, y]]), col(r, r === 'red' ? 2 : 1)); c.line(x, y + 6, x + 16, y + 26, INK(4)); }
+    bands(c, 156, 270, [col('green', 5), col('green', 4), col('green', 4), col('green', 3)]);
+    for (let x = 0; x < 480; x++) c.fillRect(x, 154 + Math.round(Math.sin(x / 13) * 2), 1, 5, col('green', 5));
+    for (let i = 0; i < 240; i++) { const x = Math.floor(hash(i, 6) * 480); const y = 162 + Math.floor(hash(6, i) * 106); c.line(x, y, x + 3, y - 2, col(i % 4 ? 'green' : 'gold', i % 4 ? 3 : 2)); }
   } else {
     bands(c, 0, 150, [col('green', 0), col('green', 1), col('teal', 0), col('green', 1), col('green', 2)]);
     // light shafts

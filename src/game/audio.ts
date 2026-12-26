@@ -246,6 +246,7 @@ class Audio {
       case 'waylamp': seq([262, 392, 523, 784, 1047], 0.08, 0.3, 0.1, 'triangle'); break;
       case 'travel': seq([392, 523, 659, 784, 1047, 1319], 0.05, 0.22, 0.09, 'triangle'); n(0, 0.45, 0.06, 3000); break;
       case 'horn': p(147, 0, 0.6, 0.16, undefined, 'pulse50'); p(110, 0, 0.6, 0.2, undefined, 'triangle'); n(0.5, 0.5, 0.15, 900); break;
+      case 'lift': n(0, 0.9, 0.16, 700, 'bandpass'); seq([165, 175, 185, 196, 208], 0.16, 0.16, 0.12, 'triangle'); p(988, 0.85, 0.3, 0.1, undefined, 'triangle'); break;
       case 'coin': seq([988, 1319], 0.06, 0.12, 0.11); break;
       case 'relight': seq([262, 330, 392, 523, 659, 784, 1047], 0.1, 0.4, 0.12, 'triangle'); n(0, 0.5, 0.2, 800); break;
       default: break;

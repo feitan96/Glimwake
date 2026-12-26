@@ -121,7 +121,7 @@ export interface MapData {
   id: string;
   name: string;
   area: string; // area id for evolution/location rules
-  tileset: 'wickham' | 'mossback' | 'cindermouth' | 'market' | 'interior';
+  tileset: 'wickham' | 'mossback' | 'cindermouth' | 'market' | 'galehook' | 'interior';
   music: string;
   nightMusic?: string;
   battleBg: string;
@@ -129,7 +129,7 @@ export interface MapData {
   glowingWater?: boolean; // lava lights up its surroundings after dark
   rows: string[];
   buildings?: BuildingDef[];
-  objects?: Array<{ x: number; y: number; tile: string; cond?: Cond }>;
+  objects?: Array<{ x: number; y: number; tile: string; frames?: string[]; cond?: Cond }>; // frames: more tiles to cycle through
   warps: WarpDef[];
   npcs: NpcDef[];
   signs?: Array<{ x: number; y: number; text: string[] }>;

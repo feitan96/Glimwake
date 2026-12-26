@@ -37,6 +37,13 @@ export const SHOP_LIST: ShopData[] = [
     ],
   },
   { id: 'lenna', name: "Lenna's Lanterns", stock: [{ item: 'tin_lantern' }, { item: 'brass_lantern' }, { item: 'silver_lantern' }, { item: 'old_compass', cond: { quest: 'lost_ledger', done: true } }] },
+  {
+    id: 'fenna', name: "Fenna's Kites",
+    stock: [
+      { item: 'big_salve' }, { item: 'summit_salve' }, { item: 'clear_tea' }, { item: 'stamina_tonic' }, { item: 'forge_tonic' }, { item: 'rekindle' },
+      { item: 'brass_lantern' }, { item: 'silver_lantern' },
+    ],
+  },
 ];
 
 export const SHOPS: Record<string, ShopData> = Object.fromEntries(SHOP_LIST.map((s) => [s.id, s]));
