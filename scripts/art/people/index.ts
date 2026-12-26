@@ -5,6 +5,7 @@ import { dell, torv, vera } from './delvers';
 import { bo, isolde, tansy } from './foundry';
 import { hush, hush2 } from './hush';
 import { clem, ines, odo, perla, sedge, tull } from './market';
+import { ama, bibi, corvin, juno, lark, lenna, maren, nim, posy, stig, tove } from './marketFolk';
 import { pip } from './pip';
 import { jory, kay, kit, lyle, sel } from './ramblers';
 import { tamsin } from './tamsin';
@@ -16,4 +17,5 @@ export const PEOPLE_ART: Record<string, PersonArt> = {
   bo, brannoc, clem, dell, hush, hush2, ines, isolde, jory, kay, kit, lyle, odo, perla, pip, sedge, sel, tamsin, tansy, torv, tull, vera, ysolde,
   // townspeople: portrait only
   ash, bram, bree, camper, cole, dunn, flint, gil, guildhand, hettie, hob, ivo, mara, marl, nell, odda, orlo, tobin, wenna,
+  ama, bibi, corvin, juno, lark, lenna, maren, nim, posy, stig, tove,
 };
