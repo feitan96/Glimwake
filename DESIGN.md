@@ -579,7 +579,8 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
 - **Detailed 64×64 art** (being rolled out): textured shading and dark outlines for battle
   Glims, plus a battle sprite and a dialogue portrait for people.
   Done: every Glim and every trainer, including both people of a pair (the two Hush agents
-  share a portrait, as they share a name). Other townspeople have no portrait yet. Code:
+  share a portrait, as they share a name), and portraits for everyone in Wickham, Mossback
+  and Cindermouth. People of the Drowned Market have no portrait yet. Code:
   `scripts/art/detail.ts`, `scripts/art/glims/detailed*.ts`, `scripts/art/people/`. People
   may also use `SKIN_RAMPS`. Trainer pairs name their second person in `partner`, so both
   stand in the battle intro.

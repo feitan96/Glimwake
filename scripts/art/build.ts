@@ -60,7 +60,7 @@ for (const [id, spec] of Object.entries(CHARACTERS)) {
 // People: detailed battle sprites and dialogue portraits
 for (const [id, art] of Object.entries(PEOPLE_ART)) {
   if (!CHARACTERS[id]) throw new Error(`Detailed art for unknown character ${id}`);
-  write(`people/${id}.png`, sheet([art.battle(0), art.battle(1)], 2), { group: 'People — battle (64x64, 2-frame idle)', name: id, frameW: 64, frameH: 64, frames: 2, cols: 2, anim: [[0, 1]] });
+  if (art.battle) write(`people/${id}.png`, sheet([art.battle(0), art.battle(1)], 2), { group: 'People — battle (64x64, 2-frame idle)', name: id, frameW: 64, frameH: 64, frames: 2, cols: 2, anim: [[0, 1]] });
   if (art.portrait) write(`portraits/${id}.png`, art.portrait(), { group: 'People — portraits (64x64)', name: id });
 }
 

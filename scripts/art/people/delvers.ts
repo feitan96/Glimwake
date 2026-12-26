@@ -3,6 +3,7 @@ import { Canvas, col, INK, type Pt } from '../canvas';
 import { blob, BRASS, IRON_LIT, streaks, stroke, tint, tones } from '../detail';
 import { arm, head, hipArm, legs, smile, torso, wideHat } from './body';
 import { battleEyes, bust, DEEP_SKIN, FAIR_SKIN, goggles, portraitEye, portraitHead, portraitNose, TAN_SKIN } from './face';
+import { minerHelmet } from './portraitKit';
 import type { PersonArt } from './types';
 
 const BOOTS = tones('brown', 0, 0, 1, 2, 3);
@@ -60,11 +61,7 @@ export const dell: PersonArt = {
     c.paint(blob(c, [[33, 37], [27, 38], [21, 43], [27, 43], [33, 41], [39, 43], [46, 43], [40, 38]]), DELL_BEARD, { round: 3, bias: 0.12, tex: streaks(0.2, 5, 0.24, 2) });
     // coal smudges
     tint(c, c.ellipse(21, 33, 3, 1.4, -0.4), -2); tint(c, c.ellipse(43, 31, 2.6, 1.2, 0.4), -2);
-    // dented helmet and lamp
-    c.paint(blob(c, [[13, 18], [16, 6], [32, -1], [48, 6], [52, 18], [32, 17]]), HELMET, { round: 9 });
-    stroke(c, [[21, 3], [18, 9], [18, 16]], col('gold', 0)); stroke(c, [[44, 3], [47, 9], [47, 16]], col('brown', 1));
-    c.paint(blob(c, [[7, 19], [18, 16], [32, 15], [47, 16], [58, 19], [47, 21], [32, 20], [18, 21]]), HELMET, { round: 2.5, bias: -0.06 });
-    c.paint(c.circle(32.5, 9, 6.6), IRON_LIT, { round: 3 }); c.paint(c.circle(32.5, 9, 4.6), tones('gold', 1, 2, 2), { round: 3, line: false }); c.flat(c.circle(32, 8.5, 2.6), INK(5));
+    minerHelmet(c, HELMET);
     c.outline({ lit: false });
     return c;
   },
