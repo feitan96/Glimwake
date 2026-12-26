@@ -3679,6 +3679,61 @@
   "name": "wenna"
  },
  {
+  "path": "assets/portraits/ama.png",
+  "group": "People — portraits (64x64)",
+  "name": "ama"
+ },
+ {
+  "path": "assets/portraits/bibi.png",
+  "group": "People — portraits (64x64)",
+  "name": "bibi"
+ },
+ {
+  "path": "assets/portraits/corvin.png",
+  "group": "People — portraits (64x64)",
+  "name": "corvin"
+ },
+ {
+  "path": "assets/portraits/juno.png",
+  "group": "People — portraits (64x64)",
+  "name": "juno"
+ },
+ {
+  "path": "assets/portraits/lark.png",
+  "group": "People — portraits (64x64)",
+  "name": "lark"
+ },
+ {
+  "path": "assets/portraits/lenna.png",
+  "group": "People — portraits (64x64)",
+  "name": "lenna"
+ },
+ {
+  "path": "assets/portraits/maren.png",
+  "group": "People — portraits (64x64)",
+  "name": "maren"
+ },
+ {
+  "path": "assets/portraits/nim.png",
+  "group": "People — portraits (64x64)",
+  "name": "nim"
+ },
+ {
+  "path": "assets/portraits/posy.png",
+  "group": "People — portraits (64x64)",
+  "name": "posy"
+ },
+ {
+  "path": "assets/portraits/stig.png",
+  "group": "People — portraits (64x64)",
+  "name": "stig"
+ },
+ {
+  "path": "assets/portraits/tove.png",
+  "group": "People — portraits (64x64)",
+  "name": "tove"
+ },
+ {
   "path": "assets/tiles/wickham.png",
   "group": "Tilesets (16x16)",
   "name": "wickham"
