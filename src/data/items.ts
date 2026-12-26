@@ -31,6 +31,7 @@ export const ITEM_LIST: ItemData[] = [
   { id: 'lidless_kettle', name: 'Kettle (No Lid)', pocket: 'key', price: 0, description: 'One of eleven. Bibi says it is worth more than it looks. It would have to be.' },
   { id: 'mended_net', name: 'Mended Net', pocket: 'key', price: 0, description: "A small, strong net from Ama. All the right holes are in it." },
   { id: 'striped_scarf', name: 'Striped Scarf', pocket: 'key', price: 0, description: 'Hand-knitted, with one dropped stitch. Somebody folded it very neatly.' },
+  { id: 'storm_feather', name: 'Storm Feather', pocket: 'key', price: 0, description: 'A stiff grey feather that always leans the way the wind is about to blow.' },
   { id: 'ferry_ticket', name: 'Ferry Ticket', pocket: 'key', price: 0, description: 'A brass ticket, good both ways, for life. The ferry waits at Wickham pier.' },
 ];
 

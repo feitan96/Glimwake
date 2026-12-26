@@ -104,6 +104,42 @@ function cloud(puffs: Array<[number, number, number]>): Painter {
   };
 }
 
+/** Lanes of wind: streaks that run with it, a stir before a gust, and flattened grass when it is still. */
+function windTiles(b: TileBuilder): void {
+  // position across the lane, start along it, length, brightness
+  const STREAKS = [[2, 1, 7, 1], [6, 9, 5, 0], [9, 4, 8, 1], [13, 12, 6, 0]] as const;
+  for (const dir of ['up', 'down', 'left', 'right'] as const) {
+    const flat = dir === 'left' || dir === 'right';
+    const back = dir === 'up' || dir === 'left';
+    const put = (c: Canvas, x: number, y: number, along: number, across: number, v: number) => {
+      const a = ((back ? T - 1 - along : along) % T + T) % T;
+      c.set(x + (flat ? a : across), y + (flat ? across : a), v);
+    };
+    for (let f = 0; f < 4; f++) b.add(`wind_${dir}_${f}`, (c, x, y) => {
+      for (const [across, start, len, lit] of STREAKS) for (let k = 0; k < len; k++) put(c, x, y, (start + f * 4 + k) % T, across + (k === 0 ? 1 : 0), lit && k > 1 ? INK(5) : col('frost', 1));
+    });
+    b.add(`wind_stir_${dir}`, (c, x, y) => { for (const [across, start] of STREAKS) for (let k = 0; k < 3; k++) put(c, x, y, start + k, across, INK(5)); });
+  }
+  for (const flat of [true, false]) b.add(`wind_calm_${flat ? 'h' : 'v'}`, (c, x, y) => {
+    for (const [across, start] of STREAKS) for (let k = 0; k < 3; k++) c.set(x + (flat ? (start + k) % T : across), y + (flat ? across : (start + k) % T), col('blue', 5));
+  });
+}
+
+/** A brass arrow on a stone foot, with a handle to turn it. */
+const vane = (turn: number): Painter => (c) => {
+  const t = new Canvas(32, 32);
+  t.shade(t.ellipse(16, 28, 10, 3.6), 'slate', { round: 2 });
+  t.shade(t.rect(14, 14, 4, 15), 'slate', { levels: [0, 1, 2], round: 1 });
+  t.line(18, 23, 24, 20, col('brown', 1)); t.line(18, 24, 24, 21, col('brown', 3)); t.shade(t.circle(25, 20, 2.2), 'red', { round: 1 });
+  const at = (d: number, o: number): [number, number] => [16 + Math.cos(turn) * d - Math.sin(turn) * o, 13 + Math.sin(turn) * d + Math.cos(turn) * o];
+  t.shade(t.poly([at(-10, -1.4), at(4, -1.4), at(4, 1.4), at(-10, 1.4)]), 'gold', { levels: [0, 1, 1, 2], round: 1 });
+  t.shade(t.poly([at(12, 0), at(3, -6.5), at(3, 6.5)]), 'red', { levels: [1, 2, 3, 4], round: 2 });
+  t.shade(t.poly([at(-6, 0), at(-12, -5.5), at(-9, 0), at(-12, 5.5)]), 'gold', { round: 1 });
+  t.shade(t.circle(16, 13, 2.6), 'gold', { round: 1 });
+  t.outline();
+  c.blit(t, 0, 0);
+};
+
 /** Tiles only Galehook has. */
 export function cliffTown(b: TileBuilder): void {
   skyLift(b);
@@ -148,6 +184,20 @@ export function cliffTown(b: TileBuilder): void {
       c.blit(t, 0, 0);
     });
   }
+  windTiles(b);
+  for (const [dir, turn] of [['up', -Math.PI / 2], ['down', Math.PI / 2], ['left', Math.PI], ['right', 0]] as const) b.add2x2(`vane_${dir}`, vane(turn));
+  // the summit bell in its frame
+  b.add2x2('windbell', (c) => {
+    const t = new Canvas(32, 32);
+    for (const x of [1, 27]) t.shade(t.rect(x, 4, 4, 27), 'slate', { levels: [0, 1, 2], round: 1 });
+    t.shade(t.rect(0, 1, 32, 5), 'brown', { levels: [1, 2, 3, 4], round: 2 });
+    t.fillRect(15, 6, 2, 3, col('slate', 0));
+    t.shade(t.poly([[13, 8], [19, 8], [22, 13], [23, 22], [26, 27], [6, 27], [9, 22], [10, 13]]), 'gold', { round: 4 });
+    t.fillRect(8, 23, 16, 1, col('brown', 1)); t.fillRect(11, 14, 10, 1, col('brown', 1));
+    t.shade(t.circle(16, 28, 2.4), 'slate', { round: 1 });
+    t.outline();
+    c.blit(t, 0, 0);
+  });
   // two stone posts and a barred gate
   b.add2x2('windgate', (c) => {
     const t = new Canvas(32, 32);

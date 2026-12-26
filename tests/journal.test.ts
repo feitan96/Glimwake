@@ -4,7 +4,7 @@ import { ITEMS } from '../src/data/items';
 import { MAPS } from '../src/data/maps';
 import type { SpawnRule } from '../src/data/mapSchema';
 import type { QuestData } from '../src/data/quests';
-import { areaProgress, claimAreas, glimsOf, glimTimes, placesOf, timesText } from '../src/engine/journal';
+import { areaProgress, claimAreas, glimsOf, glimTimes, groupedPlaces, placesOf, timesText } from '../src/engine/journal';
 import { currentQuest } from '../src/engine/quests';
 import { deserialize, serialize } from '../src/engine/save';
 import { markBonded, newGameState, type TimeOfDay } from '../src/engine/state';
@@ -58,6 +58,8 @@ describe('visiting Glims', () => {
     expect(glimsOf(map)).toEqual(['puffkin']);
     expect(placesOf('toadstoic', [map])).toEqual([{ name: map.name, when: 'At night', brief: 'At night' }]);
     expect(placesOf('scarfox').map((p) => p.brief)).toContain('Mostly in the evening');
+    const at = (name: string, brief: string) => ({ name, when: brief, brief });
+    expect(groupedPlaces([at('A', 'By day'), at('B', 'At night'), at('C', 'By day')])).toEqual([{ names: 'A, C', brief: 'By day' }, { names: 'B', brief: 'At night' }]);
   });
   it('still count where another rule makes them residents', () => {
     expect(glimsOf({ ...MAPS.mossback, spawns: [rule('puffkin', 5), { ...rule('puffkin', 5), visitor: true }] })).toEqual(['puffkin']);

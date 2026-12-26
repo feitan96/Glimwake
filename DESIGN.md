@@ -92,7 +92,7 @@ side. A tip explains this near the first wild Glim, and Journal > Sneaking keeps
 | 2 | Mossback Trail ✅ | deep greens, moss teal, mushroom pink | "Under the Fernlight" (modal, woodsy) | 4–10 | — |
 | 3 | Cindermouth ✅ | ember red, basalt grey, brass | "Anvil Heartbeat" (driving 4/4) | 10–17 | Brannoc |
 | 4 | Drowned Market and Sunken Streets ✅ | blue-green, rust, lantern gold | "Coins Under Water" (swung) | 16–23 | Ysolde |
-| 5 | Galehook ✅ and its cliffs ⬜[M4] | pale sky, slate, straw yellow | "Kites at the Edge" (bright, fast) | 26–32 | Kestra |
+| 5 | Galehook and its cliffs ✅ | pale sky, slate, straw yellow | "Kites at the Edge" (bright, fast) | 26–32 | Kestra |
 | 6 | Palefrost ⬜[M4] | white, ice blue, lavender shade | "What Was Her Name" (sparse waltz) | 31–37 | Edda |
 | 7 | Unlit Lighthouse ⬜[M5] | ink blue, gold light | "Hundred-Year Dark" | 37–47 | Rowan |
 
@@ -179,14 +179,26 @@ from Mossback. Boulders block the road until Chapter 1 is done.
 - **Galehook village** ✅ (safe town, Waylamp in the square): the Anchored Inn (healing, beds, a desk
   to Orlo's Vault), Fenna's Kites (supplies and the Summit Salve, which heals 140), Osric's house and
   windmill, and the Weather House of Warden Kestra, who is "up top". Nothing wild roams in town.
-- The north gate is shut: the summit bell that calms the wind has gone silent. Gatekeeper Hale and
-  Linnet, the bell-ringer, explain it. The cliffs behind it come in the next branch [M4].
+- The north gate is shut at first: the summit bell that calms the wind has gone silent. Gatekeeper
+  Hale opens it when asked, because Osric has the old wind vanes turning again. That is enough for
+  the cliffs, not for the pass beyond.
 - After dark: Linnet waits in the square, Osric is at home, Tuck goes to bed. Inn, shop and lift stay
   open. Music: "Kites at the Edge", and "The Wind Goes Round" at night.
 - Secrets ✅: a ledge behind the hedge by Fenna's shop (Tuck gives the hint), and something between
   the planks of the lift platform.
-- **The cliffs** ⬜: steady wind pushes the player along lanes and levers turn it; timed gusts only guard
-  secrets and shortcuts. Side quests: "Kite Race", "Feathers for the Weathervane".
+- **Galehook Cliffs** ✅ (wild map): four high meadows and some small islands with open sky between.
+  A camp in the south meadow heals and rests. Five trainer battles, levels 29-31; Otis and Faye fight
+  as a doubles pair. The silent bell and the shut pass stand at the summit. Music: "Above the Weather".
+- **Wind** ✅: a lane of steady wind carries the player to its end, over the sky too. Brass vanes turn
+  a lane around: one for the way between terrace and ridge, one for the gully below the summit. The
+  way down always blows. Timed gusts only guard two nooks with items, and the grass stirs before each
+  one. Wild Glims stay out of the lanes, and a save never remembers a place in the sky. Rules:
+  `src/engine/wind.ts`; `tests/wind.test.ts` tries every tile with every setting of the vanes and
+  fails if anyone could get stranded.
+- Side quest: **The Kite Race** — from Marshal Rudi on the ridge to the camp in nine seconds, with free
+  retries. Running wins it, walking does not. Reward: 3 Summit Salves.
+- Side quest: **Feathers for the Weathervane** — three storm feathers for Osric, from the two small
+  islands and the summit. Reward: 3 Silver Lanterns.
 
 **6. Palefrost** [M4] — snowy town where people are losing their memories (Hush
 experiments). Secrets: frozen echo-rooms replaying old scenes. Side quests:
@@ -546,8 +558,8 @@ the end of Act 1. Filamite → Cocoil at 9 comes earlier.
 ## 11. Glim roster (40)
 
 Columns: # · name · type · concept · stage/evolution · habitat & map behaviour.
-BST = base stat total. Built so far: 33. The first branch of Milestone 4 added the last forms of
-six families; the other five Glims of Milestone 4 come with Galehook and Palefrost.
+BST = base stat total. Built so far: 35. Milestone 4 added the last forms of six families, then Gustrel and
+Bellwether on the Galehook Cliffs; its other three Glims come with Palefrost.
 
 ### Starter lines (9)
 | # | Name | Type | Concept | Evolution | Behaviour |
@@ -584,7 +596,7 @@ six families; the other five Glims of Milestone 4 come with Galehook and Palefro
 | 22 | **Puffkin** ✅ | Grove | tiny mushroom with a puffball cap; memory of a fairy ring | → Toadstoic at 13 | Mossback forest floor · Sleepy |
 | 23 | **Toadstoic** ✅ | Grove/Shade | stoic toadstool hermit with a lantern-gill hat | final | Mossback night |
 | 24 | **Kitefinch** ✅ | Gale | finch with a ribboned kite tail; memory of a kite-flying day | → Gustrel when levelled at Galehook (18+) | Wickham beach, Mossback clearings, by day · Timid |
-| 25 | **Gustrel** ⬜[M4] | Gale/Volt | storm kestrel | final (location) | Galehook · Aggressive |
+| 25 | **Gustrel** ✅ | Gale/Volt | storm kestrel with a kite for a tail | final (location) | Galehook Cliffs · Aggressive |
 | 26 | **Snailor** ✅ | Tide | snail whose shell is a sailor's knot | → Conchord with Song Shell | Wickham shore · Curious |
 | 27 | **Conchord** ✅ | Tide/Plain | conch that plays sea-shanties | final (item) | Drowned Market |
 | 28 | **Scarfox** ✅ | Plain | fox wrapped in a grandmother's knitted scarf | → Yarnulf at friendship 160 | Wickham gardens, Mossback edges, most at dusk · Timid |
@@ -601,7 +613,7 @@ six families; the other five Glims of Milestone 4 come with Galehook and Palefro
 |---|---|---|---|---|
 | 36 | **Hollowstag** ✅ | Grove/Shade | deer whose body is a hollow log full of fireflies | Mossback hidden glade, dusk, after Act 2 · Timid |
 | 37 | **Lampret** ✅ | Volt/Tide | lamprey of drowned lamplight | Drowned Market deep water · Hidden (ripple) |
-| 38 | **Bellwether** ⬜[M4] | Gale/Plain | cloud-sheep with a storm bell | Galehook summit · Sleepy |
+| 38 | **Bellwether** ✅ | Gale/Plain | cloud-sheep with a storm bell | Galehook summit · Sleepy |
 | 39 | **Phaross** ⬜[M5] | Ember/Gale | the lighthouse's own light, a winged beacon bird | Lighthouse crown, post-game |
 | 40 | **Mournwell** ⬜[M5] | Shade/Tide | a well of grief shaped like a drowned whale-moth | Deep tide at night, post-game |
 
@@ -634,6 +646,7 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
 | Level cap per chapter on Normal and Hard | ✅ before M4 |
 | Last forms of six families, evolving at the level cap | ✅ M4 |
 | Galehook village, the sky-lift, Summit Salve | ✅ M4 |
+| Galehook Cliffs: wind lanes, vanes, the Kite Race | ✅ M4 |
 | Areas 3–7, Wardens, endings, legendaries, post-game | ⬜ M3–M5 |
 
 ---
@@ -681,7 +694,7 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
   out of date. Evolutions are named only once met. Area pages hint at when unmet Glims appear.
 - **Area gifts** (`src/data/areas.ts`): bonding with every wild Glim of an area pays once,
   right away (Wickham 2 Brass Lanterns, Mossback 2 Rekindles, Cinder Depths a Hearth Coal,
-  Sunken Streets 3 Silver Lanterns). Evolved Glims count too.
+  Sunken Streets 3 Silver Lanterns, Galehook Cliffs 3 Rekindles). Evolved Glims count too.
   Older saves with a full page get theirs on loading.
 - **Evolution items** are key items: shops sell you one at a time, and stopping the
   evolution keeps the item.
@@ -741,4 +754,5 @@ On Hard Tamsin 1 is won 20% of the time, but losing to her is allowed.
 Even matrix: at level 9, 24% (Puffkin, which evolves at 13) to 58% (Teakit), leaving out
 Lampret and Hollowstag, which are only met from level 18. At level 24, 34% (Dispatter)
 to 64% (Yarnulf, Belfright). At level 34 the new forms win 49% (Moorwhal) to 68% (Verdantome).
-Kitefinch (30% at 24, 17% at 34) stays weakest until Gustrel arrives with Galehook.
+Gustrel, which Kitefinch becomes at Galehook, wins about 60% at both levels. Bellwether wins 53%
+at 24 and 37% at 34. The cliffs' trainers are won 99-100% / 86-100% of the time.

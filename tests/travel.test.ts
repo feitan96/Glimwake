@@ -31,7 +31,7 @@ describe('the travel map', () => {
       const at = arrivalAt(p.map);
       const { x, y } = p.lamp!;
       for (const lit of [false, true]) {
-        const check = (c: Cond): boolean => ('flag' in c ? lit && c.flag === lampFlag(p.map) : 'not' in c ? !check(c.not) : false);
+        const check = (c: Cond): boolean => ('flag' in c ? lit || c.flag !== lampFlag(p.map) : 'not' in c ? !check(c.not) : false);
         const b = buildMap(m, namesOf(m.tileset), check);
         for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) expect(b.solid[(y + dy) * b.w + x + dx]).toBe(1);
         const seen = reachable(b, at.x, at.y);

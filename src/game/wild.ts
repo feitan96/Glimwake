@@ -146,7 +146,7 @@ export class WildManager {
   private okTile(x: number, y: number, r: SpawnRule): boolean {
     const b = this.w.built;
     if (x < 1 || y < 1 || x >= b.w - 1 || y >= b.h - 1) return false;
-    if (!b.habitats[y * b.w + x].some((h) => r.habitat.includes(h)) || this.w.blocked(x, y) || this.at(x, y)) return false;
+    if (!b.habitats[y * b.w + x].some((h) => r.habitat.includes(h)) || this.w.blocked(x, y) || this.at(x, y) || this.w.windy(x, y)) return false;
     // Keep doors clear and never plug a narrow path.
     for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (b.door[(y + dy) * b.w + x + dx]) return false;
     let open = 0;
@@ -329,7 +329,7 @@ export class WildManager {
 
   private free(x: number, y: number): boolean {
     const b = this.w.built;
-    return !this.w.blocked(x, y) && !this.at(x, y) && !b.door[y * b.w + x] && !(this.w.player.x === x && this.w.player.y === y);
+    return !this.w.blocked(x, y) && !this.at(x, y) && !this.w.windy(x, y) && !b.door[y * b.w + x] && !(this.w.player.x === x && this.w.player.y === y);
   }
 
   private toward(g: Wild, tx: number, ty: number, speed: number): void {

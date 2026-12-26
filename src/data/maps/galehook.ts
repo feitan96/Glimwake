@@ -1,10 +1,39 @@
 import type { Cmd, MapData } from '../mapSchema';
 import { waylamp } from './waylamp';
 
-const osricScript: Cmd[] = [{
+const osricChat: Cmd[] = [{
   if: { night: true },
   then: [{ say: ["I can hear all of them from bed. Forty-one vanes. Number nine squeaks. I'll get to it.", 'The big one on the summit used to sing along with the bell. It has been a quiet winter up there.'], who: 'Osric' }],
   else: [{ say: ["That's my mill. It grinds nothing. I just like to know somebody's keeping busy.", 'A weathervane only does one thing: it admits which way the wind is blowing. More people should try it.'], who: 'Osric' }],
+}];
+
+const osricAsks: Cmd[] = [
+  { say: ["You're going up the cliffs? I'm building one big vane, for the whole village. It needs feathers from a storm.", "Three would do it. My knees won't go up there anymore. They held a vote."], who: 'Osric' },
+  { choice: ["I'll find them", 'Maybe later'], into: 'osric_choice' },
+  {
+    if: { var: 'osric_choice', eq: 0 },
+    then: [{ say: 'Good. Let the wind carry you. That is not poetry, it is directions.', who: 'Osric' }, { quest: 'weathervane', stage: 0 }],
+    else: [{ say: "No hurry. It's been half a weathervane for six years.", who: 'Osric' }],
+  },
+  { unset: 'osric_choice' },
+];
+
+const osricThanks: Cmd[] = [
+  { say: ['Three of them! Look, they lean before the wind does. Hand me that spanner. No, the other left.', "There. It's up. It's turning. It's facing... the right way? First try? I mean, of course it is."], who: 'Osric' },
+  { take: 'storm_feather', n: 3 }, { sfx: 'vane' },
+  { say: "Take these. I bought them to find my way home in the dark. Now I'll just look up.", who: 'Osric' },
+  { give: 'silver_lantern', n: 3 }, { quest: 'weathervane', done: true }, { autosave: true },
+];
+
+const osricWaits: Cmd[] = [{ say: 'Storm feathers, three of them. The wind drops them where nobody walks: the two little islands, and up at the summit.', who: 'Osric' }];
+
+/** Osric wants feathers once the way up is open. */
+const osricScript: Cmd[] = [{
+  if: { quest: 'weathervane', stage: 1, done: false }, then: osricThanks,
+  else: [{
+    if: { quest: 'weathervane', done: false }, then: osricWaits,
+    else: [{ if: { all: [{ flag: 'cliff_gate' }, { not: { quest: 'weathervane' } }] }, then: osricAsks, else: osricChat }],
+  }],
 }];
 
 const linnetTalk: Cmd[] = [{
@@ -72,13 +101,15 @@ export const galehook: MapData = {
   objects: [...waylamp('galehook').objects,
     { x: 3, y: 13, tile: 'mill_a', frames: ['mill2_a'] }, { x: 5, y: 13, tile: 'mill_b', frames: ['mill2_b'] },
     { x: 3, y: 15, tile: 'mill_c', frames: ['mill2_c'] }, { x: 5, y: 15, tile: 'mill_d', frames: ['mill2_d'] },
-    { x: 28, y: 3, tile: 'windgate' },
+    { x: 28, y: 3, tile: 'windgate', cond: { not: { flag: 'cliff_gate' } } },
     { x: 21, y: 34, tile: 'gondola' }, { x: 23, y: 34, tile: 'liftpost' },
     { x: 30, y: 24, tile: 'kitepole', frames: ['kitepole2'] },
     ...[[4, 5], [9, 1], [20, 1], [36, 6], [41, 9], [33, 1], [10, 30], [2, 32], [29, 35], [38, 26], [12, 36]].map(([x, y]) => ({ x, y, tile: 'cloud' })),
     ...[[0, 9], [10, 9], [22, 2], [38, 2], [36, 22], [33, 31], [5, 29], [40, 33], [13, 32], [24, 1]].map(([x, y]) => ({ x, y, tile: 'cloudb' })),
   ],
   warps: [
+    { x: 28, y: 0, to: 'galehook_cliffs', tx: 23, ty: 44, facing: 'up', sfx: 'step' },
+    { x: 29, y: 0, to: 'galehook_cliffs', tx: 24, ty: 44, facing: 'up', sfx: 'step' },
     { x: 16, y: 19, to: 'gale_inn', tx: 6, ty: 7, facing: 'up', sfx: 'door' },
     { x: 27, y: 18, to: 'kite_shop', tx: 4, ty: 6, facing: 'up', sfx: 'door' },
     { x: 4, y: 22, to: 'osric_house', tx: 4, ty: 6, facing: 'up', sfx: 'door' },
@@ -92,7 +123,7 @@ export const galehook: MapData = {
   interacts: [
     ...waylamp('galehook').interacts,
     ...[3, 4, 5, 6].map((x) => ({ x, y: 16, script: [{ say: 'The windmill turns and turns. Inside, something goes clonk, happily, once per round.' }] })),
-    ...[28, 29].map((x) => ({ x, y: 4, script: [{ say: 'The gate is barred on this side. On the other side, the wind is trying the handle.' }] })),
+    ...[28, 29].map((x) => ({ x, y: 4, script: [{ if: { not: { flag: 'cliff_gate' } }, then: [{ say: 'The gate is barred on this side. On the other side, the wind is trying the handle.' }] }] })),
     ...[30, 31].map((x) => ({ x, y: 25, script: [{ say: 'A pole for tying up kites. Three are flying from it. One of them is a tablecloth.' }] })),
     { x: 22, y: 9, script: [{ say: ["THE WEATHER HOUSE. Warden Kestra. A slate hangs on the door: 'Up top. Back when the wind is.'", 'Under it, in small letters: a tally of days. There are twenty-two.'] }] },
   ],
@@ -116,7 +147,15 @@ export const galehook: MapData = {
     },
     {
       id: 'hale', sprite: 'hale', name: 'Gatekeeper Hale', x: 27, y: 6, facing: 'down',
-      script: [{ if: { night: true }, then: [{ say: "Listen to that. It goes round the gate all night, looking for a gap. It won't find one. I counted.", who: 'Gatekeeper Hale' }], else: [{ say: ["Gate's shut. The summit bell calms the wind, and the bell has gone quiet. This morning it took two hats and a goat.", 'The goat came back. It looked thrilled.'], who: 'Gatekeeper Hale' }] }],
+      script: [{
+        if: { flag: 'cliff_gate' },
+        then: [{ say: "Turn a vane and the wind turns with it. If you get lost, go down. Down always works here.", who: 'Gatekeeper Hale' }],
+        else: [
+          { say: ["The summit bell calms the wind, and the bell has gone quiet. Yesterday it took two hats and a goat. The goat looked thrilled.", "But Osric has the old wind vanes turning again. That's enough for the cliffs. Not for the pass beyond. You want to go up?"], who: 'Gatekeeper Hale' },
+          { set: 'cliff_gate' }, { sfx: 'door' }, { shake: 200 },
+          { say: "There. It's open. Let the wind carry you, and keep your hat in your pocket.", who: 'Gatekeeper Hale' },
+        ],
+      }],
     },
     {
       id: 'linnet', sprite: 'linnet', name: 'Linnet', x: 24, y: 12, facing: 'up', night: { x: 22, y: 25, facing: 'up' },
@@ -124,7 +163,7 @@ export const galehook: MapData = {
     },
     {
       id: 'tuck', sprite: 'tuck', name: 'Tuck', x: 28, y: 25, facing: 'right', wander: 1, night: 'home',
-      script: [{ say: ["I'm going to win the Kite Race! Warden Kestra won it six times. Then she stopped flying. Nobody will say why.", "Want to see the best launching spot? Go through the hedge by Fenna's shop. Don't tell. I already told everybody."], who: 'Tuck' }],
+      script: [{ if: { quest: 'kite_race', done: true }, then: [{ say: "You WON? You beat Rudi's clock? Teach me. Teach me everything. Start with running.", who: 'Tuck' }], else: [{ say: ["I'm going to win the Kite Race! Warden Kestra won it six times. Then she stopped flying. Nobody will say why.", "Want to see the best launching spot? Go through the hedge by Fenna's shop. Don't tell. I already told everybody."], who: 'Tuck' }] }],
     },
     { id: 'osric', sprite: 'osric', name: 'Osric', x: 7, y: 17, facing: 'left', night: 'home', script: osricScript },
   ],

@@ -1,6 +1,7 @@
 // Turns MapData (ASCII + objects) into tile layers, collision and habitats.
 // Pure: used by the game, the tests and the map preview tool.
 import type { Cond, Habitat, MapData } from '../data/mapSchema';
+import { windsOf, type Breeze } from './wind';
 
 export interface BuiltMap {
   w: number;
@@ -12,6 +13,8 @@ export interface BuiltMap {
   habitats: Habitat[][];
   anims: Array<{ i: number; layer: 'ground' | 'deco'; frames: number[] }>;
   door: Uint8Array; // door/warp tiles (no spawning nearby)
+  winds: Map<number, Breeze>;
+  windTiles: Array<{ i: number; wind: Breeze; frames: number[]; stirring: number; calm: number }>;
 }
 
 type Kind = 'shallows' | 'tide' | 'grass' | 'flowers' | 'fern' | 'path' | 'sand' | 'water' | 'dock' | 'floor' | 'tree' | 'inherit' | 'interior';
@@ -278,6 +281,15 @@ export function buildMap(map: MapData, names: Record<string, number>, check: (c:
     door[i] = 1;
   }
 
+  const winds = windsOf(map, check);
+  const windTiles: BuiltMap['windTiles'] = [];
+  for (const [i, wind] of winds) {
+    const calm = id(`wind_calm_${wind.dir === 'left' || wind.dir === 'right' ? 'h' : 'v'}`);
+    const frames = [0, 1, 2, 3].map((f) => id(`wind_${wind.dir}_${f}`));
+    deco[i] = calm;
+    windTiles.push({ i, wind, frames, stirring: id(`wind_stir_${wind.dir}`), calm });
+  }
+
   // Derived habitats: shore (next to water) and rock (next to rocks).
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
@@ -295,7 +307,7 @@ export function buildMap(map: MapData, names: Record<string, number>, check: (c:
       if (nearRock) habitats[i].push('rock');
     }
 
-  return { w, h, ground, deco, over, solid, habitats, anims, door };
+  return { w, h, ground, deco, over, solid, habitats, anims, door, winds, windTiles };
 }
 
 /** Tiles reachable from (sx, sy) given collision (and optional extra blockers). */

@@ -9,8 +9,8 @@ export interface RematchData {
   passed?: { flag: string } | { quest: string; stage: number };
 }
 
-export const REMATCH_TABS = ['Wardens', 'Wickham, Mossback', 'Cindermouth', 'Drowned Market'];
-const [WARDENS, MOSSBACK, CINDERMOUTH, MARKET] = REMATCH_TABS;
+export const REMATCH_TABS = ['Wardens', 'Mossback Trail', 'Cindermouth', 'Drowned Market', 'Galehook'];
+const [WARDENS, MOSSBACK, CINDERMOUTH, MARKET, GALEHOOK] = REMATCH_TABS;
 
 export const REMATCH_LIST: RematchData[] = [
   { trainer: 'brannoc', map: 'cindermouth', tab: WARDENS },
@@ -38,4 +38,10 @@ export const REMATCH_LIST: RematchData[] = [
   { trainer: 'perla', map: 'sunken_streets', tab: MARKET },
   { trainer: 'lamp_patrol', map: 'sunken_streets', tab: MARKET },
   { trainer: 'hush_d', map: 'sunken_streets', tab: MARKET },
+
+  { trainer: 'ansel', map: 'galehook_cliffs', tab: GALEHOOK },
+  { trainer: 'petra', map: 'galehook_cliffs', tab: GALEHOOK },
+  { trainer: 'cosmo', map: 'galehook_cliffs', tab: GALEHOOK },
+  { trainer: 'rope_team', map: 'galehook_cliffs', tab: GALEHOOK },
+  { trainer: 'nettie', map: 'galehook_cliffs', tab: GALEHOOK },
 ];

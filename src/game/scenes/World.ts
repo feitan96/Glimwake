@@ -4,7 +4,7 @@ import { ITEMS } from '../../data/items';
 import { QUESTS } from '../../data/quests';
 import { TRAINERS } from '../../data/trainers';
 import { SPECIES } from '../../data/species';
-import type { Cmd, MapData, NpcDef } from '../../data/mapSchema';
+import type { Cmd, MapData, NpcDef, RaceDef } from '../../data/mapSchema';
 import type { TrainerData } from '../../data/schema';
 import type { RematchData } from '../../data/rematches';
 import { RAMPS, UI } from '../../data/palette';
@@ -18,11 +18,13 @@ import { levelCap } from '../../engine/levelCap';
 import { claimAreas } from '../../engine/journal';
 import { arrivalAt, markFound } from '../../engine/travel';
 import { hasTide, tideIsLow } from '../../engine/tide';
+import { gustState, PACE, windPush } from '../../engine/wind';
 import { bondSteps, currentQuest, dueQuests } from '../../engine/quests';
 import { addItem, INFINITE_ITEMS, isInfinite, isNight, MINUTES_PER_REAL_SECOND, receiveGlim, removeItem, type Facing } from '../../engine/state';
 import { Actor, DIRS, EMOTE, OPP, TILE, dirTo } from '../actor';
 import { audio } from '../audio';
 import { ClockHud } from '../clockHud';
+import { RaceHud } from '../raceHud';
 import { input, type Action } from '../input';
 import { evolveInto, learnMove, starterSelect, mainMenu, mapScreen } from '../screens';
 import { rematchScreen } from '../rematchScreen';
@@ -35,8 +37,11 @@ import { shakeScreen, ui } from '../ui';
 import { WildManager, type Wild } from '../wild';
 import type { BattleData } from './Battle';
 
-const WALK = 4.6;
-const RUN = 8;
+/** Pixels the wind lifts the player over open sky. */
+const LIFT = 5;
+/** Seconds between pictures of moving tiles, and of the faster wind. */
+const TILE_FRAME = 0.32;
+const WIND_FRAME = 0.1;
 /** Drawn over the night tint (8000) and the lamp glows (8001). */
 const ABOVE_NIGHT = 8002;
 /** Tiles that glow after dark. A tileset only has some of them. */
@@ -82,6 +87,14 @@ export class World extends Phaser.Scene {
   /** Villagers still have to change places for the time of day. */
   private npcsDue = false;
   private animT = 0;
+  private windT = 0;
+  /** Seconds of play, for timed gusts. */
+  private gustT = 0;
+  /** Tiles where wild Glims never stand: lanes of wind, and where they put the player down. */
+  private windyTiles = new Set<number>();
+  private carried = false;
+  private race: { def: RaceDef; left: number } | null = null;
+  private raceHud!: RaceHud;
   private turnDelay = 0;
   private standing = 1; // seconds since the last step ended
   private bumpT = 0;
@@ -106,6 +119,9 @@ export class World extends Phaser.Scene {
     this.wild = new WildManager(this);
     this.tint = this.add.rectangle(0, 0, 480, 270, 0xffffff).setOrigin(0).setScrollFactor(0).setDepth(8000).setBlendMode(Phaser.BlendModes.MULTIPLY);
     this.clockHud = new ClockHud(this);
+    this.raceHud = new RaceHud(this);
+    this.race = null;
+    this.carried = false;
     if (!this.textures.exists('glow')) {
       const t = this.textures.createCanvas('glow', 80, 80)!;
       const c = t.getContext();
@@ -131,6 +147,8 @@ export class World extends Phaser.Scene {
   async enter(id: string, x: number, y: number, facing: Facing, first = false): Promise<void> {
     this.busy = true;
     const before = this.map;
+    this.race = null;
+    this.raceHud.hide();
     if (!first) await ui.fade(1);
     this.wild.clear();
     for (const n of this.npcs.values()) n.destroy();
@@ -299,6 +317,11 @@ export class World extends Phaser.Scene {
       tm.createLayer(0, ts, 0, 0)!.setDepth(depth);
       this.layers.push(tm);
     });
+    this.windyTiles = new Set(b.winds.keys());
+    for (const [i, wind] of b.winds) {
+      const n = windPush(b, i, wind.dir);
+      if (n !== null) this.windyTiles.add(n);
+    }
     const lights = new Set(LIGHT_TILES.map((n) => names[n]).filter((n) => n !== undefined));
     for (let i = 0; i < b.w * b.h; i++) {
       const x = i % b.w;
@@ -349,6 +372,11 @@ export class World extends Phaser.Scene {
     return this.solid(x, y) || !!this.npcAt(x, y);
   }
 
+  /** Wind blows here, or blows people here. */
+  windy(x: number, y: number): boolean {
+    return this.windyTiles.has(y * this.built.w + x);
+  }
+
   onScreen(x: number, y: number): boolean {
     const v = this.cameras.main;
     const px = x * TILE;
@@ -363,9 +391,14 @@ export class World extends Phaser.Scene {
     const dt = Math.min(0.05, ms / 1000);
     const s = session.state;
     this.animT += dt;
-    if (this.animT > 0.32) {
+    if (this.animT > TILE_FRAME) {
       this.animT = 0;
       this.animateTiles();
+    }
+    this.windT += dt;
+    if (this.windT > WIND_FRAME) {
+      this.windT = 0;
+      this.animateWind();
     }
     this.standing += dt;
     this.player.update(dt);
@@ -377,7 +410,9 @@ export class World extends Phaser.Scene {
       if (s.party.length) s.clock += dt * MINUTES_PER_REAL_SECOND;
       this.safe = Math.max(0, this.safe - dt);
       this.autoT += dt;
-      if (!this.player.moving && !this.sneakTip()) this.walk(dt);
+      this.gustT += dt;
+      if (!this.player.moving && !this.blow() && !this.runRace(dt) && !this.sneakTip()) this.walk(dt);
+      else if (this.player.moving) this.runRace(dt);
       if (!this.busy) {
         this.wild.update(dt);
         this.npcIdle(dt);
@@ -386,8 +421,46 @@ export class World extends Phaser.Scene {
       this.updateTint();
     }
     this.clockHud.update(s.clock);
-    this.player.sprite.setAlpha(free && this.safe > 0 && Math.floor(this.time.now / 90) % 2 ? 0.45 : 1);
+    this.player.sprite.setAlpha(free && this.safe > 0 && !this.race && Math.floor(this.time.now / 90) % 2 ? 0.45 : 1);
+    const lift = this.solid(this.player.x, this.player.y) ? LIFT : 0;
+    this.player.hop += (lift - this.player.hop) * Math.min(1, dt * 12);
     this.follow();
+  }
+
+  /** Lets the wind carry the player one tile on. Returns whether it did. */
+  private blow(): boolean {
+    const p = this.player;
+    const i = p.y * this.built.w + p.x;
+    const wind = this.built.winds.get(i);
+    const to = wind && gustState(wind, this.gustT) === 'blowing' ? windPush(this.built, i, wind.dir) : null;
+    const [x, y] = to === null ? [0, 0] : [to % this.built.w, Math.floor(to / this.built.w)];
+    if (!wind || to === null || this.npcAt(x, y) || this.wild.at(x, y)) {
+      this.carried = false;
+      return false;
+    }
+    if (!this.carried) audio.sfx('wind');
+    this.carried = true;
+    p.step(wind.dir, PACE.wind, () => this.arrive());
+    return true;
+  }
+
+  /** Counts a race down. Returns true when it ends. */
+  private runRace(dt: number): boolean {
+    const r = this.race;
+    if (!r) return false;
+    r.left = Math.max(0, r.left - dt);
+    this.raceHud.show(r.left);
+    // Nobody stops a runner, wild or not.
+    this.safe = Math.max(this.safe, 0.5);
+    const { x, y } = this.player;
+    if (this.player.moving || this.solid(x, y)) return false;
+    const { goal, win, lose } = r.def;
+    const there = x >= goal.x && x < goal.x + goal.w && y >= goal.y && y < goal.y + goal.h;
+    if (!there && r.left > 0) return false;
+    this.race = null;
+    this.raceHud.hide();
+    void this.run(there ? win : lose);
+    return true;
   }
 
   /** The first time a wild Glim is close by, explain how to sneak. */
@@ -420,6 +493,18 @@ export class World extends Phaser.Scene {
       if (!this.onScreen(x, y)) continue;
       const t = this.layers[a.layer === 'ground' ? 0 : 1].getTileAt(x, y);
       if (t) t.index = a.frames[n % a.frames.length];
+    }
+  }
+
+  private animateWind(): void {
+    const n = Math.floor(this.time.now / (WIND_FRAME * 1000));
+    for (const { i, wind, frames, stirring, calm } of this.built.windTiles) {
+      const x = i % this.built.w;
+      const y = Math.floor(i / this.built.w);
+      if (!this.onScreen(x, y)) continue;
+      const t = this.layers[1].getTileAt(x, y);
+      const now = gustState(wind, this.gustT);
+      if (t) t.index = now === 'blowing' ? frames[n % frames.length] : now === 'stirring' ? stirring : calm;
     }
   }
 
@@ -477,7 +562,7 @@ export class World extends Phaser.Scene {
       return;
     }
     this.running = input.held.has('run') !== !!settings.run;
-    p.step(d, this.running ? RUN : WALK, () => this.arrive());
+    p.step(d, this.running ? PACE.run : PACE.walk, () => this.arrive());
   }
 
   private arrive(): void {
@@ -511,6 +596,8 @@ export class World extends Phaser.Scene {
   }
 
   private savePos(): void {
+    // Halfway over a gap the last solid ground counts, so a save never starts in the sky.
+    if (this.solid(this.player.x, this.player.y)) return;
     session.state.pos = { map: this.map.id, x: this.player.x, y: this.player.y, facing: this.player.facing };
   }
 
@@ -863,8 +950,11 @@ export class World extends Phaser.Scene {
         const cap = levelCap(s);
         s.flags[c.set] = c.value ?? true;
         if (levelCap(s) > cap) this.capRaised = true;
-        if (this.map.objects?.some((o) => o.cond)) this.rebuildTiles();
-      } else if ('unset' in c) delete s.flags[c.unset];
+        this.flagChanged(c.set);
+      } else if ('unset' in c) {
+        delete s.flags[c.unset];
+        this.flagChanged(c.unset);
+      }
       else if ('give' in c) await this.give(c.give, c.n ?? 1);
       else if ('take' in c) removeItem(s, c.take, c.n ?? 1);
       else if ('money' in c) s.money += c.money;
@@ -926,7 +1016,11 @@ export class World extends Phaser.Scene {
         if (this.capRaised) ui.toast(`Level cap raised to ${levelCap(s)}`);
         this.capRaised = false;
       }
-      else if ('autosave' in c) {
+      else if ('race' in c) {
+        const def = this.map.races?.find((r) => r.id === c.race);
+        if (def) this.race = { def, left: def.seconds };
+        audio.sfx('horn');
+      } else if ('autosave' in c) {
         this.savePos();
         if (save()) audio.sfx('save');
       } else if ('shake' in c) shakeScreen(this, c.shake, 0.006);
@@ -934,6 +1028,14 @@ export class World extends Phaser.Scene {
     }
     this.refreshPickups();
     return true;
+  }
+
+  /** Redraws the map when it depends on a flag that just changed. */
+  private flagChanged(flag: string): void {
+    const parts = [...(this.map.objects ?? []), ...(this.map.winds ?? [])];
+    if (parts.some((o) => o.cond && JSON.stringify(o.cond).includes(`"${flag}"`))) this.rebuildTiles();
+    // Turned wind puts people down somewhere else, and that spot has to be clear.
+    for (const g of [...this.wild.list]) if (this.windy(g.x, g.y)) this.wild.remove(g);
   }
 
   private async chooseStarter(): Promise<void> {

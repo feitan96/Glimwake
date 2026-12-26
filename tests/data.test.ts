@@ -235,7 +235,8 @@ describe('maps', () => {
         expect(errs).toEqual([]);
       });
 
-      it('has no blocked paths: every warp, NPC, item and trigger is reachable', () => {
+      // Maps with wind are walked by tests/wind.test.ts, which knows how to fly.
+      it.skipIf(m.winds)('has no blocked paths: every warp, NPC, item and trigger is reachable', () => {
         const start = m.warps[0];
         const tb = built;
         // Pickups and doors on tide streets count as reachable: the sea lets everyone in at night.

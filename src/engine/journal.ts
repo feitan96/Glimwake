@@ -40,6 +40,12 @@ export function placesOf(species: string, maps: MapData[] = Object.values(MAPS))
   });
 }
 
+/** The same places for a crowded page: those with the same best time share one line. */
+export function groupedPlaces(places: ReturnType<typeof placesOf>): Array<{ names: string; brief: string }> {
+  const briefs = [...new Set(places.map((p) => p.brief))];
+  return briefs.map((brief) => ({ brief, names: places.filter((p) => p.brief === brief).map((p) => p.name).join(', ') }));
+}
+
 /** Glims that count toward a map's journal page, in journal order. Visitors do not. */
 export function glimsOf(map: MapData): string[] {
   return SPECIES_LIST.filter((sp) => map.spawns?.some((r) => r.species === sp.id && !r.visitor)).sort((a, b) => a.num - b.num).map((sp) => sp.id);

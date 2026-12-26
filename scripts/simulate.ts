@@ -95,16 +95,18 @@ if (playing(1)) for (const level of [16, 24, 34]) evenMatrix([...new Set(firstFo
 interface Stat { w: number; n: number; turns: number; re: number; lv: number }
 
 /** Beats needed in story order; wild numbers are how many a typical player meets first. */
-const ROUTE: Array<{ wild?: number; first?: boolean; depths?: boolean; streets?: boolean; id?: string; with?: string; ally?: string }> = [
+const ROUTE: Array<{ wild?: number; first?: boolean; depths?: boolean; streets?: boolean; cliffs?: boolean; night?: boolean; id?: string; with?: string; ally?: string }> = [
   { id: 'tamsin_1' }, { wild: 1, first: true }, { wild: 3 }, { id: 'pip' }, { wild: 3 }, { id: 'lyle' }, { wild: 2 }, { id: 'jory', with: 'sel' }, { wild: 2 }, { id: 'twins' }, { id: 'hush_a', with: 'hush_b', ally: 'tamsin_ally' },
   { wild: 3, depths: true }, { id: 'dell' }, { wild: 2, depths: true }, { id: 'torv' }, { id: 'vera' }, { wild: 2, depths: true }, { id: 'isolde' }, { wild: 2, depths: true }, { id: 'haul_crew' }, { wild: 1, depths: true }, { id: 'hush_c' }, { wild: 1, depths: true }, { id: 'tamsin_2' }, { id: 'brannoc' },
   { wild: 2, streets: true }, { id: 'clem' }, { wild: 1, streets: true }, { id: 'sedge' }, { wild: 1, streets: true }, { id: 'odo' }, { wild: 1, streets: true }, { id: 'perla' }, { wild: 1, streets: true }, { id: 'lamp_patrol' }, { id: 'hush_d' }, { id: 'ysolde' },
+  { wild: 2, cliffs: true }, { id: 'ansel' }, { wild: 2, cliffs: true, night: true }, { id: 'petra' }, { wild: 2, cliffs: true }, { id: 'rope_team' }, { id: 'cosmo' }, { wild: 2, cliffs: true }, { id: 'nettie' },
 ];
 /** The battle that ends each chapter, and so raises the level cap. */
 const CHAPTER_ENDS: Record<string, string> = { hush_a: 'chapter1', brannoc: 'chapter2', ysolde: 'chapter3' };
 const wildPool = ['filamite', 'puffkin', 'kitefinch', 'scarfox', 'rivetoad'];
 const depthsPool = ['teakit', 'rivetoad', 'cocoil', 'mimicrate', 'buzzbat'];
 const streetsPool = ['snailor', 'mimicrate', 'riggle', 'lampret', 'shroudsail', 'scarfox'];
+const cliffsPool = ['kitefinch', 'gustrel', 'bellowtoad', 'scarfox', 'porchmoth', 'bellwether'];
 
 /** Moves that cost this little can be used turn after turn. */
 const CHEAP = 2;
@@ -131,23 +133,26 @@ function journey(starter: string, difficulty: Difficulty, policy: AiLevel, out: 
   const party = [createGlim(starter, 5, rng)];
   const flags: Record<string, boolean> = {};
   const foeTeam = (id: string) => side(TRAINERS[id].name, TRAINERS[id].team.map((t) => createGlim(t.species === '$rival' ? formAtLevel(RIVAL_PICK[starter], t.level) : t.species, t.level, rng, { moves: t.moves })), TRAINERS[id].ai);
-  const after = () => {
+  let area = 'mossback';
+  const after = (night = false) => {
     for (const g of party) {
-      const into = evolutionTarget(g, { area: 'mossback', time: 'day' });
+      const into = evolutionTarget(g, { area, time: night ? 'night' : 'day' });
       if (into) evolve(g, into, SPECIES);
       if (policy !== 'wild') g.moves = bestMoves(g);
       healFull(g);
     }
   };
   for (const step of ROUTE) {
-    const key = step.first ? 'first_wild' : step.id ?? (step.streets ? 'wild_sunk' : step.depths ? 'wild_deep' : 'wild');
-    const pool = step.streets ? streetsPool : step.depths ? depthsPool : wildPool;
-    const range: [number, number] = step.streets ? [16, 20] : step.depths ? [11, 15] : [3, 8];
+    const key = step.first ? 'first_wild' : step.id ?? (step.cliffs ? 'wild_clif' : step.streets ? 'wild_sunk' : step.depths ? 'wild_deep' : 'wild');
+    if (step.cliffs) area = 'galehook';
+    const pool = step.cliffs ? cliffsPool : step.streets ? streetsPool : step.depths ? depthsPool : wildPool;
+    const range: [number, number] = step.cliffs ? [26, 31] : step.streets ? [16, 20] : step.depths ? [11, 15] : [3, 8];
     const count = step.wild ?? 1;
     for (let i = 0; i < count; i++) {
       // Two bonds along the way, like most players.
       if (step.wild && !step.first && party.length < 3 && i === 0) party.push(createGlim(rng.pick(wildPool.filter((q) => !party.some((p) => p.species === q))), wildLevel([3, 7], party, rng), rng));
       if (step.depths && party.length < 4) party.push(createGlim(rng.pick(pool.filter((q) => !party.some((p) => p.species === q))), wildLevel(range, party, rng), rng));
+      if (step.cliffs && party.length < 5) party.push(createGlim(rng.pick(pool.filter((q) => !party.some((p) => p.species === q))), wildLevel(range, party, rng), rng));
       const lead = rng.int(0, party.length - 1);
       const order = step.wild ? [party[lead], ...party.filter((_, q) => q !== lead)] : [...party].sort((a, b) => b.level - a.level);
       const enemies = step.id ? [foeTeam(step.id), ...(step.with ? [foeTeam(step.with)] : [])] : [side('Wild', [createGlim(rng.pick(pool), wildLevel(range, party, rng), rng)], 'wild')];
@@ -159,7 +164,7 @@ function journey(starter: string, difficulty: Difficulty, policy: AiLevel, out: 
       s.turns += r.turns;
       s.re += r.reactions;
       s.lv += Math.max(...party.map((g) => g.level));
-      after();
+      after(step.night);
     }
     if (step.id && CHAPTER_ENDS[step.id]) flags[CHAPTER_ENDS[step.id]] = true;
   }
@@ -179,7 +184,7 @@ for (const [n, difficulty, policy, label] of [[2, 'normal', 'trainer', 'Normal, 
       const a = (all[k] ??= { w: 0, n: 0, turns: 0, re: 0, lv: 0 });
       for (const f of ['w', 'n', 'turns', 're', 'lv'] as const) a[f] += v[f];
     }
-    byStarter.push(`${st}: ${['tamsin_1', 'first_wild', 'pip', 'lyle', 'jory', 'twins', 'hush_a', 'dell', 'torv', 'vera', 'isolde', 'haul_crew', 'hush_c', 'tamsin_2', 'brannoc', 'clem', 'sedge', 'odo', 'perla', 'lamp_patrol', 'hush_d', 'ysolde'].map((k) => `${k} ${pct(mine[k].w, mine[k].n)}`).join('  ')}`);
+    byStarter.push(`${st}: ${['tamsin_1', 'first_wild', 'pip', 'lyle', 'jory', 'twins', 'hush_a', 'dell', 'torv', 'vera', 'isolde', 'haul_crew', 'hush_c', 'tamsin_2', 'brannoc', 'clem', 'sedge', 'odo', 'perla', 'lamp_patrol', 'hush_d', 'ysolde', 'ansel', 'petra', 'rope_team', 'cosmo', 'nettie'].map((k) => `${k} ${pct(mine[k].w, mine[k].n)}`).join('  ')}`);
   }
   for (const [k, v] of Object.entries(all)) console.log(`  ${k.padEnd(9)} ${pct(v.w, v.n)}  ${(v.turns / v.n).toFixed(1).padStart(5)}  ${(v.re / v.n).toFixed(1)}  L${(v.lv / v.n).toFixed(1)}`);
   console.log(`  ends at level ${(endLv / 300).toFixed(1)}`);

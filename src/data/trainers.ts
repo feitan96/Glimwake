@@ -189,6 +189,44 @@ export const TRAINER_LIST: TrainerData[] = [
     after: ['A pleasure doing business.'],
     waitForTwo: ['I only deal in pairs, love. Come back with two Glims that can fight.'],
   },
+
+  // ── The Galehook Cliffs ──────────────────────────────────
+  {
+    id: 'ansel', name: 'Ansel', title: 'Birdwatcher', sprite: 'ansel', ai: 'trainer', reward: 480,
+    team: [{ species: 'kitefinch', level: 29 }, { species: 'buzzbat', level: 29 }, { species: 'porchmoth', level: 30 }],
+    intro: ["Shh! Don't move. There's a very rare one right... oh. It was you. Well, now you have to battle me."],
+    defeat: ['Note to self: do not startle this one.'],
+    after: ["Kitefinches change when they grow up in this wind. I've seen it. I dropped my sandwich."],
+  },
+  {
+    id: 'petra', name: 'Petra', title: 'Climber', sprite: 'petra', ai: 'trainer', reward: 480,
+    team: [{ species: 'cargolem', level: 29 }, { species: 'cocoil', level: 29 }, { species: 'bellowtoad', level: 30 }],
+    intro: ['Everybody here floats about on the wind. I go up with my hands. Let me show you what hands can do.'],
+    defeat: ['Good grip. You would do well on the north face.'],
+    after: ['That little island east of here? I climbed to it once. Took nine hours. The wind does it in two seconds.'],
+  },
+  {
+    id: 'cosmo', name: 'Cosmo', title: 'Balloonist', sprite: 'cosmo', ai: 'trainer', reward: 500,
+    team: [{ species: 'samovarr', level: 30 }, { species: 'porchmoth', level: 29 }, { species: 'gustrel', level: 31 }],
+    intro: ['I came here by balloon. The balloon went on without me. A battle would cheer me up enormously.'],
+    defeat: ['Deflated! Again!'],
+    after: ['If you see a big striped balloon, tell it I am not angry. Tell it dinner is at six.'],
+  },
+  {
+    id: 'rope_team', name: 'Otis & Faye', title: 'Rope Team', sprite: 'otis', partner: 'faye', ai: 'trainer', reward: 720, doublesSpecialist: true,
+    team: [{ species: 'gustrel', level: 31, moves: ['gust_lane', 'peck_dive', 'thunder_talon', 'feather_feint'] }, { species: 'foundrake', level: 31 }],
+    intro: ['OTIS: Nobody crosses the gully without a partner. Safety first!', 'FAYE: He means hello.'],
+    defeat: ['OTIS: Well tied together.', 'FAYE: He means well done.'],
+    after: ['OTIS: Let the wind pick your side of the gully first. Then find the vane and change its mind.'],
+    waitForTwo: ['OTIS: Alone? On a cliff? Certainly not.', 'FAYE: Bring two Glims that can fight.'],
+  },
+  {
+    id: 'nettie', name: 'Nettie', title: 'Cloud Shepherd', sprite: 'nettie', ai: 'trainer', reward: 540,
+    team: [{ species: 'scarfox', level: 30 }, { species: 'belfright', level: 31 }, { species: 'bellwether', level: 31 }],
+    intro: ['Keep your voice down, the flock is asleep. We can battle, though. They like a bit of noise that means something.'],
+    defeat: ['Softly done. Not one of them woke up.'],
+    after: ['They used to face the bell when they slept. Now they all face different ways. I do not like it.'],
+  },
 ];
 
 export const TRAINERS: Record<string, TrainerData> = Object.fromEntries(TRAINER_LIST.map((t) => [t.id, t]));

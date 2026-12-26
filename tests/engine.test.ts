@@ -461,6 +461,14 @@ describe('XP & evolution', () => {
       expect(wildLevel([9, 10], [{ level: 5 }], r)).toBe(9);
     }
   });
+  it('turns a Kitefinch into Gustrel only at Galehook, from level 18', () => {
+    const at = (level: number, area: string) => evolutionTarget(createGlim('kitefinch', level, new Rng(1)), { area, time: 'day' });
+    expect(at(18, 'galehook')).toBe('gustrel');
+    expect(at(17, 'galehook')).toBeNull();
+    expect(at(30, 'mossback')).toBeNull();
+    expect(at(30, 'wickham')).toBeNull();
+  });
+
   it('last forms arrive by level, after dark, or with trust', () => {
     const at = { area: 'mossback', time: 'day' as const };
     for (const [from, level, into] of [['wickhound', 32, 'hearthorn'], ['dispatter', 32, 'moorwhal'], ['thornquill', 32, 'verdantome'], ['bellowtoad', 30, 'foundrake']] as const) {

@@ -219,6 +219,20 @@ export const SONGS: Record<string, SongData> = {
     ],
   },
 
+  // Galehook Cliffs — "Above the Weather": long held notes over a running bass, in A mixolydian.
+  galehook_cliffs: {
+    bpm: 126, stepsPerBeat: 4, loop: true,
+    tracks: [
+      { wave: 'pulse25', vol: 0.115, notes: [
+        'A4:6 C#5:2 E5:8 | D5:4 C#5:4 B4:8 | G4:6 B4:2 D5:8 | C#5:4 B4:4 A4:8',
+        'A4:4 E5:4 A5:8 | G5:4 F#5:4 D5:8 | B4:4 D5:4 G5:6 F#5:2 | E5:12 .:4',
+      ].join(' ') },
+      { wave: 'pulse12', vol: 0.045, notes: ['A4 C#5 E5 C#5', 'B4 D5 G5 D5', 'G4 B4 D5 B4', 'A4 C#5 E5 C#5', 'A4 C#5 E5 C#5', 'A4 D5 F#5 D5', 'G4 B4 D5 B4', 'A4 B4 E5 B4'].map((n) => arp(n, 16)).join(' ') },
+      { wave: 'triangle', vol: 0.22, notes: ['A2 E3', 'G2 D3', 'G2 D3', 'A2 E3', 'A2 E3', 'D3 A2', 'G2 D3', 'E2 B2'].map((bar) => { const [a, z] = bar.split(' '); return `${a}:2 ${a}:2 ${z}:2 ${a}:2 ${a}:2 ${z}:2 ${a}:2 ${z}:2`; }).join(' ') },
+      { wave: 'noise', vol: 0.04, notes: rep('k:4 h:2 h:2 s:4 h:2 h:2', 8) },
+    ],
+  },
+
   // Houses — "Hearthside": slow and warm, F major.
   home: {
     bpm: 84, stepsPerBeat: 2, loop: true,
