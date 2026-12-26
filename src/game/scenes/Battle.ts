@@ -7,7 +7,8 @@ import { RAMPS, UI, hex } from '../../data/palette';
 import type { MoveData, StageKey, StatusId, TypeId } from '../../data/schema';
 import { REACTIONS, TYPE_INFO } from '../../data/types';
 import { Battle as Engine, type Action, type BattleEvent, type BattleResult, type BattleSetup, type Combatant, type EchoState } from '../../engine/battle';
-import { displayName, MAX_LEVEL, maxHp, speciesOf, xpForLevel } from '../../engine/glim';
+import { displayName, MAX_LEVEL, maxHp, speciesOf } from '../../engine/glim';
+import { xpProgress } from '../../engine/levelCap';
 import type { Timing } from '../../engine/progression';
 import { markSeen } from '../../engine/state';
 import { effectivenessLabel, typeMultiplier } from '../../engine/typechart';
@@ -233,8 +234,7 @@ export class BattleScene extends Phaser.Scene {
     const pw = Math.min(8, Math.floor(bw / s.maxStamina));
     for (let i = 0; i < s.maxStamina; i++) ui.rect(b, x + 8 + i * pw, y + 24, pw - 1, 3, i < s.stamina ? UI.stamina : UI.panelLight);
     if (m.side === 0 && this.e.partyForSlot(0, m.slot).controller === 'player') {
-      const lo = xpForLevel(s.level);
-      const xf = s.level >= MAX_LEVEL ? 1 : Phaser.Math.Clamp((s.xp - lo) / (xpForLevel(s.level + 1) - lo), 0, 1);
+      const xf = xpProgress(s, this.d.setup.levelCap ?? MAX_LEVEL);
       ui.rect(b, x + 1, y + 30, Math.round((w - 4) * xf), 1, UI.xp);
     }
     // Stat changes sit outside the box, on the side facing the field.

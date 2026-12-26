@@ -13,6 +13,7 @@ import type { SpeciesData, StatKey } from '../data/schema';
 import type { Difficulty } from '../engine/battle';
 import { calcStat, calcStats, displayName, healFull, MAX_LEVEL, maxHp, maxStamina, speciesOf, STAT_KEYS, xpForLevel, type GlimInstance } from '../engine/glim';
 import { areaProgress, glimsOf, glimTimes, placesOf, timesText } from '../engine/journal';
+import { levelCap, xpProgress } from '../engine/levelCap';
 import { currentQuest } from '../engine/quests';
 import { availableRematches } from '../engine/rematch';
 import { isFound, isLit, nextPlace, placeOf, questPlace, travelBlock } from '../engine/travel';
@@ -72,6 +73,8 @@ export async function mainMenu(start: MenuLabel = 'Glims'): Promise<MenuChoice |
     ui.text(side, 246, 18, `Day ${Math.floor(s.clock / 1440) + 1}  ${clockText(s.clock)}`, UI.text, 1);
     ui.text(side, 20, 32, `${s.player.name}`, UI.text);
     ui.text(side, 246, 32, `${s.money} @`, RAMPS.gold[1], 1);
+    const cap = levelCap(s);
+    if (cap < MAX_LEVEL) ui.text(side, 133, 32, `Level cap ${cap}`, UI.textDim, 0.5);
     const next = currentQuest(s);
     ui.para(side, 20, 48, next ? `Next: ${next.objective}` : 'No open quests. Explore!', 226, UI.textDim);
     const off = (label: MenuLabel) => (label === 'Glims' && !s.party.length) || (label === 'Rebattle' && !availableRematches(s).length);
@@ -104,6 +107,11 @@ export async function mainMenu(start: MenuLabel = 'Glims'): Promise<MenuChoice |
 
 export const STAT_LABEL = { atk: 'Attack', def: 'Defense', mag: 'Magic', spi: 'Spirit', spe: 'Speed' } as const;
 
+function xpText(g: GlimInstance): string {
+  if (g.level >= MAX_LEVEL) return 'Max level';
+  return g.level >= levelCap(session.state) ? 'At the level cap' : `${xpForLevel(g.level + 1) - g.xp} XP to next level`;
+}
+
 function glimDetail(b: Box, g: GlimInstance): void {
   b.removeAll(true);
   const sp = speciesOf(g);
@@ -116,10 +124,8 @@ function glimDetail(b: Box, g: GlimInstance): void {
   sp.types.forEach((t, i) => ui.typeChip(b, 256 + i * 42, 52, t));
   ui.bar(b, 257, 72, 100, 5, g.hp / st.hp, ui.hpColor(g.hp / st.hp));
   ui.text(b, 256, 80, `HP ${g.hp}/${st.hp}`);
-  const lo = xpForLevel(g.level);
-  const hi = xpForLevel(g.level + 1);
-  ui.bar(b, 257, 95, 100, 2, g.level >= MAX_LEVEL ? 1 : (g.xp - lo) / (hi - lo), UI.xp);
-  ui.text(b, 256, 99, g.level >= MAX_LEVEL ? 'Max level' : `${hi - g.xp} XP to next level`, UI.textDim);
+  ui.bar(b, 257, 95, 100, 2, xpProgress(g, levelCap(session.state)), UI.xp);
+  ui.text(b, 256, 99, xpText(g), UI.textDim);
   (Object.keys(STAT_LABEL) as Array<keyof typeof STAT_LABEL>).forEach((k, i) => {
     ui.text(b, 384, 40 + i * 13, STAT_LABEL[k], UI.textDim);
     ui.text(b, 460, 40 + i * 13, String(st[k]), UI.text, 1);
@@ -270,7 +276,7 @@ export async function statsScreen(list: GlimInstance[], cur: number): Promise<nu
     ui.text(d, 92, 50, `Level ${g.level}`);
     sp.types.forEach((t, i) => ui.typeChip(d, 92 + i * 42, 64, t));
     ui.text(d, 200, 36, `Stamina ${maxStamina(g.level)}`, UI.stamina);
-    ui.text(d, 270, 36, g.level >= MAX_LEVEL ? 'Max level' : `${xpForLevel(g.level + 1) - g.xp} XP to next level`, UI.textDim);
+    ui.text(d, 270, 36, xpText(g), UI.textDim);
     ui.text(d, 200, 50, ABILITIES[sp.ability].name, UI.accent);
     ui.para(d, 200, 62, ABILITIES[sp.ability].description, 262);
     STAT_KEYS.forEach((k, i) => {
@@ -936,9 +942,9 @@ function openFile(): Promise<string | null> {
 
 const DIFFS: Difficulty[] = ['story', 'normal', 'hard'];
 export const DIFF_TEXT: Record<Difficulty, string> = {
-  story: 'Story: foes hit softer, bonding is easier, endless Tin Lanterns.',
-  normal: 'Normal: the intended journey, with endless Tin Lanterns.',
-  hard: 'Hard: foes hit harder, bonding is tougher, lanterns are limited.',
+  story: 'Story: foes hit softer, bonding is easier, endless Tin Lanterns, no level cap.',
+  normal: 'Normal: the intended journey. Endless Tin Lanterns, a level cap per chapter.',
+  hard: 'Hard: foes hit harder, bonding is tougher, lanterns run out, lower level cap.',
 };
 
 /** One line of the Options page: something to change, or something to open. */

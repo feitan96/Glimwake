@@ -31,13 +31,13 @@ export interface LevelUpResult {
   newMoves: string[]; // moves learnable at the new levels
 }
 
-/** Adds XP, levels the Glim up and keeps HP proportional. Does not teach moves. */
-export function gainXp(g: GlimInstance, amount: number): LevelUpResult {
+/** Adds XP, levels the Glim up and keeps HP proportional. Does not teach moves. A Glim at or above the cap stays as it is. */
+export function gainXp(g: GlimInstance, amount: number, cap = MAX_LEVEL): LevelUpResult {
   const result: LevelUpResult = { levelsGained: [], newMoves: [] };
-  if (g.level >= MAX_LEVEL) return result;
+  if (g.level >= cap) return result;
   g.xp += amount;
   const s = speciesOf(g);
-  while (g.level < MAX_LEVEL && g.xp >= xpForLevel(g.level + 1)) {
+  while (g.level < cap && g.xp >= xpForLevel(g.level + 1)) {
     const before = calcStats(g).hp;
     g.level++;
     const after = calcStats(g).hp;
@@ -45,7 +45,7 @@ export function gainXp(g: GlimInstance, amount: number): LevelUpResult {
     result.levelsGained.push(g.level);
     for (const mv of movesLearnedAt(s, g.level)) if (!g.moves.includes(mv)) result.newMoves.push(mv);
   }
-  if (g.level >= MAX_LEVEL) g.xp = xpForLevel(MAX_LEVEL);
+  if (g.level >= cap) g.xp = xpForLevel(cap);
   return result;
 }
 

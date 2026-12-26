@@ -433,6 +433,24 @@ Abilities (6): Bulwark, Kindred, Chorus, Decoy, Warmhearth, Rally.
 - Difficulty: Story (enemy damage ×0.7, bonding ×1.25), Normal, Hard (enemy damage
   ×1.15, Tin Lanterns are counted).
 
+### Level cap ✅
+Normal and Hard limit how far Glims can grow before a chapter is finished, so a Warden can never
+be outlevelled by much. Story has no cap.
+
+| Until | Warden's strongest | Normal | Hard |
+|---|---|---|---|
+| Chapter 1 is done | none | 15 | 13 |
+| Chapter 2 is done | Brannoc, 23 | 25 | 23 |
+| Chapter 3 is done | Ysolde, 28 | 30 | 28 |
+| Milestone 4 sets it | (Kestra) | 34 | 32 |
+
+- A Glim at the cap gains no XP, and none is saved up. The rest of the team still gets its
+  share, so weaker Glims catch up.
+- Nobody loses a level: Glims above the cap (older saves, or a switch from Story) wait for it.
+- Shown in the main menu, on the Glim pages, in battle when reached, and after a chapter ends.
+- Steps: `src/data/levelCaps.ts`. A test ties them to the Wardens' levels, so changing a Warden
+  means changing the cap. It is worked out from chapter flags; nothing is stored in the save.
+
 | Point | Expected team level |
 |---|---|
 | Starter | 5 |
@@ -581,6 +599,7 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
 | Quests: follow one, objective on arrival, a night-time side quest | ✅ M2 |
 | Options: fullscreen, controls page, clock and screen shake switches, reset | ✅ M2 |
 | Rebattles from the menu, scaled to the team | ✅ before M4 |
+| Level cap per chapter on Normal and Hard | ✅ before M4 |
 | Areas 3–7, Wardens, endings, legendaries, post-game | ⬜ M3–M5 |
 
 ---
@@ -670,6 +689,9 @@ Hard (careful). From 400 journeys per starter:
 |---|---|---|---|---|
 | Brannoc | 74% | 45% | 92% | 52% |
 | Ysolde | 68% | 35% | 94% | 46% |
+
+The level cap came later. Side by side (100 journeys per starter) it changes nothing on Normal
+and moves Ysolde on Hard from 51% to 49%, so it only holds back teams that train far ahead.
 
 By starter (Normal, careful): Brannoc: Cindle 63%, Corkle 85%, Pressprig 75%. Ysolde: Cindle
 62%, Corkle 64%, Pressprig 78%. Brannoc's Stone and Ember team is weak to Corkle's Tide, so
