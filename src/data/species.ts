@@ -427,6 +427,44 @@ export const SPECIES_LIST: SpeciesData[] = [
     overworld: { behavior: 'sleepy', size: 24, speed: 3, sight: 3 },
   },
 
+  // ── Palefrost ────────────────────────────────────────────
+  {
+    id: 'globbit', num: 19, name: 'Globbit', types: ['frost'],
+    concept: 'A rabbit with a snow globe for a head — the memory of a window seat on the first day of snow.',
+    base: { hp: 56, atk: 38, def: 60, mag: 56, spi: 54, spe: 46 },
+    ability: 'disguise_box',
+    learnset: [[1, 'bump'], [1, 'frost_nip'], [5, 'flicker'], [9, 'snow_pounce'], [14, 'globe_shake'], [19, 'snowed_in'], [24, 'cyclone'], [30, 'drift_ride']],
+    habitat: 'Hops through the ferns of the Snowfields.',
+    catchRate: 150, baseXp: 60,
+    evolutions: [{ into: 'driftlop', trigger: { kind: 'level', level: 26 } }],
+    journal: 'The tiny house in its globe is always somebody\'s, and there is always a light on. Shake hands with a Globbit very gently, or it snows in there for a week.',
+    overworld: { behavior: 'curious', size: 16, speed: 3, sight: 4 },
+  },
+  {
+    id: 'driftlop', num: 20, name: 'Driftlop', types: ['frost', 'gale'],
+    concept: 'A lop-eared hare that rides its own snowdrift. It has never once looked where it was going.',
+    base: { hp: 66, atk: 50, def: 58, mag: 72, spi: 64, spe: 82 },
+    ability: 'skittish',
+    learnset: [[1, 'bump'], [1, 'frost_nip'], [1, 'gust'], [1, 'snow_pounce'], [14, 'globe_shake'], [19, 'snowed_in'], [24, 'cyclone'], [26, 'drift_ride'], [31, 'kite_string'], [36, 'gust_lane']],
+    habitat: 'Rides the open slopes of the Snowfields.',
+    catchRate: 90, baseXp: 145,
+    evolutions: [{ into: 'aurorabbit', trigger: { kind: 'location', area: 'palefrost', minLevel: 34 } }],
+    journal: 'Driftlop go sledding for all the grown-ups who stopped. Hold on to its ears and it will take you to the bottom, then look at you until you climb back up.',
+    overworld: { behavior: 'timid', size: 24, speed: 5, sight: 5 },
+  },
+  {
+    id: 'aurorabbit', num: 21, name: 'Aurorabbit', types: ['frost', 'gale'],
+    concept: 'A tall, quiet hare whose ears are ribbons of northern light.',
+    base: { hp: 74, atk: 54, def: 64, mag: 86, spi: 78, spe: 88 },
+    ability: 'echo_sense',
+    learnset: [[1, 'bump'], [1, 'frost_nip'], [1, 'gust'], [1, 'snow_pounce'], [14, 'globe_shake'], [19, 'snowed_in'], [24, 'cyclone'], [26, 'drift_ride'], [31, 'kite_string'], [34, 'northern_ribbon'], [37, 'gust_lane'], [41, 'night_peal']],
+    habitat: 'Evolves from a Driftlop that grows up near Palefrost.',
+    catchRate: 45, baseXp: 215,
+    evolutions: [],
+    journal: 'On clear nights it runs along the top of the sky, and the colors are only its ears. People who see one remember who they were standing next to.',
+    overworld: { behavior: 'timid', size: 32, speed: 5, sight: 6 },
+  },
+
   // ── Glims that come back with the story ──────────────────
   {
     id: 'hollowstag', num: 36, name: 'Hollowstag', types: ['grove', 'shade'], rarity: 'rare',

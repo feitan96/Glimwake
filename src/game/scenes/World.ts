@@ -18,6 +18,7 @@ import { levelCap } from '../../engine/levelCap';
 import { claimAreas } from '../../engine/journal';
 import { arrivalAt, markFound } from '../../engine/travel';
 import { hasTide, tideIsLow } from '../../engine/tide';
+import { slideOn } from '../../engine/ice';
 import { gustState, PACE, windPush } from '../../engine/wind';
 import { bondSteps, currentQuest, dueQuests } from '../../engine/quests';
 import { addItem, INFINITE_ITEMS, isInfinite, isNight, MINUTES_PER_REAL_SECOND, receiveGlim, removeItem, type Facing } from '../../engine/state';
@@ -95,6 +96,8 @@ export class World extends Phaser.Scene {
   /** Tiles where wild Glims never stand: lanes of wind, and where they put the player down. */
   private windyTiles = new Set<number>();
   private carried = false;
+  /** Which way the player is sliding over ice. */
+  private sliding: Facing | null = null;
   private race: { def: RaceDef; left: number } | null = null;
   private raceHud!: RaceHud;
   private turnDelay = 0;
@@ -151,6 +154,7 @@ export class World extends Phaser.Scene {
     this.busy = true;
     const before = this.map;
     this.race = null;
+    this.sliding = null;
     this.raceHud.hide();
     if (!first) await ui.fade(1);
     this.wild.clear();
@@ -415,7 +419,7 @@ export class World extends Phaser.Scene {
       this.safe = Math.max(0, this.safe - dt);
       this.autoT += dt;
       this.gustT += dt;
-      if (!this.player.moving && !this.blow() && !this.runRace(dt) && !this.sneakTip()) this.walk(dt);
+      if (!this.player.moving && !this.blow() && !this.slide() && !this.runRace(dt) && !this.sneakTip()) this.walk(dt);
       else if (this.player.moving) this.runRace(dt);
       if (!this.busy) {
         this.wild.update(dt);
@@ -446,6 +450,24 @@ export class World extends Phaser.Scene {
     if (!this.carried) audio.sfx('wind');
     this.carried = true;
     p.step(wind.dir, PACE.wind, () => this.arrive());
+    return true;
+  }
+
+  /** Lets the player slide one tile on over the ice. Returns whether they did. */
+  private slide(): boolean {
+    const p = this.player;
+    const dir = this.sliding;
+    const to = dir && slideOn(this.built, p.y * this.built.w + p.x, dir);
+    const [x, y] = to === null ? [0, 0] : [to % this.built.w, Math.floor(to / this.built.w)];
+    if (!dir || to === null || this.npcAt(x, y) || this.wild.at(x, y)) {
+      this.sliding = null;
+      p.gliding = false;
+      return false;
+    }
+    if (!p.gliding) audio.sfx('slide');
+    p.gliding = true;
+    this.running = false;
+    p.step(dir, PACE.slide, () => this.arrive());
     return true;
   }
 
@@ -567,6 +589,7 @@ export class World extends Phaser.Scene {
       return;
     }
     this.running = input.held.has('run') !== !!settings.run;
+    if (this.built.slick[y * this.built.w + x]) this.sliding = d;
     p.step(d, this.running ? PACE.run : PACE.walk, () => this.arrive());
   }
 

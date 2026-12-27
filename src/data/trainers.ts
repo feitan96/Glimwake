@@ -228,6 +228,44 @@ export const TRAINER_LIST: TrainerData[] = [
     after: ['They sleep facing the bell, all of them, even when it is quiet. On bad days I find that a comfort.'],
   },
 
+  // ── The Snowfields ───────────────────────────────────────
+  {
+    id: 'henrik', name: 'Henrik', title: 'Birdwatcher', sprite: 'henrik', ai: 'trainer', reward: 560,
+    team: [{ species: 'globbit', level: 33 }, { species: 'toadstoic', level: 34 }, { species: 'gustrel', level: 34 }],
+    intro: ['You can see me? Nobody has seen me since Tuesday. Somebody hung a tag on me and watered me.'],
+    defeat: ['Back to being a bush, then.'],
+    after: ["There's a bush in town with my name on it. We've met. We get along."],
+  },
+  {
+    id: 'ivar', name: 'Ivar', title: 'Ice Fisher', sprite: 'ivar', ai: 'trainer', reward: 560,
+    team: [{ species: 'lampret', level: 33 }, { species: 'conchord', level: 34 }, { species: 'cargolem', level: 34 }],
+    intro: ['Shh. I have been waiting for one fish since October. We can battle quietly.'],
+    defeat: ['That was not quiet at all. Worth it.'],
+    after: ['On the ice, look for the stone that stops you, not the shore you want. Works for fishing too. Somehow.'],
+  },
+  {
+    id: 'firewood_crew', name: 'Nils & Maja', title: 'Firewood Crew', sprite: 'nils', partner: 'maja', ai: 'trainer', reward: 820, doublesSpecialist: true,
+    team: [{ species: 'samovarr', level: 34, moves: ['ember_spray', 'kettle_shriek', 'high_tea', 'kiln_breath'] }, { species: 'driftlop', level: 35, moves: ['gust_lane', 'cyclone', 'drift_ride', 'kite_string'] }],
+    intro: ['NILS: We came out for firewood. We have the firewood!', "MAJA: It's the 'home' part we lost. A battle might shake it loose."],
+    defeat: ['NILS: Wait. Blue door! Our house has a blue door!', 'MAJA: It DOES!'],
+    after: ["NILS: Blue door. Behind the inn. I've written it on my hat, in case."],
+    waitForTwo: ['NILS: There are two of us.', 'MAJA: So you need two Glims that can fight. I wrote that rule down.'],
+  },
+  {
+    id: 'saga', name: 'Saga', title: 'Sled Racer', sprite: 'saga', ai: 'trainer', reward: 600,
+    team: [{ species: 'scarfox', level: 34 }, { species: 'wickhound', level: 34, moves: ['wick_lash', 'headbutt', 'ember_spray', 'warm_up'] }, { species: 'yarnulf', level: 35 }],
+    intro: ["You crossed the lake? How many slides? Never mind, I did it in fewer. Let's go!"],
+    defeat: ['Okay. OKAY. You were fast.'],
+    after: ["There's a way round the lake, in the woods to the west. It's for people who don't like fun."],
+  },
+  {
+    id: 'astrid', name: 'Astrid', title: 'Sky Painter', sprite: 'astrid', ai: 'trainer', reward: 640,
+    team: [{ species: 'porchmoth', level: 34 }, { species: 'belfright', level: 35 }, { species: 'aurorabbit', level: 36 }],
+    intro: ['The northern lights never hold still for a portrait. Mine does, if you battle it first. Do you mind?'],
+    defeat: ['Oh, that last pose was perfect. Nobody move. You moved.'],
+    after: ['Driftlop go up into the sky when they are ready. It only happens here. I have eleven paintings of the wrong moment.'],
+  },
+
   // ── Act 4 ────────────────────────────────────────────────
   {
     id: 'hush_e', name: 'Hush Agent', title: 'The Hush', sprite: 'hush', ai: 'trainer', reward: 900, music: 'hush',

@@ -14,6 +14,7 @@ import { tamsin } from './tamsin';
 import { bree, camper, dunn, gil, hob, ivo, mara, nell, orlo, tobin, wenna } from './wickham';
 import { kestra } from './kestra';
 import { anders, birk, greta, mikkel, pia, runa, signe } from './snowFolk';
+import { astrid, henrik, ivar, maja, nils, saga } from './snowTravellers';
 import { ysolde } from './ysolde';
 
 /** Detailed art by character id. Anyone not listed uses the small walking sprite in battle and has no portrait. */
@@ -25,4 +26,5 @@ export const PEOPLE_ART: Record<string, PersonArt> = {
   brisa, fenna, hale, linnet, osric, tuck, wim,
   anders, birk, greta, mikkel, pia, runa, signe,
   ansel, cosmo, faye, nettie, otis, petra, rudi,
+  astrid, henrik, ivar, maja, nils, saga,
 };

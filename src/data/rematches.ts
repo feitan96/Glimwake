@@ -9,8 +9,8 @@ export interface RematchData {
   passed?: { flag: string } | { quest: string; stage: number };
 }
 
-export const REMATCH_TABS = ['Wardens', 'Mossback Trail', 'Cindermouth', 'Drowned Market', 'Galehook'];
-const [WARDENS, MOSSBACK, CINDERMOUTH, MARKET, GALEHOOK] = REMATCH_TABS;
+export const REMATCH_TABS = ['Wardens', 'Mossback', 'Cindermouth', 'Market', 'Galehook', 'Palefrost'];
+const [WARDENS, MOSSBACK, CINDERMOUTH, MARKET, GALEHOOK, PALEFROST] = REMATCH_TABS;
 
 export const REMATCH_LIST: RematchData[] = [
   { trainer: 'brannoc', map: 'cindermouth', tab: WARDENS },
@@ -47,4 +47,10 @@ export const REMATCH_LIST: RematchData[] = [
   { trainer: 'nettie', map: 'galehook_cliffs', tab: GALEHOOK },
   { trainer: 'hush_e', with: 'hush_f', map: 'galehook_cliffs', tab: GALEHOOK },
   { trainer: 'tamsin_3', map: 'galehook_cliffs', tab: GALEHOOK, passed: { quest: 'wind', stage: 4 } },
+
+  { trainer: 'henrik', map: 'snowfields', tab: PALEFROST },
+  { trainer: 'firewood_crew', map: 'snowfields', tab: PALEFROST },
+  { trainer: 'ivar', map: 'snowfields', tab: PALEFROST },
+  { trainer: 'saga', map: 'snowfields', tab: PALEFROST },
+  { trainer: 'astrid', map: 'snowfields', tab: PALEFROST },
 ];

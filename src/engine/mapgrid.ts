@@ -12,12 +12,13 @@ export interface BuiltMap {
   solid: Uint8Array;
   habitats: Habitat[][];
   anims: Array<{ i: number; layer: 'ground' | 'deco'; frames: number[] }>;
+  slick: Uint8Array; // ice that people slide on
   door: Uint8Array; // door/warp tiles (no spawning nearby)
   winds: Map<number, Breeze>;
   windTiles: Array<{ i: number; wind: Breeze; frames: number[]; stirring: number; calm: number }>;
 }
 
-type Kind = 'shallows' | 'tide' | 'grass' | 'flowers' | 'fern' | 'path' | 'sand' | 'water' | 'dock' | 'floor' | 'tree' | 'ice' | 'inherit' | 'interior';
+type Kind = 'shallows' | 'tide' | 'grass' | 'flowers' | 'fern' | 'path' | 'sand' | 'water' | 'dock' | 'floor' | 'tree' | 'ice' | 'slick' | 'inherit' | 'interior';
 
 interface CharDef {
   kind: Kind;
@@ -77,6 +78,7 @@ const OUT: Record<string, CharDef> = {
   j: { kind: 'inherit', deco: 'pinwheel', solid: true, anim: ['pinwheel', 'pinwheel2'] },
   // Palefrost: a frozen pond, and things that stand in the snow.
   I: { kind: 'ice', habitat: 'ice' },
+  z: { kind: 'slick' }, // smooth ice: people slide until something stops them (src/engine/ice.ts)
   Y: { kind: 'inherit', deco: 'tagpost', solid: true },
   M: { kind: 'inherit', deco: 'postbox', solid: true },
   X: { kind: 'inherit', deco: 'woodpile', solid: true },
@@ -142,6 +144,7 @@ export function buildMap(map: MapData, names: Record<string, number>, check: (c:
   const deco = new Int16Array(N).fill(-1);
   const over = new Int16Array(N).fill(-1);
   const solid = new Uint8Array(N);
+  const slick = new Uint8Array(N);
   const door = new Uint8Array(N);
   const habitats: Habitat[][] = Array.from({ length: N }, () => []);
   const anims: BuiltMap['anims'] = [];
@@ -196,6 +199,7 @@ export function buildMap(map: MapData, names: Record<string, number>, check: (c:
       const d = defs[c];
       if (!d) throw new Error(`Map ${map.id} has unknown char "${c}" at ${x},${y}`);
       if (d.solid || (d.kind === 'tide' && !low)) solid[i] = 1;
+      if (d.kind === 'slick') slick[i] = 1;
       if (d.kind === 'tide' && low) habitats[i].push('shallows');
       if (d.habitat) habitats[i].push(d.habitat);
       const k = kindAt(x, y)!;
@@ -223,6 +227,7 @@ export function buildMap(map: MapData, names: Record<string, number>, check: (c:
             break;
           }
           case 'ice': g = `ice_${auto(x, y, (c) => c === null || c === 'I')}`; break;
+          case 'slick': g = `slick_${auto(x, y, (c) => c === null || c === 'z')}`; break;
           case 'tide':
             g = low ? `tidestreet_${auto(x, y, notDeep)}` : 'tidedeep_0';
             if (!low) anims.push({ i, layer: 'ground', frames: [id('tidedeep_0'), id('tidedeep_1')] });
@@ -313,7 +318,7 @@ export function buildMap(map: MapData, names: Record<string, number>, check: (c:
       if (nearRock) habitats[i].push('rock');
     }
 
-  return { w, h, ground, deco, over, solid, habitats, anims, door, winds, windTiles };
+  return { w, h, ground, deco, over, solid, habitats, anims, slick, door, winds, windTiles };
 }
 
 /** Tiles reachable from (sx, sy) given collision (and optional extra blockers). */

@@ -242,6 +242,7 @@ class Audio {
       case 'jingle': case 'item': seq([659, 784, 988, 1319], 0.08, 0.14, 0.13); break;
       case 'save': seq([587, 880], 0.09, 0.14, 0.1, 'triangle'); break;
       case 'battle': for (let i = 0; i < 6; i++) p(200 + i * 110, i * 0.06, 0.08, 0.17, 700 - i * 60, 'pulse50'); break;
+      case 'slide': n(0, 0.22, 0.05, 4200, 'bandpass'); break;
       case 'splash': n(0, 0.25, 0.3, 1100); break;
       case 'waylamp': seq([262, 392, 523, 784, 1047], 0.08, 0.3, 0.1, 'triangle'); break;
       case 'travel': seq([392, 523, 659, 784, 1047, 1319], 0.05, 0.22, 0.09, 'triangle'); n(0, 0.45, 0.06, 3000); break;

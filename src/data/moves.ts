@@ -193,6 +193,14 @@ export const MOVE_LIST: MoveData[] = [
     effects: [{ kind: 'status', status: 'chill', chance: 0.1 }], description: 'Leaps out of a drift. 10% chance to Chill.' }),
   m({ id: 'cold_snap', name: 'Cold Snap', type: 'frost', category: 'physical', power: 60, accuracy: 100, cost: 3, anim: 'burst',
     effects: [{ kind: 'restPunish', mult: 1.75 }], description: 'Much stronger if the foe rested and has not moved since.' }),
+  m({ id: 'globe_shake', name: 'Globe Shake', type: 'frost', category: 'magic', power: 50, accuracy: 100, cost: 3, target: 'enemies', anim: 'wave', doubles: true,
+    effects: [{ kind: 'status', status: 'chill', chance: 0.1 }], description: 'Shakes up a flurry over both foes. 10% chance to Chill.' }),
+  m({ id: 'snowed_in', name: 'Snowed In', type: 'frost', category: 'status', power: 0, accuracy: 75, cost: 3, anim: 'burst',
+    effects: [{ kind: 'status', status: 'sleep', chance: 1 }], description: 'So quiet, so warm under there. Puts the foe to Sleep.' }),
+  m({ id: 'drift_ride', name: 'Drift Ride', type: 'frost', category: 'magic', power: 70, accuracy: 95, cost: 3, anim: 'wave',
+    effects: [{ kind: 'stage', stat: 'spe', amount: -1, who: 'target', chance: 0.2 }], description: 'Rides a snowdrift right over the foe. 20% chance to lower Speed.' }),
+  m({ id: 'northern_ribbon', name: 'Northern Ribbon', type: 'frost', category: 'magic', power: 80, accuracy: 100, cost: 4, anim: 'projectile',
+    effects: [{ kind: 'status', status: 'chill', chance: 0.2 }], description: 'A ribbon of cold light. 20% chance to Chill.' }),
 ];
 
 export const MOVES: Record<string, MoveData> = Object.fromEntries(MOVE_LIST.map((mv) => [mv.id, mv]));

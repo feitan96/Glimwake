@@ -34,6 +34,7 @@ export const ITEM_LIST: ItemData[] = [
   { id: 'striped_scarf', name: 'Striped Scarf', pocket: 'key', price: 0, description: 'Hand-knitted, with one dropped stitch. Somebody folded it very neatly.' },
   { id: 'storm_feather', name: 'Storm Feather', pocket: 'key', price: 0, description: 'A stiff grey feather that always leans the way the wind is about to blow.' },
   { id: 'name_tag', name: 'Name Tag', pocket: 'key', price: 0, description: 'A paper tag on red string, with your name on it in big careful letters. Just in case.' },
+  { id: 'last_letter', name: 'Last Letter', pocket: 'key', price: 0, description: 'A sealed letter for Greta, frozen at one corner. It has been on its way for a very long time.' },
   { id: 'ferry_ticket', name: 'Ferry Ticket', pocket: 'key', price: 0, description: 'A brass ticket, good both ways, for life. The ferry waits at Wickham pier.' },
 ];
 

@@ -19,7 +19,7 @@ const shoal = (x: number, y: number) => 30 - Math.hypot((x - 65) * 0.62, (y - 16
 const cliffs = (x: number, y: number) => 27 - Math.hypot((x - 48) * 0.78, (y - 62) * 0.62) + wobble(x, y) * 0.6;
 
 /** Palefrost: the white northern shore between the cliffs and the mainland. */
-const snow = (x: number, y: number) => 29 - Math.hypot((x - 108) * 0.86, (y - 20) * 0.72) + wobble(x, y) * 0.6;
+const snow = (x: number, y: number) => Math.max(29 - Math.hypot((x - 108) * 0.86, (y - 20) * 0.72), 20 - Math.hypot((x - 78) * 0.8, (y - 10) * 0.9)) + wobble(x, y) * 0.6;
 
 export function worldMap(): Canvas {
   const c = new Canvas(MAP_W, MAP_H);
@@ -93,13 +93,16 @@ export function worldMap(): Canvas {
   c.flat(c.poly([[38, 80], [40, 70], [44, 70], [46, 80]]), INK(4)); for (const s of [-1, 1]) { c.line(42 - 5, 70 - 5 * s, 42 + 5, 70 + 5 * s, col('brown', 1)); }
   trail([[54, 72], [48, 58], [46, 50]], col('gold', 2), 1);
   // Palefrost: white peaks, pines and roofs, and the road over the pass
-  for (const [x, y, s] of [[88, 14, 11], [126, 10, 13], [104, 5, 9]] as const) {
+  for (const [x, y, s] of [[96, 9, 10], [126, 10, 13], [104, 5, 9]] as const) {
     c.shade(c.poly([[x - s, y + s], [x, y - s], [x + s, y + s]]), 'slate', { levels: [0, 1, 2, 2], round: 4 });
     c.flat(c.poly([[x - s * 0.5, y], [x, y - s], [x + s * 0.5, y], [x + 1, y - 2], [x - 2, y + 2]]), INK(5));
   }
   for (const [x, y] of [[84, 34], [90, 40], [128, 34], [122, 42], [132, 28], [96, 47], [110, 50]] as const) { c.shade(c.poly([[x - 4, y + 4], [x, y - 5], [x + 4, y + 4]]), 'teal', { levels: [0, 0, 1], round: 2 }); c.fillRect(x - 1, y - 4, 2, 2, INK(5)); }
   for (const [x, y, r] of [[93, 28, 'red'], [122, 24, 'blue'], [100, 38, 'teal']] as const) house(x, y, r);
   trail([[50, 42], [66, 34], [84, 32], [108, 30]], col('slate', 1), 2);
+  // the snowfields: a frozen lake
+  c.flat(c.ellipse(74, 18, 9, 3.4), col('blue', 4)); c.line(68, 18, 72, 17, INK(5)); c.line(75, 19, 79, 18, INK(5));
+  trail([[106, 24], [96, 23], [86, 19]], col('slate', 1), 2);
   // smoke over the depths, and a compass rose in the open sea
   for (const [x, y, r] of [[262, 34, 3], [266, 28, 2.4], [264, 23, 1.8]] as const) c.flat(c.circle(x, y, r), col('ink', 3));
   const [rx, ry] = [212, 207];

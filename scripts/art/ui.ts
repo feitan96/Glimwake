@@ -147,7 +147,7 @@ export function disguises(): Canvas {
 }
 
 export function itemIcons(): { canvas: Canvas; order: string[] } {
-  const order = ['salve', 'big_salve', 'summit_salve', 'hot_cocoa', 'clear_tea', 'stamina_tonic', 'forge_tonic', 'rekindle', 'tin_lantern', 'brass_lantern', 'silver_lantern', 'lucky_float', 'lamplighter_badge', 'glowing_page', 'hearth_coal', 'old_bellows', 'bell_clapper', 'song_shell', 'old_compass', 'lost_ledger', 'lidless_kettle', 'mended_net', 'striped_scarf', 'storm_feather', 'name_tag', 'ferry_ticket'];
+  const order = ['salve', 'big_salve', 'summit_salve', 'hot_cocoa', 'clear_tea', 'stamina_tonic', 'forge_tonic', 'rekindle', 'tin_lantern', 'brass_lantern', 'silver_lantern', 'lucky_float', 'lamplighter_badge', 'glowing_page', 'hearth_coal', 'old_bellows', 'bell_clapper', 'song_shell', 'old_compass', 'lost_ledger', 'lidless_kettle', 'mended_net', 'striped_scarf', 'storm_feather', 'name_tag', 'last_letter', 'ferry_ticket'];
   const f: Canvas[] = [];
   const jar = (ramp: 'green' | 'teal' | 'blue' | 'red' | 'gold', big: boolean) => {
     const c = new Canvas(16, 16);
@@ -271,6 +271,12 @@ export function itemIcons(): { canvas: Canvas; order: string[] } {
   c.shade(c.poly([[2, 8], [5, 5], [14, 5], [14, 13], [5, 13], [2, 10]]), 'brown', { levels: [4, 5, 5], round: 1 });
   c.set(4, 9, INK(0)); c.line(3, 8, 1, 3, col('red', 2)); c.line(1, 3, 6, 1, col('red', 2));
   c.line(7, 8, 12, 8, INK(1)); c.line(7, 10, 10, 10, INK(1));
+  c.outline(); f.push(c);
+  // the last letter: sealed, and a little frozen at one corner
+  c = new Canvas(16, 16);
+  c.shade(c.rect(1, 4, 14, 10), 'brown', { levels: [4, 5, 5], round: 1 });
+  c.line(1, 4, 7, 9, col('brown', 2)); c.line(14, 4, 8, 9, col('brown', 2));
+  c.shade(c.circle(7.5, 9, 2), 'red', { round: 1 }); c.flat(c.poly([[10, 14], [15, 9], [15, 14]]), col('blue', 4)); c.set(13, 12, INK(5));
   c.outline(); f.push(c);
   // ferry ticket: a brass plate with a wave on it
   c = new Canvas(16, 16);

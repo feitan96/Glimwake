@@ -20,6 +20,7 @@ export const PLACE_LIST: PlaceData[] = [
   { map: 'galehook', kind: 'town', x: 50, y: 86, from: 'drowned_market', about: 'Cliff-top houses tied together with rope. The wind does most of the talking.', lamp: { x: 21, y: 21 } },
   { map: 'galehook_cliffs', kind: 'wild', x: 46, y: 46, from: 'galehook', about: 'High meadows with sky between them. Step into the wind and it does the rest.' },
   { map: 'palefrost', kind: 'town', x: 112, y: 26, from: 'galehook_cliffs', about: 'A town under snow, where everything wears a name tag. People keep losing the words.', lamp: { x: 21, y: 20 } },
+  { map: 'snowfields', kind: 'wild', x: 74, y: 10, from: 'palefrost', about: 'White as far as you can see, and a lake that carries you off. Follow the posts.' },
 ];
 
 export const PLACES: Record<string, PlaceData> = Object.fromEntries(PLACE_LIST.map((p) => [p.map, p]));
