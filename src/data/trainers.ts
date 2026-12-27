@@ -135,35 +135,39 @@ export const TRAINER_LIST: TrainerData[] = [
   // ── The Sunken Streets ───────────────────────────────────
   {
     id: 'clem', name: 'Clem', title: 'Tourist', sprite: 'clem', ai: 'trainer', reward: 340,
-    team: [{ species: 'teakit', level: 20 }, { species: 'kitefinch', level: 20 }, { species: 'snailor', level: 21 }],
+    team: [{ species: 'teakit', level: 24 }, { species: 'kitefinch', level: 25 }, { species: 'snailor', level: 25 }],
     intro: ["Excuse me, is this the way to the beach? No? Then I'll have a battle, please."],
     defeat: ['Marvelous. I shall put it in my letter.'],
     after: ['My guidebook says this street has three excellent cafes. My guidebook is quite old.'],
   },
   {
     id: 'sedge', name: 'Sedge', title: 'Reed Cutter', sprite: 'sedge', ai: 'trainer', reward: 340,
-    team: [{ species: 'scarfox', level: 21 }, { species: 'bellowtoad', level: 21 }],
+    team: [{ species: 'scarfox', level: 23 }, { species: 'snailor', level: 22 }, { species: 'bellowtoad', level: 25 }],
     intro: ['You came through my reeds. Nobody comes through my reeds without a bit of a fuss.'],
     defeat: ['Fuss over. You may pass.'],
     after: ['The ripples out there are not all ripples. Walk around the ones that look at you.'],
   },
   {
     id: 'odo', name: 'Odo', title: 'Salvager', sprite: 'odo', ai: 'trainer', reward: 360,
-    team: [{ species: 'mimicrate', level: 21 }, { species: 'cocoil', level: 21 }, { species: 'buzzbat', level: 22 }],
+    team: [{ species: 'mimicrate', level: 24 }, { species: 'cocoil', level: 25 }, { species: 'buzzbat', level: 25 }],
     intro: ["Finders keepers is the law down here. Let's see who finds what."],
     defeat: ['Found: one good beating. Not keeping it.'],
     after: ['This hall sold everything once. Now the crates have legs, and they do not take coins.'],
   },
   {
     id: 'perla', name: 'Perla', title: 'Wreck Diver', sprite: 'perla', ai: 'trainer', reward: 380,
-    team: [{ species: 'snailor', level: 21 }, { species: 'lampret', level: 22 }, { species: 'shroudsail', level: 23 }],
+    team: [{ species: 'snailor', level: 24 }, { species: 'lampret', level: 25 }, { species: 'shroudsail', level: 26 }],
     intro: ['Mind the deep bits. Mind me, too.'],
     defeat: ['Out of breath. That never happens to me.'],
     after: ['Something in a hood walks the wreck from dusk. It runs if you look at it. So look at your boots.'],
   },
   {
     id: 'lamp_patrol', name: 'Ines & Tull', title: 'Lamp Patrol', sprite: 'ines', partner: 'tull', ai: 'trainer', reward: 560, doublesSpecialist: true,
-    team: [{ species: 'conchord', level: 23, moves: ['splash_shot', 'brine_slap', 'shelter', 'sea_shanty'] }, { species: 'lampret', level: 23, moves: ['static_nip', 'zap', 'flicker', 'charge_up'] }],
+    team: [
+      { species: 'conchord', level: 26, moves: ['splash_shot', 'brine_slap', 'shelter', 'sea_shanty'] },
+      { species: 'lampret', level: 26, moves: ['static_nip', 'zap', 'flicker', 'charge_up'] },
+      { species: 'shroudsail', level: 25 },
+    ],
     intro: ['INES: Halt! Who goes there?', 'TULL: You always say that. Just battle them.'],
     defeat: ['INES: They may go there.', 'TULL: They were already going there.'],
     after: ['INES: Tide, then Volt. The whole ship lights up. It is worth losing just to see it.'],
@@ -173,7 +177,7 @@ export const TRAINER_LIST: TrainerData[] = [
   // ── Act 3 ────────────────────────────────────────────────
   {
     id: 'hush_d', name: 'Hush Agent', title: 'The Hush', sprite: 'hush', ai: 'trainer', reward: 800, music: 'hush',
-    team: [{ species: 'buzzbat', level: 23 }, { species: 'shroudsail', level: 24 }, { species: 'cargolem', level: 24 }],
+    team: [{ species: 'buzzbat', level: 25 }, { species: 'shroudsail', level: 27 }, { species: 'cargolem', level: 27 }],
     intro: ['They came to us, Lamplighter. Nobody was dragged. Please step aside.'],
     defeat: ['You are loud. So is the sea. She has to listen to both of you now.'],
     after: ['...'],
@@ -181,8 +185,8 @@ export const TRAINER_LIST: TrainerData[] = [
   {
     id: 'ysolde', name: 'Warden Ysolde', title: 'Warden of the Drowned Market', sprite: 'ysolde', ai: 'warden', reward: 2400, music: 'warden', doublesSpecialist: true,
     team: [
-      { species: 'lampret', level: 25, moves: ['zap', 'static_nip', 'splash_shot', 'brine_slap'] },
-      { species: 'conchord', level: 24, moves: ['splash_shot', 'brine_slap', 'beckon', 'shelter'] },
+      { species: 'lampret', level: 26, moves: ['zap', 'static_nip', 'splash_shot', 'brine_slap'] },
+      { species: 'conchord', level: 25, moves: ['splash_shot', 'brine_slap', 'beckon', 'shelter'] },
       { species: 'porchmoth', level: 27, moves: ['moth_dust', 'gust', 'zap', 'charge_up'] },
       { species: 'samovarr', level: 28, moves: ['kettle_shriek', 'ember_spray', 'high_tea', 'cinder'] },
     ],
@@ -195,28 +199,39 @@ export const TRAINER_LIST: TrainerData[] = [
   // ── The Galehook Cliffs ──────────────────────────────────
   {
     id: 'ansel', name: 'Ansel', title: 'Birdwatcher', sprite: 'ansel', ai: 'trainer', reward: 480,
-    team: [{ species: 'kitefinch', level: 29 }, { species: 'buzzbat', level: 29 }, { species: 'porchmoth', level: 30 }],
+    team: [{ species: 'kitefinch', level: 29 }, { species: 'buzzbat', level: 29 }, { species: 'gustrel', level: 30 }, { species: 'porchmoth', level: 31 }],
     intro: ["Shh! Don't move. There's a very rare one right... oh. It was you. Well, now you have to battle me."],
     defeat: ['Note to self: do not startle this one.'],
     after: ["Kitefinches change when they grow up in this wind. I've seen it. I dropped my sandwich."],
   },
   {
     id: 'petra', name: 'Petra', title: 'Climber', sprite: 'petra', ai: 'trainer', reward: 480,
-    team: [{ species: 'cargolem', level: 29 }, { species: 'cocoil', level: 29 }, { species: 'bellowtoad', level: 30 }],
+    team: [{ species: 'cargolem', level: 31 }, { species: 'scarfox', level: 30 }, { species: 'gustrel', level: 30 }, { species: 'bellowtoad', level: 32 }],
     intro: ['Everybody here floats about on the wind. I go up with my hands. Let me show you what hands can do.'],
     defeat: ['Good grip. You would do well on the north face.'],
     after: ['That little island east of here? I climbed to it once. Took nine hours. The wind does it in two seconds.'],
   },
   {
     id: 'cosmo', name: 'Cosmo', title: 'Balloonist', sprite: 'cosmo', ai: 'trainer', reward: 500,
-    team: [{ species: 'samovarr', level: 30 }, { species: 'porchmoth', level: 29 }, { species: 'gustrel', level: 31 }],
+    team: [
+      { species: 'kitefinch', level: 30 },
+      { species: 'samovarr', level: 32, moves: ['kiln_breath', 'kettle_shriek', 'ember_spray', 'hearth_glow'] },
+      { species: 'porchmoth', level: 32, moves: ['moth_dust', 'arc_lash', 'kite_string', 'charge_up'] },
+      { species: 'bellwether', level: 32 },
+      { species: 'gustrel', level: 32, moves: ['thunder_talon', 'storm_stoop', 'kite_string', 'peck_dive'] },
+    ],
     intro: ['I came here by balloon. The balloon went on without me. A battle would cheer me up enormously.'],
     defeat: ['Deflated! Again!'],
     after: ['If you see a big striped balloon, tell it I am not angry. Tell it dinner is at six.'],
   },
   {
     id: 'rope_team', name: 'Otis & Faye', title: 'Rope Team', sprite: 'otis', partner: 'faye', ai: 'trainer', reward: 720, doublesSpecialist: true,
-    team: [{ species: 'gustrel', level: 31, moves: ['gust_lane', 'peck_dive', 'thunder_talon', 'feather_feint'] }, { species: 'foundrake', level: 31 }],
+    team: [
+      { species: 'gustrel', level: 31, moves: ['gust_lane', 'peck_dive', 'thunder_talon', 'feather_feint'] },
+      { species: 'foundrake', level: 31 },
+      { species: 'bellwether', level: 31 },
+      { species: 'cargolem', level: 31 },
+    ],
     intro: ['OTIS: Nobody crosses the gully without a partner. Safety first!', 'FAYE: He means hello.'],
     defeat: ['OTIS: Well tied together.', 'FAYE: He means well done.'],
     after: ['OTIS: Let the wind pick your side of the gully first. Then find the vane and change its mind.'],
@@ -224,7 +239,13 @@ export const TRAINER_LIST: TrainerData[] = [
   },
   {
     id: 'nettie', name: 'Nettie', title: 'Cloud Shepherd', sprite: 'nettie', ai: 'trainer', reward: 540,
-    team: [{ species: 'scarfox', level: 30 }, { species: 'belfright', level: 31 }, { species: 'bellwether', level: 31 }],
+    team: [
+      { species: 'scarfox', level: 30 },
+      { species: 'yarnulf', level: 32, moves: ['cold_snap', 'headbutt', 'snow_pounce', 'unravel'] },
+      { species: 'belfright', level: 32, moves: ['midnight_toll', 'arc_lash', 'night_peal', 'bell_toll'] },
+      { species: 'hollowstag', level: 32, moves: ['dusk_charge', 'thorn_lash', 'gloom_bite', 'quick_dash'] },
+      { species: 'bellwether', level: 32, moves: ['weather_chime', 'cyclone', 'bell_toll', 'snuggle_up'] },
+    ],
     intro: ['Keep your voice down, the flock is asleep. We can battle, though. They like a bit of noise that means something.'],
     defeat: ['Softly done. Not one of them woke up.'],
     after: ['They sleep facing the bell, all of them, even when it is quiet. On bad days I find that a comfort.'],
@@ -233,21 +254,37 @@ export const TRAINER_LIST: TrainerData[] = [
   // ── The Snowfields ───────────────────────────────────────
   {
     id: 'henrik', name: 'Henrik', title: 'Birdwatcher', sprite: 'henrik', ai: 'trainer', reward: 560,
-    team: [{ species: 'globbit', level: 33 }, { species: 'toadstoic', level: 34 }, { species: 'gustrel', level: 34 }],
+    team: [
+      { species: 'driftlop', level: 36, moves: ['drift_ride', 'kite_string', 'globe_shake', 'snow_pounce'] },
+      { species: 'hollowstag', level: 36, moves: ['dusk_charge', 'thorn_lash', 'quick_dash', 'gloom_bite'] },
+      { species: 'verdantome', level: 36, moves: ['page_cut', 'last_chapter', 'thorn_lash', 'gust'] },
+      { species: 'gustrel', level: 37, moves: ['storm_stoop', 'thunder_talon', 'kite_string', 'peck_dive'] },
+    ],
     intro: ['You can see me? Nobody has seen me since Tuesday. Somebody hung a tag on me and watered me.'],
     defeat: ['Back to being a bush, then.'],
     after: ["There's a bush in town with my name on it. We've met. We get along."],
   },
   {
     id: 'ivar', name: 'Ivar', title: 'Ice Fisher', sprite: 'ivar', ai: 'trainer', reward: 560,
-    team: [{ species: 'lampret', level: 33 }, { species: 'conchord', level: 34 }, { species: 'cargolem', level: 34 }],
+    team: [
+      { species: 'yarnulf', level: 36, moves: ['cold_snap', 'headbutt', 'snow_pounce', 'unravel'] },
+      { species: 'lampret', level: 36, moves: ['arc_lash', 'undertow', 'bottle_rocket', 'static_nip'] },
+      { species: 'driftlop', level: 36, moves: ['drift_ride', 'kite_string', 'snow_pounce', 'globe_shake'] },
+      { species: 'aurorabbit', level: 36, moves: ['northern_ribbon', 'drift_ride', 'kite_string', 'globe_shake'] },
+      { species: 'cargolem', level: 37, moves: ['cargo_drop', 'undertow', 'rockfall', 'brine_slap'] },
+    ],
     intro: ['Shh. I have been waiting for one fish since October. We can battle quietly.'],
     defeat: ['That was not quiet at all. Worth it.'],
     after: ['On the ice, look for the stone that stops you, not the shore you want. Works for fishing too. Somehow.'],
   },
   {
     id: 'firewood_crew', name: 'Nils & Maja', title: 'Firewood Crew', sprite: 'nils', partner: 'maja', ai: 'trainer', reward: 820, doublesSpecialist: true,
-    team: [{ species: 'samovarr', level: 34, moves: ['ember_spray', 'kettle_shriek', 'high_tea', 'kiln_breath'] }, { species: 'driftlop', level: 35, moves: ['gust_lane', 'cyclone', 'drift_ride', 'kite_string'] }],
+    team: [
+      { species: 'samovarr', level: 36, moves: ['ember_spray', 'kettle_shriek', 'high_tea', 'kiln_breath'] },
+      { species: 'driftlop', level: 36, moves: ['gust_lane', 'cyclone', 'drift_ride', 'kite_string'] },
+      { species: 'yarnulf', level: 37 },
+      { species: 'foundrake', level: 37 },
+    ],
     intro: ['NILS: We came out for firewood. We have the firewood!', "MAJA: It's the 'home' part we lost. A battle might shake it loose."],
     defeat: ['NILS: Wait. Blue door! Our house has a blue door!', 'MAJA: It DOES!'],
     after: ["NILS: Blue door. Behind the inn. I've written it on my hat, in case."],
@@ -255,14 +292,26 @@ export const TRAINER_LIST: TrainerData[] = [
   },
   {
     id: 'saga', name: 'Saga', title: 'Sled Racer', sprite: 'saga', ai: 'trainer', reward: 600,
-    team: [{ species: 'scarfox', level: 34 }, { species: 'wickhound', level: 34, moves: ['wick_lash', 'headbutt', 'ember_spray', 'warm_up'] }, { species: 'yarnulf', level: 35 }],
+    team: [
+      { species: 'gustrel', level: 37, moves: ['storm_stoop', 'thunder_talon', 'kite_string', 'peck_dive'] },
+      { species: 'wickhound', level: 37, moves: ['wick_lash', 'headbutt', 'flame_lick', 'kiln_breath'] },
+      { species: 'belfright', level: 36, moves: ['midnight_toll', 'arc_lash', 'night_peal', 'gloom_bite'] },
+      { species: 'driftlop', level: 37, moves: ['drift_ride', 'kite_string', 'snow_pounce', 'globe_shake'] },
+      { species: 'yarnulf', level: 37, moves: ['cold_snap', 'headbutt', 'snow_pounce', 'unravel'] },
+    ],
     intro: ["You crossed the lake? How many slides? Never mind, I did it in fewer. Let's go!"],
     defeat: ['Okay. OKAY. You were fast.'],
     after: ["There's a way round the lake, in the woods to the west. It's for people who don't like fun."],
   },
   {
     id: 'astrid', name: 'Astrid', title: 'Sky Painter', sprite: 'astrid', ai: 'trainer', reward: 640,
-    team: [{ species: 'porchmoth', level: 34 }, { species: 'belfright', level: 35 }, { species: 'aurorabbit', level: 36 }],
+    team: [
+      { species: 'porchmoth', level: 37, moves: ['kite_string', 'arc_lash', 'moth_dust', 'charge_up'] },
+      { species: 'belfright', level: 37, moves: ['midnight_toll', 'arc_lash', 'night_peal', 'gloom_bite'] },
+      { species: 'samovarr', level: 36, moves: ['kiln_breath', 'kettle_shriek', 'ember_spray', 'hearth_glow'] },
+      { species: 'gustrel', level: 37, moves: ['storm_stoop', 'thunder_talon', 'kite_string', 'peck_dive'] },
+      { species: 'aurorabbit', level: 37, moves: ['northern_ribbon', 'kite_string', 'drift_ride', 'snow_pounce'] },
+    ],
     intro: ['The northern lights never hold still for a portrait. Mine does, if you battle it first. Do you mind?'],
     defeat: ['Oh, that last pose was perfect. Nobody move. You moved.'],
     after: ['Driftlop go up into the sky when they are ready. It only happens here. I have eleven paintings of the wrong moment.'],
@@ -271,21 +320,21 @@ export const TRAINER_LIST: TrainerData[] = [
   // ── Act 4 ────────────────────────────────────────────────
   {
     id: 'hush_e', name: 'Hush Agent', title: 'The Hush', sprite: 'hush', ai: 'trainer', reward: 900, music: 'hush',
-    team: [{ species: 'belfright', level: 30 }, { species: 'cargolem', level: 31 }],
+    team: [{ species: 'belfright', level: 32 }, { species: 'cargolem', level: 31 }, { species: 'yarnulf', level: 31 }],
     intro: ['She has not slept in three weeks, Lamplighter. Let her put it down.'],
     defeat: ['Then you hold it for her. See how heavy it gets.'],
     after: ['...'],
   },
   {
     id: 'hush_f', name: 'Hush Agent', title: 'The Hush', sprite: 'hush2', ai: 'trainer', reward: 900, music: 'hush',
-    team: [{ species: 'figurehaunt', level: 30 }, { species: 'toadstoic', level: 31 }],
+    team: [{ species: 'figurehaunt', level: 31 }, { species: 'toadstoic', level: 31 }],
     intro: ['Quietly, please.'],
     defeat: ['...'],
     after: ['...'],
   },
   {
     id: 'tamsin_3', name: 'Tamsin', title: 'Rival', sprite: 'tamsin', ai: 'trainer', reward: 1300, music: 'rival',
-    team: [{ species: 'gustrel', level: 30 }, { species: 'yarnulf', level: 30 }, { species: '$rival', level: 32 }],
+    team: [{ species: 'gustrel', level: 31 }, { species: 'yarnulf', level: 31 }, { species: 'samovarr', level: 31 }, { species: '$rival', level: 32 }],
     intro: ["We've all grown a bit. Mine grew a LOT. Come on, look at the size of that!"],
     defeat: ["That's three. Out of three hundred. I'm pacing myself."],
     after: ['Race you over the pass!'],
@@ -309,14 +358,22 @@ export const TRAINER_LIST: TrainerData[] = [
   // ── Act 5 ────────────────────────────────────────────────
   {
     id: 'hush_g', name: 'Hush Agent', title: 'The Hush', sprite: 'hush', ai: 'trainer', reward: 1100, music: 'hush',
-    team: [{ species: 'toadstoic', level: 35 }, { species: 'belfright', level: 36 }],
+    team: [
+      { species: 'belfright', level: 37, moves: ['midnight_toll', 'arc_lash', 'night_peal', 'hex_whisper'] },
+      { species: 'toadstoic', level: 37 },
+      { species: 'foundrake', level: 37 },
+    ],
     intro: ['She asked us, Lamplighter. You did not even ask her.'],
     defeat: ['You are very sure that everybody wants to keep it all.'],
     after: ['...'],
   },
   {
     id: 'hush_h', name: 'Hush Agent', title: 'The Hush', sprite: 'hush2', ai: 'trainer', reward: 1100, music: 'hush',
-    team: [{ species: 'figurehaunt', level: 35 }, { species: 'yarnulf', level: 36 }],
+    team: [
+      { species: 'figurehaunt', level: 37 },
+      { species: 'yarnulf', level: 37, moves: ['cold_snap', 'headbutt', 'snow_pounce', 'unravel'] },
+      { species: 'shroudsail', level: 37 },
+    ],
     intro: ['Softly, now.'],
     defeat: ['...'],
     after: ['...'],

@@ -2,22 +2,55 @@
 import { REMATCH_TABS, type RematchData } from '../data/rematches';
 import { SPECIES } from '../data/species';
 import { TRAINERS } from '../data/trainers';
-import { UI } from '../data/palette';
+import { hex, UI } from '../data/palette';
+import type { GlimSpec } from '../data/schema';
 import { formAtLevel } from '../engine/progression';
 import { availableRematches, isDouble, rematchTrainer } from '../engine/rematch';
 import { live, page } from './page';
 import { portrait } from './screens';
 import { rivalId, session } from './session';
-import { trainerImage } from './sprites';
+import { glimKey, trainerImage } from './sprites';
 import { SIDE_LEFT, SIDE_RIGHT, ui, type Box } from './ui';
 
 const PANEL = { x: 184, y: 52, w: 288, h: 172 };
 const CARD_W = 68;
+/** How many big cards fit side by side. Larger teams get rows of map sprites instead. */
+const CARDS = 4;
+const ROW_COLS = 3;
+const ROW_H = 40;
 
 const nameOf = (r: RematchData): string => (r.with ? `Two ${TRAINERS[r.trainer].name}s` : TRAINERS[r.trainer].name);
 
 /** Doubles need two Glims. Tired ones count, since practice starts with a healed team. */
 const ready = (r: RematchData): boolean => !!r.ally || !isDouble(r) || session.state.party.length > 1;
+
+const speciesOn = (g: GlimSpec): string => (g.species === '$rival' ? formAtLevel(rivalId(), g.level) : g.species);
+const isSeen = (id: string): boolean => session.state.journal.seen.includes(id);
+
+function cards(d: Box, team: GlimSpec[]): void {
+  const left = PANEL.x + (PANEL.w - team.length * CARD_W) / 2;
+  team.forEach((g, i) => {
+    const id = speciesOn(g);
+    const mid = left + i * CARD_W + CARD_W / 2;
+    portrait(d, mid - 32, PANEL.y + 78, id, false, !isSeen(id));
+    ui.text(d, mid, PANEL.y + 144, isSeen(id) ? SPECIES[id].name : '???', UI.text, 0.5);
+    ui.text(d, mid, PANEL.y + 156, `Lv ${g.level}`, UI.textDim, 0.5);
+  });
+}
+
+function rows(d: Box, team: GlimSpec[]): void {
+  const w = (PANEL.w - 8) / ROW_COLS;
+  team.forEach((g, i) => {
+    const id = speciesOn(g);
+    const x = PANEL.x + 4 + (i % ROW_COLS) * w;
+    const y = PANEL.y + 84 + Math.floor(i / ROW_COLS) * ROW_H;
+    const sprite = ui.add.image(x + 16, y + 34, glimKey(ui, id, false, true), 0).setOrigin(0.5, 1);
+    if (!isSeen(id)) sprite.setTintFill(hex(UI.panelLight));
+    d.add(sprite);
+    ui.text(d, x + 33, y + 8, isSeen(id) ? SPECIES[id].name : '???');
+    ui.text(d, x + 33, y + 20, `Lv ${g.level}`, UI.textDim);
+  });
+}
 
 function detail(d: Box, r: RematchData): void {
   d.removeAll(true);
@@ -32,15 +65,8 @@ function detail(d: Box, r: RematchData): void {
   ui.text(d, x, y, isDouble(r) ? 'Double battle' : 'Single battle');
   if (r.ally) ui.para(d, x, y + 13, `${TRAINERS[r.ally].name} helps you.`, w, UI.textDim);
   const team = ts.flatMap((t) => rematchTrainer(t, session.state.party).team);
-  const left = PANEL.x + (PANEL.w - team.length * CARD_W) / 2;
-  team.forEach((g, i) => {
-    const id = g.species === '$rival' ? formAtLevel(rivalId(), g.level) : g.species;
-    const seen = session.state.journal.seen.includes(id);
-    const mid = left + i * CARD_W + CARD_W / 2;
-    portrait(d, mid - 32, PANEL.y + 78, id, false, !seen);
-    ui.text(d, mid, PANEL.y + 144, seen ? SPECIES[id].name : '???', UI.text, 0.5);
-    ui.text(d, mid, PANEL.y + 156, `Lv ${g.level}`, UI.textDim, 0.5);
-  });
+  if (team.length <= CARDS) cards(d, team);
+  else rows(d, team);
   const note = ready(r) ? 'Practice: no XP, money or items. Your team is healed first, and nothing is lost.' : 'You need two Glims in your team for this battle.';
   ui.para(d, PANEL.x + 4, PANEL.y + PANEL.h + 8, note, PANEL.w - 8, UI.textDim);
 }
