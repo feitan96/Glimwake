@@ -18,7 +18,7 @@ const BLUE_EYES: [number, number] = [col('blue', 2), col('blue', 4)];
 const GREEN_EYES: [number, number] = [col('green', 2), col('green', 4)];
 
 /** Battle figure on a blank canvas, outlined at the end. */
-const fighter = (draw: (c: Canvas, b: number) => void): NonNullable<PersonArt['battle']> => (t) => {
+export const fighter = (draw: (c: Canvas, b: number) => void): NonNullable<PersonArt['battle']> => (t) => {
   const c = new Canvas(64, 64);
   draw(c, t);
   c.outline({ lit: false });
@@ -26,10 +26,10 @@ const fighter = (draw: (c: Canvas, b: number) => void): NonNullable<PersonArt['b
 };
 
 /** Hair at the back and side of the battle head. */
-const nape = (c: Canvas, b: number, hair: number[], bottom = 20): void => { c.paint(blob(c, [[33, 8 + b], [41, 8 + b], [43, 15 + b], [41, bottom + b], [36, 17 + b]]), hair, { round: 3, tex: streaks(1.2, 4, 0.3, 2) }); };
+export const nape = (c: Canvas, b: number, hair: number[], bottom = 20): void => { c.paint(blob(c, [[33, 8 + b], [41, 8 + b], [43, 15 + b], [41, bottom + b], [36, 17 + b]]), hair, { round: 3, tex: streaks(1.2, 4, 0.3, 2) }); };
 
 /** Knitted cap for the battle head. */
-function cap(c: Canvas, b: number, wool: number[]): void {
+export function cap(c: Canvas, b: number, wool: number[]): void {
   c.paint(blob(c, [[20, 10 + b], [22, 3 + b], [30, -1 + b], [38, 2 + b], [41, 10 + b], [31, 9 + b]]), wool, { round: 6, tex: streaks(1.5, 3, 0.16, 4, 2.4) });
   c.paint(blob(c, [[19, 9 + b], [30, 6 + b], [42, 9 + b], [41, 13 + b], [30, 10 + b], [20, 13 + b]]), wool, { round: 2.5, bias: 0.1 });
 }

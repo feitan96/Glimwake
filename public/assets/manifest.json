@@ -1428,6 +1428,132 @@
   ]
  },
  {
+  "path": "assets/glims/globbit.png",
+  "group": "Glims — battle (64x64, 2-frame idle)",
+  "name": "Globbit",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/globbit_ow.png",
+  "group": "Glims — overworld (4 directions)",
+  "name": "Globbit",
+  "frameW": 16,
+  "frameH": 16,
+  "frames": 8,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    6,
+    7
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/driftlop.png",
+  "group": "Glims — battle (64x64, 2-frame idle)",
+  "name": "Driftlop",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/driftlop_ow.png",
+  "group": "Glims — overworld (4 directions)",
+  "name": "Driftlop",
+  "frameW": 24,
+  "frameH": 24,
+  "frames": 8,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    6,
+    7
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/aurorabbit.png",
+  "group": "Glims — battle (64x64, 2-frame idle)",
+  "name": "Aurorabbit",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/aurorabbit_ow.png",
+  "group": "Glims — overworld (4 directions)",
+  "name": "Aurorabbit",
+  "frameW": 32,
+  "frameH": 32,
+  "frames": 8,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    6,
+    7
+   ]
+  ]
+ },
+ {
   "path": "assets/glims/hollowstag.png",
   "group": "Glims — battle (64x64, 2-frame idle)",
   "name": "Hollowstag",
@@ -4200,6 +4326,216 @@
   ]
  },
  {
+  "path": "assets/chars/ivar.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "ivar",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/saga.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "saga",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/nils.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "nils",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/maja.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "maja",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/henrik.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "henrik",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/astrid.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "astrid",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
   "path": "assets/chars/wenna.png",
   "group": "Characters (16x24, 4-direction walk)",
   "name": "wenna",
@@ -5055,6 +5391,126 @@
   "name": "rudi"
  },
  {
+  "path": "assets/people/astrid.png",
+  "group": "People — battle (64x64, 2-frame idle)",
+  "name": "astrid",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/portraits/astrid.png",
+  "group": "People — portraits (64x64)",
+  "name": "astrid"
+ },
+ {
+  "path": "assets/people/henrik.png",
+  "group": "People — battle (64x64, 2-frame idle)",
+  "name": "henrik",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/portraits/henrik.png",
+  "group": "People — portraits (64x64)",
+  "name": "henrik"
+ },
+ {
+  "path": "assets/people/ivar.png",
+  "group": "People — battle (64x64, 2-frame idle)",
+  "name": "ivar",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/portraits/ivar.png",
+  "group": "People — portraits (64x64)",
+  "name": "ivar"
+ },
+ {
+  "path": "assets/people/maja.png",
+  "group": "People — battle (64x64, 2-frame idle)",
+  "name": "maja",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/portraits/maja.png",
+  "group": "People — portraits (64x64)",
+  "name": "maja"
+ },
+ {
+  "path": "assets/people/nils.png",
+  "group": "People — battle (64x64, 2-frame idle)",
+  "name": "nils",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/portraits/nils.png",
+  "group": "People — portraits (64x64)",
+  "name": "nils"
+ },
+ {
+  "path": "assets/people/saga.png",
+  "group": "People — battle (64x64, 2-frame idle)",
+  "name": "saga",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/portraits/saga.png",
+  "group": "People — portraits (64x64)",
+  "name": "saga"
+ },
+ {
   "path": "assets/tiles/wickham.png",
   "group": "Tilesets (16x16)",
   "name": "wickham"
@@ -5179,7 +5635,7 @@
   "name": "item icons",
   "frameW": 16,
   "frameH": 16,
-  "frames": 26,
+  "frames": 27,
   "cols": 8
  },
  {

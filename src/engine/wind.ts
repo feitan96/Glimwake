@@ -7,7 +7,7 @@ import type { Facing } from './state';
 export const GUST_WARNING = 0.5;
 
 /** How fast people move, in tiles per second. */
-export const PACE = { walk: 4.6, run: 8, wind: 10 };
+export const PACE = { walk: 4.6, run: 8, wind: 10, slide: 9 };
 
 const STEP: Record<Facing, [number, number]> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 

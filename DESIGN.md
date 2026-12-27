@@ -93,7 +93,7 @@ side. A tip explains this near the first wild Glim, and Journal > Sneaking keeps
 | 3 | Cindermouth ✅ | ember red, basalt grey, brass | "Anvil Heartbeat" (driving 4/4) | 10–17 | Brannoc |
 | 4 | Drowned Market and Sunken Streets ✅ | blue-green, rust, lantern gold | "Coins Under Water" (swung) | 16–23 | Ysolde |
 | 5 | Galehook and its cliffs ✅ | pale sky, slate, straw yellow | "Kites at the Edge" (bright, fast) | 26–32 | Kestra |
-| 6 | Palefrost (town ✅, snowfields ⬜[M4]) | white, ice blue, lavender shade | "What Was Her Name" (sparse waltz) | 31–37 | Edda |
+| 6 | Palefrost (town ✅, snowfields ✅) | white, ice blue, lavender shade | "What Was Her Name" (sparse waltz) | 31–37 | Edda |
 | 7 | Unlit Lighthouse ⬜[M5] | ink blue, gold light | "Hundred-Year Dark" | 37–47 | Rowan |
 
 ### Area details
@@ -211,14 +211,28 @@ experiments), so everything and everybody wears a paper name tag.
 - Pia (nine) gives the player a **Name Tag**, a key item. Anders builds the same snowman every
   morning, the only thing in town without a tag. Greta was given a little grey lantern by somebody
   with a soft voice, and no longer knows why she used to cry.
-- The road north to the snowfields is roped off until Birk's guide ropes are up.
+- The road north is roped off until the player says hello to Birk, by day or night: his guide ropes
+  are up, and he has counted the posts twice.
+- **The Snowfields** ✅ (wild, falling snow, music "Nobody's Footprints"): a camp with a fire to rest at, the frozen lake, and
+  the north field with an old bench and a stone doorway frozen shut. Somebody hums behind it: the way
+  into the echo-rooms, which come later. One tag on the guide rope is Edda's note to herself.
+- **Slick ice** ✅: whoever steps on it slides on until a stone or the shore stops them. The lake takes
+  five slides north and three back, with two islets to reach. A secret way round it runs through the
+  woods to the west. Rules: `src/engine/ice.ts`; `tests/ice.test.ts` tries every tile anyone can stop
+  on and checks that nobody is stranded. Darker than the pond in town, which is safe to walk on.
+- Five battles: Henrik (dressed as a bush), Nils and Maja (doubles; they forgot the way home), Ivar,
+  Saga, and Astrid with an Aurorabbit. Wild levels 30-35, with different Glims at each time of day.
+- **Name the Snowman** ✅: Anders cannot cross the ice any more. Read the names on the bench, then pick
+  the right one of three (a wrong one can be tried again). The snowman gets its tag. 3 Hot Cocoa.
+- **The Last Letter** ✅: Signe asks for a letter lost on the lake years ago. It is from Greta's
+  brother. She cries, is glad of it, and gives up her grey lantern. 3 Rekindles. Both quests begin the
+  second time the player talks to Anders or Signe once the ropes are open.
 - After dark: Birk walks the square, Anders sits at a table set for two, Pia and Greta go to bed. Inn,
   shop and Post Office stay open. Music: "What Was Her Name", a waltz that keeps losing the end of
   its line, and "A Little Lighter" at night.
 - Secrets ✅: an alley behind Mikkel's shop (Pia gives the hint), an islet in the frozen pond, and
   something in a stack of firewood.
-- Still to come [M4]: the snowfields, frozen echo-rooms replaying old scenes, and the side quests
-  "Name the Snowman" (help Anders remember his wife) and "The Last Letter".
+- Still to come [M4]: frozen echo-rooms replaying old scenes, and Act 5.
 
 **7. The Unlit Lighthouse** [M5] — final dungeon, climbing floors of memory:
 each floor is a remembered room of Orlo's life.
@@ -585,8 +599,8 @@ the end of Act 1. Filamite → Cocoil at 9 comes earlier.
 ## 11. Glim roster (40)
 
 Columns: # · name · type · concept · stage/evolution · habitat & map behaviour.
-BST = base stat total. Built so far: 35. Milestone 4 added the last forms of six families, then Gustrel and
-Bellwether on the Galehook Cliffs; its other three Glims come with Palefrost.
+BST = base stat total. Built so far: 38. Milestone 4 added the last forms of six families, then Gustrel and
+Bellwether on the Galehook Cliffs, and the Globbit family in the Snowfields.
 
 ### Starter lines (9)
 | # | Name | Type | Concept | Evolution | Behaviour |
@@ -613,9 +627,9 @@ Bellwether on the Galehook Cliffs; its other three Glims come with Palefrost.
 | 16 | **Riggle** ✅ | Shade | ghost jellyfish tangled in ship rope | → Shroudsail at 18 | Wickham/Market water night · Hidden (ripple) |
 | 17 | **Shroudsail** ✅ | Shade/Tide | hooded ghost of barnacled sailcloth | → Figurehaunt with Old Compass | Drowned Market wreck · Timid |
 | 18 | **Figurehaunt** ✅ | Shade/Tide | ship's figurehead come to mournful life | final | — |
-| 19 | **Globbit** ⬜[M4] | Frost | rabbit with a snow-globe dome head | → Driftlop at 26 | Palefrost · Curious |
-| 20 | **Driftlop** ⬜[M4] | Frost/Gale | lop-eared hare that rides snowdrifts | → Aurorabbit when levelled in Palefrost (34+) | Palefrost/Galehook · Timid |
-| 21 | **Aurorabbit** ⬜[M4] | Frost/Gale | tall elegant hare with aurora ribbons for ears | final (location) | — |
+| 19 | **Globbit** ✅ | Frost | rabbit with a snow-globe dome head | → Driftlop at 26 | Palefrost · Curious |
+| 20 | **Driftlop** ✅ | Frost/Gale | lop-eared hare that rides snowdrifts | → Aurorabbit when levelled in Palefrost (34+) | Palefrost · Timid |
+| 21 | **Aurorabbit** ✅ | Frost/Gale | tall elegant hare with aurora ribbons for ears | final (location) | — |
 
 ### Two-stage lines (14)
 | # | Name | Type | Concept | Evolution | Habitat · behaviour |
@@ -676,6 +690,7 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
 | Galehook Cliffs: wind lanes, vanes, the Kite Race | ✅ M4 |
 | Act 4: the summit bell, Tamsin 3, Warden Kestra | ✅ M4 |
 | Palefrost town, the pass, falling snow, Hot Cocoa | ✅ M4 |
+| The Snowfields: sliding on ice, two side quests, the Globbit family | ✅ M4 |
 | Areas 3–7, Wardens, endings, legendaries, post-game | ⬜ M3–M5 |
 
 ---
@@ -723,7 +738,7 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
   out of date. Evolutions are named only once met. Area pages hint at when unmet Glims appear.
 - **Area gifts** (`src/data/areas.ts`): bonding with every wild Glim of an area pays once,
   right away (Wickham 2 Brass Lanterns, Mossback 2 Rekindles, Cinder Depths a Hearth Coal,
-  Sunken Streets 3 Silver Lanterns, Galehook Cliffs 3 Rekindles). Evolved Glims count too.
+  Sunken Streets 3 Silver Lanterns, Galehook Cliffs 3 Rekindles, Snowfields 3 Hot Cocoa). Evolved Glims count too.
   Older saves with a full page get theirs on loading.
 - **Evolution items** are key items: shops sell you one at a time, and stopping the
   evolution keeps the item.
@@ -747,7 +762,7 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
 - `npm test`: rules (damage, types, capture, XP, evolution, saves) and data
   references (every move, item, map, script and sprite id must exist).
 - `npm run simulate`: about 69,000 battles. Even matrices at levels 9, 16, 24 and 34 (evolved),
-  then whole journeys through Acts 1 to 3 for each starter, difficulty and skill level. Fails
+  then whole journeys through Acts 1 to 4 and the Snowfields for each starter, difficulty and skill level. Fails
   on engine errors or stalemates. Parts 1 to 5 can run side by side (`npm run simulate -- 2`).
 - `tests/fixtures/`: real saves from the end of Milestone 2 and of Chapters 2, 3 and 4. They must
   always load and be able to continue.
@@ -783,7 +798,7 @@ prepare.
 Other battles (Normal, careful / careless): Tamsin 1 73% / 68%, first wild alone 92% / 89%,
 Hush finale 99% / 83%, Cinder Depths trainers 97-100% / 88-94%, Hush agent (Act 2) 93% / 71%,
 Tamsin 2 98% / 88%, Sunken Streets trainers 99-100% / 92-98%, Hush agent (Act 3) 99% / 86%,
-Hush pair (Act 4) 99% / 97%, Tamsin 3 100% / 96%.
+Hush pair (Act 4) 99% / 97%, Tamsin 3 100% / 96%, Snowfields trainers 100% / 100%.
 On Hard Tamsin 1 is won 20% of the time, but losing to her is allowed.
 
 Even matrix: at level 9, 24% (Puffkin, which evolves at 13) to 58% (Teakit), leaving out
@@ -791,3 +806,4 @@ Lampret and Hollowstag, which are only met from level 18. At level 24, 34% (Disp
 to 64% (Yarnulf, Belfright). At level 34 the new forms win 49% (Moorwhal) to 68% (Verdantome).
 Gustrel, which Kitefinch becomes at Galehook, wins about 60% at both levels. Bellwether wins 53%
 at 24 and 37% at 34. The cliffs' trainers are won 99-100% / 86-100% of the time.
+Aurorabbit wins 72% at 34, just above Foundrake (70%); Globbit wins 21% at 24, two levels before it evolves.

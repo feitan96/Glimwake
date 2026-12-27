@@ -111,6 +111,21 @@ describe('older saves', () => {
     expect(open(s)).toEqual([true, true]);
   });
 
+  it('get the ropes to the Snowfields opened by saying hello to Birk, by day or night', () => {
+    const town = MAPS.palefrost;
+    const names = JSON.parse(readFileSync(join(process.cwd(), 'public', 'assets', 'tiles', 'palefrost.json'), 'utf8')) as Record<string, number>;
+    const s = load('m4-chapter4-done');
+    const check = (c: Cond): boolean => ('flag' in c ? !!s.flags[c.flag] : 'not' in c ? !check(c.not) : 'all' in c ? c.all.every(check) : false);
+    const open = () => {
+      const seen = reachable(buildMap(town, names, check), 21, 38);
+      return town.warps.filter((w) => w.to === 'snowfields').map((w) => seen[w.y * town.rows[0].length + w.x] === 1);
+    };
+    expect(open()).toEqual([false, false]);
+    const talk = (cmds: Cmd[]): void => cmds.forEach((c) => { if ('if' in c) talk(check(c.if) ? c.then : c.else ?? []); else if ('set' in c) s.flags[c.set] = true; });
+    talk(town.npcs.find((n) => n.id === 'birk')!.script!);
+    expect(open()).toEqual([true, true]);
+  });
+
   it('begin Act 2 once Chapter 1 is done, and only once', () => {
     expect(dueQuests(load('m2-mid-chapter1'))).toEqual([]);
     const s = load('m2-chapter1-done');

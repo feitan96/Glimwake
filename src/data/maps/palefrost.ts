@@ -1,7 +1,64 @@
-import type { MapData } from '../mapSchema';
+import type { Cmd, MapData } from '../mapSchema';
 import { waylamp } from './waylamp';
 
 const BIRK = 'Birk';
+
+const andersAsks: Cmd[] = [
+  { say: ['You have been out past the ropes? There is a bench by the lake, on the far shore. I used to skate there. We used to... I used to skate there.', 'I carved something on it once. My legs will not cross that ice now. Would you read it for me?'], who: 'Anders' },
+  { choice: ["I'll find it", 'Maybe later'], into: 'anders_choice' },
+  {
+    if: { var: 'anders_choice', eq: 0 },
+    then: [{ say: "Thank you. Look at all of it, please. Even if it's only my own name.", who: 'Anders' }, { quest: 'snowman', stage: 0 }],
+    else: [{ say: 'Of course. She will still be here tomorrow. I will see to that.', who: 'Anders' }],
+  },
+  { unset: 'anders_choice' },
+];
+
+const andersHears: Cmd[] = [
+  { say: ['You found the bench? Then there was a name. I can see it in your face.', 'Say it slowly.'], who: 'Anders' },
+  { choice: ['Sigrid', 'Solveig', 'Sunniva'], into: 'anders_choice' },
+  {
+    if: { var: 'anders_choice', eq: 1 },
+    then: [
+      { unset: 'anders_choice' }, { sfx: 'heal' },
+      { say: ['Solveig. ...Solveig! She laughed at my skating. For forty years! She had a purple hat, and she was NEVER late.', 'It hurts. Oh, there it is. Good. That is how I know it is really her.'], who: 'Anders' },
+      { set: 'snowman_named' },
+      { give: 'hot_cocoa', n: 3 }, { quest: 'snowman', done: true }, { autosave: true },
+    ],
+    else: [{ unset: 'anders_choice' }, { say: 'No... no, that is somebody else. A nice name. Not hers. Was that all of it? Think again, please.', who: 'Anders' }],
+  },
+];
+
+/** Anders says the same by the snowman and at home, apart from what is on his mind there. */
+const andersScript = (chat: string[], after: string[]): Cmd[] => [{
+  if: { quest: 'snowman', done: true }, then: [{ say: after, who: 'Anders' }],
+  else: [{
+    if: { quest: 'snowman', stage: 1, done: false }, then: andersHears,
+    else: [{
+      if: { quest: 'snowman' }, then: [{ say: 'The bench is on the north shore of the lake. If you slide past it, that is how you know you are skating.', who: 'Anders' }],
+      else: [{ if: { all: [{ flag: 'snow_ropes' }, { flag: 'anders_met' }] }, then: andersAsks, else: [{ say: chat, who: 'Anders' }, { set: 'anders_met' }] }],
+    }],
+  }],
+}];
+
+const signeAsks: Cmd[] = [
+  { say: ['The ropes are up! Then somebody can go. Old Emil was our postman. He went out over the lake with one last letter, and he did not come home.', 'That was years ago. But a letter is a letter. It is still on its way.'], who: 'Signe' },
+  { choice: ["I'll find it", 'Maybe later'], into: 'signe_choice' },
+  {
+    if: { var: 'signe_choice', eq: 0 },
+    then: [{ say: 'There is a little island on the east side of the lake. He always rested there. If it says who it is for, take it to them. Please.', who: 'Signe' }, { quest: 'last_letter', stage: 0 }],
+    else: [{ say: "It has waited this long. It's very patient, for paper.", who: 'Signe' }],
+  },
+  { unset: 'signe_choice' },
+];
+
+const gretaReads: Cmd[] = [
+  { say: ["For me? I don't know any Emil. ...That's odd. My hands do.", "'Dear Greta. If the ice takes me, be as sad as you like, and then go skating. I was never sorry to be your brother.'"], who: 'Greta' },
+  { take: 'last_letter' }, { wait: 500 }, { emote: 'greta', icon: 'heart' },
+  { say: 'Emil. He was my little brother. I come here because he taught me to skate here. Oh, look at me. I am crying. I am so glad.', who: 'Greta' },
+  { wait: 400 },
+  { quest: 'last_letter', done: true }, { give: 'rekindle', n: 3 }, { autosave: true },
+];
 
 // Legend: . snow  , winter flowers  : cobbles  I ice  T pine (2x2)  b bush  h bush you can walk through  r rock
 // l lamp  S sign  Y paper tag on a stake  M postbox  X firewood
@@ -67,11 +124,15 @@ export const palefrost: MapData = {
   ],
   objects: [
     ...waylamp('palefrost').objects,
-    { x: 21, y: 2, tile: 'snowgate' }, { x: 25, y: 22, tile: 'snowman' }, { x: 17, y: 13, tile: 'statue' }, { x: 13, y: 21, tile: 'sled' },
+    { x: 21, y: 2, tile: 'snowgate', cond: { not: { flag: 'snow_ropes' } } },
+    { x: 25, y: 22, tile: 'snowman', cond: { not: { flag: 'snowman_named' } } }, { x: 25, y: 22, tile: 'snowman_named', cond: { flag: 'snowman_named' } },
+    { x: 17, y: 13, tile: 'statue' }, { x: 13, y: 21, tile: 'sled' },
   ],
   warps: [
     { x: 21, y: 41, to: 'galehook_cliffs', tx: 29, ty: 1, facing: 'down', sfx: 'step' },
     { x: 22, y: 41, to: 'galehook_cliffs', tx: 30, ty: 1, facing: 'down', sfx: 'step' },
+    { x: 21, y: 0, to: 'snowfields', tx: 23, ty: 44, facing: 'up', sfx: 'step' },
+    { x: 22, y: 0, to: 'snowfields', tx: 24, ty: 44, facing: 'up', sfx: 'step' },
     { x: 8, y: 23, to: 'palefrost_inn', tx: 6, ty: 7, facing: 'up', sfx: 'door' },
     { x: 35, y: 22, to: 'mikkel_shop', tx: 4, ty: 6, facing: 'up', sfx: 'door' },
     { x: 32, y: 31, to: 'post_office', tx: 5, ty: 6, facing: 'up', sfx: 'door' },
@@ -90,8 +151,12 @@ export const palefrost: MapData = {
     { x: 25, y: 34, script: [{ say: 'A paper tag: "TREE. It was here first. Say hello."' }] },
     { x: 38, y: 13, script: [{ say: 'A paper tag: "BUSH. Not Henrik." And in other writing: "Sorry, Henrik."' }] },
     { x: 36, y: 32, script: [{ say: 'The postbox is full. Every letter in it says who it is from. None of them say who it is for.' }] },
-    ...[21, 22].map((x) => ({ x, y: 3, script: [{ say: 'A rope hangs across the road north, with a tag: "ROPED OFF. Please do not go and look for the people who went to look. BIRK"' }] })),
-    ...[25, 26].flatMap((x) => [22, 23].map((y) => ({ x, y, script: [{ say: ['A snowman in a purple hat and scarf. They are very old, and somebody has mended them many times.', 'Everything in Palefrost wears a name tag. The snowman does not.'] }] }))),
+    ...[21, 22].map((x) => ({ x, y: 3, script: [{ if: { not: { flag: 'snow_ropes' } }, then: [{ say: 'A rope hangs across the road north, with a tag: "ROPED OFF. Please do not go and look for the people who went to look. BIRK"' }] }] })),
+    ...[25, 26].flatMap((x) => [22, 23].map((y) => ({ x, y, script: [{
+      if: { flag: 'snowman_named' },
+      then: [{ say: ['The snowman wears a paper tag: "SOLVEIG. Skater. Never late."', 'Underneath, in big careful letters: "(this is a snowman) (the real one was better)"'] }],
+      else: [{ say: ['A snowman in a purple hat and scarf. They are very old, and somebody has mended them many times.', 'Everything in Palefrost wears a name tag. The snowman does not.'] }],
+    }] }))),
     ...[17, 18].flatMap((x) => [13, 14].map((y) => ({ x, y, script: [{ say: ['A statue of somebody holding up a lantern. The name is worn off the stone.', 'A tag hangs on its wrist: "WHO IS THIS?" And under that, in another hand: "Somebody kind, I think."'] }] }))),
     ...[13, 14].map((x) => ({ x, y: 22, script: [{ say: 'A sled with a parcel and a sack on it. The tag says: "SLED. You were on your way somewhere."' }] })),
     { x: 29, y: 10, script: [{ say: ["THE ALMANAC HOUSE. Warden Edda. A note is pinned to the door: 'GONE FOR A WALK.'", "Under it, in the same careful hand: 'If you are Edda: your scarf is on the hook, and you are doing fine.'"] }] },
@@ -105,20 +170,35 @@ export const palefrost: MapData = {
     {
       id: 'birk', sprite: 'birk', name: BIRK, x: 23, y: 5, facing: 'down', night: { x: 19, y: 25, facing: 'down' },
       script: [{
-        if: { night: true },
-        then: [{ say: ["All's well! I think. I wrote down what 'well' looks like, so I can check.", "Half the town keeps a little grey lantern by the bed now. They say it helps them sleep. They sleep all right. It's the mornings I don't like."], who: BIRK }],
-        else: [{ say: ["Hello! I'm the watchman. My name is... (He looks down at his tag.) ...Birk! Good name. I should remember that one.", 'The snowfields are roped off. Two people went out for firewood and forgot which way home was.', "So I'm tying new guide ropes, post by post. It's slow. I keep losing count of the posts."], who: BIRK }],
+        if: { not: { flag: 'snow_ropes' } },
+        then: [
+          { say: ["Hello! I'm the watchman. My name is... (He looks down at his tag.) ...Birk! Good name. I should remember that one.", "Two people went out to the snowfields for firewood and forgot the way home. So I've tied guide ropes, post by post, and counted them twice."], who: BIRK },
+          { set: 'snow_ropes' }, { sfx: 'door' },
+          { say: "Same number both times! That means it's open. Follow the posts, and if you meet two people with a lot of firewood, send them home.", who: BIRK },
+        ],
+        else: [{
+          if: { night: true },
+          then: [{ say: ["All's well! I think. I wrote down what 'well' looks like, so I can check.", "Half the town keeps a little grey lantern by the bed now. They say it helps them sleep. They sleep all right. It's the mornings I don't like."], who: BIRK }],
+          else: [{
+            if: { flag: 'beat_firewood_crew' },
+            then: [{ say: ["Nils came by and asked me which way home was. Then he read his own hat and ran off, shouting 'BLUE DOOR!'", 'Best thing I have seen all winter. I wrote it down.'], who: BIRK }],
+            else: [{ say: ['The ropes are up! Follow the posts north. If a post says it is a post, that is one of mine.', 'The lake is all smooth ice. Slide from stone to stone, and look before you leap. Well. Before you slide.'], who: BIRK }],
+          }],
+        }],
       }],
     },
     {
       id: 'anders', sprite: 'anders', name: 'Anders', x: 24, y: 23, facing: 'right', night: 'home',
-      script: [{ say: ['I build her every morning. I know just how she goes. The hat, the scarf, the head a bit to one side, as if she is about to laugh.', 'Pia asked me what to write on the tag. And I had it. I had it right here.'], who: 'Anders' }],
+      script: andersScript(
+        ['I build her every morning. I know just how she goes. The hat, the scarf, the head a bit to one side, as if she is about to laugh.', 'Pia asked me what to write on the tag. And I had it. I had it right here.'],
+        ['Good morning, Solveig. There. I say it every day now, first thing, out loud.', "Tomorrow I'm going skating. Badly. She would insist."],
+      ),
     },
     {
       id: 'pia', sprite: 'pia', name: 'Pia', x: 27, y: 26, facing: 'left', wander: 1, night: 'home',
       script: [{
         if: { flag: 'pia_tag' },
-        then: [{ say: ["The grown-ups keep losing words. So I write them down and tie them on. Red string, because you can see it in the snow.", "There's a secret behind Mikkel's shop, where the bushes are. I put a tag on it that said SECRET. Then I took it off again."], who: 'Pia' }],
+        then: [{ if: { flag: 'snowman_named' }, then: [{ say: ['I got to write the tag! S-O-L-V-E-I-G. Anders spelled it for me. He only had to stop once.', "That's four hundred and one. It's my best one."], who: 'Pia' }], else: [{ say: ["The grown-ups keep losing words. So I write them down and tie them on. Red string, because you can see it in the snow.", "There's a secret behind Mikkel's shop, where the bushes are. I put a tag on it that said SECRET. Then I took it off again."], who: 'Pia' }] }],
         else: [
           { say: ["Stop! You don't have a tag! What if you forget who you are, halfway down the road? Hold still.", "There. {player}. I did the big letters. I've written four hundred of these, and I'm nine."], who: 'Pia' },
           { give: 'name_tag' }, { set: 'pia_tag' }, { autosave: true },
@@ -127,7 +207,11 @@ export const palefrost: MapData = {
     },
     {
       id: 'greta', sprite: 'greta', name: 'Greta', x: 18, y: 31, facing: 'left', night: 'home',
-      script: [{ say: ["I used to cry when I came here. Every winter. They tell me it was about my brother.", "Then somebody with a very soft voice gave me a little grey lantern. Now I just look at the ice. Isn't it lovely? It's only ice."], who: 'Greta' }],
+      script: [{
+        if: { quest: 'last_letter', done: true },
+        then: [{ say: ['I gave that grey lantern to Signe, to hold the door open. It is good at being heavy.', 'His name was Emil. He laughed at everything. Sit with me a minute? I have years of him to catch up on.'], who: 'Greta' }],
+        else: [{ if: { item: 'last_letter' }, then: gretaReads, else: [{ say: ["I used to cry when I came here. Every winter. They tell me it was about my brother.", "Then somebody with a very soft voice gave me a little grey lantern. Now I just look at the ice. Isn't it lovely? It's only ice."], who: 'Greta' }] }],
+      }],
     },
   ],
 };
@@ -220,9 +304,24 @@ export const postOffice: MapData = {
     {
       id: 'signe', sprite: 'signe', name: 'Signe', x: 6, y: 3, facing: 'down',
       script: [{
-        if: { night: true },
-        then: [{ say: ["I read them at night. I shouldn't. But if I don't know who they're for, somebody ought to hear them.", "They're mostly about small things. 'Remember to eat.' 'I saw your bird again.'"], who: 'Signe' }],
-        else: [{ say: ["Post! Is there anything for... no. You're new. Welcome. Sorry. It has been a long month.", "People here still write letters. They just can't think who to. I have a whole wall of them, for nobody."], who: 'Signe' }],
+        if: { quest: 'last_letter', done: true },
+        then: [{ say: ["You delivered it. After all these years! I stamped the ledger and everything. 'Arrived.'", "Greta has written back, you know. I've put it in the wall with the others. But that one has a name on it."], who: 'Signe' }],
+        else: [{
+          if: { quest: 'last_letter' },
+          then: [{ say: 'The little island, on the east side of the lake. And if there is a name on the envelope, go to them, not to me.', who: 'Signe' }],
+          else: [{
+            if: { all: [{ flag: 'snow_ropes' }, { flag: 'signe_met' }] },
+            then: signeAsks,
+            else: [
+              { set: 'signe_met' },
+              {
+                if: { night: true },
+                then: [{ say: ["I read them at night. I shouldn't. But if I don't know who they're for, somebody ought to hear them.", "They're mostly about small things. 'Remember to eat.' 'I saw your bird again.'"], who: 'Signe' }],
+                else: [{ say: ["Post! Is there anything for... no. You're new. Welcome. Sorry. It has been a long month.", "People here still write letters. They just can't think who to. I have a whole wall of them, for nobody."], who: 'Signe' }],
+              },
+            ],
+          }],
+        }],
       }],
     },
   ],
@@ -248,7 +347,10 @@ export const andersHouse: MapData = {
   warps: [{ x: 4, y: 7, to: 'palefrost', tx: 12, ty: 11, facing: 'down', sfx: 'door' }],
   npcs: [{
     id: 'anders', sprite: 'anders', name: 'Anders', x: 6, y: 3, facing: 'down', cond: { night: true },
-    script: [{ say: ['I set the table for two. I always do. Then I sit down and wonder who is late.', 'It is not a sad feeling, you know. It is like hearing somebody on the stairs.'], who: 'Anders' }],
+    script: andersScript(
+      ['I set the table for two. I always do. Then I sit down and wonder who is late.', 'It is not a sad feeling, you know. It is like hearing somebody on the stairs.'],
+      ['I still set the table for two. But now I know who I am talking to.', 'She says you should eat something. She says that to everybody.'],
+    ),
   }],
   interacts: [
     { x: 3, y: 1, script: [{ say: 'A wedding photograph, in the snow. He is laughing. The face beside him has faded to white, under a purple hat.' }] },

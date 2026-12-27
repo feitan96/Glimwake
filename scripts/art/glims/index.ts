@@ -7,6 +7,7 @@ import { teakit, samovarr } from './depths';
 import { hollowstag } from './story';
 import { hearthorn, moorwhal, verdantome, foundrake, belfright, yarnulf } from './finals';
 import { bellwether, gustrel } from './cliffs';
+import { aurorabbit, driftlop, globbit } from './snowfields';
 import { riggle, shroudsail, figurehaunt, lampret, conchord } from './sunken';
 
 export const GLIM_ART: Record<string, GlimArt> = {
@@ -18,4 +19,5 @@ export const GLIM_ART: Record<string, GlimArt> = {
   riggle, shroudsail, figurehaunt, lampret, conchord,
   hearthorn, moorwhal, verdantome, foundrake, belfright, yarnulf,
   gustrel, bellwether,
+  globbit, driftlop, aurorabbit,
 };

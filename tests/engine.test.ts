@@ -504,6 +504,13 @@ describe('XP & evolution', () => {
     expect(at(30, 'wickham')).toBeNull();
   });
 
+  it('turns a Driftlop into Aurorabbit only near Palefrost, from level 34', () => {
+    const at = (level: number, area: string) => evolutionTarget(createGlim('driftlop', level, new Rng(1)), { area, time: 'day' });
+    expect(at(34, 'palefrost')).toBe('aurorabbit');
+    expect(at(33, 'palefrost')).toBeNull();
+    expect(at(40, 'galehook')).toBeNull();
+  });
+
   it('last forms arrive by level, after dark, or with trust', () => {
     const at = { area: 'mossback', time: 'day' as const };
     for (const [from, level, into] of [['wickhound', 32, 'hearthorn'], ['dispatter', 32, 'moorwhal'], ['thornquill', 32, 'verdantome'], ['bellowtoad', 30, 'foundrake']] as const) {

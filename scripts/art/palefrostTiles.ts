@@ -48,8 +48,9 @@ export function snowCap(c: Canvas, ox: number, oy: number, deep: number): void {
   }
 }
 
-/** Ice you can walk on. mask bits: 1=N 2=E 4=S 8=W are also ice. */
-function iceTile(c: Canvas, ox: number, oy: number, mask: number): void {
+/** Ice you can walk on, or darker, polished ice you slide on. mask bits: 1=N 2=E 4=S 8=W are also ice. */
+function iceTile(c: Canvas, ox: number, oy: number, mask: number, slick = false): void {
+  const [rim, deep, light] = slick ? [col('blue', 2), col('blue', 3), col('blue', 4)] : [col('blue', 3), col('blue', 4), col('blue', 5)];
   snowGround(c, ox, oy, mask % 4, 9);
   const open = [!(mask & 1), !(mask & 2), !(mask & 4), !(mask & 8)];
   const bank = (a: number, s: number) => 2 + Math.round(noise(a, s) * 1.4);
@@ -59,9 +60,9 @@ function iceTile(c: Canvas, ox: number, oy: number, mask: number): void {
     // round off the corners of the pond
     if (near < 0 || (Math.min(n, s) < 3 && Math.min(e, w) < 3 && Math.min(n, s) + Math.min(e, w) < 3)) continue;
     const shine = (x + y * 2) % 32;
-    c.set(ox + x, oy + y, near === 0 ? col('blue', 3) : shine < 2 ? WHITE : (x * 3 + y) % 37 === 0 ? col('blue', 5) : col('blue', 4));
+    c.set(ox + x, oy + y, near === 0 ? rim : shine < 2 ? (slick ? light : WHITE) : slick && shine >= 5 && shine < 9 ? light : (x * 3 + y) % 37 === 0 ? light : deep);
   }
-  if (mask === 15) c.line(ox + 3, oy + 11, ox + 7, oy + 9, col('blue', 5));
+  if (mask === 15) c.line(ox + 3, oy + 11, ox + 7, oy + 9, slick ? WHITE : light);
 }
 
 const standing = (draw: (t: Canvas) => void): Painter => (c, x, y) => { const t = new Canvas(16, 16); draw(t); t.outline(); c.blit(t, x, y); };
@@ -69,7 +70,7 @@ const big = (draw: (t: Canvas) => void): Painter => (c) => { const t = new Canva
 
 /** Tiles only Palefrost has. */
 export function snowTown(b: TileBuilder): void {
-  for (let m = 0; m < 16; m++) b.add(`ice_${m}`, (c, x, y) => iceTile(c, x, y, m));
+  for (let m = 0; m < 16; m++) { b.add(`ice_${m}`, (c, x, y) => iceTile(c, x, y, m)); b.add(`slick_${m}`, (c, x, y) => iceTile(c, x, y, m, true)); }
   // a stake with a paper tag on a string
   b.add('tagpost', standing((t) => {
     t.shade(t.rect(4, 3, 2, 12), 'brown', { levels: [1, 2, 3], round: 1 });
@@ -86,13 +87,14 @@ export function snowTown(b: TileBuilder): void {
     for (const [x, y] of [[4, 12], [8, 12], [12, 12], [6, 8.5], [10, 8.5], [8, 5]] as const) { t.shade(t.circle(x, y, 2.4), 'brown', { levels: [1, 2, 3, 4], round: 1 }); t.set(Math.round(x), Math.round(y), col('brown', 5)); }
     t.fillRect(6, 2, 5, 1, WHITE); t.fillRect(3, 6, 3, 1, WHITE); t.fillRect(11, 6, 3, 1, WHITE);
   }));
-  // Anders' snowman. Everything in town has a name tag except this.
-  b.add2x2('snowman', big((t) => {
+  // Anders' snowman. Everything in town has a name tag except this, until somebody remembers.
+  for (const named of [false, true]) b.add2x2(named ? 'snowman_named' : 'snowman', big((t) => {
     t.shade(t.ellipse(16, 24, 9.5, 7), 'frost', { levels: [0, 0, 1, 1], round: 6 }); t.shade(t.ellipse(16, 14.5, 6.6, 5.6), 'frost', { levels: [0, 1, 1, 1], round: 5 }); t.shade(t.circle(16, 7.5, 4.8), 'frost', { levels: [0, 1, 1, 1], round: 4 });
     t.line(9, 14, 3, 9, col('brown', 1)); t.line(23, 14, 29, 10, col('brown', 1)); t.line(4, 10, 2, 11, col('brown', 1)); t.line(28, 11, 30, 8, col('brown', 1));
     t.set(14, 7, INK(0)); t.set(18, 7, INK(0)); t.fillRect(15, 9, 5, 1, col('red', 3)); for (const y of [19, 22, 25]) t.set(16, y, INK(0));
     t.shade(t.rect(11, 11, 10, 2), 'purple', { levels: [1, 2, 3], round: 1 }); t.shade(t.rect(19, 12, 3, 7), 'purple', { levels: [1, 2, 3], round: 1 });
     t.shade(t.ellipse(16, 3.4, 6.4, 1.6), 'purple', { levels: [1, 2, 3], round: 1 }); t.shade(t.rect(13, 0, 7, 4), 'purple', { levels: [1, 2, 3], round: 1 }); t.fillRect(13, 2, 7, 1, col('gold', 1));
+    if (named) { t.line(12, 13, 9, 17, col('red', 2)); t.shade(t.rect(4, 17, 9, 6), 'brown', { levels: [4, 5, 5], round: 1 }); t.line(6, 19, 10, 19, INK(1)); t.line(6, 21, 9, 21, INK(1)); }
   }));
   // a statue nobody remembers, with snow on its shoulders
   b.add2x2('statue', big((t) => {
@@ -107,6 +109,23 @@ export function snowTown(b: TileBuilder): void {
     for (const x of [8, 21]) t.fillRect(x, 22, 2, 6, col('brown', 1));
     t.shade(t.rect(4, 18, 24, 5), 'red', { levels: [0, 1, 2, 3], round: 1 });
     t.shade(t.rect(7, 10, 8, 8), 'brown', { levels: [2, 3, 4, 5], round: 1 }); t.shade(t.ellipse(20, 13, 5, 5), 'purple', { levels: [1, 2, 3, 4], round: 3 }); t.line(11, 10, 11, 17, col('red', 2)); t.line(18, 8, 21, 8, col('gold', 1));
+  }));
+  // a bench for two, with snow on one half
+  b.add2x2('bench', big((t) => {
+    t.flat(t.ellipse(16, 29, 14, 2), col('frost', 0));
+    for (const x of [4, 25]) { t.shade(t.rect(x, 9, 3, 20), 'brown', { levels: [0, 1, 2], round: 1 }); t.fillRect(x, 8, 3, 1, WHITE); }
+    for (const y of [10, 15]) t.shade(t.rect(2, y, 28, 4), 'brown', { levels: [1, 2, 3, 4], round: 1 });
+    t.shade(t.rect(1, 21, 30, 4), 'brown', { levels: [1, 2, 3, 4], round: 1 });
+    t.flat(t.poly([[16, 21], [19, 18], [25, 17], [30, 19], [31, 22], [16, 22]]), WHITE); t.fillRect(17, 22, 14, 1, col('frost', 0)); t.fillRect(3, 9, 9, 1, WHITE);
+    t.line(7, 16, 8, 17, col('brown', 0)); t.line(10, 16, 12, 16, col('brown', 0)); t.fillRect(15, 16, 2, 2, col('red', 2)); t.line(19, 16, 21, 16, col('brown', 0)); t.line(23, 17, 24, 16, col('brown', 0));
+  }));
+  // a stone doorway, frozen shut
+  b.add2x2('icedoor', big((t) => {
+    t.shade(t.poly([[1, 31], [1, 9], [8, 2], [24, 2], [31, 9], [31, 31]]), 'slate', { levels: [0, 1, 2, 2], round: 4 });
+    t.shade(t.poly([[7, 31], [7, 12], [11, 8], [21, 8], [25, 12], [25, 31]]), 'blue', { levels: [2, 3, 4, 5], round: 4 });
+    t.line(11, 12, 9, 20, WHITE); t.line(12, 12, 10, 19, WHITE); t.line(18, 14, 15, 22, col('blue', 5)); t.line(15, 22, 19, 28, col('blue', 5)); t.line(21, 12, 20, 16, col('blue', 5));
+    for (const [x, l] of [[8, 5], [12, 3], [17, 6], [22, 4]] as const) t.flat(t.poly([[x, 8], [x + 2, 8 + l], [x + 3, 8]]), WHITE);
+    t.fillRect(8, 1, 16, 2, WHITE); t.fillRect(2, 7, 4, 2, WHITE); t.fillRect(27, 7, 4, 2, WHITE); t.fillRect(5, 29, 22, 2, col('frost', 1));
   }));
   // the north gate: two posts and a rope, with lanterns nobody has lit
   b.add2x2('snowgate', big((t) => {

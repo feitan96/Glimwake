@@ -24,6 +24,8 @@ export class Actor {
   speed = 4;
   phase = 0;
   hop = 0;
+  /** Moves without moving its feet, as on ice. */
+  gliding = false;
   private onDone: (() => void) | null = null;
 
   constructor(public scene: Phaser.Scene, public key: string, public x: number, public y: number, public facing: Facing, public cols: 2 | 3) {
@@ -82,7 +84,7 @@ export class Actor {
     const x = Math.round(this.px);
     const y = Math.round(this.py);
     let f: number;
-    if (this.cols === 3) f = ROW[this.facing] * 3 + (this.moving && this.progress < 0.55 ? 1 + this.phase : 0);
+    if (this.cols === 3) f = ROW[this.facing] * 3 + (this.moving && !this.gliding && this.progress < 0.55 ? 1 + this.phase : 0);
     else f = ROW[this.facing] * 2 + (this.moving ? (this.progress < 0.5 ? 1 : 0) : Math.floor(this.scene.time.now / 500) % 2);
     this.sprite.setFrame(f).setPosition(x, y - Math.round(this.hop)).setDepth(10 + y / 10);
     this.shadow.setPosition(x, y - 1);

@@ -19,8 +19,11 @@
 // 26: the sky-lift and Galehook by day. 27: Galehook at night, and the lift back down.
 // 28: up the Galehook Cliffs and the Kite Race. 29: gusts and trainers there. 30: the islands, the summit and the feathers.
 // 31: Act 4 from Linnet to Tamsin at the summit. 32: Warden Kestra, the end of the chapter and what people say after.
-// 33: over the pass and through Palefrost by day. 34: Palefrost at night, its houses and Hot Cocoa. Default: all.
-// Parts 1 and 4 to 34 need nothing from each other, so they can run side by side in separate folders.
+// 33: over the pass and through Palefrost by day. 34: Palefrost at night, its houses and Hot Cocoa.
+// 35: past the ropes and over the frozen lake. 36: the two quests of Palefrost. 37: the trainers south of the lake.
+// 38: the Snowfields at every time of day, their new Glims and the travel map.
+// 39: the trainers north of the lake, the camp and their rebattles. Default: all.
+// Parts 1 and 4 to 39 need nothing from each other, so they can run side by side in separate folders.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { Driver } from './driver';
 import { Bot } from './bot';
@@ -1661,7 +1664,7 @@ async function partTwentyFive(): Promise<void> {
       check(!low.length, `the ${id} page fits: ${low.join(' / ')}`);
       const over = await d.eval<string[]>(`(() => { const t = []; const walk = (o) => { if (o.type === 'BitmapText' && o.text) { const r = o.getBounds(); if (r.x > 175 && r.y > 170) t.push({ r, s: o.text }); } (o.list ?? []).forEach(walk); }; glimwake.game.scene.getScenes(true).forEach((q) => q.children.list.forEach(walk)); t.sort((p, q) => p.r.y - q.r.y); return t.filter((q, i) => i && q.r.y < t[i - 1].r.bottom - 2).map((q) => q.s); })()`);
       check(!over.length, `nothing on the ${id} page overlaps: ${over.join(' / ')}`);
-      if (['wickhound', 'hearthorn', 'buzzbat', 'kitefinch', 'scarfox', 'yarnulf', 'gustrel', 'bellwether'].includes(id)) await d.shot(`264_journal_${id}_${hints ? 'hint' : 'met'}`);
+      if (['wickhound', 'hearthorn', 'buzzbat', 'kitefinch', 'scarfox', 'yarnulf', 'gustrel', 'bellwether', 'globbit', 'driftlop', 'aurorabbit'].includes(id)) await d.shot(`264_journal_${id}_${hints ? 'hint' : 'met'}`);
       await d.press('ArrowDown', 60);
     }
     for (let i = 0; i < 8 && (await b.st()).captured; i++) await d.press('x', 250);
@@ -2157,8 +2160,8 @@ async function partThirtyThree(): Promise<void> {
   await b.settle();
   const picked = await d.eval<string[]>('glimwake.session.state.picked');
   check(['pf_pond', 'pf_alley', 'pf_wood'].every((id) => picked.includes(id)), 'all three secrets can be reached');
-  await hear(23, 5, 'firewood', '341_birk');
   await hear(21, 3, 'ROPED OFF');
+  await hear(23, 5, 'firewood', '341_birk');
   await hear(29, 10, 'pinned to', '342_almanac_house');
   await b.settle();
   await d.press('m', 400);
@@ -2205,6 +2208,7 @@ async function partThirtyFour(): Promise<void> {
   await arrive(P);
   await d.wait(900);
   await d.shot('355_night');
+  await d.eval(`glimwake.session.state.flags.snow_ropes = true`);
   await hear(19, 25, 'grey lantern', '356_birk_night');
   // Somewhere to fight, to see what a battle here looks like.
   await d.eval(`void ${world}.run([{ battle: 'nettie' }])`);
@@ -2212,6 +2216,206 @@ async function partThirtyFour(): Promise<void> {
   await d.wait(4500);
   await d.shot('357_battle_in_the_snow');
   await log('Saw Palefrost at night');
+}
+
+const setFlags = (...names: string[]) => d.eval(`${JSON.stringify(names)}.forEach((f) => { glimwake.session.state.flags[f] = true; })`);
+
+async function partThirtyFive(): Promise<void> {
+  const [P, S] = ['palefrost', 'snowfields'];
+  await resume('m4-chapter4-done', 'tests/fixtures');
+  await setHour(12);
+  await surelyWins();
+  await enter(P, 21, 6, 'up');
+  await hear(21, 3, 'ROPED OFF', '360_ropes');
+  await hear(23, 5, 'Same number both times', '361_birk_opens');
+  check(await flag('snow_ropes'), 'Birk opens the ropes');
+  await d.shot('362_ropes_open');
+  await b.goTo(21, 0, { run: true });
+  await arrive(S);
+  await noWilds();
+  await d.wait(900);
+  await d.shot('363_arrival');
+  await hear(22, 40, 'POST 1');
+  await b.goTo(22, 28, { run: true });
+  await d.shot('364_lake');
+  // One key press onto the ice carries you off, and you stop by yourself.
+  const start = await b.st();
+  await d.hold('ArrowUp', 350);
+  await d.shot('365_sliding');
+  await d.wait(2500);
+  const slid = await b.st();
+  check(start.y - slid.y > 2 && !slid.moving, `a slide goes on until something is in the way (${start.y} to ${slid.y})`);
+  await d.shot('366_stopped');
+  await b.goTo(23, 15);
+  check((await b.st()).y === 15, 'the lake can be crossed');
+  await hear(31, 14, 'packed with snow', '367_bench');
+  await hear(23, 5, 'humming', '368_frozen_door');
+  await b.use(15, 22);
+  await b.settle();
+  await d.shot('369_islet');
+  await b.use(41, 14);
+  await b.settle();
+  await b.use(6, 22);
+  await b.settle();
+  await d.shot('370_way_round');
+  await b.use(7, 30);
+  await b.settle();
+  const picked = await d.eval<string[]>('glimwake.session.state.picked');
+  check(['sf_islet', 'sf_north', 'sf_woods', 'sf_firewood'].every((id) => picked.includes(id)), `the finds can be reached: ${picked.filter((id) => id.startsWith('sf_')).join(' ')}`);
+  check(!picked.includes('sf_letter'), 'the letter waits for its quest');
+  await b.goTo(23, 45, { run: true });
+  await arrive(P);
+  check((await b.st()).y <= 2, 'back in Palefrost');
+  await log('Crossed the Snowfields and back');
+}
+
+/** Answers a choice once it is on screen, then lets the talk run out. */
+async function answer(x: number, y: number, option: string, row: number, shot: string): Promise<void> {
+  await askSkipper(x, y, option, row);
+  await d.shot(shot);
+  await d.press('z', 400);
+  await b.settle();
+}
+
+async function partThirtySix(): Promise<void> {
+  const [P, S] = ['palefrost', 'snowfields'];
+  await resume('m4-chapter4-done', 'tests/fixtures');
+  await setHour(12);
+  await surelyWins();
+  await setFlags('snow_ropes');
+  await enter(P, 23, 23, 'right');
+  await hear(24, 23, 'I had it right here');
+  await answer(24, 23, 'Maybe later', 0, '371_anders_asks');
+  check((await quest('snowman'))?.stage === 0, 'Name the Snowman begins');
+  await enter('post_office', 5, 6, 'up');
+  await hear(6, 3, 'for nobody');
+  await answer(6, 3, 'Maybe later', 0, '372_signe_asks');
+  check((await quest('last_letter'))?.stage === 0, 'The Last Letter begins');
+  await enter(S, 24, 28, 'up');
+  await noWilds();
+  await b.goTo(34, 22);
+  await d.shot('373_letter_on_the_islet');
+  await d.press('ArrowLeft', 200);
+  await d.press('ArrowLeft', 200);
+  await d.press('ArrowLeft', 200);
+  await d.until(uiShows('For GRETA'), 12000, () => d.press('z', 300));
+  await b.settle();
+  check((await bag('last_letter')) === 1 && (await quest('last_letter'))?.stage === 1, 'the letter is found');
+  await hear(31, 14, 'Forty winters', '374_names_on_the_bench');
+  await b.settle();
+  check((await quest('snowman'))?.stage === 1, 'the name is found');
+  await enter(P, 23, 23, 'right');
+  await answer(24, 23, 'Solveig', 0, '375_wrong_name');
+  check(!(await flag('snowman_named')), 'a wrong name can be tried again');
+  const cocoa = await bag('hot_cocoa');
+  await answer(24, 23, 'Solveig', 1, '376_right_name');
+  check((await quest('snowman'))?.done === true && (await bag('hot_cocoa')) === cocoa + 3, 'the snowman has a name');
+  await hear(25, 22, 'Never late', '377_named_snowman');
+  await hear(24, 23, 'going skating');
+  const pia = await d.eval<{ x: number; y: number }>(`(({ x, y }) => ({ x, y }))(${world}.npcs.get('pia'))`);
+  await hear(pia.x, pia.y, 'S-O-L-V-E-I-G');
+  const rekindles = await bag('rekindle');
+  await b.use(18, 31);
+  await d.until(uiShows('go skating'), 12000, () => d.press('z', 300));
+  await d.shot('378_greta_reads');
+  await b.settle();
+  check((await quest('last_letter'))?.done === true && (await bag('last_letter')) === 0 && (await bag('rekindle')) === rekindles + 3, 'the letter arrives');
+  await hear(18, 31, 'His name was Emil', '379_greta_after');
+  await enter('post_office', 5, 6, 'up');
+  await hear(6, 3, 'You delivered it', '380_signe_after');
+  await log('Finished both quests');
+}
+
+/** Battles these trainers of the Snowfields one after another: id, where they stand, and where to talk to them from. */
+async function beatAll(list: Array<[string, number, number, [number, number]]>): Promise<void> {
+  for (const [id, x, y, at] of list) {
+    await enter('snowfields', at[0], at[1], 'down');
+    await noWilds();
+    await d.eval(`glimwake.session.state.party.forEach((g) => { g.level = 60; g.xp = Math.floor(0.8 * 60 ** 3); g.hp = 130; })`);
+    b.shots = { command: `381_${id}` };
+    await b.use(x, y);
+    await winAgainst(id);
+    await b.settle();
+  }
+}
+
+async function partThirtySeven(): Promise<void> {
+  await resume('m4-chapter4-done', 'tests/fixtures');
+  await setHour(12);
+  await setFlags('snow_ropes');
+  await beatAll([['henrik', 31, 36, [31, 37]], ['firewood_crew', 9, 31, [9, 30]], ['ivar', 18, 29, [17, 29]]]);
+  await hear(9, 32, 'nice, knowing', '382_maja_after');
+  await log('Beat everybody south of the lake');
+}
+
+async function partThirtyNine(): Promise<void> {
+  const S = 'snowfields';
+  await resume('m4-chapter4-done', 'tests/fixtures');
+  await setHour(12);
+  await setFlags('snow_ropes', 'beat_firewood_crew');
+  await beatAll([['saga', 20, 11, [19, 11]], ['astrid', 33, 9, [33, 10]]]);
+  await log('Beat everybody north of the lake');
+  await d.eval('glimwake.session.state.party.forEach((g) => { g.hp = 1; })');
+  await enter(S, 33, 38, 'right');
+  await b.use(34, 38);
+  await d.wait(900);
+  await d.shot('383_campfire');
+  for (let i = 0; i < 12 && (await b.st()).captured; i++) await d.press('z', 500);
+  await b.settle();
+  check((await d.eval<number>('Math.min(...glimwake.session.state.party.map((g) => g.hp))')) > 1, 'the campfire heals the team');
+  await enter('palefrost', 21, 6, 'up');
+  await hear(23, 5, 'BLUE DOOR', '384_birk_after');
+  await openRebattle();
+  await d.press('z', 500);
+  await d.press('ArrowLeft', 300); // wraps round to the newest area
+  await d.until(uiShows('Astrid'), 6000);
+  await d.shot('385_rebattle');
+  for (let i = 0; i < 8 && (await b.st()).captured; i++) await d.press('x', 250);
+  await log('Trainers and the camp');
+}
+
+async function partThirtyEight(): Promise<void> {
+  const S = 'snowfields';
+  const NEW = ['globbit', 'driftlop', 'aurorabbit'];
+  await resume('m4-chapter4-done', 'tests/fixtures');
+  await setFlags('snow_ropes', 'beat_henrik', 'beat_firewood_crew', 'beat_ivar', 'beat_saga', 'beat_astrid');
+  await surelyWins();
+  const met: Record<string, string[]> = {};
+  for (const [name, hour] of [['morning', 7], ['day', 13], ['evening', 19], ['night', 23]] as const) {
+    await setHour(hour);
+    await enter(S, 22, 34, 'down');
+    await d.eval(`${world}.safe = 60`);
+    await d.wait(2500);
+    await d.shot(`386_${name}`);
+    met[name] = [...new Set((await wilds()).map((w) => w.species))].sort();
+  }
+  console.log('wild by time of day', JSON.stringify(met));
+  check(Object.values(met).every((l) => l.length > 0), 'wild Glims at every time of day');
+  await setHour(12);
+  await enter(S, 23, 33, 'down');
+  await d.eval(`(() => { const w = ${world}; w.wild.clear(); w.safe = 60; ${JSON.stringify(NEW)}.forEach((n, i) => { const g = w.debugSpawn(n, 30, (i - 1) * 3, -2); g.calm = 60; g.mode = 'idle'; g.wait = 60; g.face('down'); }); })()`);
+  await d.wait(300);
+  await d.shot('387_new_glims');
+  await makeTeam([['aurorabbit', 36], ['driftlop', 33], ['globbit', 30]], true);
+  for (const [i, foe] of NEW.entries()) {
+    await d.eval(`(() => { const s = glimwake.session.state; s.party.forEach((g) => { g.hp = 60; }); s.party.push(s.party.shift()); const w = ${world}; w.wild.clear(); w.safe = 0; w.debugSpawn('${foe}', 20, 0, 1); })()`);
+    b.shots = { command: `388_battle_${i}_${foe}` };
+    await d.press('ArrowDown', 200);
+    await d.until(`${world.replace('World', 'Battle')}.scene.isActive()`, 15000, () => d.press('ArrowDown', 200));
+    await b.settle();
+  }
+  await enter('palefrost', 21, 6, 'up');
+  await setHour(23);
+  await hear(19, 25, 'grey lantern', '389_birk_night');
+  await d.press('m', 400);
+  for (let i = 0; i < 4; i++) await d.press('ArrowDown', 80);
+  await d.press('z', 500);
+  await d.until(uiShows('Arrows: Look around'), 5000);
+  await d.shot('390_travel_map');
+  await d.press('ArrowLeft', 300);
+  await d.shot('391_travel_map_snowfields');
+  for (let i = 0; i < 10 && (await b.st()).captured; i++) await d.press('x', 300);
+  await log('Saw the Snowfields at every hour');
 }
 
 try {
@@ -2249,6 +2453,11 @@ try {
   if (part === 'all' || part === '32') await partThirtyTwo();
   if (part === 'all' || part === '33') await partThirtyThree();
   if (part === 'all' || part === '34') await partThirtyFour();
+  if (part === 'all' || part === '35') await partThirtyFive();
+  if (part === 'all' || part === '36') await partThirtySix();
+  if (part === 'all' || part === '37') await partThirtySeven();
+  if (part === 'all' || part === '38') await partThirtyEight();
+  if (part === 'all' || part === '39') await partThirtyNine();
 } catch (e) {
   console.log('FAILED:', e);
   process.exitCode = 1;

@@ -127,6 +127,24 @@ export const QUEST_LIST: QuestData[] = [
     stages: ['Race from Marshal Rudi, on the ridge of the Galehook Cliffs, to the camp in the south meadow before the clock runs out.'],
     doneText: "Won the Galehook Kite Race, the first winner since Warden Kestra. Rudi's clock has asked for a rest.",
   },
+  {
+    id: 'snowman', name: 'Name the Snowman', kind: 'side', area: 'Palefrost',
+    at: ['snowfields', 'palefrost'],
+    stages: [
+      'Find the bench where Anders used to skate. It stands on the north shore of the lake in the Snowfields.',
+      'Tell Anders the name on the bench. He is by the snowman by day and at home after dark.',
+    ],
+    doneText: 'Anders remembered Solveig, who was better at skating and never let him forget it. The snowman has a name tag now.',
+  },
+  {
+    id: 'last_letter', name: 'The Last Letter', kind: 'side', area: 'Palefrost',
+    at: ['snowfields', 'palefrost'],
+    stages: [
+      'Find the last letter the old postman was carrying. It was lost on the lake in the Snowfields, on the little island to the east.',
+      'Bring the letter to Greta. She is by the frozen pond in Palefrost in the daytime.',
+    ],
+    doneText: "Greta read her brother's last letter, and cried, and was glad of it. She gave back the grey lantern.",
+  },
 ];
 
 export const QUESTS: Record<string, QuestData> = Object.fromEntries(QUEST_LIST.map((q) => [q.id, q]));

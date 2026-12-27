@@ -256,6 +256,20 @@ export const SONGS: Record<string, SongData> = {
     ],
   },
 
+  // The Snowfields — "Nobody's Footprints": wide, slow leaps over soft bells, in F lydian.
+  snowfields: {
+    bpm: 104, stepsPerBeat: 4, loop: true,
+    tracks: [
+      { wave: 'pulse25', vol: 0.1, notes: [
+        'C5:6 F5:2 A5:8 | G5:6 E5:2 C5:8 | D5:4 F5:4 B4:8 | C5:12 .:4',
+        'C5:6 F5:2 C6:8 | B5:4 A5:4 G5:8 | A5:4 F5:4 D5:6 E5:2 | F5:12 .:4',
+      ].join(' ') },
+      { wave: 'pulse12', vol: 0.045, notes: ['F4 A4 C5 E5', 'C4 G4 B4 E5', 'G4 B4 D5 F5', 'F4 A4 C5 G4', 'F4 A4 C5 E5', 'G4 B4 D5 G5', 'D4 F4 A4 C5', 'F4 A4 C5 A4'].map((n) => arp(n, 16)).join(' ') },
+      { wave: 'triangle', vol: 0.2, notes: 'F2:12 C3:4 C3:12 G2:4 G2:12 D3:4 F2:12 C3:4 F2:12 A2:4 G2:12 B2:4 D3:12 A2:4 F2:12 C3:4' },
+      { wave: 'noise', vol: 0.02, notes: rep('h:4 .:4 h:2 h:2 .:4', 8) },
+    ],
+  },
+
   // Houses — "Hearthside": slow and warm, F major.
   home: {
     bpm: 84, stepsPerBeat: 2, loop: true,
