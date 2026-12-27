@@ -22,8 +22,9 @@
 // 33: over the pass and through Palefrost by day. 34: Palefrost at night, its houses and Hot Cocoa.
 // 35: past the ropes and over the frozen lake. 36: the two quests of Palefrost. 37: the trainers south of the lake.
 // 38: the Snowfields at every time of day, their new Glims and the travel map.
-// 39: the trainers north of the lake, the camp and their rebattles. Default: all.
-// Parts 1 and 4 to 39 need nothing from each other, so they can run side by side in separate folders.
+// 39: the trainers north of the lake, the camp and their rebattles.
+// 40: the humming door and two of the echo-rooms. 41: the skaters, the last door and what Runa says after. Default: all.
+// Parts 1 and 4 to 41 need nothing from each other, so they can run side by side in separate folders.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { Driver } from './driver';
 import { Bot } from './bot';
@@ -2142,7 +2143,7 @@ async function partThirtyThree(): Promise<void> {
   await hear(25, 22, 'The snowman does not');
   await hear(21, 20, 'handprint');
   check(await flag(lampFlag(P)), 'the Waylamp is lit');
-  const pia = await d.eval<{ x: number; y: number }>(`(({ x, y }) => ({ x, y }))(${world}.npcs.get('pia'))`);
+  const pia = await standStill('pia');
   await hear(pia.x, pia.y, 'I did the big letters', '336_pia');
   await b.settle();
   check((await bag('name_tag')) === 1, 'Pia gives a name tag');
@@ -2218,6 +2219,8 @@ async function partThirtyFour(): Promise<void> {
   await log('Saw Palefrost at night');
 }
 
+/** Stops somebody who wanders, so they are still there when the bot arrives. Returns where they stand. */
+const standStill = (id: string) => d.eval<{ x: number; y: number }>(`(() => { const n = ${world}.npcs.get('${id}'); n.def = { ...n.def, wander: 0 }; return { x: n.x, y: n.y }; })()`);
 const setFlags = (...names: string[]) => d.eval(`${JSON.stringify(names)}.forEach((f) => { glimwake.session.state.flags[f] = true; })`);
 
 async function partThirtyFive(): Promise<void> {
@@ -2312,7 +2315,7 @@ async function partThirtySix(): Promise<void> {
   check((await quest('snowman'))?.done === true && (await bag('hot_cocoa')) === cocoa + 3, 'the snowman has a name');
   await hear(25, 22, 'Never late', '377_named_snowman');
   await hear(24, 23, 'going skating');
-  const pia = await d.eval<{ x: number; y: number }>(`(({ x, y }) => ({ x, y }))(${world}.npcs.get('pia'))`);
+  const pia = await standStill('pia');
   await hear(pia.x, pia.y, 'S-O-L-V-E-I-G');
   const rekindles = await bag('rekindle');
   await b.use(18, 31);
@@ -2418,6 +2421,108 @@ async function partThirtyEight(): Promise<void> {
   await log('Saw the Snowfields at every hour');
 }
 
+async function partForty(): Promise<void> {
+  const S = 'snowfields';
+  await resume('m4-chapter4-done', 'tests/fixtures');
+  await setHour(12);
+  await setFlags('snow_ropes', 'beat_saga', 'beat_astrid');
+  await enter(S, 23, 8, 'up');
+  await noWilds();
+  await hear(23, 5, 'the fourth', '400_humming');
+  await b.settle();
+  check((await quest('fourth_note'))?.stage === 0, 'The Fourth Note begins');
+  await enter('palefrost_inn', 4, 5, 'up');
+  await hear(3, 3, 'like sitting in a good chair', '401_runa_hums');
+  check((await quest('fourth_note'))?.stage === 1, 'Runa knows the tune');
+  await enter(S, 23, 8, 'up');
+  await noWilds();
+  await answer(23, 5, 'Hum a low note', 0, '402_wrong_note');
+  check(!(await flag('echo_open')), 'a wrong note can be tried again');
+  await answer(23, 5, 'Hum a low note', 2, '403_right_note');
+  check(await flag('echo_open'), 'the door opens');
+  await d.shot('404_door_open');
+  await b.goTo(23, 5);
+  await arrive('echo_rooms');
+  await d.wait(600);
+  await d.shot('405_entrance');
+  await hear(17, 27, 'do not offer them tea');
+  await b.goTo(10, 24);
+  await d.hold('ArrowLeft', 250);
+  await d.until(uiShows('Red first'), 12000);
+  await d.wait(900);
+  await d.shot('406_echo_of_the_lamps');
+  await b.settle();
+  check(await flag('echo_lamps_seen'), 'the echo plays by itself once');
+  await b.use(5, 27);
+  await b.settle();
+  check(!(await flag('echo_lamp_blue')), 'blue is not first');
+  await b.use(5, 20);
+  await d.until(uiShows('Red first'), 12000);
+  await b.settle();
+  for (const [x, y] of [[8, 21], [3, 21]] as const) { await b.use(x, y); await b.settle(); }
+  await d.shot('407_two_lamps');
+  await b.use(5, 27);
+  await b.settle();
+  check(await flag('echo_lamps'), 'the lamps free the first echo');
+  await d.shot('408_three_lamps');
+  await b.goTo(29, 24);
+  await d.hold('ArrowRight', 250);
+  await d.until(uiShows('last biscuit'), 20000, () => d.press('z', 300));
+  await d.wait(900);
+  await d.shot('409_echo_of_the_biscuit');
+  check(await d.eval<boolean>(`!!${world}.eye`), 'the camera follows the echo');
+  await b.settle();
+  await b.use(36, 21);
+  await b.settle();
+  check(!(await flag('echo_biscuit')), 'not the first place anyone would look');
+  await hear(31, 27, 'You leave them the biscuit', '410_biscuit');
+  await b.settle();
+  check(await flag('echo_biscuit'), 'the second echo is free');
+  await b.goTo(19, 31);
+  await arrive(S);
+  check((await b.st()).y === 6, 'back out in the snow');
+  await log('Two echoes free');
+}
+
+async function partFortyOne(): Promise<void> {
+  await resume('m4-chapter4-done', 'tests/fixtures');
+  await setHour(12);
+  await setFlags('snow_ropes', 'echo_open', 'echo_lamps', 'echo_lamp_red', 'echo_lamp_white', 'echo_lamp_blue', 'echo_biscuit');
+  await d.eval(`glimwake.session.state.quests.fourth_note = { stage: 2, done: false }`);
+  await enter('echo_rooms', 19, 23, 'up');
+  await b.goTo(19, 21);
+  await d.hold('ArrowUp', 250);
+  await d.until(uiShows('next stone'), 12000);
+  await d.wait(900);
+  await d.shot('411_echo_of_the_skaters');
+  await d.press('z', 300);
+  await d.press('z', 900);
+  await d.shot('412_skating');
+  await d.until(uiShows('Seven turns'), 20000);
+  await d.shot('413_far_side');
+  await b.settle();
+  check(await d.eval<boolean>(`Math.abs(${world}.cameras.main.midPoint.y - ${world}.player.py) < 60`), 'the camera comes back');
+  await b.use(20, 13);
+  await b.settle();
+  await b.use(22, 4);
+  await d.until(uiShows('Dignified'), 12000, () => d.press('z', 300));
+  await d.wait(700);
+  await d.shot('414_across');
+  await b.settle();
+  check((await quest('fourth_note'))?.stage === 3, 'all three echoes are free');
+  const silver = await bag('silver_lantern');
+  await hear(19, 3, 'very small lantern', '415_last_door');
+  await b.settle();
+  check((await quest('fourth_note'))?.done === true && (await bag('silver_lantern')) === silver + 3, 'the quest ends');
+  await hear(19, 3, 'will not let you in', '416_last_door_after');
+  await hear(17, 4, 'write down why');
+  await b.goTo(20, 31);
+  await arrive('snowfields');
+  await enter('palefrost_inn', 4, 5, 'up');
+  await hear(3, 3, 'still up', '417_runa_after');
+  await log('Heard the whole tune');
+}
+
 try {
   if (part === 'all' || part === '1') await partOne();
   if (part === 'all' || part === '2') await partTwo();
@@ -2458,6 +2563,8 @@ try {
   if (part === 'all' || part === '37') await partThirtySeven();
   if (part === 'all' || part === '38') await partThirtyEight();
   if (part === 'all' || part === '39') await partThirtyNine();
+  if (part === 'all' || part === '40') await partForty();
+  if (part === 'all' || part === '41') await partFortyOne();
 } catch (e) {
   console.log('FAILED:', e);
   process.exitCode = 1;

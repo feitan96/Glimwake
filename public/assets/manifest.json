@@ -4536,6 +4536,216 @@
   ]
  },
  {
+  "path": "assets/chars/edda_young.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "edda_young",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/kestra_small.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "kestra_small",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/solveig.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "solveig",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/anders_young.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "anders_young",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/greta_small.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "greta_small",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/emil_small.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "emil_small",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
   "path": "assets/chars/wenna.png",
   "group": "Characters (16x24, 4-direction walk)",
   "name": "wenna",

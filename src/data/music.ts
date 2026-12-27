@@ -270,6 +270,16 @@ export const SONGS: Record<string, SongData> = {
     ],
   },
 
+  // The Echo-Rooms — "Three Notes and a Pause": the tune stops where the fourth note should be, until the very end.
+  echo_rooms: {
+    bpm: 84, stepsPerBeat: 4, loop: true,
+    tracks: [
+      { wave: 'triangle', vol: 0.17, notes: 'A4:4 C5:4 B4:8 | .:16 | A4:4 C5:4 B4:8 | .:16 | C5:4 E5:4 D5:8 | .:16 | A4:4 C5:4 B4:4 E4:12 | .:8' },
+      { wave: 'pulse12', vol: 0.03, notes: '.:16 | A5:2 C6:2 B5:4 .:8 | .:16 | A5:2 C6:2 B5:4 .:8 | .:16 | C6:2 E6:2 D6:4 .:8 | .:16 | .:8 E5:8' },
+      { wave: 'triangle', vol: 0.12, notes: 'A2:16 E2:16 F2:16 E2:16 A2:16 D2:16 F2:16 E2:16' },
+    ],
+  },
+
   // Houses — "Hearthside": slow and warm, F major.
   home: {
     bpm: 84, stepsPerBeat: 2, loop: true,

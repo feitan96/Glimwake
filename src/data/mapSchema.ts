@@ -32,6 +32,7 @@ export type Cmd =
   | { starter: true }
   | { move: string; path: string; speed?: number }
   | { face: string; dir: Facing | 'player' }
+  | { camera: string } // looks at an npc, or back at the 'player'
   | { emote: string; icon: 'alert' | 'question' | 'sleep' | 'dots' | 'heart' | 'note' }
   | { show: string }
   | { hide: string }
@@ -61,6 +62,7 @@ export interface NpcDef {
   cond?: Cond;
   spin?: boolean; // looks around periodically
   night?: { x: number; y: number; facing: Facing } | 'home'; // where they go after dark
+  echo?: boolean; // a pale memory of somebody
 }
 
 export interface WarpDef {
@@ -150,7 +152,7 @@ export interface MapData {
   glowingWater?: boolean; // lava lights up its surroundings after dark
   rows: string[];
   buildings?: BuildingDef[];
-  objects?: Array<{ x: number; y: number; tile: string; frames?: string[]; cond?: Cond }>; // frames: more tiles to cycle through
+  objects?: Array<{ x: number; y: number; tile: string; frames?: string[]; cond?: Cond; small?: boolean; walk?: boolean }>; // 2x2 tiles, or one if small. frames: more tiles to cycle through. walk: open along the bottom
   winds?: WindDef[];
   races?: RaceDef[];
   warps: WarpDef[];

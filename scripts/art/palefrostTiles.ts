@@ -127,6 +127,39 @@ export function snowTown(b: TileBuilder): void {
     for (const [x, l] of [[8, 5], [12, 3], [17, 6], [22, 4]] as const) t.flat(t.poly([[x, 8], [x + 2, 8 + l], [x + 3, 8]]), WHITE);
     t.fillRect(8, 1, 16, 2, WHITE); t.fillRect(2, 7, 4, 2, WHITE); t.fillRect(27, 7, 4, 2, WHITE); t.fillRect(5, 29, 22, 2, col('frost', 1));
   }));
+  // the same doorway once the ice has slid off it
+  b.add2x2('icedoor_open', big((t) => {
+    t.shade(t.poly([[1, 31], [1, 9], [8, 2], [24, 2], [31, 9], [31, 31]]), 'slate', { levels: [0, 1, 2, 2], round: 4 });
+    t.flat(t.poly([[7, 31], [7, 12], [11, 8], [21, 8], [25, 12], [25, 31]]), INK(0)); t.flat(t.poly([[10, 31], [13, 20], [19, 20], [22, 31]]), col('blue', 0)); t.flat(t.poly([[13, 31], [15, 25], [17, 25], [19, 31]]), col('blue', 1));
+    t.fillRect(8, 1, 16, 2, WHITE); t.fillRect(2, 7, 4, 2, WHITE); t.fillRect(27, 7, 4, 2, WHITE);
+    for (const [x, y] of [[3, 29], [27, 28], [24, 30]] as const) t.shade(t.poly([[x - 2, y + 2], [x, y - 2], [x + 3, y + 2]]), 'blue', { levels: [3, 4, 5], round: 1 });
+  }));
+  // The echo-rooms: walls of old ice, a worn stone floor, and what stands about in there.
+  b.add('icewall_top', (c, x, y) => { c.fillRect(x, y, T, T, col('blue', 0)); for (let i = 0; i < 3; i++) c.fillRect(x + Math.floor(noise(i, 3) * 13), y + 2 + i * 5, 2, 1, col('blue', 1)); });
+  b.add('icewall', (c, x, y) => {
+    for (let i = 0; i < T; i++) for (let j = 0; j < T; j++) c.set(x + i, y + j, col('blue', j < 2 ? 5 : j > 13 ? 1 : (i + 3) % 8 === 0 ? 2 : (i + j * 2) % 16 < 2 ? 4 : (i + 3) % 8 < 3 ? 3 : 2));
+    for (const [i, l] of [[2, 4], [7, 3], [11, 5]] as const) c.fillRect(x + i, y + 2, 1, l, WHITE);
+  });
+  for (let v = 0; v < 3; v++) b.add(`icefloor_${v}`, (c, x, y) => {
+    c.fillRect(x, y, T, T, col('slate', 2));
+    for (const [i, j] of v === 1 ? [[0, 15], [8, 7]] as const : [[0, 7], [8, 15]] as const) c.fillRect(x + i, y + j, 8, 1, col('slate', 1));
+    c.fillRect(x + 7, y, 1, T, col('slate', 1));
+    if (v === 2) { c.fillRect(x + 2, y + 3, 3, 1, col('frost', 0)); c.fillRect(x + 11, y + 10, 3, 1, col('frost', 0)); }
+  });
+  b.add('crystal', standing((t) => {
+    for (const [x, top, w] of [[4, 7, 2.5], [12, 5, 2.5], [8, 1, 3.2]] as const) t.shade(t.poly([[x - w, 14], [x - w, top + 3], [x, top], [x + w, top + 3], [x + w, 14]]), 'blue', { levels: [2, 3, 4, 5], round: 2 });
+    t.line(7, 4, 7, 10, WHITE);
+  }));
+  b.add('snowpile', standing((t) => { t.shade(t.poly([[1, 14], [3, 8], [7, 4], [11, 6], [15, 14]]), 'frost', { levels: [0, 0, 1, 1], round: 4 }); t.fillRect(5, 6, 4, 1, WHITE); t.fillRect(4, 9, 2, 1, WHITE); }));
+  const hook = (t: Canvas): void => { t.shade(t.rect(3, 1, 2, 14), 'slate', { levels: [0, 1, 2], round: 1 }); t.fillRect(3, 1, 8, 2, col('slate', 1)); t.fillRect(1, 14, 6, 1, col('slate', 0)); };
+  b.add('emptyhook', standing(hook));
+  b.add('greylantern', standing((t) => { hook(t); t.set(10, 3, INK(2)); t.shade(t.rect(7, 4, 7, 8), 'ink', { levels: [1, 2, 3], round: 1 }); t.fillRect(9, 6, 3, 4, INK(4)); t.set(10, 7, INK(5)); }));
+  for (const [name, ramp, k] of [['red', 'red', 2], ['white', 'frost', 1], ['blue', 'blue', 3]] as const) for (const lit of [false, true]) b.add(`echolamp_${name}${lit ? '_lit' : ''}`, standing((t) => {
+    t.shade(t.rect(7, 9, 2, 6), 'slate', { levels: [0, 1, 2], round: 1 }); t.fillRect(4, 14, 8, 1, col('slate', 0));
+    t.shade(t.circle(8, 6, 4.6), ramp, { levels: name === 'white' ? [0, 1, 1] : [k - 1, k, k + 1], round: 3 });
+    if (lit) { t.flat(t.circle(8, 6, 2.4), WHITE); t.set(8, 6, col('gold', 2)); } else t.fillRect(6, 4, 4, 4, col('slate', 0));
+    t.fillRect(5, 1, 6, 1, col('slate', 1));
+  }));
   // the north gate: two posts and a rope, with lanterns nobody has lit
   b.add2x2('snowgate', big((t) => {
     for (const x of [0, 26]) { t.shade(t.rect(x, 7, 6, 24), 'brown', { levels: [0, 1, 2, 3], round: 2 }); t.fillRect(x, 5, 6, 3, WHITE); t.fillRect(x, 8, 6, 1, col('frost', 0)); }

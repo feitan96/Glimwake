@@ -93,7 +93,7 @@ side. A tip explains this near the first wild Glim, and Journal > Sneaking keeps
 | 3 | Cindermouth ✅ | ember red, basalt grey, brass | "Anvil Heartbeat" (driving 4/4) | 10–17 | Brannoc |
 | 4 | Drowned Market and Sunken Streets ✅ | blue-green, rust, lantern gold | "Coins Under Water" (swung) | 16–23 | Ysolde |
 | 5 | Galehook and its cliffs ✅ | pale sky, slate, straw yellow | "Kites at the Edge" (bright, fast) | 26–32 | Kestra |
-| 6 | Palefrost (town ✅, snowfields ✅) | white, ice blue, lavender shade | "What Was Her Name" (sparse waltz) | 31–37 | Edda |
+| 6 | Palefrost (town ✅, snowfields ✅, echo-rooms ✅) | white, ice blue, lavender shade | "What Was Her Name" (sparse waltz) | 31–37 | Edda |
 | 7 | Unlit Lighthouse ⬜[M5] | ink blue, gold light | "Hundred-Year Dark" | 37–47 | Rowan |
 
 ### Area details
@@ -232,7 +232,17 @@ experiments), so everything and everybody wears a paper name tag.
   its line, and "A Little Lighter" at night.
 - Secrets ✅: an alley behind Mikkel's shop (Pia gives the hint), an islet in the frozen pond, and
   something in a stack of firewood.
-- Still to come [M4]: frozen echo-rooms replaying old scenes, and Act 5.
+- **The Echo-Rooms** ✅ (no wild Glims or trainers; music "Three Notes and a Pause") lie behind the humming door. Quest
+  **The Fourth Note**: the door wants the end of its tune, and Runa at the inn hums it all day. Inside,
+  the cold has kept three echoes, each held by one of the Hush's grey lanterns. An echo plays when the
+  player walks in, and again when its lantern is touched. What it shows is how to free it:
+  - a young Edda teaches a small Kestra the order of the landing lamps (red, white, blue);
+  - a woman in a purple hat (Solveig) skates the way over an ice floor, with a young Anders behind;
+  - a small Emil hides the last biscuit from Greta, but not in the first place she would look.
+  None of them is named, so the two side quests are not given away. Reward: 3 Silver Lanterns.
+- Behind the last door a young man hums a child to sleep, holding a very small lantern. That ice stays
+  shut until Act 5. `tests/echoRooms.test.ts` checks that every echo shows a way that works.
+- Still to come [M4]: Act 5 and Warden Edda.
 
 **7. The Unlit Lighthouse** [M5] — final dungeon, climbing floors of memory:
 each floor is a remembered room of Orlo's life.
@@ -691,6 +701,7 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
 | Act 4: the summit bell, Tamsin 3, Warden Kestra | ✅ M4 |
 | Palefrost town, the pass, falling snow, Hot Cocoa | ✅ M4 |
 | The Snowfields: sliding on ice, two side quests, the Globbit family | ✅ M4 |
+| The Echo-Rooms: memories that show how to solve their rooms | ✅ M4 |
 | Areas 3–7, Wardens, endings, legendaries, post-game | ⬜ M3–M5 |
 
 ---

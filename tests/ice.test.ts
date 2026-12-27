@@ -14,7 +14,7 @@ const namesOf = (tileset: string) => JSON.parse(readFileSync(join(process.cwd(),
 /** The map with story gates open and everybody standing in their place. */
 function peopled(m: MapData): BuiltMap {
   const b = buildMap(m, namesOf(m.tileset), () => false);
-  for (const n of m.npcs) b.solid[n.y * b.w + n.x] = 1;
+  for (const n of m.npcs) if (!n.echo) b.solid[n.y * b.w + n.x] = 1;
   return b;
 }
 
@@ -48,8 +48,8 @@ describe('sliding', () => {
   });
 });
 
-describe('the frozen lake', () => {
-  it('is in the Snowfields', () => expect(icy.map((m) => m.id)).toEqual(['snowfields']));
+describe('ice', () => {
+  it('is in the Snowfields and the echo-rooms', () => expect(icy.map((m) => m.id).sort()).toEqual(['echo_rooms', 'snowfields']));
 
   for (const m of icy) {
     const b = peopled(m);
@@ -69,14 +69,14 @@ describe('the frozen lake', () => {
       const beside = (x: number, y: number) => DIRS.some(([, dx, dy]) => reach.has(at(x + dx, y + dy)));
       const missing = [
         ...(m.items ?? []).filter((o) => !reach.has(at(o.x, o.y)) && !(o.hidden && beside(o.x, o.y))).map((o) => o.id),
-        ...m.npcs.filter((o) => !beside(o.x, o.y)).map((o) => o.id),
+        ...m.npcs.filter((o) => !o.echo && !beside(o.x, o.y)).map((o) => o.id),
         ...[...(m.interacts ?? []), ...(m.signs ?? [])].filter((o) => !reach.has(at(o.x, o.y)) && !beside(o.x, o.y)).map((o) => `${o.x},${o.y}`),
       ];
       expect(missing).toEqual([]);
     });
   }
 
-  it('takes a little thought to cross, both ways', () => {
+  it('takes a little thought to cross the lake, both ways', () => {
     const b = peopled(MAPS.snowfields);
     const bank = (y: number) => Array.from({ length: 18 }, (_, k) => y * b.w + 15 + k).filter((i) => !b.solid[i]);
     // Over the ice only: the way round through the woods is shut for this one.

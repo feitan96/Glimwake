@@ -14,6 +14,32 @@ const bench: Cmd[] = [{
   }],
 }];
 
+/** The humming door: it wants the fourth note, and only somebody who hums all day knows it. */
+const hummingDoor: Cmd[] = [{
+  if: { flag: 'echo_open' },
+  then: [{ say: 'The door stands open. Cold air comes out, and somebody humming.' }],
+  else: [{
+    if: { quest: 'fourth_note', stage: 1 },
+    then: [
+      { say: 'Three notes, and a pause. Somebody is waiting for you.' },
+      { choice: ['Hum a high note', 'Hum the same note', 'Hum a low note'], into: 'hum_choice' },
+      {
+        if: { var: 'hum_choice', eq: 2 },
+        then: [
+          { sfx: 'echo' }, { wait: 500 }, { shake: 400 }, { sfx: 'break' }, { set: 'echo_open' }, { quest: 'fourth_note', stage: 2 },
+          { say: 'Down, like sitting in a good chair. The ice cracks from top to bottom, slides off the stone, and the way is open.' }, { autosave: true },
+        ],
+        else: [{ sfx: 'deny' }, { say: 'The humming stops. Then it starts again from the beginning, very patiently.' }],
+      },
+      { unset: 'hum_choice' },
+    ],
+    else: [
+      { say: ['A stone doorway, frozen shut. The ice is as thick as your arm is long.', 'Somebody is humming on the other side. Three notes, then a pause, as if you ought to know the fourth.'] },
+      { if: { not: { quest: 'fourth_note' } }, then: [{ quest: 'fourth_note', stage: 0 }] },
+    ],
+  }],
+}];
+
 const tag = (x: number, y: number, text: string | string[]): { x: number; y: number; script: Cmd[] } => ({ x, y, script: [{ say: text }] });
 
 // Legend: . snow  , winter flowers  " frosted ferns  : packed path  z slick ice  T pine (2x2)  b bush  h bush you can walk through
@@ -75,7 +101,7 @@ export const snowfields: MapData = {
     'TTTTTTTTTTTTTTTTTTTTTT.::.TTTTTTTTTTTTTTTTTTTTTT',
   ],
   objects: [
-    { x: 23, y: 4, tile: 'icedoor' }, { x: 31, y: 13, tile: 'bench' }, { x: 36, y: 37, tile: 'tent' },
+    { x: 23, y: 4, tile: 'icedoor', cond: { not: { flag: 'echo_open' } } }, { x: 23, y: 4, tile: 'icedoor_open', walk: true, cond: { flag: 'echo_open' } }, { x: 31, y: 13, tile: 'bench' }, { x: 36, y: 37, tile: 'tent' },
   ],
   warps: [
     { x: 23, y: 45, to: 'palefrost', tx: 21, ty: 1, facing: 'down', sfx: 'step' },
@@ -93,9 +119,10 @@ export const snowfields: MapData = {
     tag(13, 34, 'A tag on the guide rope: "FIREWOOD, THIS WAY. Home is the OTHER way. Nils, this means you."'),
     tag(21, 10, ['A tag in small, careful handwriting: "Edda. You like it up here. The lake is behind you, and so is home."', 'Underneath: "Be back before six. If it is after six: be back anyway."']),
     { x: 34, y: 38, script: [{ say: 'A good fire in a ring of stones. Whoever lit it left a second log, for you.' }, { rest: true }] },
-    ...[23, 24].map((x) => tag(x, 5, ['A stone doorway, frozen shut. The ice is as thick as your arm is long.', 'Somebody is humming on the other side. Three notes, then a pause, as if you ought to know the fourth.'])),
+    ...[23, 24].map((x) => ({ x, y: 5, script: hummingDoor })),
     ...[31, 32].flatMap((x) => [13, 14].map((y) => ({ x, y, script: bench }))),
   ],
+  triggers: [{ x: 23, y: 5, w: 2, cond: { flag: 'echo_open' }, script: [{ sfx: 'step' }, { warp: 'echo_rooms', x: 19, y: 29, facing: 'up' }, { autosave: true }] }],
   items: [
     {
       id: 'sf_letter', x: 32, y: 22, item: 'last_letter', shines: true, cond: { quest: 'last_letter', done: false },

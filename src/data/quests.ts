@@ -137,6 +137,17 @@ export const QUEST_LIST: QuestData[] = [
     doneText: 'Anders remembered Solveig, who was better at skating and never let him forget it. The snowman has a name tag now.',
   },
   {
+    id: 'fourth_note', name: 'The Fourth Note', kind: 'side', area: 'Palefrost',
+    at: ['palefrost', 'snowfields', 'snowfields', 'snowfields'],
+    stages: [
+      'Find out how the tune behind the frozen door ends. Runa at the Second Blanket in Palefrost hums all day.',
+      'Hum the last note, a low one, to the frozen door at the north end of the Snowfields.',
+      'Three echoes are caught in the rooms behind the frozen door. Watch each one, then do what it shows you.',
+      'All three echoes are free. See who is humming behind the last door of the echo-rooms.',
+    ],
+    doneText: 'Three echoes are free. Behind the last ice a young man hums somebody to sleep, holding a very small lantern.',
+  },
+  {
     id: 'last_letter', name: 'The Last Letter', kind: 'side', area: 'Palefrost',
     at: ['snowfields', 'palefrost'],
     stages: [
