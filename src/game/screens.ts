@@ -8,7 +8,7 @@ import { RAMPS, UI, hex } from '../data/palette';
 import { PLACE_LIST } from '../data/places';
 import { QUEST_LIST, QUESTS, type QuestData } from '../data/quests';
 import { SPECIES, SPECIES_LIST } from '../data/species';
-import { REACTIONS, STRONG_AGAINST, TYPES, TYPE_INFO } from '../data/types';
+import { TYPE_INFO } from '../data/types';
 import type { EvolutionTrigger, SpeciesData, StatKey } from '../data/schema';
 import type { Difficulty } from '../engine/battle';
 import { calcStat, calcStats, displayName, healFull, MAX_LEVEL, maxHp, maxStamina, speciesOf, STAT_KEYS, xpForLevel, type GlimInstance } from '../engine/glim';
@@ -24,27 +24,13 @@ import { MAPS } from '../data/maps';
 import { audio } from './audio';
 import { areaName, save, session, STARTERS } from './session';
 import { glimList } from './glimList';
+import { infoScreen, REACTION_PAGE, STATUS_PAGE, TYPE_PAGE } from './infoPages';
+import { NUMBER_KEYS } from './input';
+import { live, page } from './page';
 import { canFullscreen, isFullscreen, toggleFullscreen } from './fullscreen';
 import { resetSettings, saveSettings, settings, type Settings } from './settings';
 import { glimKey, idle, itemIcon } from './sprites';
 import { H, SIDE_LEFT, SIDE_RIGHT, ui, W, type Box, type MenuItem } from './ui';
-
-export function page(title: string, help = 'Z: Select   X: Back'): Box {
-  const b = ui.box(150);
-  ui.rect(b, 0, 0, W, H, UI.bg);
-  ui.rect(b, 0, 0, W, 22, UI.panel);
-  ui.rect(b, 0, 22, W, 1, UI.accent);
-  ui.text(b, 12, 7, title, UI.accent);
-  ui.text(b, 12, H - 12, help, UI.textDim);
-  return b;
-}
-
-/** A child container that can be cleared and redrawn. */
-export function live(b: Box): Box {
-  const c = ui.box();
-  b.add(c);
-  return c;
-}
 
 export function portrait(b: Box, x: number, y: number, species: string, alt = false, dark = false, scale = 1) {
   const img = ui.image(b, x, y, glimKey(ui, species, alt)).setScale(scale);
@@ -79,7 +65,7 @@ export async function mainMenu(start: MenuLabel = 'Glims'): Promise<MenuChoice |
     const next = currentQuest(s);
     ui.para(side, 20, 48, next ? `Next: ${next.objective}` : 'No open quests. Explore!', 226, UI.textDim);
     const off = (label: MenuLabel) => (label === 'Glims' && !s.party.length) || (label === 'Rebattle' && !availableRematches(s).length);
-    const i = await ui.menu({ x: 362, y: 8, w: 110, cursor: cur, parent: b, items: MENU.map((label) => ({ label, disabled: off(label) })) });
+    const i = await ui.menu({ x: 362, y: 8, w: 110, cursor: cur, parent: b, items: MENU.map((label) => ({ label, disabled: off(label) })), keys: NUMBER_KEYS });
     b.destroy();
     const picked = MENU[i];
     if (!picked || picked === 'Close') return null;
@@ -553,12 +539,13 @@ export async function journalScreen(): Promise<void> {
     const b = page('Journal');
     const j = session.state.journal;
     ui.text(b, W - 12, 7, `Seen ${j.seen.length}   Bonded ${j.bonded.length}`, UI.text, 1);
-    tab = await ui.menu({ x: 8, y: 28, w: 140, rowH: 18, cursor: tab, parent: b, items: ['Glims', 'Areas', 'Echo reactions', 'Type chart', 'Sneaking'].map((label) => ({ label })) });
+    tab = await ui.menu({ x: 8, y: 28, w: 140, rowH: 18, cursor: tab, parent: b, items: ['Glims', 'Areas', 'Echo reactions', 'Status effects', 'Type chart', 'Sneaking'].map((label) => ({ label })) });
     if (tab === 0) await glimPages();
     else if (tab === 1) await areaPages();
-    else if (tab === 2) await reactionPage();
-    else if (tab === 3) await typePage();
-    else if (tab === 4) await sneakPage();
+    else if (tab === 2) await infoScreen([REACTION_PAGE]);
+    else if (tab === 3) await infoScreen([STATUS_PAGE]);
+    else if (tab === 4) await infoScreen([TYPE_PAGE]);
+    else if (tab === 5) await sneakPage();
     b.destroy();
     if (tab < 0) return;
   }
@@ -666,38 +653,6 @@ async function areaPages(): Promise<void> {
       ui.text(d, 182, 236, cells[i].rewarded ? `Page complete! Orlo sent you ${gift}.` : `Bond with them all for a gift: ${gift}.`, UI.textDark);
     },
   });
-  b.destroy();
-}
-
-async function reactionPage(): Promise<void> {
-  const b = page('Echo reactions', 'X: Back');
-  ui.para(b, 12, 30, 'A damaging move leaves an Echo of its type. If the next one pairs with it, they react and use the Echo up. Plain moves leave no Echo.', 456);
-  REACTIONS.forEach((r, i) => {
-    const y = 62 + i * 19;
-    ui.rect(b, 8, y - 3, 464, 18, i % 2 ? UI.bg : UI.panel);
-    ui.typeChip(b, 12, y, r.pair[0]);
-    ui.text(b, 54, y + 2, '+');
-    ui.typeChip(b, 62, y, r.pair[1]);
-    ui.text(b, 108, y + 2, r.name, UI.accent);
-    ui.text(b, 172, y + 2, r.description);
-  });
-  await ui.key();
-  b.destroy();
-}
-
-async function typePage(): Promise<void> {
-  const b = page('Type chart', 'X: Back');
-  ui.para(b, 12, 30, 'Strong hits deal x1.5. Hitting a type that beats yours, or your own type, deals x0.67. Plain is always neutral.', 456);
-  ui.text(b, 24, 58, 'Attack', UI.textDim);
-  ui.text(b, 90, 58, 'is strong against', UI.textDim);
-  TYPES.forEach((t, i) => {
-    const y = 74 + i * 19;
-    ui.typeChip(b, 24, y, t);
-    ui.text(b, 72, y + 2, '>');
-    STRONG_AGAINST[t].forEach((o, n) => ui.typeChip(b, 90 + n * 44, y, o));
-    if (!STRONG_AGAINST[t].length) ui.text(b, 90, y + 2, 'nothing, and nothing resists it', UI.textDim);
-  });
-  await ui.key();
   b.destroy();
 }
 
@@ -1081,6 +1036,8 @@ async function controlsPage(): Promise<void> {
       ['Choose, or read on', 'Z, Space or Enter'],
       ['Go back', 'X, Esc or Backspace'],
       ['Change a page or a value', 'Left / Right'],
+      ['Main menu shortcuts', 'The number beside an entry'],
+      ['Types and effects in battle', 'I'],
     ]],
   ];
   let y = 34;

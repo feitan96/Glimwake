@@ -24,8 +24,9 @@
 // 38: the Snowfields at every time of day, their new Glims and the travel map.
 // 39: the trainers north of the lake, the camp and their rebattles.
 // 40: the humming door and two of the echo-rooms. 41: the skaters, the last door and what Runa says after.
-// 42: Act 5 from the pass to Warden Edda. 43: the Hush, Rowan and the last echo. 44: Edda's battle and what people say after. Default: all.
-// Parts 1 and 4 to 44 need nothing from each other, so they can run side by side in separate folders.
+// 42: Act 5 from the pass to Warden Edda. 43: the Hush, Rowan and the last echo. 44: Edda's battle and what people say after.
+// 45: number keys and the status page. 46: the battle info pages. 47: Brannoc and Edda ask for two Glims. Default: all.
+// Parts 1 and 4 to 47 need nothing from each other, so they can run side by side in separate folders.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { Driver } from './driver';
 import { Bot } from './bot';
@@ -1360,6 +1361,158 @@ async function partNineteen(): Promise<void> {
   await log('Afterwards');
 }
 
+const shows = async (text: string, note: string) => check(await d.eval<boolean>(uiShows(text)), note);
+const stage = () => d.eval<string>(`glimwake.game.scene.getScene('Battle').probe.stage`);
+
+async function partFortyFive(): Promise<void> {
+  await resume('m4-chapter5-done', 'tests/fixtures');
+  await setHour(12);
+  await enter('palefrost', 21, 14, 'left');
+  // While walking, a number does nothing.
+  await d.press('1', 400);
+  check(!(await b.st()).captured, 'numbers do nothing while walking');
+  await d.press('m', 400);
+  await d.shot('460_menu_keys');
+  for (const [key, words] of [['1', 'Your Glims'], ['2', 'Bag'], ['3', 'Echo reactions'], ['4', 'Quests'], ['5', 'Map'], ['8', 'Always run']] as const) {
+    await d.press(key, 500);
+    await shows(words, `${key} opens its screen`);
+    if (key === '1') await d.shot('461_key_one');
+    await d.press('x', 400);
+    await shows('Title screen', `back in the menu after ${key}`);
+  }
+  await d.press('0', 400);
+  check(!(await b.st()).captured, '0 closes the menu');
+  // With nobody to fight again, 6 is refused.
+  await d.eval(`(() => { const s = glimwake.session.state; window.keep = [s.flags, s.quests]; s.flags = {}; s.quests = {}; })()`);
+  await d.press('m', 400);
+  await d.press('6', 400);
+  await shows('Title screen', 'a closed entry stays closed');
+  await d.press('x', 300);
+  await d.eval(`[glimwake.session.state.flags, glimwake.session.state.quests] = window.keep`);
+  await log('Number keys');
+
+  await d.press('m', 400);
+  await d.press('3', 400);
+  await d.shot('462_journal');
+  for (let i = 0; i < 3; i++) await d.press('ArrowDown', 80);
+  await d.press('z', 400);
+  for (const name of ['burn', 'poison', 'chill', 'daze', 'sleep']) {
+    await d.shot(`463_status_${name}`);
+    await d.press('ArrowDown', 200);
+  }
+  await d.press('x', 300);
+  await d.press('ArrowDown', 80);
+  await d.press('z', 400);
+  await d.shot('464_type_chart');
+  for (let i = 0; i < 2; i++) await d.press('x', 300);
+  await d.press('8', 400);
+  await d.press('ArrowUp', 80);
+  for (let i = 0; i < 12 && !(await d.eval<boolean>(uiShows('See what every key does'))); i++) await d.press('ArrowUp', 80);
+  await d.press('z', 400);
+  await shows('Main menu shortcuts', 'the controls page lists the new keys');
+  await d.shot('474_controls');
+  await log('Journal');
+}
+
+async function partFortySix(): Promise<void> {
+  await resume('m4-chapter5-done', 'tests/fixtures');
+  await setHour(12);
+  // A rebattle with Edda, with as much on the HUD as it can hold.
+  await openRebattle();
+  await d.press('z', 500);
+  for (let i = 0; i < 3; i++) await d.press('ArrowDown', 80);
+  await d.press('z', 200);
+  await command();
+  await d.shot('465_double_plain');
+  await d.press('i', 400);
+  await shows('On the field', 'I opens the field page');
+  await d.shot('466_field_plain');
+  await d.press('i', 300);
+  check((await stage()) === 'command', 'I closes it again');
+  await d.eval(`(() => {
+    const s = glimwake.game.scene.getScene('Battle'), e = s.engine;
+    ['burn', 'chill', 'poison', 'sleep'].forEach((id, i) => { const c = e.all()[i]; e.status.set(c.glim.uid, { id, turns: 3 }); s.mons.get(c.id).data.status = id; Object.assign(c.stages, { atk: 2, def: -1, spe: 1 }); s.mons.get(c.id).marks = { ...c.stages }; });
+    e.echo = { type: 'frost', by: '1-0', side: 1, setTurn: e.turn }; s.drawEcho(e.echo);
+    e.mist = [2, 0]; e.gustLane = [0, 3]; s.setMist(0, true); s.drawFields(); s.tags(new Map());
+  })()`);
+  await d.wait(400);
+  await d.shot('467_double_full');
+  await d.press('i', 400);
+  await d.shot('468_field_full');
+  for (const title of ['Status effects', 'Type chart', 'Echo reactions', 'On the field']) {
+    await d.press('ArrowRight', 300);
+    await shows(title, `page: ${title}`);
+  }
+  await d.press('x', 300);
+  await d.press('z', 200);
+  for (let i = 0; i < 5; i++) {
+    await d.shot(`469_fight_${i}`);
+    await d.press('ArrowDown', 100);
+  }
+  await d.press('i', 300);
+  await shows('On the field', 'I works while choosing a move');
+  await d.press('x', 300);
+  check((await stage()) === 'fight', 'and returns to the moves');
+  const targeting = () => d.eval<boolean>(`glimwake.game.scene.getScene('Battle').probe.target >= 0`);
+  for (let i = 0; i < 4 && !(await targeting()); i++) {
+    // Moves that need no target move on to the next Glim or ally: choose the one with a single target.
+    const n = await d.eval<number>(`(() => { const s = glimwake.game.scene.getScene('Battle'), c = s.engine.byId(s.probe.id); return c.glim.moves.findIndex((m) => s.moveData(m).target === 'enemy' && s.engine.canUseMove(c, m)); })()`);
+    if (n < 0) break;
+    while ((await d.eval<number>(`glimwake.game.scene.getScene('Battle').probe.cur`)) !== n) await d.press('ArrowDown', 80);
+    await d.press('z', 200);
+  }
+  check(await targeting(), 'choosing a target');
+  await d.shot('470_target');
+  await d.press('i', 300);
+  await d.press('x', 300);
+  check(await targeting(), 'I returns to the target');
+  await d.press('z', 300);
+  await d.shot('471_planned');
+  await log('Info pages');
+
+  // A single battle against a wild Glim.
+  await resume('m2-chapter1-done', 'tests/fixtures');
+  await enter('mossback', 8, 18);
+  await d.eval(`(() => { const w = ${world}; w.wild.clear(); w.safe = 0; const g = w.debugSpawn('hollowstag', 20, 1, 0); void w.engage(g, true, 'right'); })()`);
+  await d.until(`${world.replace('World', 'Battle')}.scene.isActive()`);
+  await command();
+  await d.shot('472_single');
+  await d.press('z', 200);
+  await d.shot('473_single_moves');
+  await b.settle();
+  await log('Single');
+}
+
+async function partFortySeven(): Promise<void> {
+  const oneLeft = () => d.eval(`glimwake.session.state.party.forEach((g, i) => { g.hp = i ? 0 : 30; })`);
+  await resume('m2-chapter1-done', 'tests/fixtures');
+  await d.eval(`(() => { const s = glimwake.session.state; s.quests.embers = { stage: 3, done: false }; for (const f of ['chapter2_card', 'beat_haul_crew', 'beat_hush_c', 'beat_tamsin_2']) s.flags[f] = true; })()`);
+  await setHour(10);
+  await oneLeft();
+  await enter('cinder_smithy', 6, 6, 'up');
+  await b.use(6, 3);
+  await d.until(uiShows('A forge takes two'), 30000, () => d.press('z', 300));
+  await d.wait(900);
+  await d.shot('480_brannoc_waits');
+  await b.settle();
+  check((await b.st()).map === 'cinder_smithy' && !(await flag('beat_brannoc')), 'Brannoc waits for two');
+  await log('Brannoc');
+
+  await resume('m4-chapter4-done', 'tests/fixtures');
+  await setHour(12);
+  await setFlags('snow_ropes', 'pass_open', 'echo_open', 'chapter5_card', 'rowan_met', 'last_door_open', 'last_echo_seen', 'small_light', 'found_palefrost', 'found_snowfields');
+  await d.eval(`(() => { const s = glimwake.session.state; s.quests.fourth_note = { stage: 3, done: true }; s.quests.snow = { stage: 4, done: false }; })()`);
+  await oneLeft();
+  await enter('palefrost', 21, 14, 'left');
+  await b.use(20, 13);
+  await d.until(uiShows('Two at a time, dear'), 30000, () => d.press('z', 300));
+  await d.wait(900);
+  await d.shot('481_edda_waits');
+  await b.settle();
+  check((await b.st()).map === 'palefrost' && !(await flag('beat_edda')), 'Edda waits for two');
+  await log('Edda');
+}
+
 /** Everything a rebattle must leave alone. */
 const untouched = () => d.eval<string>(`(() => { const { party, bag, money, flags, defeated, quests, pos, lastHeal, clock } = glimwake.session.state; return JSON.stringify({ party, bag, money, flags, defeated, quests, pos, lastHeal, clock: Math.floor(clock / 5) }); })()`);
 const foes = () => d.eval<number[]>(`glimwake.game.scene.getScene('Battle').engine.setup.enemies.flatMap((p) => p.glims.map((g) => g.level))`);
@@ -1406,7 +1559,7 @@ async function partTwenty(): Promise<void> {
   await d.press('ArrowRight', 300);
   await d.press('z', 200);
   await command();
-  check(JSON.stringify(await foes()) === '[26,24,24]', `Brannoc's levels: ${await foes()}`);
+  check(JSON.stringify(await foes()) === '[24,24,24,26]', `Brannoc's levels: ${await foes()}`);
   await d.press('ArrowRight', 100);
   await d.press('z', 300);
   await d.shot('227_no_items');
@@ -2712,6 +2865,9 @@ try {
   if (part === 'all' || part === '42') await partFortyTwo();
   if (part === 'all' || part === '43') await partFortyThree();
   if (part === 'all' || part === '44') await partFortyFour();
+  if (part === 'all' || part === '45') await partFortyFive();
+  if (part === 'all' || part === '46') await partFortySix();
+  if (part === 'all' || part === '47') await partFortySeven();
 } catch (e) {
   console.log('FAILED:', e);
   process.exitCode = 1;

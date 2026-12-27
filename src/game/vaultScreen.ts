@@ -10,7 +10,8 @@ import {
   canLeaveTeam, releaseBlock, releaseGlim, storedTypes, storeGlim, takeGlim, tradeGlims, VAULT_SORTS, vaultView, type VaultSort,
 } from '../engine/vault';
 import { audio } from './audio';
-import { live, page, portrait, STAT_LABEL, statsScreen } from './screens';
+import { live, page } from './page';
+import { portrait, STAT_LABEL, statsScreen } from './screens';
 import { areaName, session } from './session';
 import { glimKey } from './sprites';
 import { ui, W, type Box } from './ui';

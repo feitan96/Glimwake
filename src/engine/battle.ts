@@ -1,6 +1,7 @@
 import type { MoveData, ReactionData, StageKey, StatusId, Stats, TypeId } from '../data/schema';
 import { MOVES } from '../data/moves';
 import { ITEMS } from '../data/items';
+import { STATUSES, type StatusData } from '../data/statuses';
 import type { GlimInstance } from './glim';
 import { calcStats, displayName, MAX_LEVEL, maxStamina, speciesOf } from './glim';
 import { Rng } from './rng';
@@ -117,9 +118,6 @@ export interface BattleResult {
 
 const STAGE_KEYS: StageKey[] = ['atk', 'def', 'mag', 'spi', 'spe', 'acc'];
 
-const STATUS_NAMES: Record<StatusId, string> = { burn: 'Burned', poison: 'Poisoned', chill: 'Chilled', daze: 'Dazed', sleep: 'Asleep' };
-export const STATUS_SHORT: Record<StatusId, string> = { burn: 'BRN', poison: 'PSN', chill: 'CHL', daze: 'DZE', sleep: 'SLP' };
-const STATUS_TURNS: Record<StatusId, number> = { burn: 4, poison: 4, chill: 3, daze: 2, sleep: 2 };
 const STAT_NAMES: Record<StageKey, string> = { atk: 'Attack', def: 'Defense', mag: 'Magic', spi: 'Spirit', spe: 'Speed', acc: 'accuracy' };
 
 export function stageMult(s: number): number {
@@ -279,6 +277,11 @@ export class Battle {
     return this.status.get(c.glim.uid) ?? null;
   }
 
+  private statusData(c: Combatant): StatusData | null {
+    const st = this.statusOf(c);
+    return st && STATUSES[st.id];
+  }
+
   label(c: Combatant): string {
     const n = displayName(c.glim);
     if (c.side === 0) return c.party === this.setup.player ? n : `${c.party.name}'s ${n}`;
@@ -290,7 +293,7 @@ export class Battle {
   }
 
   moveCost(c: Combatant, move: MoveData): number {
-    return move.cost + (this.statusOf(c)?.id === 'chill' ? 1 : 0);
+    return move.cost + (this.statusData(c)?.extraCost ?? 0);
   }
 
   canUseMove(c: Combatant, moveId: string): boolean {
@@ -326,7 +329,7 @@ export class Battle {
 
   effectiveSpeed(c: Combatant): number {
     let s = c.stats.spe * stageMult(c.stages.spe);
-    if (this.statusOf(c)?.id === 'chill') s *= 0.5;
+    s *= this.statusData(c)?.speedMult ?? 1;
     if (this.gustLane[c.side] > 0) s *= 1.5;
     if (this.turn === 1 && this.setup.ambush === c.side) s *= 2;
     if (c.glim && speciesOf(c.glim).ability === 'night_hunter' && this.setup.night) s *= 1.3;
@@ -662,9 +665,10 @@ export class Battle {
         return;
       }
     }
-    // Daze: 33% stumble.
-    if (st?.id === 'daze' && this.rng.chance(1 / 3)) {
-      const dmg = Math.max(1, Math.floor(c.stats.hp / 12));
+    // Daze: may stumble.
+    const stumble = this.statusData(c)?.stumble;
+    if (stumble && this.rng.chance(stumble.chance)) {
+      const dmg = Math.max(1, Math.floor(c.stats.hp / stumble.hpLoss));
       c.glim.hp = Math.max(0, c.glim.hp - dmg);
       this.msg(`${this.label(c)} is dazed and stumbles!`);
       this.emit({ t: 'damage', id: c.id, amount: dmg, hp: c.glim.hp, maxHp: c.stats.hp, eff: 'neutral', crit: false, source: 'self' });
@@ -840,7 +844,7 @@ export class Battle {
     if (atkSp.types.includes(mv.type)) m *= 1.25;
     if (o.crit) m *= 1.5;
     m *= o.roll ?? 1;
-    if (physical && this.statusOf(c)?.id === 'burn') m *= 0.75;
+    if (physical) m *= this.statusData(c)?.physicalMult ?? 1;
     if (o.multi) m *= 0.75;
     const lowHp = c.glim.hp <= c.stats.hp / 3;
     if (lowHp && ((atkSp.ability === 'kindling' && mv.type === 'ember') || (atkSp.ability === 'undercurrent' && mv.type === 'tide') || (atkSp.ability === 'overgrowth' && mv.type === 'grove'))) m *= 1.3;
@@ -931,7 +935,7 @@ export class Battle {
             if (s) {
               this.status.delete(who.glim.uid);
               this.emit({ t: 'statusEnd', id: who.id, status: s.id });
-              this.msg(`${this.label(who)} is no longer ${STATUS_NAMES[s.id].toLowerCase()}.`);
+              this.msg(`${this.label(who)} is no longer ${STATUSES[s.id].state.toLowerCase()}.`);
             }
           }
           break;
@@ -958,16 +962,17 @@ export class Battle {
   applyStatus(t: Combatant, s: StatusId, prefix?: string, announceFail = false): boolean {
     if (t.glim.hp <= 0) return false;
     const types = speciesOf(t.glim).types;
-    const immune = (s === 'burn' && types.includes('ember')) || (s === 'chill' && types.includes('frost')) || (s === 'sleep' && (this.sleepImmune.get(t.glim.uid) ?? 0) > 0);
+    const { immune: immuneType, turns: [min, max], state } = STATUSES[s];
+    const immune = (!!immuneType && types.includes(immuneType)) || (s === 'sleep' && (this.sleepImmune.get(t.glim.uid) ?? 0) > 0);
     if (this.status.has(t.glim.uid) || immune) {
       if (announceFail) this.msg(`It didn't affect ${this.label(t)}.`);
       return false;
     }
-    const turns = s === 'sleep' ? this.rng.int(1, 2) : STATUS_TURNS[s];
+    const turns = min === max ? max : this.rng.int(min, max);
     this.status.set(t.glim.uid, { id: s, turns });
     if (prefix) this.msg(prefix);
     this.emit({ t: 'status', id: t.id, status: s });
-    this.msg(`${this.label(t)} is ${STATUS_NAMES[s].toLowerCase()}!`);
+    this.msg(`${this.label(t)} is ${state.toLowerCase()}!`);
     return true;
   }
 
@@ -1046,11 +1051,12 @@ export class Battle {
     for (const c of this.all()) {
       if (c.glim.hp <= 0) continue;
       const st = this.statusOf(c);
-      if (st && (st.id === 'burn' || st.id === 'poison')) {
-        const dmg = Math.max(1, Math.floor(c.stats.hp / (st.id === 'burn' ? 16 : 10)));
+      const loss = this.statusData(c)?.hpLoss;
+      if (st && loss) {
+        const dmg = Math.max(1, Math.floor(c.stats.hp / loss));
         c.glim.hp = Math.max(0, c.glim.hp - dmg);
         this.emit({ t: 'damage', id: c.id, amount: dmg, hp: c.glim.hp, maxHp: c.stats.hp, eff: 'neutral', crit: false, source: 'status' });
-        this.msg(`${this.label(c)} is hurt by its ${st.id === 'burn' ? 'burn' : 'poison'}.`);
+        this.msg(`${this.label(c)} is hurt by its ${STATUSES[st.id].name.toLowerCase()}.`);
         this.checkFaint(c, null);
         this.checkEnd();
         if (this.result) return;
@@ -1060,7 +1066,7 @@ export class Battle {
         if (st.turns <= 0) {
           this.status.delete(c.glim.uid);
           this.emit({ t: 'statusEnd', id: c.id, status: st.id });
-          this.msg(`${this.label(c)} is no longer ${STATUS_NAMES[st.id].toLowerCase()}.`);
+          this.msg(`${this.label(c)} is no longer ${STATUSES[st.id].state.toLowerCase()}.`);
         }
       }
       if (c.glim.hp > 0) {

@@ -119,15 +119,17 @@ export const TRAINER_LIST: TrainerData[] = [
     after: ['Go. I need to shout at the sea for a bit.'],
   },
   {
-    id: 'brannoc', name: 'Warden Brannoc', title: 'Warden of Cindermouth', sprite: 'brannoc', ai: 'warden', reward: 1500, music: 'warden',
+    id: 'brannoc', name: 'Warden Brannoc', title: 'Warden of Cindermouth', sprite: 'brannoc', ai: 'warden', reward: 1500, music: 'warden', doublesSpecialist: true,
     team: [
-      { species: 'cocoil', level: 23, moves: ['iron_hide', 'arc_lash', 'bell_toll', 'static_nip'] },
-      { species: 'samovarr', level: 21, moves: ['kettle_shriek', 'ember_spray', 'high_tea', 'warm_up'] },
-      { species: 'bellowtoad', level: 20, moves: ['iron_hide', 'rivet_ram', 'bellows_blast', 'slag_spit'] },
+      { species: 'teakit', level: 18, moves: ['ember_spray', 'kettle_shriek', 'cheer', 'cinder'] },
+      { species: 'bellowtoad', level: 19, moves: ['bellows_blast', 'iron_hide', 'slag_spit', 'pebble_toss'] },
+      { species: 'samovarr', level: 20, moves: ['ember_spray', 'kettle_shriek', 'high_tea', 'cinder'] },
+      { species: 'cocoil', level: 23, moves: ['bell_toll', 'arc_lash', 'static_nip', 'iron_hide'] },
     ],
     intro: ['Wardens do not argue with words. Show me what is worth keeping.'],
     defeat: ['Hah! ...Hot enough. Hot enough.'],
     after: ['The forge is loud again. Good.'],
+    waitForTwo: ['One Glim? A forge takes two: one for the fire, one for the bellows. Come back with a pair that can fight.'],
   },
 
   // ── The Sunken Streets ───────────────────────────────────
@@ -324,17 +326,19 @@ export const TRAINER_LIST: TrainerData[] = [
     intro: [], defeat: [], after: [],
   },
   {
-    id: 'edda', name: 'Warden Edda', title: 'Warden of Palefrost', sprite: 'edda', ai: 'warden', reward: 3800, music: 'warden',
+    id: 'edda', name: 'Warden Edda', title: 'Warden of Palefrost', sprite: 'edda', ai: 'warden', reward: 3800, music: 'warden', doublesSpecialist: true,
     team: [
-      { species: 'toadstoic', level: 36, moves: ['spore_puff', 'night_peal', 'frost_nip', 'gill_glow'] },
-      { species: 'yarnulf', level: 37, moves: ['cold_snap', 'snow_pounce', 'gloom_bite', 'pincer'] },
-      { species: 'figurehaunt', level: 36, moves: ['snowed_in', 'northern_ribbon', 'night_peal', 'tidal_ring'] },
-      { species: 'belfright', level: 37, moves: ['hex_whisper', 'midnight_toll', 'arc_lash', 'frost_nip'] },
-      { species: 'aurorabbit', level: 37, moves: ['snowed_in', 'northern_ribbon', 'night_peal', 'kite_string'] },
+      { species: 'toadstoic', level: 36, moves: ['spore_puff', 'night_peal', 'gill_glow', 'page_cut'] },
+      { species: 'yarnulf', level: 37, moves: ['cold_snap', 'snow_pounce', 'pincer', 'gloom_bite'] },
+      { species: 'belfright', level: 37, moves: ['hex_whisper', 'midnight_toll', 'bell_toll', 'arc_lash'] },
+      { species: 'driftlop', level: 36, moves: ['globe_shake', 'snowed_in', 'drift_ride', 'kite_string'] },
+      { species: 'figurehaunt', level: 36, moves: ['long_lament', 'night_peal', 'snowed_in', 'tidal_ring'] },
+      { species: 'aurorabbit', level: 37, moves: ['globe_shake', 'northern_ribbon', 'night_peal', 'kite_string'] },
     ],
     intro: ["Now, which one of you is... never mind. They know who they are."],
     defeat: ["Oh! OH! I'll be thinking about that for days. Days!"],
     after: ['That was a good one. I kept it.'],
+    waitForTwo: ['Two at a time, dear, so that if one of us forgets, the other can say. Bring a pair that can fight.'],
   },
 ];
 

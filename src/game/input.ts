@@ -1,14 +1,17 @@
 // Keyboard input. UI pushes handlers on a stack; the overworld polls `held`
 // only while nothing is on the stack.
-export type Action = 'up' | 'down' | 'left' | 'right' | 'ok' | 'back' | 'run' | 'menu';
+export type Action = 'up' | 'down' | 'left' | 'right' | 'ok' | 'back' | 'run' | 'menu' | 'num' | 'info';
 export type Handler = (a: Action, repeat: boolean) => void;
 
 const KEYS: Record<string, Action> = {
   ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
   KeyW: 'up', KeyS: 'down', KeyA: 'left', KeyD: 'right',
   KeyZ: 'ok', Enter: 'ok', Space: 'ok', KeyX: 'back', Escape: 'back', Backspace: 'back',
-  ShiftLeft: 'run', ShiftRight: 'run', KeyM: 'menu',
+  ShiftLeft: 'run', ShiftRight: 'run', KeyM: 'menu', KeyI: 'info',
 };
+/** Number keys for menu entries, in keyboard order. The digit pressed is in `input.digit`. */
+export const NUMBER_KEYS = '1234567890';
+for (const n of NUMBER_KEYS) KEYS[`Digit${n}`] = KEYS[`Numpad${n}`] = 'num';
 
 class Input {
   held = new Set<Action>();
@@ -16,6 +19,10 @@ class Input {
   code = '';
   /** Directions in the order they were pressed; the latest wins. */
   dirs: Action[] = [];
+  /** The number behind the latest 'num' action. */
+  get digit(): string {
+    return this.code.slice(-1);
+  }
   private codes = new Map<string, Action>();
   private stack: Handler[] = [];
   /** Receives raw keys while a text field is open. */
