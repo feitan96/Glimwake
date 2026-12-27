@@ -207,7 +207,7 @@ experiments), so everything and everybody wears a paper name tag.
 - **Palefrost town** ✅ (safe, Waylamp in the square): the Second Blanket (healing, beds, a desk to
   Orlo's Vault), Mikkel's (supplies and Hot Cocoa, which heals fully and cures any status), the Post
   Office full of letters to nobody, Anders' house, and the Almanac House of Warden Edda, who has
-  "gone for a walk". Snow falls over the town (`src/game/snowfall.ts`). Nothing wild roams here.
+  "gone for a walk" until the end of Act 5. Snow falls over the town (`src/game/snowfall.ts`). Nothing wild roams here.
 - Pia (nine) gives the player a **Name Tag**, a key item. Anders builds the same snowman every
   morning, the only thing in town without a tag. Greta was given a little grey lantern by somebody
   with a soft voice, and no longer knows why she used to cry.
@@ -241,8 +241,8 @@ experiments), so everything and everybody wears a paper name tag.
   - a small Emil hides the last biscuit from Greta, but not in the first place she would look.
   None of them is named, so the two side quests are not given away. Reward: 3 Silver Lanterns.
 - Behind the last door a young man hums a child to sleep, holding a very small lantern. That ice stays
-  shut until Act 5. `tests/echoRooms.test.ts` checks that every echo shows a way that works.
-- Still to come [M4]: Act 5 and Warden Edda.
+  shut until Warden Edda opens it in Act 5. `tests/echoRooms.test.ts` checks that every echo shows a way that works.
+- **The Last Echo** ✅ and the **Almanac House** ✅ belong to Act 5 (section 5).
 
 **7. The Unlit Lighthouse** [M5] — final dungeon, climbing floors of memory:
 each floor is a remembered room of Orlo's life.
@@ -351,13 +351,25 @@ bad fall three weeks ago, and sits by the silent summit bell every day.
 Afterwards Kestra is by the kite pole (at her door after dark), the village and Orlo have new
 lines, and three weeks of snow fill the pass until the player knocks and Hale digs through.
 
-### Act 5 — The Snow [M4]
-In Palefrost everything has a name tag, because people forget. Warden **Edda** is forgetting
-too, and half agrees with the Hush. In a frozen echo-room the player sees a young Orlo carrying
-a little girl's lantern; its tag matches the "Lise" tag in the Lamp House. A tag battle with
-Tamsin against a Hush pair, then Rowan: he talks and leaves, with no battle, and does not know
-her. After her battle Edda recalls that the first person who asked to forget was a lighthouse
-keeper. Orlo's full confession waits for Act 6.
+### Act 5 — The Snow ✅ (Milestone 4)
+In Palefrost everything has a name tag, because people forget. Warden **Edda** is forgetting too,
+and has written to the Hush.
+1. The quest starts by itself once Act 4 is done. Tamsin is asking around by the Almanac House,
+   which is open. Edda's book says she has gone to meet "the quiet people" at the last door.
+2. Edda waits there, in the Echo-Rooms. The three echoes must be free first, so **The Fourth Note**
+   becomes part of the way. (Going there without reading the book also works.)
+3. Two **Hush** agents make their offer, and Tamsin slides in over the ice. **Tag battle** with her;
+   win or lose, it goes on. **Rowan** stops his own agents: "That is not a yes." He does not know
+   his sister, but he hums the next line of the goose song, and leaves. No battle with him.
+4. Edda wants to hear how the tune ends, and opens the door. In **the Last Echo** a young keeper
+   sings a child to sleep and leaves a very small lantern burning. Its tag says "Lise", like the one
+   in the Lamp House. He is not named, and only the player can connect the two.
+5. **Warden battle** (singles) by the statue in Palefrost. Losing sends you to your last healing spot.
+   Afterwards Edda remembers the first person who asked to forget: a lighthouse keeper with a very
+   small lantern. *Chapter 5 complete.*
+
+Afterwards Edda is by the statue (at home after dark), Tamsin practises by the fire at the inn, and
+Birk and Orlo have new lines. Orlo's full confession waits for Act 6. Script: `src/data/maps/theSnow.ts`.
 
 ### Act 6 — The Light [M5]
 The Lighthouse. Each floor is a memory: Orlo and Lise, Lise's illness, the night
@@ -387,7 +399,7 @@ section 4.)
 | **Brannoc** | Cindermouth | gruff smith, proud, soft spot for apprentices | knew Orlo; first hint about the Hush's founder | ✅ *Slow burn*: Cocoil walls up with Iron Hide, Samovarr burns and heals with High Tea, Bellowtoad sets a Stone Echo and answers it with Bellows Blast (Stone→Gale "Sandblast"). Swaps out of bad matchups. Singles. |
 | **Ysolde** | Drowned Market | charming merchant queen, haggles mid-battle | funds the ferry; trades info about Rowan | **Doubles.** Tide setter + Volt reactor for repeated *Surge*; Beckon to protect her reactor. |
 | **Kestra** | Galehook | daredevil, laughs into storms | lost her nerve after a fall; regains it | **Doubles.** ✅ Opens with Gust Lane (Gustrel, and later Porchmoth or Bellwether, renew it). Foundrake and Samovarr leave Ember Echoes that the Gale moves turn into *Firewhirl* on both foes. Five Glims. |
-| **Edda** | Palefrost | elderly, kind, forgetting | sympathises with the Hush; gives the twist clue | Status lockdown: Sleep/Chill, Frost→Shade *Hollow* to drain Stamina, then Rest-punish. |
+| **Edda** | Palefrost | elderly, kind, forgetting | sympathises with the Hush; gives the twist clue | ✅ *Lockdown*, singles, five Glims: Sleep (Spore Puff, Snowed In) and Daze, Frost→Shade *Hollow* to drain Stamina (Toadstoic, Figurehaunt and Aurorabbit do both halves alone), then Yarnulf's Cold Snap on whoever rests. |
 | **Rowan** | Lighthouse | Tamsin's brother; tired, earnest | Hush lieutenant; redeemed | **Doubles.** Echo stealing: deliberately goes after your setters, uses Echo Call to bait and overwrite. |
 
 ---
@@ -532,14 +544,14 @@ be outlevelled by much. Story has no cap.
 | Chapter 2 is done | Brannoc, 23 | 25 | 23 |
 | Chapter 3 is done | Ysolde, 28 | 30 | 28 |
 | Chapter 4 is done | Kestra, 32 | 34 | 32 |
-| Chapter 5 is done | Edda, 37 (planned) | 39 | 37 |
+| Chapter 5 is done | Edda, 37 | 39 | 37 |
 | Milestone 5 sets it | Rowan, 43 (planned) | 45 | 43 |
 
 - A Glim at the cap gains no XP, and none is saved up. The rest of the team still gets its
   share, so weaker Glims catch up.
 - A Glim at the cap can still evolve: it is checked after every won battle it fought in. If the
   player stops the change, it is not asked again until the journey is loaded.
-- Built up to 39 / 37. The last row comes with Edda; until then 39 / 37 stays.
+- All steps so far are built. Milestone 5 decides when 45 / 43 ends.
 - Nobody loses a level: Glims above the cap (older saves, or a switch from Story) wait for it.
 - Shown in the main menu, on the Glim pages, in battle when reached, and after a chapter ends.
 - Steps: `src/data/levelCaps.ts`. A test ties them to the Wardens' levels, so changing a Warden
@@ -557,7 +569,7 @@ be outlevelled by much. Story has no cap.
 | Ysolde | 27-29 (hers 25, 24, 27, 28) |
 | Tamsin 3 | 31-34 (hers 30, 30, 32) |
 | Kestra | 32-34 (hers all 32) |
-| Edda | 36-37 (hers up to 37) |
+| Edda | 37-39 (hers 36, 36, 37, 37, 37) |
 | Rowan / Orlo | 43 / 47 |
 | Post-game | 45–60 |
 
@@ -702,6 +714,7 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
 | Palefrost town, the pass, falling snow, Hot Cocoa | ✅ M4 |
 | The Snowfields: sliding on ice, two side quests, the Globbit family | ✅ M4 |
 | The Echo-Rooms: memories that show how to solve their rooms | ✅ M4 |
+| Act 5: the Hush pair, Rowan, the Last Echo, Warden Edda | ✅ M4 |
 | Areas 3–7, Wardens, endings, legendaries, post-game | ⬜ M3–M5 |
 
 ---
@@ -775,7 +788,7 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
 - `npm run simulate`: about 69,000 battles. Even matrices at levels 9, 16, 24 and 34 (evolved),
   then whole journeys through Acts 1 to 4 and the Snowfields for each starter, difficulty and skill level. Fails
   on engine errors or stalemates. Parts 1 to 5 can run side by side (`npm run simulate -- 2`).
-- `tests/fixtures/`: real saves from the end of Milestone 2 and of Chapters 2, 3 and 4. They must
+- `tests/fixtures/`: real saves from the end of Milestone 2 and of Chapters 2, 3, 4 and 5. They must
   always load and be able to continue.
 - `npm run playtest` (needs `npm run dev` and Microsoft Edge): a bot plays the
   chapter with real key presses, takes screenshots and fails on console errors.
@@ -792,10 +805,12 @@ Hard (careful). From 400 journeys per starter:
 | Brannoc | 74% | 45% | 92% | 52% |
 | Ysolde | 68% | 35% | 94% | 46% |
 | Kestra (100 journeys) | 87% | 62% | 100% | 42% |
+| Edda (100 journeys) | 92% | 42% | 100% | 40% |
 
 Kestra is above the Normal target and near the Hard one. By then every Glim of the simulated team
 is at the cap, which is 2 levels above her on Normal and none on Hard, so a team that hits one
 target misses the other. Left for `balance/m4-final-pass`.
+Edda has the same problem, and her battle is long: about 21 turns, against 9 for Kestra.
 
 The level cap came later. Side by side (100 journeys per starter) it changes nothing on Normal
 and moves Ysolde on Hard from 51% to 49%, so it only holds back teams that train far ahead.
@@ -809,7 +824,8 @@ prepare.
 Other battles (Normal, careful / careless): Tamsin 1 73% / 68%, first wild alone 92% / 89%,
 Hush finale 99% / 83%, Cinder Depths trainers 97-100% / 88-94%, Hush agent (Act 2) 93% / 71%,
 Tamsin 2 98% / 88%, Sunken Streets trainers 99-100% / 92-98%, Hush agent (Act 3) 99% / 86%,
-Hush pair (Act 4) 99% / 97%, Tamsin 3 100% / 96%, Snowfields trainers 100% / 100%.
+Hush pair (Act 4) 99% / 97%, Tamsin 3 100% / 96%, Snowfields trainers 100% / 100%,
+Hush pair (Act 5) 100% / 100%.
 On Hard Tamsin 1 is won 20% of the time, but losing to her is allowed.
 
 Even matrix: at level 9, 24% (Puffkin, which evolves at 13) to 58% (Teakit), leaving out

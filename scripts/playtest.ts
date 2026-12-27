@@ -23,8 +23,9 @@
 // 35: past the ropes and over the frozen lake. 36: the two quests of Palefrost. 37: the trainers south of the lake.
 // 38: the Snowfields at every time of day, their new Glims and the travel map.
 // 39: the trainers north of the lake, the camp and their rebattles.
-// 40: the humming door and two of the echo-rooms. 41: the skaters, the last door and what Runa says after. Default: all.
-// Parts 1 and 4 to 41 need nothing from each other, so they can run side by side in separate folders.
+// 40: the humming door and two of the echo-rooms. 41: the skaters, the last door and what Runa says after.
+// 42: Act 5 from the pass to Warden Edda. 43: the Hush, Rowan and the last echo. 44: Edda's battle and what people say after. Default: all.
+// Parts 1 and 4 to 44 need nothing from each other, so they can run side by side in separate folders.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { Driver } from './driver';
 import { Bot } from './bot';
@@ -2163,7 +2164,7 @@ async function partThirtyThree(): Promise<void> {
   check(['pf_pond', 'pf_alley', 'pf_wood'].every((id) => picked.includes(id)), 'all three secrets can be reached');
   await hear(21, 3, 'ROPED OFF');
   await hear(23, 5, 'firewood', '341_birk');
-  await hear(29, 10, 'pinned to', '342_almanac_house');
+  await hear(27, 10, 'pinned to', '342_almanac_house');
   await b.settle();
   await d.press('m', 400);
   for (let i = 0; i < 4; i++) await d.press('ArrowDown', 80);
@@ -2514,13 +2515,156 @@ async function partFortyOne(): Promise<void> {
   await hear(19, 3, 'very small lantern', '415_last_door');
   await b.settle();
   check((await quest('fourth_note'))?.done === true && (await bag('silver_lantern')) === silver + 3, 'the quest ends');
-  await hear(19, 3, 'will not let you in', '416_last_door_after');
   await hear(17, 4, 'write down why');
   await b.goTo(20, 31);
   await arrive('snowfields');
   await enter('palefrost_inn', 4, 5, 'up');
   await hear(3, 3, 'still up', '417_runa_after');
   await log('Heard the whole tune');
+}
+
+/** Plays through a battle and stops at the first words that matter after it. */
+const fightUntil = (words: string) => d.until(uiShows(words), 240000, async () => {
+  const s = await b.st();
+  if (s.battle) await b.battleStep(s);
+  else if (s.captured) await d.press('z', 200);
+  else await d.wait(60);
+});
+
+async function partFortyTwo(): Promise<void> {
+  await resume('m4-chapter4-done', 'tests/fixtures');
+  await setHour(12);
+  check((await quest('snow'))?.stage === 0, 'Act 5 starts by itself in an old save');
+  await setFlags('snow_ropes', 'pass_open');
+  await d.eval(`void ${world}.enter('palefrost', 29, 13, 'up')`);
+  await d.wait(1600);
+  await d.shot('420_chapter_card');
+  await b.settle();
+  check(await flag('chapter5_card'), 'the chapter card played');
+  await hear(30, 12, 'YOU snoop', '421_tamsin_in_town');
+  await hear(27, 10, 'pinned to', '422_note');
+  await b.goTo(29, 10);
+  await arrive('almanac_house');
+  await d.wait(600);
+  await d.shot('423_almanac_house');
+  await hear(3, 3, 'answered my letter', '424_almanac');
+  await b.settle();
+  check((await quest('snow'))?.stage === 1, 'the almanac says where Edda went');
+  await b.goTo(5, 7);
+  await arrive('palefrost');
+  check(!(await d.eval<boolean>(`${world}.npcs.has('tamsin')`)), 'Tamsin has gone to the lake');
+
+  // Edda can be met before the echoes are free, and only waits.
+  await setFlags('echo_open');
+  await d.eval(`glimwake.session.state.quests.fourth_note = { stage: 2, done: false }`);
+  await enter('echo_rooms', 19, 6, 'up');
+  await d.shot('425_edda_waits');
+  await hear(21, 5, 'go round and round', '426_edda_idle');
+  await hear(19, 3, 'going round and round');
+  check((await quest('snow'))?.stage === 1, 'nothing happens until the echoes are free');
+  await log('Found Edda');
+}
+
+async function partFortyThree(): Promise<void> {
+  await resume('m4-chapter4-done', 'tests/fixtures');
+  await setHour(12);
+  await setFlags('snow_ropes', 'echo_open', 'echo_lamps', 'echo_skates', 'echo_biscuit', 'chapter5_card');
+  await d.eval(`glimwake.session.state.quests.fourth_note = { stage: 3, done: true }`);
+  // Never having read the almanac must not matter, and neither must losing.
+  await d.eval(`glimwake.session.state.party.forEach((g) => { g.level = 5; g.hp = 1; g.xp = 100; })`);
+  await enter('echo_rooms', 20, 5, 'up');
+  await b.use(21, 5);
+  await d.until(uiShows('quiet'), 12000);
+  await d.wait(900);
+  await d.shot('430_hush_offer');
+  await d.until(uiShows('sandwich'), 20000, () => d.press('z', 300));
+  await d.wait(900);
+  await d.shot('431_tamsin_slides_in');
+  b.shots = { command: '432_tag_battle' };
+  await fightUntil('not a yes');
+  await d.wait(900);
+  await d.shot('433_rowan');
+  await d.until(uiShows('find him'), 20000, () => d.press('z', 300));
+  await d.wait(900);
+  await d.shot('434_rowan_does_not_know');
+  await d.until(uiShows('Show him the scarf'), 20000, () => d.press('z', 300));
+  await d.shot('435_choice');
+  await d.press('ArrowDown', 250);
+  await d.until(uiShows('dropped a stitch'), 12000, () => d.press('z', 300));
+  await d.wait(900);
+  await d.shot('436_scarf');
+  await b.settle();
+  check((await quest('snow'))?.stage === 2 && (await flag('rowan_met')), 'the story goes on, win or lose');
+  check(!(await d.eval<boolean>(`['rowan', 'hushI', 'hushJ', 'tamsinIce'].some((n) => ${world}.npcs.has(n))`)), 'they have all gone');
+  await hear(18, 6, 'HUMMED', '437_tamsin_after');
+  await hear(21, 5, 'puddle', '438_edda_opens');
+  await b.settle();
+  check(await flag('last_door_open'), 'the last door opens');
+  await d.shot('439_last_door_open');
+  await b.goTo(19, 3);
+  await arrive('last_echo');
+  await d.wait(500);
+  await d.shot('440_last_echo');
+  await d.hold('ArrowUp', 250);
+  await d.until(uiShows('boats are in'), 12000);
+  await d.wait(900);
+  await d.shot('441_lullaby');
+  await d.until(uiShows('little one'), 20000, () => d.press('z', 300));
+  await d.wait(900);
+  await d.shot('442_goodnight');
+  await b.settle();
+  await hear(14, 6, 'Every night', '443_edda_listens');
+  await b.settle();
+  check((await quest('snow'))?.stage === 4, 'Edda wants a battle');
+  await b.goTo(14, 13);
+  await arrive('echo_rooms');
+  check((await b.st()).y === 4, 'back out by the last door');
+  await b.settle();
+  await enter('lamp_house', 2, 4, 'left');
+  await hear(1, 4, 'much smaller light', '444_lise');
+  await log('Behind the last door');
+}
+
+async function partFortyFour(): Promise<void> {
+  const P = 'palefrost';
+  await resume('m4-chapter4-done', 'tests/fixtures');
+  await setHour(12);
+  await setFlags('snow_ropes', 'pass_open', 'pia_tag', 'echo_open', 'echo_lamps', 'echo_skates', 'echo_biscuit', 'chapter5_card', 'rowan_met', 'last_door_open', 'last_echo_seen', 'small_light',
+    'found_palefrost', 'found_snowfields', 'beat_henrik', 'beat_firewood_crew', 'beat_ivar', 'beat_saga', 'beat_astrid');
+  await d.eval(`(() => { const s = glimwake.session.state; s.quests.fourth_note = { stage: 3, done: true }; s.quests.snow = { stage: 4, done: false }; s.party.forEach((g) => { g.level = 5; g.hp = 1; }); })()`);
+  await enter(P, 21, 14, 'left');
+  await d.shot('450_edda_in_the_square');
+  await b.use(20, 13);
+  await b.settle();
+  check((await b.st()).map !== P && (await flag('edda_told')) && !(await flag('chapter5')), 'losing to Edda is not the end');
+  await log('Lost once');
+
+  await d.eval(`glimwake.session.state.party.forEach((g) => { g.level = 65; g.xp = Math.floor(0.8 * 65 ** 3); g.hp = 140; })`);
+  await enter(P, 21, 14, 'left');
+  b.shots = { command: '451_edda_battle' };
+  await b.use(20, 13);
+  await winAgainst('edda');
+  await d.until(uiShows('very small lantern'), 15000, () => d.press('z', 300));
+  await d.wait(900);
+  await d.shot('452_edda_remembers');
+  const rekindles = await bag('rekindle');
+  await b.settle();
+  check((await flag('chapter5')) && !!(await quest('snow'))?.done && (await bag('rekindle')) === rekindles + 5, 'Chapter 5 is complete');
+  // The save that later chapters start from, with a team at a normal level.
+  await d.eval(`glimwake.session.state.party.forEach((g, i) => { g.level = 37 - i; g.xp = Math.floor(0.8 * g.level ** 3); g.hp = 80; }); glimwake.session.saves.save(1, glimwake.session.state)`);
+  writeFileSync(`${dir}/chapter5.json`, await d.eval<string>(`localStorage.getItem('glimwake.save.1')`));
+  await log('Edda');
+
+  for (const [map, x, y, tx, ty, hour, words, shot] of [
+    [P, 21, 14, 20, 13, 12, 'looked at your tag', '453_edda_after'], [P, 23, 7, 23, 5, 12, 'called me Birk', '454_birk_after'], ['palefrost_inn', 6, 5, 7, 3, 12, 'ANCIENT', '455_tamsin_at_the_inn'],
+    ['almanac_house', 5, 5, 6, 4, 22, 'spoon', '456_edda_at_home'], ['almanac_house', 4, 5, 3, 3, 22, 'book 62', '457_new_almanac'], ['lamp_house', 6, 6, 6, 4, 12, 'misses the cup', '458_orlo_after'],
+  ] as const) {
+    await setHour(hour);
+    await enter(map, x, y, 'up');
+    const at = map === 'lamp_house' ? await d.eval<{ x: number; y: number }>(`(({ x, y }) => ({ x, y }))(${world}.npcs.get('orlo'))`) : { x: tx, y: ty };
+    await hear(at.x, at.y, words, shot);
+  }
+  await log('Afterwards');
 }
 
 try {
@@ -2565,6 +2709,9 @@ try {
   if (part === 'all' || part === '39') await partThirtyNine();
   if (part === 'all' || part === '40') await partForty();
   if (part === 'all' || part === '41') await partFortyOne();
+  if (part === 'all' || part === '42') await partFortyTwo();
+  if (part === 'all' || part === '43') await partFortyThree();
+  if (part === 'all' || part === '44') await partFortyFour();
 } catch (e) {
   console.log('FAILED:', e);
   process.exitCode = 1;

@@ -16,6 +16,7 @@ export const REMATCH_LIST: RematchData[] = [
   { trainer: 'brannoc', map: 'cindermouth', tab: WARDENS },
   { trainer: 'ysolde', map: 'drowned_market', tab: WARDENS },
   { trainer: 'kestra', map: 'galehook_cliffs', tab: WARDENS },
+  { trainer: 'edda', map: 'palefrost', tab: WARDENS },
 
   { trainer: 'tamsin_1', map: 'wickham', tab: MOSSBACK, passed: { flag: 'got_starter' } },
   { trainer: 'pip', map: 'mossback', tab: MOSSBACK },
@@ -53,4 +54,5 @@ export const REMATCH_LIST: RematchData[] = [
   { trainer: 'ivar', map: 'snowfields', tab: PALEFROST },
   { trainer: 'saga', map: 'snowfields', tab: PALEFROST },
   { trainer: 'astrid', map: 'snowfields', tab: PALEFROST },
+  { trainer: 'hush_g', with: 'hush_h', ally: 'tamsin_ally_2', map: 'snowfields', tab: PALEFROST, passed: { flag: 'rowan_met' } },
 ];

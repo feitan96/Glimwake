@@ -100,10 +100,10 @@ const ROUTE: Array<{ wild?: number; first?: boolean; depths?: boolean; streets?:
   { wild: 3, depths: true }, { id: 'dell' }, { wild: 2, depths: true }, { id: 'torv' }, { id: 'vera' }, { wild: 2, depths: true }, { id: 'isolde' }, { wild: 2, depths: true }, { id: 'haul_crew' }, { wild: 1, depths: true }, { id: 'hush_c' }, { wild: 1, depths: true }, { id: 'tamsin_2' }, { id: 'brannoc' },
   { wild: 2, streets: true }, { id: 'clem' }, { wild: 1, streets: true }, { id: 'sedge' }, { wild: 1, streets: true }, { id: 'odo' }, { wild: 1, streets: true }, { id: 'perla' }, { wild: 1, streets: true }, { id: 'lamp_patrol' }, { id: 'hush_d' }, { id: 'ysolde' },
   { wild: 2, cliffs: true }, { id: 'ansel' }, { wild: 2, cliffs: true, night: true }, { id: 'petra' }, { wild: 2, cliffs: true }, { id: 'rope_team' }, { id: 'cosmo' }, { wild: 2, cliffs: true }, { id: 'nettie' }, { id: 'hush_e', with: 'hush_f' }, { id: 'tamsin_3' }, { id: 'kestra' },
-  { wild: 2, snow: true }, { id: 'henrik' }, { wild: 2, snow: true }, { id: 'firewood_crew' }, { id: 'ivar' }, { wild: 2, snow: true, night: true }, { id: 'saga' }, { wild: 1, snow: true }, { id: 'astrid' },
+  { wild: 2, snow: true }, { id: 'henrik' }, { wild: 2, snow: true }, { id: 'firewood_crew' }, { id: 'ivar' }, { wild: 2, snow: true, night: true }, { id: 'saga' }, { wild: 1, snow: true }, { id: 'astrid' }, { wild: 1, snow: true }, { id: 'hush_g', with: 'hush_h', ally: 'tamsin_ally_2' }, { id: 'edda' },
 ];
 /** The battle that ends each chapter, and so raises the level cap. */
-const CHAPTER_ENDS: Record<string, string> = { hush_a: 'chapter1', brannoc: 'chapter2', ysolde: 'chapter3', kestra: 'chapter4' };
+const CHAPTER_ENDS: Record<string, string> = { hush_a: 'chapter1', brannoc: 'chapter2', ysolde: 'chapter3', kestra: 'chapter4', edda: 'chapter5' };
 const wildPool = ['filamite', 'puffkin', 'kitefinch', 'scarfox', 'rivetoad'];
 const depthsPool = ['teakit', 'rivetoad', 'cocoil', 'mimicrate', 'buzzbat'];
 const streetsPool = ['snailor', 'mimicrate', 'riggle', 'lampret', 'shroudsail', 'scarfox'];
@@ -188,7 +188,7 @@ for (const [n, difficulty, policy, label] of [[2, 'normal', 'trainer', 'Normal, 
       const a = (all[k] ??= { w: 0, n: 0, turns: 0, re: 0, lv: 0 });
       for (const f of ['w', 'n', 'turns', 're', 'lv'] as const) a[f] += v[f];
     }
-    byStarter.push(`${st}: ${['tamsin_1', 'first_wild', 'pip', 'lyle', 'jory', 'twins', 'hush_a', 'dell', 'torv', 'vera', 'isolde', 'haul_crew', 'hush_c', 'tamsin_2', 'brannoc', 'clem', 'sedge', 'odo', 'perla', 'lamp_patrol', 'hush_d', 'ysolde', 'ansel', 'petra', 'rope_team', 'cosmo', 'nettie', 'hush_e', 'tamsin_3', 'kestra', 'henrik', 'firewood_crew', 'ivar', 'saga', 'astrid'].map((k) => `${k} ${pct(mine[k].w, mine[k].n)}`).join('  ')}`);
+    byStarter.push(`${st}: ${['tamsin_1', 'first_wild', 'pip', 'lyle', 'jory', 'twins', 'hush_a', 'dell', 'torv', 'vera', 'isolde', 'haul_crew', 'hush_c', 'tamsin_2', 'brannoc', 'clem', 'sedge', 'odo', 'perla', 'lamp_patrol', 'hush_d', 'ysolde', 'ansel', 'petra', 'rope_team', 'cosmo', 'nettie', 'hush_e', 'tamsin_3', 'kestra', 'henrik', 'firewood_crew', 'ivar', 'saga', 'astrid', 'hush_g', 'edda'].map((k) => `${k} ${pct(mine[k].w, mine[k].n)}`).join('  ')}`);
   }
   for (const [k, v] of Object.entries(all)) console.log(`  ${k.padEnd(9)} ${pct(v.w, v.n)}  ${(v.turns / v.n).toFixed(1).padStart(5)}  ${(v.re / v.n).toFixed(1)}  L${(v.lv / v.n).toFixed(1)}`);
   console.log(`  ends at level ${(endLv / 300).toFixed(1)}`);
