@@ -22,13 +22,13 @@ describe('level cap', () => {
       caps.push(levelCap({ difficulty: 'normal', flags }));
       expect(levelCap({ difficulty: 'story', flags })).toBe(MAX_LEVEL);
     }
-    expect(caps).toEqual([15, 25, 30, 34, 39, 45]);
+    expect(caps).toEqual([15, 25, 30, 33, 38, 45]);
     expect(LEVEL_CAPS.map((c) => c.caps.hard)).toEqual([13, 23, 28, 32, 37, 43]);
   });
 
-  it('is the Warden’s strongest Glim on Hard and 2 more on Normal', () => {
-    for (const [until, warden] of [['chapter2', 'brannoc'], ['chapter3', 'ysolde'], ['chapter4', 'kestra'], ['chapter5', 'edda']]) {
-      expect(LEVEL_CAPS.find((c) => c.until === until)!.caps).toEqual({ normal: best(warden) + 2, hard: best(warden) });
+  it('is the Warden’s strongest Glim on Hard, and on Normal 2 more or, from Kestra on, 1 more', () => {
+    for (const [until, warden, above] of [['chapter2', 'brannoc', 2], ['chapter3', 'ysolde', 2], ['chapter4', 'kestra', 1], ['chapter5', 'edda', 1]] as const) {
+      expect(LEVEL_CAPS.find((c) => c.until === until)!.caps).toEqual({ normal: best(warden) + above, hard: best(warden) });
     }
   });
 
@@ -74,7 +74,7 @@ describe('level cap', () => {
   });
 
   it('fits the older saves without touching a level', () => {
-    const caps = { 'm2-mid-chapter1': 15, 'm2-chapter1-done': 25, 'm3-chapter2-done': 30, 'm3-chapter3-done': 34, 'm4-chapter4-done': 39, 'm4-chapter5-done': 45 };
+    const caps = { 'm2-mid-chapter1': 15, 'm2-chapter1-done': 25, 'm3-chapter2-done': 30, 'm3-chapter3-done': 33, 'm4-chapter4-done': 38, 'm4-chapter5-done': 45 };
     const levels = { 'm2-mid-chapter1': [9, 9, 9, 7], 'm2-chapter1-done': [12, 12, 11, 11], 'm3-chapter2-done': [21, 20, 19, 18], 'm3-chapter3-done': [26, 25, 24, 23], 'm4-chapter4-done': [32, 31, 30, 29], 'm4-chapter5-done': [37, 36, 35, 34] };
     for (const name of Object.keys(caps) as Array<keyof typeof caps>) {
       const s = deserialize(readFileSync(join(process.cwd(), 'tests', 'fixtures', `${name}.json`), 'utf8'));

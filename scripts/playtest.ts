@@ -1660,7 +1660,7 @@ async function partTwentyOne(): Promise<void> {
   await enter('counting_house', 6, 6, 'up');
   await b.use(6, 4);
   await winAgainst('ysolde');
-  await d.until(uiShows('Level cap raised to 34'), 60000, () => d.press('z', 150));
+  await d.until(uiShows('Level cap raised to 33'), 60000, () => d.press('z', 150));
   await d.wait(400);
   await d.shot('245_raised');
   await b.settle();
@@ -1754,8 +1754,8 @@ async function partTwentyThree(): Promise<void> {
   check(now.includes('belfright'), `Buzzbat changes at night: ${now}`);
   await log('Six last forms');
 
-  // At the cap (34 on Normal) no level can be gained, but the change must still come. Saying no is respected.
-  await makeTeam([['wickhound', 34], ['thornquill', 34]], true);
+  // At the cap (33 on Normal) no level can be gained, but the change must still come. Saying no is respected.
+  await makeTeam([['wickhound', 33], ['thornquill', 33]], true);
   await fightOne();
   await d.until(uiShows('memory is growing brighter'), 240000, async () => { const s = await b.st(); if (s.battle) await b.battleStep(s); else await d.press('z', 60); });
   await d.wait(300);
@@ -1763,15 +1763,15 @@ async function partTwentyThree(): Promise<void> {
   await d.shot('260_evolving');
   await d.press('x', 200);
   await b.settle();
-  check((await party()).startsWith('wickhound34'), 'the change can be stopped at the cap');
+  check((await party()).startsWith('wickhound33'), 'the change can be stopped at the cap');
   await fightOne();
   await b.settle();
-  check((await party()).startsWith('wickhound34'), 'it does not ask again');
+  check((await party()).startsWith('wickhound33'), 'it does not ask again');
   await d.eval(`glimwake.session.state.party.reverse()`);
   await fightOne();
   await b.settle();
   now = await party();
-  check(now.includes('verdantome34') && now.includes('wickhound34'), `only the one that fought changes at the cap: ${now}`);
+  check(now.includes('verdantome33') && now.includes('wickhound33'), `only the one that fought changes at the cap: ${now}`);
   await log('At the cap');
 }
 
