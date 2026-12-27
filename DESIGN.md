@@ -167,7 +167,7 @@ from Mossback. Boulders block the road until Chapter 1 is done.
   and a loose plank on the east jetty.
 - **The Sunken Streets** ✅ (wild map, down the stairs at Lantern Street): flooded streets
   you can wade through, Tove's camp in the old gardens (free healing and rest), the market
-  hall, a lagoon and the wreck of the Patient Marguerite. Five trainer battles, levels 21-23;
+  hall, a lagoon and the wreck of the Patient Marguerite. Five trainer battles, levels 22-26;
   the Lamp Patrol on the wreck is a doubles pair. Music: "Below the Bells".
 - **Low tide** ✅: Low Street and two garden walls can only be reached at night, over streets
   that are deep water by day. The sea comes back at dawn, but waits while that would cut the
@@ -192,7 +192,7 @@ from Mossback. Boulders block the road until Chapter 1 is done.
 - Secrets ✅: a ledge behind the hedge by Fenna's shop (Tuck gives the hint), and something between
   the planks of the lift platform.
 - **Galehook Cliffs** ✅ (wild map): four high meadows and some small islands with open sky between.
-  A camp in the south meadow heals and rests. Five trainer battles, levels 29-31; Otis and Faye fight
+  A camp in the south meadow heals and rests. Five trainer battles, levels 29-32; Otis and Faye fight
   as a doubles pair. The bell and the pass stand at the summit (see Act 4). Music: "Above the Weather".
 - **Wind** ✅: a lane of steady wind carries the player to its end, over the sky too. Brass vanes turn
   a lane around: one for the way between terrace and ridge, one for the gully below the summit. The
@@ -279,6 +279,7 @@ each floor is a remembered room of Orlo's life.
   A Warden's strongest matches the player's strongest, and none is more than 2 levels below it.
 - Their Glims take the form that fits the new level (level evolutions only). Wardens keep their
   moves; other trainers switch to newer ones once they are 5 levels above their first battle.
+- Teams of up to four show big pictures; larger ones show map sprites in rows of three.
 - List: `src/data/rematches.ts` (a test checks that no trainer is missing). Rules:
   `src/engine/rematch.ts`.
 
@@ -591,8 +592,8 @@ be outlevelled by much. Story has no cap.
 | Hush tag battle | 11–12 (agents 8–9; Tamsin L11 fights beside you) |
 | Tamsin 2 | 19-20 (hers 17, 17, 19) |
 | Brannoc | 21-22 (his 19, 19, 19, 23) |
-| Ysolde | 27-29 (hers 25, 24, 27, 28) |
-| Tamsin 3 | 31-33 (hers 30, 30, 32) |
+| Ysolde | 27-29 (hers 26, 25, 27, 28) |
+| Tamsin 3 | 31-33 (hers 31, 31, 31, 32) |
 | Kestra | 32-33 (hers 30 to 32) |
 | Edda | 37-38 (hers 35 to 37) |
 | Rowan / Orlo | 43 / 47 |
@@ -827,14 +828,14 @@ the careless one accepts every new move and drops the oldest. Neither uses items
 end of Milestone 3 they never learned a fifth move, so older win rates were too low.)
 
 Warden targets: about 70% on Normal (careful), over 90% on Story (careless), about 45% on
-Hard (careful). From 400 journeys per starter, all four after `balance/m4-final-pass`:
+Hard (careful). From 400 journeys per starter, all four after `balance/late-trainers`:
 
 | | Normal, careful | Normal, careless | Story, careless | Hard, careful |
 |---|---|---|---|---|
-| Brannoc | 68% | 39% | 96% | 47% |
-| Ysolde | 68% | 37% | 92% | 44% |
-| Kestra | 76% | 42% | 100% | 41% |
-| Edda | 79% | 27% | 100% | 37% |
+| Brannoc | 69% | 42% | 95% | 47% |
+| Ysolde | 75% | 40% | 95% | 46% |
+| Kestra | 74% | 43% | 100% | 41% |
+| Edda | 78% | 26% | 100% | 38% |
 
 Kestra and Edda sit a little above the Normal target and below the Hard one, on purpose: teams of
 five or six at the cap make the gap between Normal and Hard wider than the 25 points aimed for, so
@@ -845,24 +846,38 @@ Surges, Kestra 1.0 Firewhirls, Edda 1.4 Hollows. Tests keep these up.
 The level cap came later. Side by side (100 journeys per starter) it changes nothing on Normal
 and moves Ysolde on Hard from 51% to 49%, so it only holds back teams that train far ahead.
 
-By starter (Normal, careful; Cindle / Corkle / Pressprig): Brannoc 64 / 74 / 67%, Ysolde
-61 / 64 / 77%, Kestra 79 / 75 / 73%, Edda 81 / 78 / 80%. The second Glim matters most: an Ember one
+By starter (Normal, careful; Cindle / Corkle / Pressprig): Brannoc 63 / 78 / 67%, Ysolde
+70 / 67 / 87%, Kestra 80 / 74 / 68%, Edda 80 / 77 / 77%. The second Glim matters most: an Ember one
 beside the lead hurts Pressprig, a Stone one hurts Cindle, a Plain one is fair to all.
 Players who skip every optional trainer win about 32% against Ysolde, so those trainers are the way
 to prepare.
 
-Other battles (Normal, careful / careless): Tamsin 1 72% / 67%, first wild alone 93% / 89%,
-Hush finale 98% / 84%, Cinder Depths trainers 97-100% / 88-95%, Hush agent (Act 2) 91% / 71%,
-Tamsin 2 98% / 89%, Sunken Streets trainers 99-100% / 92-97%, Hush agent (Act 3) 98% / 88%,
-Hush pair (Act 4) 99% / 94%, Tamsin 3 99% / 90%, Snowfields trainers 100% / 100%,
-Hush pair (Act 5) 100% / 100%.
+Other battles up to Act 2 (Normal, careful / careless): Tamsin 1 73% / 70%, first wild alone 92% / 88%,
+Hush finale 97% / 83%, Cinder Depths trainers 97-100% / 88-95%, Hush agent (Act 2) 93% / 73%,
+Tamsin 2 98% / 90%.
+
+**Late trainers.** From Act 3 on an ordinary trainer is meant to be won 85 to 90% of the time on Normal
+(careful), so that they can hurt without rivalling a Warden (agreed in `balance/late-trainers`; it was
+99-100% before). They never outrank the Warden of their chapter.
+
+| | Normal, careful | Normal, careless | Story, careless | Hard, careful |
+|---|---|---|---|---|
+| Sunken Streets trainers | 83-91% | 46-66% | 97-99% | 62-82% |
+| Hush agent (Act 3) | 92% | 64% | 99% | 81% |
+| Galehook Cliffs trainers | 86-91% | 34-48% | 99-100% | 42-57% |
+| Hush pair (Act 4) | 90% | 52% | 100% | 61% |
+| Tamsin 3 | 90% | 54% | 100% | 63% |
+| Snowfields trainers | 90-93% | 27-65% | 100% | 56-76% |
+| Hush pair (Act 5) | 91% | 65% | 100% | 72% |
+
+Toadstoic is kept out of late single battles: with it Sedge took 25 turns. Nettie has the longest now (21).
 On Hard Tamsin 1 is won 20% of the time, but losing to her is allowed.
 
 Even matrix: at level 9, 24% (Puffkin, which evolves at 13) to 58% (Teakit), leaving out
 Lampret and Hollowstag, which are only met from level 18. At level 24, 34% (Dispatter)
 to 64% (Yarnulf, Belfright). At level 34 the new forms win 49% (Moorwhal) to 68% (Verdantome).
 Gustrel, which Kitefinch becomes at Galehook, wins about 60% at both levels. Bellwether wins 53%
-at 24 and 37% at 34. The cliffs' trainers are won 99-100% / 86-100% of the time.
+at 24 and 37% at 34.
 Aurorabbit wins 72% at 34, just above Foundrake (70%); Globbit wins 21% at 24, two levels before it evolves.
 
 ---

@@ -21,7 +21,7 @@ Original pixel-art monster-taming RPG: Phaser 3 + Vite + TypeScript, offline, 48
 - **Milestone 4 is built and merged.** Branches, in order: `feat/m4-new-evolutions` (merged), then
   `-galehook-village` (merged), `-galehook-cliffs` (merged), `-wind-and-kestra` (merged), `-palefrost-town` (merged), `-snowfields` (merged),
   `-echo-rooms` (merged), `-snow-and-edda` (merged), `-battle-info` (merged, asked for by the user), and `balance/m4-final-pass` (merged).
-- **Before Milestone 5** (agreed with the user), in order: `chore/faster-checks` (built), `balance/late-trainers`,
+- **Before Milestone 5** (agreed with the user), in order: `chore/faster-checks` (merged), `balance/late-trainers` (built),
   `feat/lead-glim-follows`, `feat/gamepad-support`.
 - **After Milestone 5:** Milestone 6 is The Vigil, a tower defense mode (`DESIGN.md` section 16); balance and polish
   move to Milestone 7. The user wants frame rate work (a 120 fps cap, smoother movement) left alone for now.
@@ -50,6 +50,7 @@ Original pixel-art monster-taming RPG: Phaser 3 + Vite + TypeScript, offline, 48
   Chapter 1 is done, 25 / 23 until Chapter 2, 30 / 28 until Chapter 3, 33 / 32 until Chapter 4,
   38 / 37 until Chapter 5, then 45 / 43 (Normal's 33 and 38 were 34 and 39 until the M4 final pass). Glims at the cap gain no XP but can
   still evolve; nobody ever loses a level.
+- From Act 3 on, a careful player on Normal beats ordinary trainers 85 to 90% of the time.
 - Every Warden battle is a double battle, Rowan's too when it comes.
 - Main menu entries have number keys, 1 to 9 then 0, only while the menu is open.
 - In battle, types, multipliers and turns left are always shown, and I opens the info pages.

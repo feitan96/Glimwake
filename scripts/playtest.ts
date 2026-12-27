@@ -650,7 +650,8 @@ const quest = (id: string) => d.eval<{ stage: number; done: boolean } | undefine
 const bag = (id: string) => d.eval<number>(`glimwake.session.state.bag['${id}'] ?? 0`);
 
 /** A team far above any Warden: these parts check the story, and the simulator checks the balance. */
-const surelyWins = () => d.eval(`glimwake.session.state.party.forEach((g) => { g.level = 45; g.xp = Math.floor(0.8 * 45 ** 3); g.hp = 90; })`);
+const SURE_LEVEL = 60;
+const surelyWins = () => d.eval(`glimwake.session.state.party.forEach((g) => { g.level = ${SURE_LEVEL}; g.xp = Math.floor(0.8 * g.level ** 3); g.hp = 130; })`);
 
 /** Fights a Warden to the end. Fails with the state on a loss or a standstill, instead of pressing Z at an inn forever. */
 async function winAgainst(id: string, ms = 240000): Promise<void> {
@@ -1066,6 +1067,7 @@ async function partFourteen(): Promise<void> {
   for (let i = 0; i < 12 && (await b.st()).captured; i++) await d.press('x', 300);
   check(!!(await quest('haggling'))?.done, 'the haggling lesson ends');
   await log('Haggled');
+  await surelyWins();
 
   await b.goTo(37, 13, { run: true });
   await arrive('sunken_streets');
@@ -1665,7 +1667,7 @@ async function partTwentyOne(): Promise<void> {
   await d.wait(400);
   await d.shot('245_raised');
   await b.settle();
-  check((await levels()).split(' ').every((g) => g.startsWith('45:')), 'no Glim above the cap lost a level');
+  check((await levels()).split(' ').every((g) => g.startsWith(`${SURE_LEVEL}:`)), 'no Glim above the cap lost a level');
   await log('Cap raised');
 }
 
@@ -2528,6 +2530,12 @@ async function partThirtyNine(): Promise<void> {
   await d.press('ArrowLeft', 300); // wraps round to the newest area
   await d.until(uiShows('Astrid'), 6000);
   await d.shot('385_rebattle');
+  await d.press('ArrowDown', 200);
+  await d.press('ArrowDown', 200);
+  await d.shot('386_team_of_five');
+  await d.press('ArrowRight', 300); // wraps round to the Wardens
+  await d.press('ArrowUp', 300);
+  await d.shot('387_team_of_six');
   for (let i = 0; i < 8 && (await b.st()).captured; i++) await d.press('x', 250);
   await log('Trainers and the camp');
 }

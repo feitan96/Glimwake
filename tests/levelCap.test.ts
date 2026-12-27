@@ -32,6 +32,19 @@ describe('level cap', () => {
     }
   });
 
+  it('keeps late trainers from outranking the Warden of their chapter, with teams that fit the Rebattle screen', () => {
+    for (const [warden, trainers] of [
+      ['ysolde', ['clem', 'sedge', 'odo', 'perla', 'lamp_patrol', 'hush_d']],
+      ['kestra', ['ansel', 'petra', 'cosmo', 'rope_team', 'nettie', 'hush_e', 'hush_f', 'tamsin_3']],
+      ['edda', ['henrik', 'firewood_crew', 'ivar', 'saga', 'astrid', 'hush_g', 'hush_h']],
+    ] as const) {
+      for (const id of trainers) {
+        expect(best(id), id).toBeLessThanOrEqual(best(warden));
+        expect(TRAINERS[id].team.length, id).toBeLessThanOrEqual(6);
+      }
+    }
+  });
+
   it('stops growth exactly at the cap and stores nothing', () => {
     const g = glim(24);
     expect(gainXp(g, 1e6, 25).levelsGained).toEqual([25]);
