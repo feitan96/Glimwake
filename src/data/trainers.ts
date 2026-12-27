@@ -121,9 +121,9 @@ export const TRAINER_LIST: TrainerData[] = [
   {
     id: 'brannoc', name: 'Warden Brannoc', title: 'Warden of Cindermouth', sprite: 'brannoc', ai: 'warden', reward: 1500, music: 'warden', doublesSpecialist: true,
     team: [
-      { species: 'teakit', level: 18, moves: ['ember_spray', 'kettle_shriek', 'cheer', 'cinder'] },
+      { species: 'samovarr', level: 19, moves: ['ember_spray', 'kettle_shriek', 'high_tea', 'cinder'] },
+      { species: 'buzzbat', level: 19, moves: ['bell_toll', 'arc_lash', 'gloom_bite', 'static_nip'] },
       { species: 'bellowtoad', level: 19, moves: ['bellows_blast', 'iron_hide', 'slag_spit', 'pebble_toss'] },
-      { species: 'samovarr', level: 20, moves: ['ember_spray', 'kettle_shriek', 'high_tea', 'cinder'] },
       { species: 'cocoil', level: 23, moves: ['bell_toll', 'arc_lash', 'static_nip', 'iron_hide'] },
     ],
     intro: ['Wardens do not argue with words. Show me what is worth keeping.'],
@@ -293,11 +293,12 @@ export const TRAINER_LIST: TrainerData[] = [
   {
     id: 'kestra', name: 'Warden Kestra', title: 'Warden of Galehook', sprite: 'kestra', ai: 'warden', reward: 3200, music: 'warden', doublesSpecialist: true,
     team: [
-      { species: 'gustrel', level: 32, moves: ['gust_lane', 'storm_stoop', 'thunder_talon', 'feather_feint'] },
-      { species: 'foundrake', level: 32, moves: ['ladle_pour', 'slag_spit', 'rockfall', 'bellows_blast'] },
-      { species: 'samovarr', level: 32, moves: ['ember_spray', 'kettle_shriek', 'high_tea', 'kiln_breath'] },
-      { species: 'porchmoth', level: 32, moves: ['kite_string', 'moth_dust', 'arc_lash', 'gust_lane'] },
-      { species: 'bellwether', level: 32, moves: ['gust_lane', 'weather_chime', 'cyclone', 'bell_toll'] },
+      { species: 'gustrel', level: 32, moves: ['gust_lane', 'kite_string', 'cyclone', 'thunder_talon'] },
+      { species: 'scarfox', level: 31, moves: ['headbutt', 'pincer', 'quick_dash', 'cheer'] },
+      { species: 'bellwether', level: 30, moves: ['gust_lane', 'weather_chime', 'cyclone', 'bell_toll'] },
+      { species: 'hollowstag', level: 32, moves: ['dusk_charge', 'thorn_lash', 'leaf_nick', 'mend_pulse'] },
+      { species: 'bellowtoad', level: 31, moves: ['bellows_blast', 'slag_spit', 'rockfall', 'iron_hide'] },
+      { species: 'samovarr', level: 31, moves: ['ember_spray', 'kettle_shriek', 'high_tea', 'kiln_breath'] },
     ],
     intro: ["Two at once, on a cliff, in the wind! Oh, I've MISSED this!"],
     defeat: ['HA! Again! No, wait. First I have to go and do something stupid.'],
@@ -328,11 +329,11 @@ export const TRAINER_LIST: TrainerData[] = [
   {
     id: 'edda', name: 'Warden Edda', title: 'Warden of Palefrost', sprite: 'edda', ai: 'warden', reward: 3800, music: 'warden', doublesSpecialist: true,
     team: [
-      { species: 'toadstoic', level: 36, moves: ['spore_puff', 'night_peal', 'gill_glow', 'page_cut'] },
+      { species: 'toadstoic', level: 36, moves: ['spore_puff', 'night_peal', 'gill_glow', 'mend_pulse'] },
       { species: 'yarnulf', level: 37, moves: ['cold_snap', 'snow_pounce', 'pincer', 'gloom_bite'] },
-      { species: 'belfright', level: 37, moves: ['hex_whisper', 'midnight_toll', 'bell_toll', 'arc_lash'] },
-      { species: 'driftlop', level: 36, moves: ['globe_shake', 'snowed_in', 'drift_ride', 'kite_string'] },
-      { species: 'figurehaunt', level: 36, moves: ['long_lament', 'night_peal', 'snowed_in', 'tidal_ring'] },
+      { species: 'belfright', level: 36, moves: ['hex_whisper', 'midnight_toll', 'gloom_bite', 'night_peal'] },
+      { species: 'figurehaunt', level: 35, moves: ['long_lament', 'night_peal', 'snowed_in', 'bottle_rocket'] },
+      { species: 'cargolem', level: 36, moves: ['cargo_drop', 'undertow', 'rockfall', 'brine_slap'] },
       { species: 'aurorabbit', level: 37, moves: ['globe_shake', 'northern_ribbon', 'night_peal', 'kite_string'] },
     ],
     intro: ["Now, which one of you is... never mind. They know who they are."],

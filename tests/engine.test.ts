@@ -308,18 +308,15 @@ describe('battle flow', () => {
     const team = TRAINERS.kestra.team.map((g): [string, number, string[]] => [g.species, g.level, g.moves!]);
     let lanes = 0;
     let whirls = 0;
-    let turns = 0;
     for (let seed = 1; seed <= 40; seed++) {
-      const b = battle({ seed, format: 'double', player: party('P', [['cargolem', 34, ['glare']], ['cargolem', 34, ['glare']]], 'player'), enemies: [party('E', team, 'ai', 'warden')] });
-      for (let t = 0; t < 6 && !b.result; t++) {
-        const ev = b.submitTurn(new Map<string, Action>([['0-0', { kind: 'rest' }], ['0-1', { kind: 'rest' }]]));
-        turns++;
-        if (t === 0 && b.gustLane[1] > 0) lanes++;
-        if (ev.some((e) => e.t === 'reaction' && e.reaction === 'firewhirl')) whirls++;
+      const b = battle({ seed, format: 'double', player: party('P', ['hearthorn', 'toadstoic', 'porchmoth', 'scarfox', 'cargolem'].map((s): [string, number] => [s, 33]), 'ai'), enemies: [party('E', team, 'ai', 'warden')] });
+      while (!b.result && b.turn < 60) {
+        for (const e of b.submitTurn(new Map())) if (e.t === 'reaction' && e.reaction === 'firewhirl' && e.by.startsWith('1-')) whirls++;
+        if (b.turn === 1 && b.gustLane[1] > 0) lanes++;
       }
     }
     expect(lanes).toBeGreaterThan(35);
-    expect(whirls / turns).toBeGreaterThan(0.2);
+    expect(whirls / 40).toBeGreaterThan(0.6);
   });
 
   it('Edda drains Stamina with Hollow, and puts Glims to sleep', () => {
@@ -329,7 +326,7 @@ describe('battle flow', () => {
       const b = battle({ seed, format: 'double', player: party('P', ['hearthorn', 'porchmoth', 'kitefinch', 'cargolem'].map((s): [string, number] => [s, 37]), 'ai'), enemies: [party('E', team, 'ai', 'warden')] });
       while (!b.result && b.turn < 60) {
         for (const e of b.submitTurn(new Map())) {
-          if (e.t === 'reaction' && e.reaction === 'hollow') hollows++;
+          if (e.t === 'reaction' && e.reaction === 'hollow' && e.by.startsWith('1-')) hollows++;
           if (e.t === 'status' && e.status === 'sleep') sleeps++;
         }
       }
@@ -344,10 +341,10 @@ describe('battle flow', () => {
     for (let seed = 1; seed <= 40; seed++) {
       const b = battle({ seed, format: 'double', player: party('P', ['hearthorn', 'rivetoad', 'buzzbat', 'cocoil'].map((s): [string, number] => [s, 23]), 'ai'), enemies: [party('E', team, 'ai', 'warden')] });
       while (!b.result && b.turn < 60) {
-        for (const e of b.submitTurn(new Map())) if (e.t === 'reaction' && e.reaction === 'firewhirl') whirls++;
+        for (const e of b.submitTurn(new Map())) if (e.t === 'reaction' && e.reaction === 'firewhirl' && e.by.startsWith('1-')) whirls++;
       }
     }
-    expect(whirls / 40).toBeGreaterThan(0.5);
+    expect(whirls / 40).toBeGreaterThan(0.4);
   });
 
   it('Edda catches Glims that rest', () => {

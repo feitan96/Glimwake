@@ -404,10 +404,10 @@ Warden asks you to come back with two.
 
 | Warden | Area | Personality | Story role | Strategy (beyond one type) |
 |---|---|---|---|---|
-| **Brannoc** | Cindermouth | gruff smith, proud, soft spot for apprentices | knew Orlo; first hint about the Hush's founder | **Doubles.** ✅ *Fire and bellows*, four Glims: Teakit and Samovarr leave Ember Echoes with Ember Spray, Bellowtoad answers with Bellows Blast for *Firewhirl*. Samovarr heals both with High Tea; Cocoil, last, rings Bell Toll over both foes. |
+| **Brannoc** | Cindermouth | gruff smith, proud, soft spot for apprentices | knew Orlo; first hint about the Hush's founder | **Doubles.** ✅ *Fire and bellows*, four Glims: Samovarr leaves Ember Echoes and heals both with High Tea, Bellowtoad answers with Bellows Blast for *Firewhirl*. Buzzbat's Volt moves keep Tide teams honest; Cocoil, last, rings Bell Toll over both foes. |
 | **Ysolde** | Drowned Market | charming merchant queen, haggles mid-battle | funds the ferry; trades info about Rowan | **Doubles.** Tide setter + Volt reactor for repeated *Surge*; Beckon to protect her reactor. |
-| **Kestra** | Galehook | daredevil, laughs into storms | lost her nerve after a fall; regains it | **Doubles.** ✅ Opens with Gust Lane (Gustrel, and later Porchmoth or Bellwether, renew it). Foundrake and Samovarr leave Ember Echoes that the Gale moves turn into *Firewhirl* on both foes. Five Glims. |
-| **Edda** | Palefrost | elderly, kind, forgetting | sympathises with the Hush; gives the twist clue | **Doubles.** ✅ *Lockdown*, six Glims: Sleep (Spore Puff, Snowed In) and Daze, Frost and Shade in turn for *Hollow* to drain Stamina, then Yarnulf's Cold Snap on whoever rests. Globe Shake and Long Lament hit both foes. |
+| **Kestra** | Galehook | daredevil, laughs into storms | lost her nerve after a fall; regains it | **Doubles.** ✅ Opens with Gust Lane (Gustrel, and later Bellwether, renew it). Bellowtoad and Samovarr leave Ember Echoes that the Gale moves turn into *Firewhirl* on both foes. Scarfox pins one foe down with Pincer, Hollowstag heals its partner. Six Glims, all from her cliffs. |
+| **Edda** | Palefrost | elderly, kind, forgetting | sympathises with the Hush; gives the twist clue | **Doubles.** ✅ *Lockdown*, six Glims: Sleep (Spore Puff, Snowed In) and Daze, Frost and Shade in turn for *Hollow* to drain Stamina, then Yarnulf's Cold Snap on whoever rests. Globe Shake and Long Lament hit both foes, and Cargolem holds off Ember teams. |
 | **Rowan** | Lighthouse | Tamsin's brother; tired, earnest | Hush lieutenant; redeemed | **Doubles.** Echo stealing: deliberately goes after your setters, uses Echo Call to bait and overwrite. |
 
 ---
@@ -565,10 +565,13 @@ be outlevelled by much. Story has no cap.
 | Chapter 1 is done | none | 15 | 13 |
 | Chapter 2 is done | Brannoc, 23 | 25 | 23 |
 | Chapter 3 is done | Ysolde, 28 | 30 | 28 |
-| Chapter 4 is done | Kestra, 32 | 34 | 32 |
-| Chapter 5 is done | Edda, 37 | 39 | 37 |
+| Chapter 4 is done | Kestra, 32 | 33 | 32 |
+| Chapter 5 is done | Edda, 37 | 38 | 37 |
 | Milestone 5 sets it | Rowan, 43 (planned) | 45 | 43 |
 
+- Normal's 2 spare levels became 1 from Chapter 4 on (agreed in `balance/m4-final-pass`). By then
+  whole teams arrive at the cap, and with 2 no line-up for Kestra or Edda met both the Normal and
+  the Hard target.
 - A Glim at the cap gains no XP, and none is saved up. The rest of the team still gets its
   share, so weaker Glims catch up.
 - A Glim at the cap can still evolve: it is checked after every won battle it fought in. If the
@@ -587,11 +590,11 @@ be outlevelled by much. Story has no cap.
 | Pell Twins | 8–9 (their Glims 8, 9) |
 | Hush tag battle | 11–12 (agents 8–9; Tamsin L11 fights beside you) |
 | Tamsin 2 | 19-20 (hers 17, 17, 19) |
-| Brannoc | 21-22 (his 18, 19, 20, 23) |
+| Brannoc | 21-22 (his 19, 19, 19, 23) |
 | Ysolde | 27-29 (hers 25, 24, 27, 28) |
-| Tamsin 3 | 31-34 (hers 30, 30, 32) |
-| Kestra | 32-34 (hers all 32) |
-| Edda | 37-39 (hers 36, 37, 37, 36, 36, 37) |
+| Tamsin 3 | 31-33 (hers 30, 30, 32) |
+| Kestra | 32-33 (hers 30 to 32) |
+| Edda | 37-38 (hers 35 to 37) |
 | Rowan / Orlo | 43 / 47 |
 | Post-game | 45–60 |
 
@@ -821,34 +824,34 @@ the careless one accepts every new move and drops the oldest. Neither uses items
 end of Milestone 3 they never learned a fifth move, so older win rates were too low.)
 
 Warden targets: about 70% on Normal (careful), over 90% on Story (careless), about 45% on
-Hard (careful). From 400 journeys per starter:
+Hard (careful). From 400 journeys per starter, all four after `balance/m4-final-pass`:
 
 | | Normal, careful | Normal, careless | Story, careless | Hard, careful |
 |---|---|---|---|---|
-| Brannoc (100 journeys) | 66% | 45% | 95% | 48% |
-| Ysolde | 68% | 35% | 94% | 46% |
-| Kestra (100 journeys) | 87% | 62% | 100% | 42% |
-| Edda (100 journeys) | 85% | 44% | 100% | 35% |
+| Brannoc | 68% | 39% | 96% | 47% |
+| Ysolde | 68% | 37% | 92% | 44% |
+| Kestra | 76% | 42% | 100% | 41% |
+| Edda | 79% | 27% | 100% | 37% |
 
-Kestra is above the Normal target and near the Hard one. By then every Glim of the simulated team
-is at the cap, which is 2 levels above her on Normal and none on Hard, so a team that hits one
-target misses the other. Left for `balance/m4-final-pass`.
-Edda has the same problem. In doubles her battle takes about 10 turns; as a single it took 21.
-Brannoc's takes about 8. He and Edda were changed from singles to doubles in `feat/m4-battle-info`.
+Kestra and Edda sit a little above the Normal target and below the Hard one, on purpose: teams of
+five or six at the cap make the gap between Normal and Hard wider than the 25 points aimed for, so
+both miss by a few points instead of one by many. Battles take 8 to 12 turns.
+The Wardens' own reactions per battle: Brannoc 0.5 Firewhirls and 0.7 Sandblasts, Ysolde 1.3
+Surges, Kestra 1.0 Firewhirls, Edda 1.4 Hollows. Tests keep these up.
 
 The level cap came later. Side by side (100 journeys per starter) it changes nothing on Normal
 and moves Ysolde on Hard from 51% to 49%, so it only holds back teams that train far ahead.
 
-By starter (Normal, careful): Brannoc: Cindle 49%, Corkle 85%, Pressprig 65%. Ysolde: Cindle
-62%, Corkle 64%, Pressprig 78%. Brannoc's Stone and Ember team is weak to Corkle's Tide and
-resists Cindle, so that gap is far wider than the 15 points aimed for: also left for
-`balance/m4-final-pass`. Players who skip every optional trainer win about 32% against Ysolde
-(and won 51% against Brannoc as a single), so those trainers are the way to prepare.
+By starter (Normal, careful; Cindle / Corkle / Pressprig): Brannoc 64 / 74 / 67%, Ysolde
+61 / 64 / 77%, Kestra 79 / 75 / 73%, Edda 81 / 78 / 80%. The second Glim matters most: an Ember one
+beside the lead hurts Pressprig, a Stone one hurts Cindle, a Plain one is fair to all.
+Players who skip every optional trainer win about 32% against Ysolde, so those trainers are the way
+to prepare.
 
-Other battles (Normal, careful / careless): Tamsin 1 73% / 68%, first wild alone 92% / 89%,
-Hush finale 99% / 83%, Cinder Depths trainers 97-100% / 88-94%, Hush agent (Act 2) 93% / 71%,
-Tamsin 2 98% / 88%, Sunken Streets trainers 99-100% / 92-98%, Hush agent (Act 3) 99% / 86%,
-Hush pair (Act 4) 99% / 97%, Tamsin 3 100% / 96%, Snowfields trainers 100% / 100%,
+Other battles (Normal, careful / careless): Tamsin 1 72% / 67%, first wild alone 93% / 89%,
+Hush finale 98% / 84%, Cinder Depths trainers 97-100% / 88-95%, Hush agent (Act 2) 91% / 71%,
+Tamsin 2 98% / 89%, Sunken Streets trainers 99-100% / 92-97%, Hush agent (Act 3) 98% / 88%,
+Hush pair (Act 4) 99% / 94%, Tamsin 3 99% / 90%, Snowfields trainers 100% / 100%,
 Hush pair (Act 5) 100% / 100%.
 On Hard Tamsin 1 is won 20% of the time, but losing to her is allowed.
 

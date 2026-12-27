@@ -20,7 +20,7 @@ Original pixel-art monster-taming RPG: Phaser 3 + Vite + TypeScript, offline, 48
   (merged), then `feat/battle-swap-list` (merged).
 - **Milestone 4 has started.** Branches, in order: `feat/m4-new-evolutions` (merged), then
   `-galehook-village` (merged), `-galehook-cliffs` (merged), `-wind-and-kestra` (merged), `-palefrost-town` (merged), `-snowfields` (merged),
-  `-echo-rooms` (merged), `-snow-and-edda` (merged), `-battle-info` (built, asked for by the user), and `balance/m4-final-pass`.
+  `-echo-rooms` (merged), `-snow-and-edda` (merged), `-battle-info` (merged, asked for by the user), and `balance/m4-final-pass` (built; the user then accepts the milestone).
 - Agreed for M4: 38 Glims (the 2 legendaries are Milestone 5); a town map and a wild map per
   area; required wind puzzles use steady wind and levers, timed gusts only guard secrets and
   shortcuts; Rowan talks and leaves without a battle.
@@ -43,8 +43,8 @@ Original pixel-art monster-taming RPG: Phaser 3 + Vite + TypeScript, offline, 48
   Trainers scale to the party's average level; a Warden's Glims are never more than 2 levels
   below the player's strongest.
 - Level cap (approved by the user): Story none. Normal / Hard: 15 / 13 until
-  Chapter 1 is done, 25 / 23 until Chapter 2, 30 / 28 until Chapter 3, 34 / 32 until Chapter 4,
-  39 / 37 until Chapter 5, then 45 / 43. Glims at the cap gain no XP but can
+  Chapter 1 is done, 25 / 23 until Chapter 2, 30 / 28 until Chapter 3, 33 / 32 until Chapter 4,
+  38 / 37 until Chapter 5, then 45 / 43 (Normal's 33 and 38 were 34 and 39 until the M4 final pass). Glims at the cap gain no XP but can
   still evolve; nobody ever loses a level.
 - Every Warden battle is a double battle, Rowan's too when it comes.
 - Main menu entries have number keys, 1 to 9 then 0, only while the menu is open.
