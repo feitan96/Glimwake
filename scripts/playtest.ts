@@ -25,8 +25,9 @@
 // 39: the trainers north of the lake, the camp and their rebattles.
 // 40: the humming door and two of the echo-rooms. 41: the skaters, the last door and what Runa says after.
 // 42: Act 5 from the pass to Warden Edda. 43: the Hush, Rowan and the last echo. 44: Edda's battle and what people say after.
-// 45: number keys and the status page. 46: the battle info pages. 47: Brannoc and Edda ask for two Glims. Default: all.
-// Parts 1 and 4 to 47 need nothing from each other, so they can run side by side in separate folders:
+// 45: number keys and the status page. 46: the battle info pages. 47: Brannoc and Edda ask for two Glims.
+// 48: the Glim that walks behind the player. Default: all.
+// Parts 1 and 4 to 48 need nothing from each other, so they can run side by side in separate folders:
 // npm run playtest:all does that. GLIMWAKE_SPEED=3 runs the game's clock three times as fast.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { Driver, PART_COUNT } from './driver';
@@ -2829,6 +2830,83 @@ async function partFortyFour(): Promise<void> {
   await log('Afterwards');
 }
 
+async function partFortyEight(): Promise<void> {
+  const G = 'galehook_cliffs';
+  const pet = () => d.eval<{ x: number; y: number; key: string } | null>(`(({ actor: a }) => a && { x: a.x, y: a.y, key: a.key })(${world}.companion)`);
+  const behind = async (what: string) => {
+    const [p, s] = [await pet(), await b.st()];
+    check(!!p && Math.abs(p.x - s.x) + Math.abs(p.y - s.y) === 1, `${what}: ${JSON.stringify(p)} beside ${s.x},${s.y}`);
+    return p!;
+  };
+  await resume('m4-chapter4-done', 'tests/fixtures');
+  await setHour(12);
+  await enter('palefrost', 21, 20, 'up');
+  await noWilds();
+  check(!(await pet()), 'it waits for the first step');
+  await b.goTo(21, 15);
+  await d.wait(400);
+  await behind('walking up');
+  await d.shot('490_behind');
+  await b.goTo(21, 18, { run: true });
+  await d.wait(400);
+  check((await behind('back over its own tile')).y === 17, 'it changes places with the player');
+  await d.shot('491_changed_places');
+  await d.press('ArrowUp', 300); // a tap only turns
+  await d.press('z', 900);
+  check((await b.st()).captured, 'it can be spoken to');
+  await d.shot('492_greeting');
+  await b.settle();
+  await log('Followed and spoken to');
+
+  const first = (await pet())!.key;
+  await d.eval(`glimwake.session.state.party[0].hp = 0`);
+  await d.wait(300);
+  check((await behind('a fainted leader')).key !== first, 'the next healthy Glim takes over');
+  await d.shot('493_next_glim');
+  await d.eval(`glimwake.session.state.party[0].hp = 60; glimwake.settings.follow = 0`);
+  await d.wait(200);
+  check(!(await pet()), 'the option turns it off');
+  await d.eval(`glimwake.settings.follow = 1`);
+  await enter('palefrost_inn', 6, 6, 'up');
+  await d.hold('ArrowUp', 500);
+  await d.wait(300);
+  await behind('indoors');
+  await d.shot('494_indoors');
+  await log('Swaps, the option and indoors');
+
+  // Rides on the wind and slides over ice are for one.
+  await enter(G, 24, 40, 'up');
+  await noWilds();
+  await b.goTo(24, 38);
+  await d.wait(300);
+  await behind('on the cliffs');
+  const never = await d.eval<string>(`(() => { const w = ${world}, b = w.built, bad = [];
+    const at = [...b.winds.keys(), ...Array.from(b.slick.keys()).filter((i) => b.slick[i])];
+    for (const i of at) { const [x, y] = [i % b.w, Math.floor(i / b.w)]; if (w.companion.free(x, y)) bad.push(x + ',' + y); }
+    return at.length + ' tiles, bad: ' + bad.join(' '); })()`);
+  check(!never.startsWith('0 ') && never.endsWith('bad: '), `it never stands in the wind: ${never}`);
+
+  // Every size and shape, from all four sides.
+  await enter('palefrost', 21, 18, 'up');
+  await noWilds();
+  for (const sp of ['cindle', 'moorwhal', 'verdantome', 'aurorabbit']) {
+    await d.eval(`glimwake.session.state.party[0].species = '${sp}'`);
+    for (const [k, name] of [['ArrowUp', 'up'], ['ArrowDown', 'down']] as const) {
+      await d.hold(k, 700);
+      await d.wait(350);
+      await behind(sp);
+      await d.shot(`495_${sp}_${name}`);
+    }
+  }
+  await d.press('m', 400);
+  for (let i = 0; i < 3; i++) await d.press('ArrowUp', 60);
+  await d.press('z', 500);
+  for (let i = 0; i < 7; i++) await d.press('ArrowDown', 60);
+  await d.shot('496_option');
+  for (let i = 0; i < 8 && (await b.st()).captured; i++) await d.press('x', 250);
+  await log('Sizes and the option page');
+}
+
 /** In order: the first one is part 1. */
 const PARTS = [
   partOne, partTwo, partThree, partFour, partFive, partSix,
@@ -2838,7 +2916,7 @@ const PARTS = [
   partTwentyFive, partTwentySix, partTwentySeven, partTwentyEight, partTwentyNine, partThirty,
   partThirtyOne, partThirtyTwo, partThirtyThree, partThirtyFour, partThirtyFive, partThirtySix,
   partThirtySeven, partThirtyEight, partThirtyNine, partForty, partFortyOne, partFortyTwo,
-  partFortyThree, partFortyFour, partFortyFive, partFortySix, partFortySeven,
+  partFortyThree, partFortyFour, partFortyFive, partFortySix, partFortySeven, partFortyEight,
 ];
 
 try {

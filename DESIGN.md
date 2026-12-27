@@ -268,6 +268,19 @@ each floor is a remembered room of Orlo's life.
   the towns among those start lit. Rules: `src/engine/travel.ts`, places: `src/data/places.ts`.
   A new outdoor map needs a place there, and each quest step names its place (`at`).
 
+### Walking together ✅
+
+- The first Glim in the team that can fight walks one step behind the player, outdoors and indoors.
+  If it faints, or the order changes, the next one takes its place.
+- It takes up no room. The player walks through it and they change places; anybody else who needs its
+  tile gets it, and it comes back at the next step. It waits out wind lanes, slick ice, open sky and
+  scenes that move people about.
+- Turn to it (a quick tap) and press Z: it answers in one line that fits its map behavior and how much it
+  trusts the player, or says it is worn out below 30% HP. This never raises friendship, so there is
+  nothing to grind. Wild Glims and trainers take no notice of it.
+- Options > Glim walks with you turns it off.
+- Lines: `src/data/companion.ts`. Rules: `src/engine/companion.ts`. On the map: `src/game/companion.ts`.
+
 ### Rebattles ✅
 
 - **Rebattle** in the main menu lists every trainer and Warden beaten so far, by area, with the
@@ -741,6 +754,7 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
 | The Snowfields: sliding on ice, two side quests, the Globbit family | ✅ M4 |
 | The Echo-Rooms: memories that show how to solve their rooms | ✅ M4 |
 | Act 5: the Hush pair, Rowan, the Last Echo, Warden Edda | ✅ M4 |
+| The first Glim walks behind the player | ✅ before M5 |
 | All Wardens in doubles, battle info pages, menu number keys, status effects in the journal | ✅ M4 |
 | Areas 3–7, Wardens, endings, legendaries, post-game | ⬜ M3–M5 |
 

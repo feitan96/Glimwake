@@ -130,6 +130,9 @@ without converting old saves.
 2. Battle rules or numbers changed: read the win rates that `npm run check` prints.
 3. Screens or controls changed: try them in a real browser, look at the result and check
    that the console has no errors. While working, run the affected parts with
-   `npm run playtest:all -- --fast <parts>`. Before merging a change to the game or the playtest,
-   run `npm run playtest:all`, which plays everything at normal speed.
+   `npm run playtest:all -- --fast <parts>`. Before merging a change to the game or the playtest:
+   - run every part: `npm run playtest:all -- --fast`;
+   - if timing changed (movement, wind, ice, races, animations), also run the affected parts
+     without `--fast`, which is normal speed;
+   - at the end of a milestone, run every part once at normal speed: `npm run playtest:all`.
 4. `DESIGN.md` matches the game.

@@ -14,7 +14,7 @@ describe('settings', () => {
   it('keeps older settings and gives new ones their default', () => {
     store.set('glimwake.settings', JSON.stringify({ music: 2, sfx: 3, text: 2, battle: 1, run: 1 }));
     loadSettings();
-    expect(settings).toEqual({ music: 2, sfx: 3, text: 2, battle: 1, run: 1, clock: 1, shake: 1 });
+    expect(settings).toEqual({ music: 2, sfx: 3, text: 2, battle: 1, run: 1, clock: 1, shake: 1, follow: 1 });
   });
 
   it('remembers switches that were turned off', () => {

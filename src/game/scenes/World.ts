@@ -25,6 +25,7 @@ import { addItem, INFINITE_ITEMS, isInfinite, isNight, MINUTES_PER_REAL_SECOND, 
 import { Actor, DIRS, EMOTE, OPP, TILE, dirTo } from '../actor';
 import { audio } from '../audio';
 import { ClockHud } from '../clockHud';
+import { Companion } from '../companion';
 import { RaceHud } from '../raceHud';
 import { input, type Action } from '../input';
 import { evolveInto, learnMove, starterSelect, mainMenu, mapScreen } from '../screens';
@@ -72,6 +73,7 @@ export class World extends Phaser.Scene {
   built!: BuiltMap;
   player!: Actor;
   wild!: WildManager;
+  companion!: Companion;
   busy = false;
   running = false;
   /** Seconds of protection left after a battle. */
@@ -103,6 +105,8 @@ export class World extends Phaser.Scene {
   private sliding: Facing | null = null;
   /** Somebody else the camera follows during a scene. */
   private eye: Actor | null = null;
+  /** A script is moving people about, so the companion stays out of the picture. */
+  private staged = false;
   private race: { def: RaceDef; left: number } | null = null;
   private raceHud!: RaceHud;
   private turnDelay = 0;
@@ -127,6 +131,8 @@ export class World extends Phaser.Scene {
     this.safe = 0;
     this.keepForm.clear();
     this.wild = new WildManager(this);
+    this.companion = new Companion(this);
+    this.staged = false;
     this.tint = this.add.rectangle(0, 0, 480, 270, 0xffffff).setOrigin(0).setScrollFactor(0).setDepth(8000).setBlendMode(Phaser.BlendModes.MULTIPLY);
     this.clockHud = new ClockHud(this);
     this.raceHud = new RaceHud(this);
@@ -177,6 +183,7 @@ export class World extends Phaser.Scene {
     this.tideSpot = '';
     this.rebuildTiles();
     this.player = new Actor(this, `chars/player${session.state.player.look}`, x, y, facing, 3);
+    this.companion.reset();
     this.night = isNight(session.state.clock);
     this.npcsDue = false;
     for (const n of this.map.npcs) {
@@ -438,6 +445,8 @@ export class World extends Phaser.Scene {
       }
       this.updateTint();
     }
+    if (!this.busy) this.staged = false;
+    this.companion.update(dt, this.staged);
     this.clockHud.update(s.clock);
     this.player.sprite.setAlpha(free && this.safe > 0 && !this.race && Math.floor(this.time.now / 90) % 2 ? 0.45 : 1);
     const lift = this.solid(this.player.x, this.player.y) ? LIFT : 0;
@@ -699,7 +708,8 @@ export class World extends Phaser.Scene {
     const sign = this.map.signs?.find((q) => q.x === x && q.y === y);
     if (sign) return void this.guard(() => ui.say(sign.text));
     const act = this.map.interacts?.find((q) => q.x === x && q.y === y);
-    if (act) void this.run(act.script);
+    if (act) return void this.run(act.script);
+    if (this.companion.at(x, y)) void this.guard(() => this.companion.greet());
   }
 
   private async pick(id: string): Promise<void> {
@@ -983,6 +993,7 @@ export class World extends Phaser.Scene {
   private async exec(cmds: Cmd[]): Promise<boolean> {
     const s = session.state;
     for (const c of cmds) {
+      if ('move' in c || 'camera' in c || 'show' in c) this.staged = true;
       if ('say' in c) await ui.say((Array.isArray(c.say) ? c.say : [c.say]).map(fillText), c.who);
       else if ('choice' in c) s.flags[c.into] = await ui.ask('What will you do?', c.choice);
       else if ('if' in c) {

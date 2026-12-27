@@ -21,8 +21,8 @@ Original pixel-art monster-taming RPG: Phaser 3 + Vite + TypeScript, offline, 48
 - **Milestone 4 is built and merged.** Branches, in order: `feat/m4-new-evolutions` (merged), then
   `-galehook-village` (merged), `-galehook-cliffs` (merged), `-wind-and-kestra` (merged), `-palefrost-town` (merged), `-snowfields` (merged),
   `-echo-rooms` (merged), `-snow-and-edda` (merged), `-battle-info` (merged, asked for by the user), and `balance/m4-final-pass` (merged).
-- **Before Milestone 5** (agreed with the user), in order: `chore/faster-checks` (merged), `balance/late-trainers` (built),
-  `feat/lead-glim-follows`, `feat/gamepad-support`.
+- **Before Milestone 5** (agreed with the user), in order: `chore/faster-checks` (merged), `balance/late-trainers` (merged),
+  `feat/lead-glim-follows` (built), `feat/gamepad-support`.
 - **After Milestone 5:** Milestone 6 is The Vigil, a tower defense mode (`DESIGN.md` section 16); balance and polish
   move to Milestone 7. The user wants frame rate work (a 120 fps cap, smoother movement) left alone for now.
 - Agreed for M4: 38 Glims (the 2 legendaries are Milestone 5); a town map and a wild map per
@@ -51,6 +51,8 @@ Original pixel-art monster-taming RPG: Phaser 3 + Vite + TypeScript, offline, 48
   38 / 37 until Chapter 5, then 45 / 43 (Normal's 33 and 38 were 34 and 39 until the M4 final pass). Glims at the cap gain no XP but can
   still evolve; nobody ever loses a level.
 - From Act 3 on, a careful player on Normal beats ordinary trainers 85 to 90% of the time.
+- The first healthy Glim walks behind the player (an option, on by default). It never blocks the way, stays away in wind,
+  on ice and in scenes, and talking to it does not raise friendship.
 - Every Warden battle is a double battle, Rowan's too when it comes.
 - Main menu entries have number keys, 1 to 9 then 0, only while the menu is open.
 - In battle, types, multipliers and turns left are always shown, and I opens the info pages.
@@ -64,10 +66,11 @@ Original pixel-art monster-taming RPG: Phaser 3 + Vite + TypeScript, offline, 48
 - `npm run check`: typecheck, tests and simulator side by side, in seconds. Each also runs alone:
   `npm run typecheck`, `npm test`, `npm run simulate` (balance).
 - `npm run playtest:all -- --fast 28-33,40`: these playtest parts (all if none are named), a few at a time, at 3x speed, on
-  a server of its own (port 5199). While building, run the affected parts with `--fast`. Before the user merges, run all
-  parts without it.
-- `npm run playtest -- <shots folder> [1 to 47]` (real browser; 2 needs the save from 1, 3
-  the one from 2, 4 to 47 start from `tests/fixtures/` and can run side by side).
+  a server of its own (port 5199). While building, run the affected parts with `--fast`.
+  Before the user merges, run all parts with `--fast`. If timing changed (movement, wind, ice, races, animations), also run
+  the affected parts without it. Run all parts without it once, at the end of each milestone (agreed with the user).
+- `npm run playtest -- <shots folder> [1 to 48]` (real browser; 2 needs the save from 1, 3
+  the one from 2, 4 to 48 start from `tests/fixtures/` and can run side by side).
 - Do not edit `src/` or `public/` during a playtest: a part would get half-changed code.
 - Art is generated: edit `scripts/art/`, then `npm run art`. Do not edit PNGs in `public/assets/`.
 - Existing saves must keep loading. Content lives in `src/data/`, not in the engine.

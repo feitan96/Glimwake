@@ -19,6 +19,7 @@ import { availableRematches } from '../engine/rematch';
 import { isFound, isLit, nextPlace, placeOf, questPlace, travelBlock } from '../engine/travel';
 import { evolutionTarget, evolve, learnableMoves, tryLearn } from '../engine/progression';
 import { SaveError, SLOT_COUNT } from '../engine/save';
+import { trustOf } from '../engine/companion';
 import { clockText, countText, isNight, itemCount, markBonded, removeItem } from '../engine/state';
 import { MAPS } from '../data/maps';
 import { audio } from './audio';
@@ -121,7 +122,7 @@ function glimDetail(b: Box, g: GlimInstance): void {
   ui.text(b, 180, 116, ab.name, UI.accent);
   ui.para(b, 180, 128, ab.description, 282);
   g.moves.forEach((id, i) => moveRow(b, 180, 158 + i * 14, id));
-  ui.text(b, 180, 236, `Met: ${areaName(g.metAt)}   Friendship: ${g.friendship >= 200 ? 'Devoted' : g.friendship >= 120 ? 'Close' : 'Growing'}`, UI.textDim);
+  ui.text(b, 180, 236, `Met: ${areaName(g.metAt)}   Friendship: ${trustOf(g).label}`, UI.textDim);
 }
 
 function moveRow(b: Box, x: number, y: number, id: string): void {
@@ -954,6 +955,7 @@ function optionRows(inGame: boolean): OptionRow[] {
     choiceRow('Battle speed', 'battle', ['Normal', 'Fast'], () => 'Fast shortens battle animations and messages.'),
     choiceRow('Always run', 'run', OFF_ON, () => (settings.run ? 'You run by default. Hold X or Shift to walk quietly.' : 'You walk by default. Hold X or Shift to run.')),
     choiceRow('Clock on the map', 'clock', OFF_ON, () => 'The main menu always shows the time.'),
+    choiceRow('Glim walks with you', 'follow', OFF_ON, () => 'Your first healthy Glim follows you. Turn to it and press Z.'),
     choiceRow('Screen shake', 'shake', OFF_ON, () => 'Shakes the screen on hits and rumbles.'),
   ];
   if (canFullscreen()) {
@@ -1013,7 +1015,7 @@ export async function optionsScreen(inGame: boolean): Promise<void> {
       x: 90, y: 30, w: 300, rowH: 16, cursor: cur, parent: b, items, onSide: change, onOpen: (r) => { redraw = r; },
       onMove: (n) => {
         d.removeAll(true);
-        ui.text(d, 240, 236, rows[n].help(), UI.textDim, 0.5);
+        ui.text(d, 240, 240, rows[n].help(), UI.textDim, 0.5);
       },
     });
     if (i >= 0 && !change(i, 1)) await rows[i].open?.();
