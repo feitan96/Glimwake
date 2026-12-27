@@ -8,6 +8,7 @@ import { startVigil } from '../src/engine/vigil/setup';
 import type { Vigil } from '../src/engine/vigil/vigil';
 import { STEPS_PER_SECOND } from '../src/engine/vigil/vigil';
 import type { BuildId } from '../src/data/vigil/schema';
+import { recruits } from '../src/engine/vigil/progress';
 
 export type Skill = 'careful' | 'careless' | 'idle';
 /** People look at the field about this often, in seconds. */
@@ -61,9 +62,10 @@ function careless(v: Vigil, rng: Rng): void {
   else v.place(rng.int(0, v.roster.length - 1), ...at);
 }
 
-export function playVigil(names: Record<string, number>, night: string, skill: Skill, difficulty: Difficulty, seed: number): Vigil {
+export function playVigil(names: Record<string, number>, night: string, skill: Skill, difficulty: Difficulty, seed: number, team: 'ready' | 'lent' = 'ready'): Vigil {
   const rng = new Rng(seed);
-  const glims = trialGlims(rng);
+  // Somebody who comes with a starter and nothing else gets the rest lent.
+  const glims = team === 'ready' ? trialGlims(rng) : recruits({ party: trialGlims(rng).slice(0, 1), vault: [] }, rng).map((r) => r.glim);
   // One tough Glim up front and a second to help it, the rest behind.
   const v = startVigil(night, names, glims, { difficulty, seed, stances: skill === 'careless' ? glims.map((g) => rng.pick(stancesOf(g))) : undefined });
   const every = LOOKS[skill] * STEPS_PER_SECOND;

@@ -5,6 +5,7 @@ import { MOVES } from '../../data/moves';
 import { STATUSES } from '../../data/statuses';
 import { BUILDS } from '../../data/vigil/builds';
 import type { BuildId, VigilField, VigilNight, VigilWave } from '../../data/vigil/schema';
+import type { Boons } from '../../data/vigil/upgrades';
 import { accStageMult, ENEMY_DAMAGE, stageMult, type Difficulty } from '../battle';
 import { baseDamage, CRIT_BONUS, SAME_TYPE_BONUS } from '../damage';
 import { calcStats, createGlim, speciesOf, type GlimInstance } from '../glim';
@@ -19,10 +20,10 @@ import { distanceMap, nextStep, UNREACHABLE, type PathGrid } from './paths';
 export const STEPS_PER_SECOND = 20;
 const DT = 1 / STEPS_PER_SECOND;
 
-export const MAX_FLAMES = 10;
+const FLAMES = 10;
 const BOSS_FLAMES = 3;
-/** Flames left for three and for two stars. */
-const STARS = [9, 5];
+/** Flames that may go out for three and for two stars. */
+const STARS = [1, 5];
 
 export const LEASH = 3; // tiles a Glim goes from its post
 const GLIM_PACE = 2.6;
@@ -119,6 +120,7 @@ export interface RosterEntry {
   cost: number;
   unit: number | null; // id on the field
   rest: number; // seconds until it can be placed
+  fought: boolean; // has been on the field tonight
 }
 
 export type VigilEvent =
@@ -149,6 +151,8 @@ export interface VigilSetup {
   glims: Array<{ glim: GlimInstance; stance: Stance }>;
   difficulty?: Difficulty;
   seed?: number;
+  /** What the player's upgrades add. */
+  boons?: Boons;
 }
 
 /** Whoever or whatever deals damage. */
@@ -176,7 +180,10 @@ export class Vigil {
   dims: DimUnit[] = [];
   builds: Build[] = [];
   light: number;
-  flames = MAX_FLAMES;
+  readonly maxFlames: number;
+  flames: number;
+  /** Dims that were reminded, except giants. */
+  friends: GlimInstance[] = [];
   time = 0;
   lantern = { x: 6, y: 6 };
   result: { won: boolean; stars: number } | null = null;
@@ -187,6 +194,7 @@ export class Vigil {
     byReaction: {} as Record<string, number>, flamesTo: {} as Record<string, number>,
   };
 
+  private boons: Boons;
   private rng: Rng;
   private difficulty: Difficulty;
   private field: VigilField;
@@ -208,13 +216,15 @@ export class Vigil {
     this.grid = o.grid;
     this.difficulty = o.difficulty ?? 'normal';
     this.rng = new Rng(o.seed);
-    this.light = o.night.light;
+    this.boons = o.boons ?? { hp: 1, power: 1, light: 0, flames: 0 };
+    this.light = o.night.light + this.boons.light;
+    this.maxFlames = this.flames = FLAMES + this.boons.flames;
     this.blowsLeft = o.night.blows ? BLOWS.count : 0;
     this.fire = o.field.fire.map((t) => this.tile(t.x, t.y));
     this.roster = o.glims.map(({ glim, stance }) => {
       const g = structuredClone(glim);
       g.level = Math.max(g.level, o.night.level);
-      return { glim: g, stance, cost: glimCost(g), unit: null, rest: 0 };
+      return { glim: g, stance, cost: glimCost(g), unit: null, rest: 0, fought: false };
     });
     this.queue = o.night.waves
       .flatMap((wave, w) => Array.from({ length: wave.n }, (_, i) => ({ at: wave.at + i * wave.gap, wave, first: i ? null : w })))
@@ -289,6 +299,7 @@ export class Vigil {
       safe: 0, sheltered: 0, tailwind: 0, beckoning: 0,
     });
     r.unit = f.id;
+    r.fought = true;
     this.owners.set(f.id, slot);
     return true;
   }
@@ -337,7 +348,8 @@ export class Vigil {
 
   build(kind: BuildId, x: number, y: number): boolean {
     if (this.result || this.buildBlock(kind, x, y)) return false;
-    const { cost, hp } = BUILDS[kind];
+    const { cost } = BUILDS[kind];
+    const hp = this.buildHp(kind);
     this.light -= cost;
     const b: Build = { id: this.nextId++, kind, x, y, hp, maxHp: hp, timer: 0.5 };
     this.builds.push(b);
@@ -357,7 +369,7 @@ export class Vigil {
 
   /** The way a Dim would walk from a gate right now, or with one more build. */
   route(gate: string, plan?: { kind: BuildId; x: number; y: number }): Array<{ x: number; y: number }> {
-    const toll = plan ? (i: number) => (i === this.tile(plan.x, plan.y) ? tollOf(BUILDS[plan.kind].hp) : this.toll(i)) : this.toll;
+    const toll = plan ? (i: number) => (i === this.tile(plan.x, plan.y) ? tollOf(this.buildHp(plan.kind)) : this.toll(i)) : this.toll;
     const map = plan ? distanceMap(this.grid, this.fire, toll) : this.maps.ground;
     const start = this.field.gates[gate][0];
     const out = [{ x: start.x, y: start.y }];
@@ -378,7 +390,17 @@ export class Vigil {
   pulseDamage(kind: BuildId): number {
     const p = BUILDS[kind].pulse;
     const by = this.tower(0);
-    return p ? Math.round(baseDamage(by.level, p.power, by.mag, by.mag)) : 0;
+    return p ? Math.round(baseDamage(by.level, p.power, by.mag, by.mag) * by.mult) : 0;
+  }
+
+  /** HP of a new structure. */
+  buildHp(kind: BuildId): number {
+    return Math.round(BUILDS[kind].hp * this.boons.hp);
+  }
+
+  /** The part of its HP a Glim gets back from a structure each time. */
+  auraHeal(kind: BuildId): number {
+    return (BUILDS[kind].aura?.heal ?? 0) * this.boons.power;
   }
 
   /** Builds whose Echo reacts with a tower's, close enough for Dims to be hit by both. */
@@ -432,7 +454,8 @@ export class Vigil {
   private dawn(): void {
     for (const d of this.dims) this.events.push({ t: 'reminded', id: d.id });
     this.dims = [];
-    const stars = this.flames >= STARS[0] ? 3 : this.flames >= STARS[1] ? 2 : 1;
+    const lost = this.maxFlames - this.flames;
+    const stars = lost <= STARS[0] ? 3 : lost <= STARS[1] ? 2 : 1;
     this.result = { won: true, stars };
     this.events.push({ t: 'dawn', stars });
   }
@@ -776,7 +799,7 @@ export class Vigil {
       if (!hurt.length) return;
       b.timer = aura.every;
       this.events.push({ t: 'pulse', build: b.id });
-      for (const g of hurt) this.heal(g, g.maxHp * aura.heal);
+      for (const g of hurt) this.heal(g, g.maxHp * this.auraHeal(b.kind));
     }
     if (!p) return;
     const near = this.visible().filter((d) => dist(d, b) <= p.range);
@@ -793,7 +816,7 @@ export class Vigil {
   /** A tower hits like an average Glim of the night's level. */
   private tower(id: number): Striker {
     const power = Math.floor(1.2 * this.night.level) + 5;
-    return { id, level: this.night.level, atk: power, mag: power, types: [], mult: 1 };
+    return { id, level: this.night.level, atk: power, mag: power, types: [], mult: this.boons.power };
   }
 
   private hurtBuild(b: Build, amount: number): void {
@@ -1023,6 +1046,7 @@ export class Vigil {
       return;
     }
     this.stats.reminded++;
+    if (!f.boss) this.friends.push(f.glim);
     const owner = this.owners.get(by ?? f.lastHit?.by ?? 0);
     if (typeof owner === 'number') this.stats.byGlim[owner] = (this.stats.byGlim[owner] ?? 0) + 1;
     else if (owner) this.stats.byBuild[owner] = (this.stats.byBuild[owner] ?? 0) + 1;

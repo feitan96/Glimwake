@@ -6,6 +6,8 @@ export interface Tile { x: number; y: number }
 /** Where a Vigil is held: one screen, drawn like any other map. */
 export interface VigilField {
   map: Pick<MapData, 'id' | 'name' | 'tileset' | 'rows' | 'objects'>;
+  /** The map whose people know the Glims that stay. */
+  town: string;
   /** Tiles next to the fire. A Dim that gets to one of them puts out a flame. */
   fire: Tile[];
   /** Ways in. Dims appear on one of the tiles of their gate. */
@@ -47,6 +49,7 @@ export interface VigilNight {
   slots: number; // how many Glims can stand on the field at once
   seconds: number; // from dusk to dawn
   light: number; // to begin with
+  xp: number; // for each Glim that fought, the first time
   builds: BuildId[]; // what can be built
   blows: boolean; // whether Brannoc can strike the anvil, once
   lesson: string[]; // what is new tonight

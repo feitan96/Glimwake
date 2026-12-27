@@ -4,7 +4,7 @@ import type { VigilNight } from './schema';
 export const NIGHT_LIST: VigilNight[] = [
   {
     id: 'cindermouth_1', name: 'First light', field: 'cindermouth',
-    level: 20, slots: 4, seconds: 130, light: 140, builds: [], blows: false,
+    level: 20, slots: 4, seconds: 130, light: 140, xp: 1250, builds: [], blows: false,
     lesson: [
       'Front Glims step out and hold Dims up. Back Glims hit them from a distance.',
       'Put a Front Glim on the dotted way, and the others behind it.',
@@ -20,7 +20,7 @@ export const NIGHT_LIST: VigilNight[] = [
   },
   {
     id: 'cindermouth_2', name: 'The long wall', field: 'cindermouth',
-    level: 20, slots: 5, seconds: 160, light: 150, builds: ['wall', 'brazier'], blows: false,
+    level: 20, slots: 5, seconds: 160, light: 150, xp: 1350, builds: ['wall', 'brazier'], blows: false,
     lesson: [
       'Walls stop Dims, turn them aside and lift a Back Glim out of reach.',
       'A Brazier leaves an Ember Echo. Follow it with Gale, Frost or Grove.',
@@ -38,7 +38,7 @@ export const NIGHT_LIST: VigilNight[] = [
   },
   {
     id: 'cindermouth_3', name: 'Eleven blows', field: 'cindermouth',
-    level: 20, slots: 6, seconds: 190, light: 160, builds: ['wall', 'brazier', 'bellows', 'hearth'], blows: true,
+    level: 20, slots: 6, seconds: 190, light: 160, xp: 1500, builds: ['wall', 'brazier', 'bellows', 'hearth'], blows: true,
     lesson: [
       'Bellows beside a Brazier make Firewhirls. A Hearth heals the Glims around it.',
       'B: Brannoc strikes the anvil eleven times and drives every Dim back. Only once!',

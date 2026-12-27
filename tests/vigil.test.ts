@@ -13,6 +13,9 @@ import { baseDamage } from '../src/engine/damage';
 import { createGlim, defaultMoves } from '../src/engine/glim';
 import { Rng } from '../src/engine/rng';
 import { bestStance, moveRange, stanceAttacks, stancesOf } from '../src/engine/vigil/moves';
+import { boonsOf, buyUpgrade, lastTeam, MAX_BRING, newVigilSave, nightOpen, recruits, rewardNight, stays, whoMayStay } from '../src/engine/vigil/progress';
+import { UPGRADE_LIST } from '../src/data/vigil/upgrades';
+import { newGameState } from '../src/engine/state';
 import { distanceMap, nextStep } from '../src/engine/vigil/paths';
 import { builtField } from '../src/engine/vigil/setup';
 import { STEPS_PER_SECOND, Vigil, type DimUnit, type VigilEvent } from '../src/engine/vigil/vigil';
@@ -25,7 +28,7 @@ const glim = (species: string, moves: string[], level = 20) => ({ glim: createGl
 
 function night(waves: VigilWave[], glims: ReturnType<typeof glim>[] = [], o: Partial<VigilNight> = {}): Vigil {
   return new Vigil({
-    night: { id: 't', name: 't', field: 'cindermouth', level: 15, slots: 6, seconds: 200, light: 1000, builds: ['wall', 'brazier', 'bellows', 'hearth'], blows: true, lesson: [], waves, ...o },
+    night: { id: 't', name: 't', field: 'cindermouth', level: 15, slots: 6, seconds: 200, light: 1000, builds: ['wall', 'brazier', 'bellows', 'hearth'], blows: true, lesson: [], xp: 100, waves, ...o },
     field: VIGIL_FIELDS.cindermouth, grid: builtField('cindermouth', names), glims, seed: 5,
   });
 }
@@ -313,5 +316,104 @@ describe('what the nights add', () => {
   it('every night brings one more Glim', () => {
     expect(NIGHT_LIST.map((n) => n.slots)).toEqual([4, 5, 6]);
     for (const n of NIGHT_LIST) expect(Math.max(...n.waves.map((w) => w.at + w.gap * w.n))).toBeLessThan(n.seconds);
+  });
+});
+
+describe('what lasts after a night', () => {
+  const won = (glims: ReturnType<typeof glim>[], stars = 3): Vigil => {
+    const v = night([wave('snailor', { at: 1, level: 1 })], glims);
+    v.night.id = 'cindermouth_1';
+    glims.forEach((_, i) => v.place(i, 12 + i, 5));
+    run(v, 199);
+    v.result = { won: true, stars };
+    return v;
+  };
+  const state = (...levels: number[]) => {
+    const s = newGameState('T', 0);
+    s.party = levels.map((n) => createGlim('puffkin', n, rng, { moves: ['seed_pelt'] }));
+    return s;
+  };
+  const bring = (s: ReturnType<typeof state>) => s.party.map((g) => ({ glim: g, stance: 'back' as const }));
+
+  it('Cinders pay for every new star, and a little for every win', () => {
+    const s = state(20);
+    expect(rewardNight(s, won(bring(s), 1), 25)).toMatchObject({ first: true, cinders: 6 });
+    expect(rewardNight(s, won(bring(s), 3), 25)).toMatchObject({ first: false, cinders: 10 });
+    expect(rewardNight(s, won(bring(s), 2), 25)).toMatchObject({ first: false, cinders: 2 });
+    expect(s.vigil).toMatchObject({ cinders: 18, stars: { cindermouth_1: 3 } });
+  });
+
+  it('a night that was lost gives nothing', () => {
+    const s = state(20);
+    const v = won(bring(s));
+    v.result = { won: false, stars: 0 };
+    expect(rewardNight(s, v, 25)).toEqual({ first: false, cinders: 0, growth: [] });
+    expect(s.vigil).toEqual(newVigilSave());
+  });
+
+  it('XP goes to own Glims that fought, never past the cap, and later only to those behind', () => {
+    const s = state(10, 20, 25);
+    const v = won(bring(s));
+    v.night.xp = 400;
+    const xp = s.party.map((g) => g.xp);
+    v.roster[1].fought = false;
+    const { growth } = rewardNight(s, v, 25);
+    expect(growth.map((g) => g.glim)).toEqual([s.party[0], s.party[2]]);
+    expect(s.party[0].xp).toBeGreaterThan(xp[0]);
+    expect(s.party[0].level).toBeGreaterThan(10);
+    expect([s.party[1].xp, s.party[2].level]).toEqual([xp[1], 25]);
+    s.party[1].level = 24;
+    const again = rewardNight(s, won(bring(s)), 25).growth;
+    expect(again.map((g) => g.xp > 0)).toEqual([true, false, false]);
+  });
+
+  it('nights open one after the other', () => {
+    const s = newVigilSave();
+    expect([0, 1, 2].map((i) => nightOpen(s, i))).toEqual([true, false, false]);
+    s.stars.cindermouth_1 = 1;
+    expect([0, 1, 2].map((i) => nightOpen(s, i))).toEqual([true, true, false]);
+  });
+
+  it('people lend Glims only to those who have too few', () => {
+    const few = state(20);
+    const list = recruits(few, rng);
+    expect(list).toHaveLength(MAX_BRING);
+    expect(list.filter((r) => r.from === 'lent').every((r) => r.by && stancesOf(r.glim).length)).toBe(true);
+    const many = state(20, 20, 20);
+    many.vault = state(9, 12, 15, 18, 21).party;
+    expect(recruits(many, rng).some((r) => r.from === 'lent')).toBe(false);
+    expect(lastTeam(newVigilSave(), list)).toHaveLength(MAX_BRING);
+    const save = { ...newVigilSave(), team: [{ uid: 'gone', stance: 'back' as const }, { uid: list[2].glim.uid, stance: 'back' as const }] };
+    expect(lastTeam(save, list).map((p) => p.glim)).toEqual([list[2].glim]);
+  });
+
+  it('every upgrade can be bought up to its last level, and does something', () => {
+    for (const u of UPGRADE_LIST) {
+      const s = { ...newVigilSave(), cinders: 100 };
+      const before = boonsOf(s);
+      for (const l of u.levels) {
+        const had = s.cinders;
+        expect(buyUpgrade(s, u.id)).toBe(true);
+        expect(had - s.cinders).toBe(l.cost);
+      }
+      expect(buyUpgrade(s, u.id)).toBe(false);
+      expect(boonsOf(s)).not.toEqual(before);
+    }
+    expect(buyUpgrade(newVigilSave(), 'wick')).toBe(false);
+    const v = new Vigil({
+      night: { ...VIGIL_NIGHTS.cindermouth_3 }, field: VIGIL_FIELDS.cindermouth, grid: builtField('cindermouth', names), glims: [], boons: { hp: 2, power: 2, light: 50, flames: 1 },
+    });
+    expect([v.flames, v.light, v.buildHp('wall'), v.auraHeal('hearth')]).toEqual([11, 210, 300, 0.1]);
+  });
+
+  it('up to three different Dims offer to stay, new kinds first', () => {
+    const v = playVigil(names, 'cindermouth_3', 'careful', 'normal', 3);
+    const offer = whoMayStay(v, ['filamite', 'riggle', 'kitefinch', 'rivetoad'], rng);
+    expect(offer).toHaveLength(3);
+    expect(new Set(offer.map((g) => g.species)).size).toBe(3);
+    expect(offer.some((g) => ['filamite', 'riggle', 'kitefinch', 'rivetoad', 'bellowtoad'].includes(g.species))).toBe(false);
+    const g = stays(offer[0], 'cindermouth', rng);
+    expect(g).toMatchObject({ species: offer[0].species, level: offer[0].level, metAt: 'cindermouth' });
+    expect(g.uid).not.toBe(offer[0].uid);
   });
 });

@@ -1,5 +1,6 @@
 import type { GlimInstance } from './glim';
 import type { Difficulty } from './battle';
+import { newVigilSave, type VigilSave } from './vigil/progress';
 
 export type Facing = 'down' | 'up' | 'left' | 'right';
 
@@ -25,6 +26,7 @@ export interface GameState {
   pinned: string | null; // quest the player chose to follow
   defeated: string[]; // trainer ids
   picked: string[]; // one-time item pickups
+  vigil: VigilSave;
   difficulty: Difficulty;
   savedAt: number;
 }
@@ -51,6 +53,7 @@ export function newGameState(name: string, look: number, difficulty: Difficulty 
     pinned: null,
     defeated: [],
     picked: [],
+    vigil: newVigilSave(),
     difficulty,
     savedAt: Date.now(),
   };
