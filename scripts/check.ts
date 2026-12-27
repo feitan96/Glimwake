@@ -7,6 +7,7 @@ const JOBS: Array<{ name: string; args: string[]; report?: boolean }> = [
   { name: 'typecheck', args: ['node_modules/typescript/bin/tsc', '--noEmit'] },
   { name: 'tests', args: ['node_modules/vitest/vitest.mjs', 'run'] },
   ...SIMULATOR_PARTS.map((n) => ({ name: `simulate ${n}`, args: [TSX, 'scripts/simulate.ts', String(n)], report: true })),
+  { name: 'simulate vigil', args: [TSX, 'scripts/simulateVigil.ts'], report: true },
 ];
 
 const results = await Promise.all(JOBS.map(async (job) => ({ ...job, ...(await runNode(job.args)) })));

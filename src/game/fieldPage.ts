@@ -26,7 +26,7 @@ export function turnsLeft(e: Battle, c: Combatant): number | undefined {
   return st && st.id !== 'sleep' ? st.turns : undefined;
 }
 
-function typeRow(b: Box, x: number, y: number, label: string, types: TypeId[]): void {
+export function typeRow(b: Box, x: number, y: number, label: string, types: TypeId[]): void {
   ui.text(b, x, y + 1, label, UI.textDim);
   const from = x + 44;
   types.forEach((t, i) => ui.typeTag(b, from + i * TAG_STEP, y, t));

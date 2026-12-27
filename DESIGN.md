@@ -757,6 +757,7 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
 | Act 5: the Hush pair, Rowan, the Last Echo, Warden Edda | ✅ M4 |
 | The first Glim walks behind the player | ✅ before M5 |
 | All Wardens in doubles, battle info pages, menu number keys, status effects in the journal | ✅ M4 |
+| The Vigil: a prototype night, on the dev server only | 🟡 before M5 |
 | Areas 3–7, Wardens, endings, legendaries, post-game | ⬜ M3–M5 |
 
 ---
@@ -834,7 +835,8 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
   always load and be able to continue.
 - `npm run playtest` (needs `npm run dev` and Microsoft Edge): a bot plays the
   chapter with real key presses, takes screenshots and fails on console errors.
-- `npm run check` runs the first three side by side. `npm run playtest:all` starts its own server and
+- `npm run simulate:vigil`: a night of the Vigil, many times over (section 16).
+- `npm run check` runs the tests and both simulators side by side. `npm run playtest:all` starts its own server and
   plays all parts, up to 4 at a time depending on free memory. With `--fast` the game's clock runs at 3x,
   and a part that fails is tried again at normal speed.
 
@@ -897,31 +899,61 @@ Aurorabbit wins 72% at 34, just above Foundrake (70%); Globbit wins 21% at 24, t
 
 ---
 
-## 16. The Vigil ⬜[M6]
+## 16. The Vigil 🟡 (before Milestone 5)
 
-A tower defense mode for the Glims that are not in the team. This is a draft: Milestone 6 starts with
-one map and 6 to 8 Glims, and goes on only if that is fun. Balance and polish become Milestone 7.
+A tower defense mode with the Glims the player has caught. Agreed with the user: it comes before Milestone 5, and the
+first one is required after Warden Brannoc is beaten. Milestone 6 is balance and polish again, as in the brief.
 
-Agreed with the user: the first Vigil is a required part of the story, and Glims can be placed
-between waves and during them. The rest below is proposed.
+**Built so far: a prototype ✅.** One trial night with a ready-made team, only on the dev server at `/?vigil`. Nothing in the
+story or in saves knows about it yet. The user played it both in real time and in steps of 3 seconds, and chose real time.
 
-**Story.** Memories the Hush erased come back as **Dims**: Glims that forgot what they were. They
-crowd toward the Waylamps because they want the light, and would smother it. Nobody kills a Dim. It is
-reminded, brightens and wanders off. Milestone 5 gives a few hints about them.
+**Story ⬜.** Brannoc's forge roars awake, and its light draws **Dims**: memories the Hush drained, now grey Glims that
+forgot what they were. Nobody kills a Dim. It is reminded, gets its color back and runs home. Three nights by the Great
+Anvil are required, and the ferry ticket comes after the third instead of after Brannoc's defeat. Older saves that already
+have the ticket keep it, and the Vigil is optional for them.
 
-**Where.** Late in Act 6 the player climbs the lighthouse with the team while the Glims in the Vault
-hold Wickham below. After the ending, each of the five towns has a Vigil of its own.
-The Warden of a town helps there. Wickham has none, so its helper is still open.
+**A night ✅.** One screen of 30 x 13 tiles. Dims walk to the fire, which has 10 flames; each one that arrives puts out one, a
+giant three. Dawn brings back the color of every Dim still there. No flames left: try again, nothing is lost. Up to 3 stars.
 
-**Rules.**
-- Dims walk set paths to the Waylamp. Too many reaching it dims the lamp, and the Vigil can be tried
-  again for free.
-- **Towers and soldiers:** a Glim with more Magic than Attack is a tower beside the path, any other is
-  a soldier who stands on it and blocks. This comes from the base stats, so every Glim works.
-- Speed sets how often a Glim acts; HP and Defense set how long a soldier holds.
-- **Echo:** a hit leaves its type on a Dim, and the next hit can react with it, as in battle.
-- Placing costs light, which grows over time and with every Dim reminded. There is a pause button.
-- **Towns:** lava lanes, tides, wind and ice each change a map.
-- **Fairness:** Vault Glims are raised to a suitable level for the Vigil only, and townspeople lend
-  Glims to a player who has few.
-- **Rewards:** XP for the Vault Glims that took part (within the level cap), items, and a star rating.
+**Time ✅** runs by itself. M pauses, orders can be given while paused, Shift makes it twice as fast, and it stands still while
+a menu or page is open. The rules move in 20 fixed steps a second.
+
+**Info ✅** (asked for by the user)
+- The Z menu shows a card for every choice before it is paid for: what a structure does, its damage, reach and push, or a
+  Glim's attacks and how many Dims it holds up. If something cannot go there, the card says why.
+- The field shows the plan too: reach as a circle, the way the Dims would take with the new structure as larger teal dots, and
+  a line with the name of the reaction between towers that work together. Number keys place at once, without a preview.
+- I explains whoever is under the lantern. A Glim: stance, reach, and each move's range and recharge. A Dim: weaknesses, how it
+  behaves, and what its Echo reacts with. The rules, structures, reactions and type chart follow on more pages.
+- The next three groups of Dims are shown with number, types, main trait and seconds. A green arrow in the tray marks Glims
+  that are strong against the next one.
+- ⬜ With the real nights: a tip the first time something new appears, and a summary of who did what.
+
+**Glims ✅**
+- Contact decides who fights where. The 24 moves with `contact` are for the **Front**, all other attacks for the **Back**. A Glim
+  that knows both can switch.
+- Front Glims step out up to 3 tiles from their post and hold Dims up: 1, 2 or 3 of them by map sprite size. Back Glims keep
+  their distance, and are the only ones who can stand on a wall, where they reach further and cannot be touched.
+- Stats, types, levels and the four moves are the Glim's own, with the damage formula of battles (`src/engine/damage.ts`).
+  Stamina cost becomes recharge time, base Speed shortens it, and one battle turn is 3 seconds. Every support move works.
+  Abilities do nothing yet.
+- Glims below the night's level are raised to it for the night. A fainted one can be placed again after 20 seconds.
+- Agreed: only caught Glims can fight, so two of a kind means catching two. ⬜ Townspeople lend some for the first nights.
+
+**Echo ✅.** A hit leaves its type on that Dim for 3 seconds, and the next hit can react. All ten reactions work.
+
+**Light and builds ✅.** Light comes slowly, and from every Dim reminded. It pays for placing Glims and for a Wall, a Brazier
+(Ember Echo) and Bellows (push back, Gale Echo; beside a Brazier they make Firewhirls). Dims walk around a build if that is
+short enough, and break through it if not. ⬜ A Hearth that heals, and permanent upgrades from Brannoc for **Cinders**.
+
+**Dims ✅** use the map behavior of their species: curious ones go straight for the fire, timid ones avoid Glims, aggressive ones
+attack them, sleepy ones nap, hidden ones stay unseen until a Glim or the lantern is near. Gale Dims fly over walls, and
+Stone Dims hit them twice as hard. The cursor is the player's **lantern**: Glims in its glow act 20% faster.
+
+**Planned ⬜:** nights 1 to 5 in Cindermouth and an endless Long Watch, 4 to 12 slots, the Eleven Blows (once a night Brannoc
+strikes the anvil), a choice of 1 of 3 reminded Dims that wants to stay after a first clear, XP within the level cap. After
+Milestone 5 the other towns can get a Vigil, with tides, wind and ice.
+
+**Code:** rules in `src/engine/vigil/`, data in `src/data/vigil/`, screen in `src/game/scenes/Vigil.ts`. `npm run simulate:vigil`
+holds the trial night with three kinds of player. A careful bot always wins, with about 7 flames left, a careless one wins
+about half the time, and one who does nothing always loses. Difficulty is not balanced yet.

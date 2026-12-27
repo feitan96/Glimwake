@@ -43,7 +43,8 @@ export class Boot extends Phaser.Scene {
     this.load.once('complete', () => {
       if (FAILED.length) return this.fail(`These art files are missing: ${FAILED.slice(0, 4).join(', ')}. Run "npm run art" and reload.`);
       this.scene.launch('UI');
-      this.scene.launch('Title');
+      // The Vigil prototype: only on the dev server, at /?vigil.
+      this.scene.launch(import.meta.env.DEV && new URLSearchParams(location.search).has('vigil') ? 'Vigil' : 'Title');
       this.scene.stop();
     });
     this.load.start();

@@ -4,6 +4,7 @@ import { ITEMS } from '../data/items';
 import { STATUSES, type StatusData } from '../data/statuses';
 import type { GlimInstance } from './glim';
 import { calcStats, displayName, MAX_LEVEL, maxStamina, speciesOf } from './glim';
+import { baseDamage, CRIT_BONUS, SAME_TYPE_BONUS } from './damage';
 import { Rng } from './rng';
 import { effectivenessLabel, findReaction, typeMultiplier } from './typechart';
 import { bondChance, bondShakes, gainXp, lanternMultiplier, xpShare, xpYield, type Timing } from './progression';
@@ -127,7 +128,7 @@ export function accStageMult(s: number): number {
   return s >= 0 ? (3 + s) / 3 : 3 / (3 - s);
 }
 
-const ENEMY_DAMAGE: Record<Difficulty, number> = { story: 0.7, normal: 1, hard: 1.15 };
+export const ENEMY_DAMAGE: Record<Difficulty, number> = { story: 0.7, normal: 1, hard: 1.15 };
 const BOND_DIFF: Record<Difficulty, number> = { story: 1.25, normal: 1, hard: 0.9 };
 
 // ── Battle ─────────────────────────────────────────────────
@@ -838,11 +839,11 @@ export class Battle {
     let power = mv.power;
     if (o.pincer) power *= 2;
     if (t.resting) for (const ef of mv.effects) if (ef.kind === 'restPunish') power *= ef.mult;
-    const base = (((2 * c.glim.level) / 5 + 2) * power * (A / Math.max(1, D))) / 50 + 2;
+    const base = baseDamage(c.glim.level, power, A, D);
     const typeMult = typeMultiplier(mv.type, defSp.types);
     let m = typeMult;
-    if (atkSp.types.includes(mv.type)) m *= 1.25;
-    if (o.crit) m *= 1.5;
+    if (atkSp.types.includes(mv.type)) m *= SAME_TYPE_BONUS;
+    if (o.crit) m *= CRIT_BONUS;
     m *= o.roll ?? 1;
     if (physical) m *= this.statusData(c)?.physicalMult ?? 1;
     if (o.multi) m *= 0.75;
