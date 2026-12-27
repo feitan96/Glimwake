@@ -5998,6 +5998,49 @@
   "cols": 4
  },
  {
+  "path": "assets/ui/builds.png",
+  "group": "UI",
+  "name": "Vigil structures: whole and cracked",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 16,
+  "cols": 4,
+  "anim": [
+   [
+    0,
+    1
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    6,
+    7
+   ],
+   [
+    8,
+    9
+   ],
+   [
+    10,
+    11
+   ],
+   [
+    12,
+    13
+   ],
+   [
+    14,
+    15
+   ]
+  ]
+ },
+ {
   "path": "assets/ui/icon.png",
   "group": "UI",
   "name": "app icon"

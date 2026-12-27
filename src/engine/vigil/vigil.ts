@@ -53,6 +53,10 @@ const TIMID_FEAR = 5;
 const HEAL_BELOW = 0.65;
 const SPUR = 1.5;
 const REACTION_REACH = 2;
+/** Dims are easier or harder to remind. */
+const DIM_HP: Record<Difficulty, number> = { story: 0.65, normal: 1, hard: 1.35 };
+/** Brannoc strikes eleven times. Every blow shoves all Dims back and shakes a little of the grey off them. */
+export const BLOWS = { count: 11, every: 0.2, push: 0.5, hurt: 0.015 };
 
 interface Fighter {
   id: number;
@@ -133,6 +137,7 @@ export type VigilEvent =
   | { t: 'buildHit'; build: number }
   | { t: 'broke'; build: number }
   | { t: 'wave'; index: number }
+  | { t: 'blow'; n: number }
   | { t: 'dawn'; stars: number }
   | { t: 'dark' };
 
@@ -175,7 +180,12 @@ export class Vigil {
   time = 0;
   lantern = { x: 6, y: 6 };
   result: { won: boolean; stars: number } | null = null;
-  stats = { reminded: 0, reactions: 0, fainted: 0 };
+  /** What the summary in the morning tells. Lists are by place in the roster, by build, by reaction and by species. */
+  stats = {
+    reminded: 0, reactions: 0, fainted: 0,
+    byGlim: {} as Record<number, number>, byBuild: {} as Partial<Record<BuildId, number>>,
+    byReaction: {} as Record<string, number>, flamesTo: {} as Record<string, number>,
+  };
 
   private rng: Rng;
   private difficulty: Difficulty;
@@ -187,6 +197,10 @@ export class Vigil {
   private maps: { ground: Float64Array; air: Float64Array; timid: Float64Array };
   private chase = new Map<number, Float64Array>();
   private timidTimer = 0;
+  private blowsLeft: number;
+  private blowTimer = 0;
+  /** Who is behind an id: a place in the roster or a kind of build. Also after they are gone. */
+  private owners = new Map<number, number | BuildId>();
 
   constructor(o: VigilSetup) {
     this.night = o.night;
@@ -195,6 +209,7 @@ export class Vigil {
     this.difficulty = o.difficulty ?? 'normal';
     this.rng = new Rng(o.seed);
     this.light = o.night.light;
+    this.blowsLeft = o.night.blows ? BLOWS.count : 0;
     this.fire = o.field.fire.map((t) => this.tile(t.x, t.y));
     this.roster = o.glims.map(({ glim, stance }) => {
       const g = structuredClone(glim);
@@ -212,6 +227,21 @@ export class Vigil {
 
   get slotsLeft(): number {
     return this.night.slots - this.glims.length;
+  }
+
+  /** Whether Brannoc still has his eleven blows. */
+  get canStrike(): boolean {
+    return this.blowsLeft === BLOWS.count && !this.striking && !this.result;
+  }
+
+  private striking = false;
+
+  /** Brannoc strikes the Great Anvil, once a night. Returns why not, or null. */
+  strikeAnvil(): string | null {
+    if (!this.night.blows) return 'Brannoc is not at the anvil tonight.';
+    if (!this.canStrike) return 'Brannoc has struck his eleven blows.';
+    this.striking = true;
+    return null;
   }
 
   buildAt(x: number, y: number): Build | undefined {
@@ -259,6 +289,7 @@ export class Vigil {
       safe: 0, sheltered: 0, tailwind: 0, beckoning: 0,
     });
     r.unit = f.id;
+    this.owners.set(f.id, slot);
     return true;
   }
 
@@ -294,6 +325,7 @@ export class Vigil {
   }
 
   buildBlock(kind: BuildId, x: number, y: number): string | null {
+    if (!this.night.builds.includes(kind)) return 'That cannot be built tonight.';
     if (this.light < BUILDS[kind].cost) return `That takes ${BUILDS[kind].cost} light.`;
     const why = this.groundBlock(x, y);
     if (why) return why;
@@ -309,6 +341,7 @@ export class Vigil {
     this.light -= cost;
     const b: Build = { id: this.nextId++, kind, x, y, hp, maxHp: hp, timer: 0.5 };
     this.builds.push(b);
+    this.owners.set(-b.id, kind);
     this.remap();
     return true;
   }
@@ -373,6 +406,7 @@ export class Vigil {
       this.timidTimer = 1;
       this.maps.timid = distanceMap(this.grid, this.fire, (i) => this.toll(i) + this.fear(i));
     }
+    this.ring();
     for (const f of [...this.glims, ...this.dims]) this.wearOff(f);
     this.hold();
     for (const g of [...this.glims]) if (g.hp > 0) this.actGlim(g);
@@ -380,6 +414,19 @@ export class Vigil {
     for (const d of [...this.dims]) if (d.hp > 0 && !this.result) this.actDim(d);
     if (!this.result && (this.time >= this.night.seconds || (!this.queue.length && !this.dims.length))) this.dawn();
     return this.events;
+  }
+
+  /** The blows ring out one by one. */
+  private ring(): void {
+    if (!this.striking || (this.blowTimer -= DT) > DT / 2) return;
+    this.blowTimer = BLOWS.every;
+    this.blowsLeft--;
+    this.events.push({ t: 'blow', n: BLOWS.count - this.blowsLeft });
+    for (const d of [...this.dims]) {
+      this.push(d, BLOWS.push);
+      this.hurt(d, (d.maxHp * BLOWS.hurt) / (d.boss ? BOSS_HP : 1));
+    }
+    if (this.blowsLeft === 0) this.striking = false;
   }
 
   private dawn(): void {
@@ -397,7 +444,7 @@ export class Vigil {
       const gate = this.rng.pick(this.field.gates[wave.gate]);
       const f = this.fighter(createGlim(wave.species, wave.level, this.rng), gate.x, gate.y);
       const o = speciesOf(f.glim).overworld;
-      if (wave.boss) f.hp = f.maxHp = f.maxHp * BOSS_HP;
+      f.hp = f.maxHp = Math.round(f.maxHp * DIM_HP[this.difficulty] * (wave.boss ? BOSS_HP : 1));
       this.dims.push({
         ...f, side: 'dim', boss: !!wave.boss, flies: f.types.includes('gale'), echo: null, hidden: o.behavior === 'hidden', seenFor: 0,
         nap: -NAP.every * this.rng.next(), heldBy: null, weary: 0, lastHit: null, lane: (this.rng.next() - 0.5) * 0.5,
@@ -610,12 +657,13 @@ export class Vigil {
 
   private react(by: Striker, d: DimUnit, r: ReactionData, near: DimUnit[], full: number): void {
     this.stats.reactions++;
+    this.stats.byReaction[r.id] = (this.stats.byReaction[r.id] ?? 0) + 1;
     this.events.push({ t: 'reaction', id: d.id, reaction: r.id, x: d.x, y: d.y });
     const all = [d, ...near];
     const spread = r.spreadAll ? 1 : r.splash ?? 0;
     if (spread) for (const o of near) {
       this.events.push({ t: 'damage', id: o.id, amount: Math.max(1, Math.round(full * spread)), eff: 'neutral', crit: false, type: r.pair[1] });
-      this.hurt(o, full * spread);
+      this.hurt(o, full * spread, by.id);
     }
     if (r.status && this.rng.chance(r.status.chance)) {
       this.setStatus(d, r.status.status);
@@ -719,10 +767,18 @@ export class Vigil {
   // ── Builds ──────────────────────────────────────────────
 
   private actBuild(b: Build): void {
-    const p = BUILDS[b.kind].pulse;
-    if (!p) return;
+    const { pulse: p, aura } = BUILDS[b.kind];
+    if (!p && !aura) return;
     b.timer -= DT;
     if (b.timer > 0) return;
+    if (aura) {
+      const hurt = this.glims.filter((g) => g.hp < g.maxHp && dist(g, b) <= aura.range);
+      if (!hurt.length) return;
+      b.timer = aura.every;
+      this.events.push({ t: 'pulse', build: b.id });
+      for (const g of hurt) this.heal(g, g.maxHp * aura.heal);
+    }
+    if (!p) return;
     const near = this.visible().filter((d) => dist(d, b) <= p.range);
     if (!near.length) return;
     b.timer = p.every;
@@ -893,7 +949,9 @@ export class Vigil {
   }
 
   private reachFire(d: DimUnit): void {
-    this.flames = Math.max(0, this.flames - (d.boss ? BOSS_FLAMES : 1));
+    const out = Math.min(this.flames, d.boss ? BOSS_FLAMES : 1);
+    this.flames -= out;
+    this.stats.flamesTo[d.glim.species] = (this.stats.flamesTo[d.glim.species] ?? 0) + out;
     this.dims = this.dims.filter((q) => q !== d);
     this.events.push({ t: 'flame', id: d.id, left: this.flames });
     if (this.flames > 0) return;
@@ -951,7 +1009,8 @@ export class Vigil {
     this.events.push({ t: 'heal', id: f.id, amount: Math.max(1, Math.round(real)) });
   }
 
-  private hurt(f: GlimUnit | DimUnit, amount: number): void {
+  /** `by` is who gets the credit, if not whoever hit it last. */
+  private hurt(f: GlimUnit | DimUnit, amount: number, by?: number): void {
     if (f.hp <= 0) return;
     f.hp -= amount;
     if (f.hp > 0) return;
@@ -964,6 +1023,9 @@ export class Vigil {
       return;
     }
     this.stats.reminded++;
+    const owner = this.owners.get(by ?? f.lastHit?.by ?? 0);
+    if (typeof owner === 'number') this.stats.byGlim[owner] = (this.stats.byGlim[owner] ?? 0) + 1;
+    else if (owner) this.stats.byBuild[owner] = (this.stats.byBuild[owner] ?? 0) + 1;
     this.light += f.boss ? BOSS_LIGHT : DIM_LIGHT;
     this.dims = this.dims.filter((d) => d !== f);
     this.events.push({ t: 'reminded', id: f.id });

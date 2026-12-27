@@ -5,8 +5,8 @@ import { SPECIES_LIST } from '../src/data/species';
 import { REACTIONS } from '../src/data/types';
 import { BUILDS } from '../src/data/vigil/builds';
 import { VIGIL_FIELDS } from '../src/data/vigil/fields';
-import { VIGIL_NIGHTS } from '../src/data/vigil/nights';
-import type { VigilWave } from '../src/data/vigil/schema';
+import { NIGHT_LIST, VIGIL_NIGHTS } from '../src/data/vigil/nights';
+import type { VigilNight, VigilWave } from '../src/data/vigil/schema';
 import { TRIAL_TEAM } from '../src/data/vigil/trial';
 import { BEHAVIOR_TRAITS, VIGIL_REACTIONS } from '../src/data/vigil/words';
 import { baseDamage } from '../src/engine/damage';
@@ -23,9 +23,9 @@ const rng = new Rng(7);
 const wave = (species: string, o: Partial<VigilWave> = {}): VigilWave => ({ at: 0, gate: 'east', species, level: 15, n: 1, gap: 1, ...o });
 const glim = (species: string, moves: string[], level = 20) => ({ glim: createGlim(species, level, rng, { moves }), stance: bestStance({ species, moves }) });
 
-function night(waves: VigilWave[], glims: ReturnType<typeof glim>[] = [], o: { light?: number; seconds?: number; slots?: number } = {}): Vigil {
+function night(waves: VigilWave[], glims: ReturnType<typeof glim>[] = [], o: Partial<VigilNight> = {}): Vigil {
   return new Vigil({
-    night: { id: 't', name: 't', field: 'cindermouth', level: 15, slots: 6, seconds: 200, light: 1000, waves, ...o },
+    night: { id: 't', name: 't', field: 'cindermouth', level: 15, slots: 6, seconds: 200, light: 1000, builds: ['wall', 'brazier', 'bellows', 'hearth'], blows: true, lesson: [], waves, ...o },
     field: VIGIL_FIELDS.cindermouth, grid: builtField('cindermouth', names), glims, seed: 5,
   });
 }
@@ -198,7 +198,7 @@ describe('Echo in a Vigil', () => {
 
 describe('a night', () => {
   it('is the same again with the same seed and orders', () => {
-    const [a, b] = [1, 2].map(() => playVigil(names, 'careful', 'normal', 42));
+    const [a, b] = [1, 2].map(() => playVigil(names, 'cindermouth_3', 'careful', 'normal', 42));
     expect(a.time).toBe(b.time);
     expect(a.flames).toBe(b.flames);
     expect(a.stats).toEqual(b.stats);
@@ -224,7 +224,7 @@ describe('a night', () => {
 
   it('knows every species and move of the trial team', () => {
     for (const t of TRIAL_TEAM) for (const m of t.moves) expect(MOVES[m], m).toBeDefined();
-    expect(Object.keys(BUILDS)).toEqual(['wall', 'brazier', 'bellows']);
+    expect(Object.keys(BUILDS)).toEqual(['wall', 'brazier', 'bellows', 'hearth']);
   });
 });
 
@@ -265,5 +265,53 @@ describe('what the Vigil explains', () => {
   it('has words for every behavior and reaction', () => {
     for (const s of SPECIES_LIST) expect(BEHAVIOR_TRAITS[s.overworld.behavior]).toBeDefined();
     for (const r of REACTIONS) expect(VIGIL_REACTIONS[r.id]).toBeTruthy();
+  });
+});
+
+describe('what the nights add', () => {
+  it('a Hearth heals the Glims around it, and only them', () => {
+    const v = night([wave('snailor', { at: 100 })], [glim('puffkin', ['seed_pelt']), glim('puffkin', ['seed_pelt'])]);
+    v.build('hearth', 13, 5);
+    v.place(0, 14, 5);
+    v.place(1, 24, 5);
+    for (const g of v.glims) g.hp = 10;
+    run(v, 5);
+    expect(v.glims[0].hp).toBeGreaterThan(12);
+    expect(v.glims[1].hp).toBe(10);
+  });
+
+  it('eleven blows drive every Dim back, once a night', () => {
+    const v = night([wave('cargolem', { level: 40 }), wave('kitefinch', { level: 40 }), wave('puffkin', { at: 90 })]);
+    run(v, 0.1);
+    Object.assign(v.dims[0], { x: 12, y: 6 });
+    Object.assign(v.dims[1], { x: 12, y: 7 });
+    expect(v.strikeAnvil()).toBeNull();
+    expect(v.strikeAnvil()).toMatch(/eleven/);
+    expect(run(v, 2.2).filter((e) => e.t === 'blow')).toHaveLength(11);
+    for (const d of v.dims) expect(d.x).toBeGreaterThan(12.5);
+    expect(v.strikeAnvil()).toMatch(/eleven/);
+    expect(night([], [], { blows: false }).strikeAnvil()).toMatch(/not at the anvil/);
+  });
+
+  it('only builds what the night allows', () => {
+    const v = night([], [], { builds: ['wall'] });
+    expect(v.buildBlock('hearth', 14, 5)).toMatch(/tonight/);
+    expect(v.buildBlock('wall', 14, 5)).toBeNull();
+  });
+
+  it('the summary adds up', () => {
+    for (let seed = 1; seed <= 5; seed++) {
+      const { stats, flames } = playVigil(names, 'cindermouth_3', 'careless', 'normal', seed);
+      const sum = (o: object) => (Object.values(o) as number[]).reduce((a, b) => a + b, 0);
+      expect(sum(stats.byReaction)).toBe(stats.reactions);
+      expect(sum(stats.flamesTo)).toBe(10 - flames);
+      expect(sum(stats.byGlim) + sum(stats.byBuild)).toBeLessThanOrEqual(stats.reminded);
+      expect(sum(stats.byGlim) + sum(stats.byBuild)).toBeGreaterThan(stats.reminded * 0.8);
+    }
+  });
+
+  it('every night brings one more Glim', () => {
+    expect(NIGHT_LIST.map((n) => n.slots)).toEqual([4, 5, 6]);
+    for (const n of NIGHT_LIST) expect(Math.max(...n.waves.map((w) => w.at + w.gap * w.n))).toBeLessThan(n.seconds);
   });
 });

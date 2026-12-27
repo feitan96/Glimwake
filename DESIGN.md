@@ -757,7 +757,7 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
 | Act 5: the Hush pair, Rowan, the Last Echo, Warden Edda | ✅ M4 |
 | The first Glim walks behind the player | ✅ before M5 |
 | All Wardens in doubles, battle info pages, menu number keys, status effects in the journal | ✅ M4 |
-| The Vigil: a prototype night, on the dev server only | 🟡 before M5 |
+| The Vigil: three nights, on the dev server only | 🟡 before M5 |
 | Areas 3–7, Wardens, endings, legendaries, post-game | ⬜ M3–M5 |
 
 ---
@@ -904,8 +904,14 @@ Aurorabbit wins 72% at 34, just above Foundrake (70%); Globbit wins 21% at 24, t
 A tower defense mode with the Glims the player has caught. Agreed with the user: it comes before Milestone 5, and the
 first one is required after Warden Brannoc is beaten. Milestone 6 is balance and polish again, as in the brief.
 
-**Built so far: a prototype ✅.** One trial night with a ready-made team, only on the dev server at `/?vigil`. Nothing in the
-story or in saves knows about it yet. The user played it both in real time and in steps of 3 seconds, and chose real time.
+**Built so far ✅:** the three nights the story will ask for, with a ready-made team, only on the dev server at `/?vigil`. Nothing
+in the story or in saves knows about them yet. The user played both real time and steps of 3 seconds, and chose real time.
+
+| Night | New | Slots | Dims |
+|---|---|---|---|
+| 1. First light | Front and Back Glims, Echo | 4 | slow and simple ones |
+| 2. The long wall | Wall, Brazier | 5 | Stone Dims that smash walls, flyers |
+| 3. Eleven blows | Bellows, Hearth, the eleven blows | 6 | hidden and aggressive ones, a giant Bellowtoad |
 
 **Story ⬜.** Brannoc's forge roars awake, and its light draws **Dims**: memories the Hush drained, now grey Glims that
 forgot what they were. Nobody kills a Dim. It is reminded, gets its color back and runs home. Three nights by the Great
@@ -927,7 +933,10 @@ a menu or page is open. The rules move in 20 fixed steps a second.
   behaves, and what its Echo reacts with. The rules, structures, reactions and type chart follow on more pages.
 - The next three groups of Dims are shown with number, types, main trait and seconds. A green arrow in the tray marks Glims
   that are strong against the next one.
-- ⬜ With the real nights: a tip the first time something new appears, and a summary of who did what.
+- Before a night: what is new, what can be built and which Dims come. The giant is only hinted at.
+- One line of advice the first time something new happens (until the page is reloaded; ⬜ later kept in the save).
+- In the morning: stars, who reminded the most Dims, the best reaction, and who put out flames. After a loss, one thing to try.
+- Structures always have keys 1 to 4 and Glims 5 to 0 and -, so a key means the same every night.
 
 **Glims ✅**
 - Contact decides who fights where. The 24 moves with `contact` are for the **Front**, all other attacks for the **Back**. A Glim
@@ -943,17 +952,20 @@ a menu or page is open. The rules move in 20 fixed steps a second.
 **Echo ✅.** A hit leaves its type on that Dim for 3 seconds, and the next hit can react. All ten reactions work.
 
 **Light and builds ✅.** Light comes slowly, and from every Dim reminded. It pays for placing Glims and for a Wall, a Brazier
-(Ember Echo) and Bellows (push back, Gale Echo; beside a Brazier they make Firewhirls). Dims walk around a build if that is
-short enough, and break through it if not. ⬜ A Hearth that heals, and permanent upgrades from Brannoc for **Cinders**.
+(Ember Echo), Bellows (push back, Gale Echo; beside a Brazier they make Firewhirls) and a Hearth (heals Glims around it). Dims walk around a build if that is
+short enough, and break through it if not. They crack
+below half HP. ⬜ Permanent upgrades from Brannoc for **Cinders**.
+
+**The eleven blows ✅.** Once a night, with B, Brannoc strikes the Great Anvil eleven times. Each blow shoves every Dim half a
+tile back and shakes a little of the grey off it.
 
 **Dims ✅** use the map behavior of their species: curious ones go straight for the fire, timid ones avoid Glims, aggressive ones
 attack them, sleepy ones nap, hidden ones stay unseen until a Glim or the lantern is near. Gale Dims fly over walls, and
 Stone Dims hit them twice as hard. The cursor is the player's **lantern**: Glims in its glow act 20% faster.
 
-**Planned ⬜:** nights 1 to 5 in Cindermouth and an endless Long Watch, 4 to 12 slots, the Eleven Blows (once a night Brannoc
-strikes the anvil), a choice of 1 of 3 reminded Dims that wants to stay after a first clear, XP within the level cap. After
+**Planned ⬜:** nights 4 and 5 and an endless Long Watch, up to 12 slots, a choice of 1 of 3 reminded Dims that wants to stay after a first clear, XP within the level cap. After
 Milestone 5 the other towns can get a Vigil, with tides, wind and ice.
 
 **Code:** rules in `src/engine/vigil/`, data in `src/data/vigil/`, screen in `src/game/scenes/Vigil.ts`. `npm run simulate:vigil`
-holds the trial night with three kinds of player. A careful bot always wins, with about 7 flames left, a careless one wins
-about half the time, and one who does nothing always loses. Difficulty is not balanced yet.
+holds every night with three kinds of player. A careful bot always wins, and one who does nothing always loses. A careless one
+wins about 90%, 60% and 13% on Normal, and 100%, 90% and 70% on Story, where Dims have less HP. On Hard they have more. Difficulty is not balanced yet.

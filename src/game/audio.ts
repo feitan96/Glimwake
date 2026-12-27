@@ -251,6 +251,11 @@ class Audio {
       case 'vane': n(0, 0.12, 0.2, 900); seq([311, 415, 554], 0.09, 0.14, 0.11, 'triangle'); n(0.25, 0.45, 0.16, 1500, 'bandpass'); break;
       case 'wind': n(0, 0.55, 0.22, 1300, 'bandpass'); p(260, 0, 0.4, 0.05, 620, 'triangle'); break;
       case 'bell': for (const [f, vol, len] of [[131, 0.24, 2.6], [262, 0.14, 2.2], [314, 0.09, 1.6], [523, 0.07, 1.2]] as const) p(f, 0, len, vol, undefined, 'triangle'); n(0, 0.06, 0.3, 2400); break;
+      case 'build': n(0, 0.07, 0.3, 1200); p(165, 0, 0.08, 0.2, 90, 'triangle'); n(0.13, 0.07, 0.3, 1500); p(196, 0.13, 0.1, 0.2, 110, 'triangle'); break;
+      case 'crumble': n(0, 0.35, 0.45, 900); n(0.1, 0.3, 0.3, 2200); p(120, 0, 0.3, 0.2, 50, 'triangle'); break;
+      case 'anvil': n(0, 0.03, 0.3, 5000, 'highpass'); for (const [f, vol, len] of [[131, 0.2, 0.3], [1245, 0.1, 0.5], [1865, 0.06, 0.4], [2637, 0.04, 0.25]] as const) p(f, 0, len, vol, undefined, 'triangle'); break;
+      case 'giant': p(73, 0, 1.1, 0.26, 55, 'pulse50'); p(110, 0.1, 1, 0.24, 82, 'triangle'); n(0, 1.1, 0.25, 400); break;
+      case 'dawn': seq([392, 494, 587, 784, 988, 1175], 0.13, 0.6, 0.1, 'triangle'); break;
       case 'coin': seq([988, 1319], 0.06, 0.12, 0.11); break;
       case 'relight': seq([262, 330, 392, 523, 659, 784, 1047], 0.1, 0.4, 0.12, 'triangle'); n(0, 0.5, 0.2, 800); break;
       default: break;

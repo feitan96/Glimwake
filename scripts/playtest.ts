@@ -26,8 +26,8 @@
 // 40: the humming door and two of the echo-rooms. 41: the skaters, the last door and what Runa says after.
 // 42: Act 5 from the pass to Warden Edda. 43: the Hush, Rowan and the last echo. 44: Edda's battle and what people say after.
 // 45: number keys and the status page. 46: the battle info pages. 47: Brannoc and Edda ask for two Glims.
-// 48: the Glim that walks behind the player. 49: a Vigil. Default: all.
-// Parts 1 and 4 to 49 need nothing from each other, so they can run side by side in separate folders:
+// 48: the Glim that walks behind the player. 49 to 51: the Vigil. Default: all.
+// Parts 1 and 4 to 51 need nothing from each other, so they can run side by side in separate folders:
 // npm run playtest:all does that. GLIMWAKE_SPEED=3 runs the game's clock three times as fast.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { Driver, PART_COUNT, URL_ } from './driver';
@@ -2911,76 +2911,147 @@ async function partFortyEight(): Promise<void> {
 
 const vigil = `glimwake.game.scene.getScene('Vigil')`;
 
-/** Holds the trial night with real key presses, from the first page to the way back to the title. */
-async function partFortyNine(): Promise<void> {
+const vigilOver = `!!${vigil}.v.result`;
+const lanternTo = (x: number, y: number) => d.eval(`void Object.assign(${vigil}.cursor, { x: ${x}, y: ${y} })`);
+const vigilPut = async (key: string, x: number, y: number) => {
+  await lanternTo(x, y);
+  await d.press(key, 120);
+};
+const vigilAt = (seconds: number) => d.until(`${vigil}.v.time >= ${seconds} || ${vigilOver}`, 120000);
+
+/** Opens the Vigil and chooses a night, up to the moment the player gets the first orders. */
+async function openVigil(night: number, shot: number): Promise<void> {
   await d.page.goto(`${URL_}?vigil`);
   await d.until(`!!window.glimwake && glimwake.game.scene.isActive('Vigil')`, 30000);
   await d.wait(1500);
-  await d.shot('490_help');
-  await d.press('ArrowRight', 300);
-  await d.shot('491_structures');
+  if (night === 1) await d.shot(`${shot}0_which_night`);
+  for (let i = 1; i < night; i++) await d.press('ArrowDown', 150);
   await d.press('z', 600);
+  await d.shot(`${shot}1_briefing`);
+  await d.press('ArrowRight', 300);
+  await d.shot(`${shot}2_help`);
+  await d.press('z', 600);
+  check((await d.eval(`${vigil}.night`)) === night - 1, `night ${night} is open`);
+}
+
+/** Wins the first night, goes on to the second and looks at everything the Vigil explains. */
+async function partFortyNine(): Promise<void> {
+  await openVigil(1, 49);
   await d.press('ArrowRight', 100);
   check((await d.eval(`${vigil}.cursor.x`)) === 10, 'the lantern moves');
-
-  const put = async (key: string, x: number, y: number) => {
-    await d.eval(`void Object.assign(${vigil}.cursor, { x: ${x}, y: ${y} })`);
-    await d.press(key, 120);
-  };
-  const at = (x: number, y: number) => d.eval(`void Object.assign(${vigil}.cursor, { x: ${x}, y: ${y} })`);
-  // Every choice explains itself before it is paid for.
-  await at(14, 5);
+  await d.press('1', 200);
+  check(await d.eval(`${vigil}.v.builds.length === 0`), 'nothing can be built on the first night');
+  await vigilPut('5', 12, 6);
+  await vigilPut('6', 10, 5);
+  await vigilPut('9', 10, 7);
+  check(await d.eval(`${vigil}.v.glims.length === 3`), 'three Glims are up');
   await d.press('z', 300);
-  await d.shot('492_wall_card');
-  await d.press('ArrowDown', 200);
-  await d.shot('493_brazier_card');
-  for (let i = 0; i < 2; i++) await d.press('ArrowDown', 200);
-  await d.shot('494_glim_card');
-  check(await d.eval(`!!${vigil}.plan && ${vigil}.v.light === ${vigil}.v.night.light`), 'a preview costs nothing');
-  await d.press('x', 200);
-  check(await d.eval(`${vigil}.plan === null`), 'the preview goes away');
-  for (const [key, x, y] of [['1', 9, 5], ['5', 9, 5], ['4', 12, 6], ['9', 12, 7]] as const) await put(key, x, y);
-  check(await d.eval(`${vigil}.v.glims.length === 3 && ${vigil}.v.builds.length === 1`), 'three Glims and a wall are up');
-  check(await d.eval(`${vigil}.v.glims.some((g) => g.wall !== null)`), 'one of them stands on the wall');
-  await d.press('z', 300);
-  await d.shot('495_orders');
+  await d.shot('493_orders');
   await d.press('x', 200);
   await d.press('i', 400);
-  await d.shot('496_about_a_glim');
-  for (let i = 0; i < 3; i++) await d.press('ArrowRight', 200);
-  await d.shot('497_reactions');
+  await d.shot('494_about_a_glim');
   await d.press('x', 300);
   await d.wait(500);
   check((await d.eval(`${vigil}.v.time`)) === 0, 'time waits for the player');
-
-  const over = `!!${vigil}.v.result`;
   await d.press('m', 50);
-  for (const [when, key, x, y] of [[16, '2', 14, 5], [34, '8', 9, 8], [48, '3', 14, 7], [60, '6', 8, 6], [80, '7', 10, 4]] as const) {
-    await d.until(`${vigil}.v.time >= ${when} || ${over}`, 120000);
-    await put(key, x, y);
-  }
-  await d.until(`${vigil}.v.time >= 125 || ${over}`, 120000);
-  await d.press('m', 100);
-  await at(14, 7);
-  await d.wait(200);
-  await d.shot('498_towers_together');
+  await vigilAt(9);
+  await d.wait(150);
+  await d.shot('495_first_tip');
+  await vigilAt(24);
+  await vigilPut('0', 12, 7);
+  await vigilAt(45);
   // A Dim explains itself too.
-  await d.eval(`{ const m = ${vigil}.v.dims.find((q) => !q.hidden); if (m) Object.assign(${vigil}.cursor, { x: Math.round(m.x), y: Math.round(m.y) }); }`);
-  await d.press('i', 400);
-  await d.shot('499_about_a_dim');
-  await d.press('x', 300);
   await d.press('m', 100);
-  await d.until(over, 120000);
+  await d.eval(`{ const m = ${vigil}.v.dims[0]; if (m) Object.assign(${vigil}.cursor, { x: Math.round(m.x), y: Math.round(m.y) }); }`);
+  await d.press('i', 400);
+  await d.shot('496_about_a_dim');
+  await d.press('x', 300);
+  await lanternTo(11, 6);
+  await d.press('m', 100);
+  await d.until(vigilOver, 120000);
   await d.wait(2600);
-  await d.shot('499b_end');
-  check(await d.eval(`${vigil}.v.stats.reactions > 0 && ${vigil}.v.stats.reminded > 20`), 'Dims were reminded, some by reactions');
+  await d.shot('497_summary');
+  check(await d.eval(`${vigil}.v.result.won && ${vigil}.v.stats.reminded > 15`), 'the first night is won');
+
   await d.press('z', 700);
-  check(await d.eval(`${vigil}.v.time === 0 && ${vigil}.paused`), 'another night begins');
+  await d.shot('498_second_briefing');
+  await d.press('z', 500);
+  check(await d.eval(`${vigil}.night === 1 && ${vigil}.v.time === 0 && ${vigil}.paused`), 'the second night begins');
+  await vigilPut('1', 9, 5);
+  await vigilPut('6', 9, 5);
+  check(await d.eval(`${vigil}.v.glims[0]?.wall === ${vigil}.v.builds[0]?.id`), 'a Glim stands on the wall');
+  await lanternTo(14, 5);
+  await d.press('z', 300);
+  await d.shot('499_wall_card');
+  await d.press('ArrowDown', 200);
+  check(await d.eval(`!!${vigil}.plan && ${vigil}.v.builds.length === 1`), 'a preview builds nothing');
+  await d.shot('499b_brazier_card');
+  await d.press('x', 200);
+  check(await d.eval(`${vigil}.plan === null`), 'the preview goes away');
   await d.press('x', 300);
   await d.press('ArrowUp', 100);
   await d.press('z', 1500);
   check(await d.eval(`glimwake.game.scene.isActive('Title') && !glimwake.game.scene.isActive('Vigil')`), 'the way out leads to the title');
-  console.log('Held a Vigil');
+  console.log('Held the first night');
+}
+
+/** The third night: all structures, the eleven blows and the giant. */
+async function partFifty(): Promise<void> {
+  await openVigil(3, 50);
+  for (const [key, x, y] of [['5', 12, 6], ['0', 12, 7], ['1', 9, 5], ['6', 9, 5]] as const) await vigilPut(key, x, y);
+  await lanternTo(11, 6);
+  await d.press('m', 50);
+  for (const [when, key, x, y] of [[20, '2', 14, 5], [32, '9', 10, 8], [46, '4', 11, 5], [60, '3', 14, 8], [76, '8', 9, 7], [90, '7', 8, 6]] as const) {
+    await vigilAt(when);
+    await vigilPut(key, x, y);
+  }
+  check(await d.eval(`${vigilOver} || new Set(${vigil}.v.builds.map((b) => b.kind)).size >= 3`), 'the structures are up');
+  await d.press('m', 100);
+  await lanternTo(14, 8);
+  await d.wait(200);
+  await d.shot('503_towers');
+  await lanternTo(11, 5);
+  await d.wait(200);
+  await d.shot('504_hearth');
+  await d.press('i', 300);
+  await d.shot('505_structures');
+  await d.press('x', 300);
+  await d.press('m', 100);
+  await vigilAt(105);
+  await d.wait(300);
+  await d.shot('506_giant_comes');
+  await vigilAt(124);
+  await d.press('b', 250);
+  await d.shot('507_blow');
+  await d.wait(700);
+  check(await d.eval(`!${vigil}.v.canStrike`), 'the blows ring only once');
+  await vigilAt(135);
+  await d.shot('508_late');
+  await d.until(vigilOver, 120000);
+  await d.wait(2600);
+  await d.shot('509_summary');
+  check(await d.eval(`${vigil}.v.stats.reactions > 0 && ${vigil}.v.stats.reminded > 20`), 'Dims were reminded, some by reactions');
+  console.log('Held the third night');
+}
+
+/** Nobody stands in the way: the fire goes out, and the night can be tried again. */
+async function partFiftyOne(): Promise<void> {
+  await openVigil(2, 51);
+  await d.press('m', 50);
+  await d.until(vigilOver, 120000);
+  await d.wait(2600);
+  await d.shot('513_lost');
+  check(await d.eval(`!${vigil}.v.result.won`), 'the fire went out');
+  await d.press('z', 700);
+  check(await d.eval(`${vigil}.night === 1 && ${vigil}.v.time === 0 && ${vigil}.v.flames === 10`), 'the same night starts again');
+  await d.press('x', 300);
+  await d.press('ArrowDown', 100);
+  await d.press('ArrowDown', 100);
+  await d.press('z', 500);
+  await d.press('ArrowUp', 100);
+  await d.press('z', 500);
+  check((await d.eval(`${vigil}.night`)) === 0, 'another night can be chosen');
+  console.log('Lost a night and tried again');
 }
 
 /** In order: the first one is part 1. */
@@ -2993,7 +3064,7 @@ const PARTS = [
   partThirtyOne, partThirtyTwo, partThirtyThree, partThirtyFour, partThirtyFive, partThirtySix,
   partThirtySeven, partThirtyEight, partThirtyNine, partForty, partFortyOne, partFortyTwo,
   partFortyThree, partFortyFour, partFortyFive, partFortySix, partFortySeven, partFortyEight,
-  partFortyNine,
+  partFortyNine, partFifty, partFiftyOne,
 ];
 
 try {

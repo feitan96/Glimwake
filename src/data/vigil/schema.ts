@@ -12,7 +12,7 @@ export interface VigilField {
   gates: Record<string, Tile[]>;
 }
 
-export type BuildId = 'wall' | 'brazier' | 'bellows';
+export type BuildId = 'wall' | 'brazier' | 'bellows' | 'hearth';
 
 export interface BuildData {
   id: BuildId;
@@ -20,8 +20,12 @@ export interface BuildData {
   cost: number;
   hp: number;
   description: string;
+  /** How to get the most out of it. */
+  tip: string;
   /** Towers do this by themselves, to every Dim in range. */
   pulse?: { type: TypeId; power: number; range: number; every: number; push?: number };
+  /** Glims in range get back a part of their HP each time. */
+  aura?: { heal: number; range: number; every: number };
 }
 
 /** A group of Dims that comes in one after the other. */
@@ -43,5 +47,8 @@ export interface VigilNight {
   slots: number; // how many Glims can stand on the field at once
   seconds: number; // from dusk to dawn
   light: number; // to begin with
+  builds: BuildId[]; // what can be built
+  blows: boolean; // whether Brannoc can strike the anvil, once
+  lesson: string[]; // what is new tonight
   waves: VigilWave[];
 }
