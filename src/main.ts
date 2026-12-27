@@ -5,6 +5,7 @@ import { input } from './game/input';
 import { BattleScene } from './game/scenes/Battle';
 import { Boot } from './game/scenes/Boot';
 import { Title } from './game/scenes/Title';
+import { VigilScene } from './game/scenes/Vigil';
 import { World } from './game/scenes/World';
 import { session } from './game/session';
 import { loadSettings, settings } from './game/settings';
@@ -28,7 +29,7 @@ const game = new Phaser.Game({
   input: { keyboard: false, mouse: false, touch: false, gamepad: false },
   audio: { noAudio: true },
   // Later scenes draw on top; the UI scene must stay last.
-  scene: [Boot, Title, World, BattleScene, UiScene],
+  scene: [Boot, Title, World, BattleScene, VigilScene, UiScene],
 });
 
 /** Largest whole-number zoom in physical pixels, so every pixel is square and crisp. */

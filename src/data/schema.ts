@@ -50,6 +50,8 @@ export interface MoveData {
   target: MoveTarget;
   effects: MoveEffect[];
   description: string;
+  /** The user has to touch its target. Decides who fights up close in a Vigil. */
+  contact?: boolean;
   /** Designed with double battles in mind (for docs/tests). */
   doubles?: boolean;
   /** Visual style for the battle animation. */

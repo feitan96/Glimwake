@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { PALETTE } from '../data/palette';
+import { PALETTE, RAMPS } from '../data/palette';
 import { SPECIES } from '../data/species';
 import { ITEM_LIST } from '../data/items';
 import { MAPS } from '../data/maps';
@@ -29,9 +29,28 @@ function altColor(r: number, g: number, b: number): number[] {
 
 /** Texture key for a Glim sheet, creating the rare palette on first use. */
 export function glimKey(scene: Phaser.Scene, species: string, alt: boolean, ow = false): string {
-  const base = `glims/${species}${ow ? '_ow' : ''}`;
-  if (!alt) return base;
-  const key = `${base}#alt`;
+  return alt ? recolored(scene, species, ow, 'alt', altColor) : baseKey(species, ow);
+}
+
+const rgb = (h: string): number[] => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const GREYS = [...RAMPS.ink.slice(0, 5), ...RAMPS.slate].map(rgb);
+const light = ([r, g, b]: number[]): number => 0.3 * r + 0.59 * g + 0.11 * b;
+
+/** The nearest grey of the palette. */
+function dimColor(r: number, g: number, b: number): number[] {
+  const l = light([r, g, b]);
+  return GREYS.reduce((best, c) => (Math.abs(light(c) - l) < Math.abs(light(best) - l) ? c : best));
+}
+
+/** Texture key for a Dim: the same Glim with its color drained. */
+export const dimKey = (scene: Phaser.Scene, species: string, ow = true): string => recolored(scene, species, ow, 'dim', dimColor);
+
+const baseKey = (species: string, ow: boolean): string => `glims/${species}${ow ? '_ow' : ''}`;
+
+/** A copy of a Glim sheet with every color changed, made on first use. */
+function recolored(scene: Phaser.Scene, species: string, ow: boolean, name: string, change: (r: number, g: number, b: number) => number[]): string {
+  const base = baseKey(species, ow);
+  const key = `${base}#${name}`;
   if (scene.textures.exists(key)) return key;
   const src = scene.textures.get(base).getSourceImage() as HTMLImageElement;
   const cv = document.createElement('canvas');
@@ -40,7 +59,7 @@ export function glimKey(scene: Phaser.Scene, species: string, alt: boolean, ow =
   const cx = cv.getContext('2d')!;
   cx.drawImage(src, 0, 0);
   const d = cx.getImageData(0, 0, cv.width, cv.height);
-  for (let i = 0; i < d.data.length; i += 4) if (d.data[i + 3]) [d.data[i], d.data[i + 1], d.data[i + 2]] = altColor(d.data[i], d.data[i + 1], d.data[i + 2]);
+  for (let i = 0; i < d.data.length; i += 4) if (d.data[i + 3]) [d.data[i], d.data[i + 1], d.data[i + 2]] = change(d.data[i], d.data[i + 1], d.data[i + 2]);
   cx.putImageData(d, 0, 0);
   const size = ow ? SPECIES[species].overworld.size : 64;
   scene.textures.addSpriteSheet(key, cv as unknown as HTMLImageElement, { frameWidth: size, frameHeight: size });

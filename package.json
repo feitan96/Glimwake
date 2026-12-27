@@ -11,6 +11,7 @@
     "test": "vitest run",
     "check": "tsx scripts/check.ts",
     "simulate": "tsx scripts/simulate.ts",
+    "simulate:vigil": "tsx scripts/simulateVigil.ts",
     "playtest": "tsx scripts/playtest.ts",
     "playtest:all": "tsx scripts/playtestAll.ts",
     "typecheck": "tsc --noEmit"

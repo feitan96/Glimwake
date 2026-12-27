@@ -22,10 +22,12 @@ Original pixel-art monster-taming RPG: Phaser 3 + Vite + TypeScript, offline, 48
   `-galehook-village` (merged), `-galehook-cliffs` (merged), `-wind-and-kestra` (merged), `-palefrost-town` (merged), `-snowfields` (merged),
   `-echo-rooms` (merged), `-snow-and-edda` (merged), `-battle-info` (merged, asked for by the user), and `balance/m4-final-pass` (merged).
 - **Before Milestone 5** (agreed with the user), in order: `chore/faster-checks` (merged), `balance/late-trainers` (merged),
-  `feat/lead-glim-follows` (merged), `fix/following-glim-overlap` (built). Then Milestone 5.
+  `feat/lead-glim-follows` (merged), `fix/following-glim-overlap` (merged).
+- **The Vigil comes next, before Milestone 5** (the user's decision; `DESIGN.md` section 16). Branches, in order:
+  `feat/vigil-prototype` (built; real time chosen, info pages added), `feat/vigil-nights` (also first-time tips and a night summary),
+  `feat/vigil-prep-and-forge`, `feat/first-vigil-quest`, `feat/vigil-long-watch`, `balance/vigil`. Then Milestone 5.
 - **Later:** gamepad support. The user has no controller to test with right now, so do not start it until they ask.
-- **After Milestone 5:** Milestone 6 is The Vigil, a tower defense mode (`DESIGN.md` section 16); balance and polish
-  move to Milestone 7. The user wants frame rate work (a 120 fps cap, smoother movement) left alone for now.
+- **After Milestone 5:** Milestone 6 is balance and polish. The user wants frame rate work (a 120 fps cap, smoother movement) left alone for now.
 - Agreed for M4: 38 Glims (the 2 legendaries are Milestone 5); a town map and a wild map per
   area; required wind puzzles use steady wind and levers, timed gusts only guard secrets and
   shortcuts; Rowan talks and leaves without a battle.
@@ -57,7 +59,10 @@ Original pixel-art monster-taming RPG: Phaser 3 + Vite + TypeScript, offline, 48
 - Every Warden battle is a double battle, Rowan's too when it comes.
 - Main menu entries have number keys, 1 to 9 then 0, only while the menu is open.
 - In battle, types, multipliers and turns left are always shown, and I opens the info pages.
-- The Vigil: the first one is a required part of the story, and Glims can be placed between waves and during them.
+- The Vigil: only the first one is required, after beating Brannoc. Only caught Glims can fight (copies are caught
+  duplicates). Light pays during a night, Cinders for permanent upgrades, never money. Contact moves fight up close,
+  others from a distance. It runs in real time with a pause (chosen over 3-second steps). Every choice explains itself
+  before it is paid for.
 - Icons mark physical, magic and support moves in move lists and in battle.
 
 ## Working here
@@ -66,12 +71,13 @@ Original pixel-art monster-taming RPG: Phaser 3 + Vite + TypeScript, offline, 48
   `npx vite --port 5199` for tests, with `GLIMWAKE_URL=http://localhost:5199/`).
 - `npm run check`: typecheck, tests and simulator side by side, in seconds. Each also runs alone:
   `npm run typecheck`, `npm test`, `npm run simulate` (balance).
+- `npm run simulate:vigil`: win rates of the Vigil, also part of `npm run check`. The prototype is at `/?vigil`.
 - `npm run playtest:all -- --fast 28-33,40`: these playtest parts (all if none are named), a few at a time, at 3x speed, on
   a server of its own (port 5199). While building, run the affected parts with `--fast`.
   Before the user merges, run all parts with `--fast`. If timing changed (movement, wind, ice, races, animations), also run
   the affected parts without it. Run all parts without it once, at the end of each milestone (agreed with the user).
-- `npm run playtest -- <shots folder> [1 to 48]` (real browser; 2 needs the save from 1, 3
-  the one from 2, 4 to 48 start from `tests/fixtures/` and can run side by side).
+- `npm run playtest -- <shots folder> [1 to 49]` (real browser; 2 needs the save from 1, 3
+  the one from 2, 4 to 48 start from `tests/fixtures/` and can run side by side; 49 holds a Vigil).
 - Do not edit `src/` or `public/` during a playtest: a part would get half-changed code.
 - Art is generated: edit `scripts/art/`, then `npm run art`. Do not edit PNGs in `public/assets/`.
 - Existing saves must keep loading. Content lives in `src/data/`, not in the engine.

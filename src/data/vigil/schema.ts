@@ -1,0 +1,47 @@
+import type { MapData } from '../mapSchema';
+import type { TypeId } from '../schema';
+
+export interface Tile { x: number; y: number }
+
+/** Where a Vigil is held: one screen, drawn like any other map. */
+export interface VigilField {
+  map: Pick<MapData, 'id' | 'name' | 'tileset' | 'rows' | 'objects'>;
+  /** Tiles next to the fire. A Dim that gets to one of them puts out a flame. */
+  fire: Tile[];
+  /** Ways in. Dims appear on one of the tiles of their gate. */
+  gates: Record<string, Tile[]>;
+}
+
+export type BuildId = 'wall' | 'brazier' | 'bellows';
+
+export interface BuildData {
+  id: BuildId;
+  name: string;
+  cost: number;
+  hp: number;
+  description: string;
+  /** Towers do this by themselves, to every Dim in range. */
+  pulse?: { type: TypeId; power: number; range: number; every: number; push?: number };
+}
+
+/** A group of Dims that comes in one after the other. */
+export interface VigilWave {
+  at: number; // seconds after dusk
+  gate: string;
+  species: string;
+  level: number;
+  n: number;
+  gap: number; // seconds between them
+  boss?: boolean;
+}
+
+export interface VigilNight {
+  id: string;
+  name: string;
+  field: string;
+  level: number; // Glims below this are raised to it for the night
+  slots: number; // how many Glims can stand on the field at once
+  seconds: number; // from dusk to dawn
+  light: number; // to begin with
+  waves: VigilWave[];
+}
