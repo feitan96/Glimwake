@@ -60,9 +60,7 @@ export class Companion {
       else if (gap === 1) a.step(dirTo(a.x, a.y, fromX, fromY), p.speed);
     } else this.actor?.update(dt);
     if (!this.actor) return;
-    if (!this.free(this.actor.x, this.actor.y)) return this.tuck();
-    // A big Glim below the player would hide them, so the player is always drawn in front.
-    this.actor.sprite.setDepth(Math.min(this.actor.sprite.depth, p.sprite.depth - 0.01));
+    if (!this.free(this.actor.x, this.actor.y)) this.tuck();
   }
 
   /** Talks to it. It is always happy to be noticed, but this does not raise friendship. */

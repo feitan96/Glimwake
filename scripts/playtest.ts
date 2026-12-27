@@ -2895,6 +2895,8 @@ async function partFortyEight(): Promise<void> {
       await d.hold(k, 700);
       await d.wait(350);
       await behind(sp);
+      const inFront = await d.eval<boolean>(`${world}.companion.actor.sprite.depth > ${world}.player.sprite.depth`);
+      check(inFront === (name === 'up'), `${sp} is drawn ${name === 'up' ? 'in front of' : 'behind'} the player`);
       await d.shot(`495_${sp}_${name}`);
     }
   }

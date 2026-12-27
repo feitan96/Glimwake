@@ -22,7 +22,8 @@ Original pixel-art monster-taming RPG: Phaser 3 + Vite + TypeScript, offline, 48
   `-galehook-village` (merged), `-galehook-cliffs` (merged), `-wind-and-kestra` (merged), `-palefrost-town` (merged), `-snowfields` (merged),
   `-echo-rooms` (merged), `-snow-and-edda` (merged), `-battle-info` (merged, asked for by the user), and `balance/m4-final-pass` (merged).
 - **Before Milestone 5** (agreed with the user), in order: `chore/faster-checks` (merged), `balance/late-trainers` (merged),
-  `feat/lead-glim-follows` (built), `feat/gamepad-support`.
+  `feat/lead-glim-follows` (merged), `fix/following-glim-overlap` (built). Then Milestone 5.
+- **Later:** gamepad support. The user has no controller to test with right now, so do not start it until they ask.
 - **After Milestone 5:** Milestone 6 is The Vigil, a tower defense mode (`DESIGN.md` section 16); balance and polish
   move to Milestone 7. The user wants frame rate work (a 120 fps cap, smoother movement) left alone for now.
 - Agreed for M4: 38 Glims (the 2 legendaries are Milestone 5); a town map and a wild map per

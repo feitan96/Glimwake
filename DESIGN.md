@@ -272,6 +272,7 @@ each floor is a remembered room of Orlo's life.
 
 - The first Glim in the team that can fight walks one step behind the player, outdoors and indoors.
   If it faints, or the order changes, the next one takes its place.
+- Whoever stands further south is drawn in front, so walking north the Glim overlaps the player.
 - It takes up no room. The player walks through it and they change places; anybody else who needs its
   tile gets it, and it comes back at the next step. It waits out wind lanes, slick ice, open sky and
   scenes that move people about.
