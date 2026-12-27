@@ -94,6 +94,23 @@ describe('older saves', () => {
     expect(sail(keeper('galehook'), load('m2-mid-chapter1'))).toBe('drowned_market');
   });
 
+  it('find the pass to Palefrost shut until Chapter 4 is done and the snow is dug out', () => {
+    const names = JSON.parse(readFileSync(join(process.cwd(), 'public', 'assets', 'tiles', 'galehook.json'), 'utf8')) as Record<string, number>;
+    const cliffs = MAPS.galehook_cliffs;
+    const open = (s: GameState) => {
+      const check = (c: Cond): boolean => ('flag' in c ? !!s.flags[c.flag] : 'not' in c ? !check(c.not) : 'all' in c ? c.all.every(check) : false);
+      const seen = reachable(buildMap(cliffs, names, check), 28, 3);
+      return cliffs.warps.filter((w) => w.to === 'palefrost').map((w) => seen[w.y * cliffs.rows[0].length + w.x] === 1);
+    };
+    expect(open(load('m3-chapter3-done'))).toEqual([false, false]);
+    const s = load('m4-chapter4-done');
+    expect(open(s)).toEqual([false, false]);
+    // The snow gives way at the first knock.
+    const dig = (cmds: Cmd[]): void => cmds.forEach((c) => { if ('if' in c) dig('flag' in c.if && s.flags[c.if.flag] ? c.then : c.else ?? []); else if ('set' in c) s.flags[c.set] = true; });
+    dig(cliffs.interacts!.find((i) => i.x === 29 && i.y === 1)!.script);
+    expect(open(s)).toEqual([true, true]);
+  });
+
   it('begin Act 2 once Chapter 1 is done, and only once', () => {
     expect(dueQuests(load('m2-mid-chapter1'))).toEqual([]);
     const s = load('m2-chapter1-done');

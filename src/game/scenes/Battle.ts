@@ -595,7 +595,8 @@ export class BattleScene extends Phaser.Scene {
         const act = this.e.all().find((q) => q.glim === g);
         if (use.kind === 'revive') return g.hp <= 0;
         if (g.hp <= 0) return false;
-        if (use.kind === 'heal' || use.kind === 'healFull') return g.hp < maxHp(g);
+        if (use.kind === 'heal') return g.hp < maxHp(g);
+        if (use.kind === 'healFull') return g.hp < maxHp(g) || this.e.status.has(g.uid);
         if (use.kind === 'cure') return this.e.status.has(g.uid);
         if (use.kind === 'stamina') return !!act && act.stamina < act.maxStamina;
         return false;

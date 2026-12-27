@@ -364,5 +364,12 @@ export const CHARACTERS: Record<string, CharSpec> = {
   otis: { skin: DEEP, hair: ['ink', 1], style: 'short', top: ['red', 2], bottom: ['slate', 1], shoes: ['brown', 1], beard: ['ink', 1], hat: { tone: ['blue', 2], kind: 'beanie' }, accent: { tone: ['gold', 1], kind: 'belt' } },
   faye: { skin: FAIR, hair: ['gold', 1], style: 'bob', top: ['blue', 2], bottom: ['slate', 1], shoes: ['brown', 1], hat: { tone: ['red', 2], kind: 'beanie' }, accent: { tone: ['gold', 1], kind: 'belt' } },
   nettie: { skin: TAN, hair: ['frost', 0], style: 'long', top: ['teal', 1], bottom: ['slate', 1], shoes: ['brown', 1], coat: true, accent: { tone: ['ink', 4], kind: 'scarf' } },
+  runa: { skin: TAN, hair: ['red', 1], style: 'bun', top: ['purple', 2], bottom: ['purple', 1], shoes: ['brown', 1], coat: true, accent: { tone: ['frost', 0], kind: 'apron' } },
+  mikkel: { skin: FAIR, hair: ['gold', 0], style: 'curly', top: ['green', 1], bottom: ['brown', 1], shoes: ['ink', 1], beard: ['gold', 0], glasses: true, accent: { tone: ['brown', 4], kind: 'apron' } },
+  signe: { skin: DEEP, hair: ['ink', 1], style: 'bob', top: ['blue', 1], bottom: ['slate', 1], shoes: ['ink', 1], coat: true, hat: { tone: ['blue', 2], kind: 'cap' }, accent: { tone: ['brown', 3], kind: 'satchel' } },
+  anders: { skin: FAIR, hair: ['ink', 4], style: 'short', top: ['slate', 1], bottom: ['slate', 1], shoes: ['ink', 1], coat: true, beard: ['ink', 4], accent: { tone: ['purple', 2], kind: 'scarf' } },
+  pia: { skin: TAN, hair: ['brown', 2], style: 'bob', hat: { tone: ['red', 2], kind: 'beanie' }, top: ['red', 2], bottom: ['brown', 1], shoes: ['brown', 1], coat: true, accent: { tone: ['frost', 0], kind: 'scarf' } },
+  birk: { skin: BROWN, hair: ['brown', 1], style: 'short', top: ['gold', 0], bottom: ['slate', 1], shoes: ['ink', 1], coat: true, hat: { tone: ['brown', 3], kind: 'beanie' }, accent: { tone: ['gold', 1], kind: 'belt' } },
+  greta: { skin: FAIR, hair: ['frost', 0], style: 'long', top: ['blue', 3], bottom: ['blue', 1], shoes: ['ink', 1], coat: true, accent: { tone: ['frost', 1], kind: 'scarf' } },
   wenna: { skin: FAIR, hair: ['ink', 4], style: 'bun', top: ['purple', 1], bottom: ['purple', 1], shoes: ['ink', 1], coat: true, glasses: true },
 };

@@ -1,0 +1,117 @@
+// Tiles for Palefrost: snow, pines, ice, and the paper tags that say what everything is.
+import { Canvas, col, INK } from './canvas';
+
+type Painter = (c: Canvas, x: number, y: number) => void;
+interface TileBuilder {
+  add(name: string, fn: Painter): void;
+  add2x2(base: string, fn: Painter): void;
+}
+
+const T = 16;
+const noise = (x: number, y: number, s = 0) => { const h = Math.sin(x * 127.1 + y * 311.7 + s * 74.7) * 43758.5453; return h - Math.floor(h); };
+const WHITE = INK(5);
+
+/** Fresh snow: almost flat, with a few soft dips and a sparkle now and then. */
+export function snowGround(c: Canvas, ox: number, oy: number, v: number, seed: number): void {
+  c.fillRect(ox, oy, T, T, col('frost', 1));
+  for (let i = 0; i < 2 + (v % 2); i++) {
+    const x = 1 + Math.floor(noise(i, v, seed) * 10);
+    const y = 2 + Math.floor(noise(v, i, seed + 1) * 12);
+    c.fillRect(ox + x, oy + y, 4, 1, col('frost', 0));
+    c.fillRect(ox + x + 1, oy + y - 1, 3, 1, WHITE);
+  }
+  if (v === 3) { c.set(ox + 11, oy + 5, col('blue', 4)); c.set(ox + 4, oy + 11, col('blue', 4)); }
+}
+
+/** A snow-covered pine, 32x32, drawn into a 2x2 block. */
+export function pine(c: Canvas, ox: number, oy: number, variant: number): void {
+  for (let i = 0; i < 4; i++) snowGround(c, ox + (i % 2) * T, oy + Math.floor(i / 2) * T, i, 5);
+  const t = new Canvas(32, 32);
+  t.flat(t.ellipse(16, 29, 11, 2.6), col('frost', 0));
+  t.shade(t.rect(14, 24, 5, 6), 'brown', { levels: [0, 1, 1, 2], round: 1 });
+  const lean = variant ? 1 : 0;
+  for (const [top, wide, base] of [[13, 14, 27], [7, 11, 20], [0, 8, 13]] as const) {
+    t.shade(t.poly([[16 + lean, top], [16 + wide, base], [16 + wide * 0.4, base - 1], [16, base + 1], [16 - wide * 0.4, base - 1], [16 - wide, base]]), 'teal', { levels: [0, 0, 1, 1], round: 4 });
+    // snow lies along the left of every tier, where the light is
+    t.flat(t.poly([[16 + lean, top], [16 + wide * 0.45, top + (base - top) * 0.5], [16 + 1, top + (base - top) * 0.62], [16 - wide * 0.35, base - 4], [16 - wide * 0.85, base - 2]]), col('frost', 1));
+    t.flat(t.poly([[16 + lean, top], [16 + 1, top + (base - top) * 0.45], [16 - wide * 0.6, base - 4]]), WHITE);
+  }
+  t.outline();
+  c.blit(t, ox, oy);
+}
+
+/** Snow on a tile's upper edge, for roofs. `deep` is how far it hangs down. */
+export function snowCap(c: Canvas, ox: number, oy: number, deep: number): void {
+  for (let x = 0; x < T; x++) {
+    const d = deep + Math.round(Math.sin(x * 0.8) * 1.2 + noise(x, deep) * 1.6);
+    for (let y = 0; y < d; y++) c.set(ox + x, oy + y, y === d - 1 ? col('frost', 0) : y < d - 4 ? WHITE : col('frost', 1));
+  }
+}
+
+/** Ice you can walk on. mask bits: 1=N 2=E 4=S 8=W are also ice. */
+function iceTile(c: Canvas, ox: number, oy: number, mask: number): void {
+  snowGround(c, ox, oy, mask % 4, 9);
+  const open = [!(mask & 1), !(mask & 2), !(mask & 4), !(mask & 8)];
+  const bank = (a: number, s: number) => 2 + Math.round(noise(a, s) * 1.4);
+  for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {
+    const [n, e, s, w] = [open[0] ? y - bank(x, 1) : 9, open[1] ? 15 - x - bank(y, 2) : 9, open[2] ? 15 - y - bank(x, 3) : 9, open[3] ? x - bank(y, 4) : 9];
+    const near = Math.min(n, e, s, w);
+    // round off the corners of the pond
+    if (near < 0 || (Math.min(n, s) < 3 && Math.min(e, w) < 3 && Math.min(n, s) + Math.min(e, w) < 3)) continue;
+    const shine = (x + y * 2) % 32;
+    c.set(ox + x, oy + y, near === 0 ? col('blue', 3) : shine < 2 ? WHITE : (x * 3 + y) % 37 === 0 ? col('blue', 5) : col('blue', 4));
+  }
+  if (mask === 15) c.line(ox + 3, oy + 11, ox + 7, oy + 9, col('blue', 5));
+}
+
+const standing = (draw: (t: Canvas) => void): Painter => (c, x, y) => { const t = new Canvas(16, 16); draw(t); t.outline(); c.blit(t, x, y); };
+const big = (draw: (t: Canvas) => void): Painter => (c) => { const t = new Canvas(32, 32); draw(t); t.outline(); c.blit(t, 0, 0); };
+
+/** Tiles only Palefrost has. */
+export function snowTown(b: TileBuilder): void {
+  for (let m = 0; m < 16; m++) b.add(`ice_${m}`, (c, x, y) => iceTile(c, x, y, m));
+  // a stake with a paper tag on a string
+  b.add('tagpost', standing((t) => {
+    t.shade(t.rect(4, 3, 2, 12), 'brown', { levels: [1, 2, 3], round: 1 });
+    t.line(6, 4, 9, 6, col('red', 2));
+    t.shade(t.poly([[8, 6], [10, 5], [14, 7], [14, 13], [8, 12]]), 'brown', { levels: [4, 5, 5], round: 1 });
+    t.line(10, 8, 12, 9, INK(1)); t.line(10, 10, 12, 11, INK(1));
+  }));
+  b.add('postbox', standing((t) => {
+    t.shade(t.rect(6, 9, 4, 6), 'slate', { round: 1 });
+    t.shade(t.rect(2, 3, 12, 8), 'red', { levels: [0, 1, 2, 3], round: 2 });
+    t.fillRect(5, 6, 6, 1, INK(0)); t.fillRect(3, 1, 10, 2, WHITE); t.set(2, 2, col('frost', 1)); t.set(13, 2, col('frost', 1));
+  }));
+  b.add('woodpile', standing((t) => {
+    for (const [x, y] of [[4, 12], [8, 12], [12, 12], [6, 8.5], [10, 8.5], [8, 5]] as const) { t.shade(t.circle(x, y, 2.4), 'brown', { levels: [1, 2, 3, 4], round: 1 }); t.set(Math.round(x), Math.round(y), col('brown', 5)); }
+    t.fillRect(6, 2, 5, 1, WHITE); t.fillRect(3, 6, 3, 1, WHITE); t.fillRect(11, 6, 3, 1, WHITE);
+  }));
+  // Anders' snowman. Everything in town has a name tag except this.
+  b.add2x2('snowman', big((t) => {
+    t.shade(t.ellipse(16, 24, 9.5, 7), 'frost', { levels: [0, 0, 1, 1], round: 6 }); t.shade(t.ellipse(16, 14.5, 6.6, 5.6), 'frost', { levels: [0, 1, 1, 1], round: 5 }); t.shade(t.circle(16, 7.5, 4.8), 'frost', { levels: [0, 1, 1, 1], round: 4 });
+    t.line(9, 14, 3, 9, col('brown', 1)); t.line(23, 14, 29, 10, col('brown', 1)); t.line(4, 10, 2, 11, col('brown', 1)); t.line(28, 11, 30, 8, col('brown', 1));
+    t.set(14, 7, INK(0)); t.set(18, 7, INK(0)); t.fillRect(15, 9, 5, 1, col('red', 3)); for (const y of [19, 22, 25]) t.set(16, y, INK(0));
+    t.shade(t.rect(11, 11, 10, 2), 'purple', { levels: [1, 2, 3], round: 1 }); t.shade(t.rect(19, 12, 3, 7), 'purple', { levels: [1, 2, 3], round: 1 });
+    t.shade(t.ellipse(16, 3.4, 6.4, 1.6), 'purple', { levels: [1, 2, 3], round: 1 }); t.shade(t.rect(13, 0, 7, 4), 'purple', { levels: [1, 2, 3], round: 1 }); t.fillRect(13, 2, 7, 1, col('gold', 1));
+  }));
+  // a statue nobody remembers, with snow on its shoulders
+  b.add2x2('statue', big((t) => {
+    t.shade(t.rect(6, 23, 20, 8), 'slate', { round: 2 }); t.fillRect(11, 26, 10, 3, col('slate', 0));
+    t.shade(t.poly([[12, 12], [20, 12], [23, 23], [9, 23]]), 'slate', { levels: [0, 1, 2, 2], round: 4 }); t.shade(t.circle(16, 7.5, 4.2), 'slate', { levels: [0, 1, 2, 2], round: 3 });
+    t.shade(t.capsule(20, 14, 25, 9, 1.6), 'slate', { levels: [0, 1, 2], round: 1 }); t.shade(t.rect(23, 4, 5, 6), 'slate', { levels: [0, 0, 1], round: 1 });
+    t.fillRect(13, 3, 7, 2, WHITE); t.fillRect(11, 11, 4, 2, WHITE); t.fillRect(23, 3, 5, 1, WHITE); t.fillRect(6, 22, 4, 2, WHITE); t.fillRect(22, 22, 4, 2, WHITE);
+    t.line(9, 14, 8, 18, col('red', 2)); t.shade(t.rect(5, 18, 6, 4), 'brown', { levels: [4, 5, 5], round: 1 }); t.line(6, 20, 9, 20, INK(1));
+  }));
+  b.add2x2('sled', big((t) => {
+    t.shade(t.curve([3, 27], [16, 30], [28, 27], 1.4), 'slate', { round: 1 }); t.shade(t.curve([26, 28], [31, 26], [29, 19], 1.4), 'slate', { round: 1 });
+    for (const x of [8, 21]) t.fillRect(x, 22, 2, 6, col('brown', 1));
+    t.shade(t.rect(4, 18, 24, 5), 'red', { levels: [0, 1, 2, 3], round: 1 });
+    t.shade(t.rect(7, 10, 8, 8), 'brown', { levels: [2, 3, 4, 5], round: 1 }); t.shade(t.ellipse(20, 13, 5, 5), 'purple', { levels: [1, 2, 3, 4], round: 3 }); t.line(11, 10, 11, 17, col('red', 2)); t.line(18, 8, 21, 8, col('gold', 1));
+  }));
+  // the north gate: two posts and a rope, with lanterns nobody has lit
+  b.add2x2('snowgate', big((t) => {
+    for (const x of [0, 26]) { t.shade(t.rect(x, 7, 6, 24), 'brown', { levels: [0, 1, 2, 3], round: 2 }); t.fillRect(x, 5, 6, 3, WHITE); t.fillRect(x, 8, 6, 1, col('frost', 0)); }
+    for (const y of [14, 21]) for (let x = 6; x < 26; x++) { const s = Math.round(Math.sin(((x - 6) / 20) * Math.PI) * 3); t.fillRect(x, y + s, 1, 2, col('brown', x % 4 < 2 ? 4 : 3)); }
+    t.shade(t.rect(11, 16, 10, 7), 'brown', { levels: [4, 5, 5], round: 1 }); t.line(13, 18, 18, 18, INK(1)); t.line(13, 20, 17, 20, INK(1));
+  }));
+}

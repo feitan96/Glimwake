@@ -169,10 +169,10 @@ export const galehook: MapData = {
       ],
     },
     {
-      id: 'hale', sprite: 'hale', name: 'Gatekeeper Hale', x: 27, y: 6, facing: 'down',
+      id: 'hale', sprite: 'hale', name: 'Gatekeeper Hale', x: 27, y: 6, facing: 'down', cond: { not: { flag: 'pass_open' } },
       script: [{
         if: { flag: 'chapter4' },
-        then: [{ say: ['Hear that? Every hour. My hat has not moved since Tuesday.', "The pass is full of snow, mind. I've dug eleven feet. Only a mile to go. I keep stopping to watch her fly."], who: 'Gatekeeper Hale' }],
+        then: [{ say: ['Hear that? Every hour. My hat has not moved since Tuesday.', "The pass is full of snow, mind. I'm up there digging, every chance I get. Nearly through! Go and look."], who: 'Gatekeeper Hale' }],
         else: [{
         if: { flag: 'cliff_gate' },
         then: [{ say: "Turn a vane and the wind turns with it. If you get lost, go down. Down always works here.", who: 'Gatekeeper Hale' }],

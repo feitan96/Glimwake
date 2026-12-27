@@ -86,7 +86,12 @@ const kestraWaits: Cmd[] = [{
 
 const passGate: Cmd[] = [{
   if: { flag: 'chapter4' },
-  then: [{ say: ['The wind has lain down. Three weeks of snow have lain down too, right across the pass.', "A shovel stands in it, with a note: 'DIGGING. AM AT LUNCH. HALE.'"] }],
+  then: [
+    { say: 'Three weeks of snow lie right across the pass. The snow is shaking a little. Something behind it is humming.' },
+    { sfx: 'bump' }, { shake: 300 }, { wait: 300 }, { sfx: 'break' }, { flash: true }, { set: 'pass_open' }, { show: 'hale' }, { emote: 'hale', icon: 'alert' },
+    { say: ['Through! A whole mile! I found two hats, a boot and a very surprised goat.', "Palefrost is just over the rise. Good people. But they've sent me the same letter three times this month, word for word. Go and look in on them."], who: 'Gatekeeper Hale' },
+    { autosave: true },
+  ],
   else: [{
     if: { any: [at(3), at(4)] },
     then: [{ say: "Past the gate, the wind is quiet at last. The gate is still barred. That is for Galehook's Warden to open." }],
@@ -98,7 +103,7 @@ export const summit: Required<Pick<MapData, 'objects' | 'interacts' | 'npcs' | '
   objects: [
     { x: 16, y: 4, tile: 'windbell' },
     { x: 29, y: 0, tile: 'windgate', cond: { not: { flag: 'chapter4' } } },
-    { x: 29, y: 0, tile: 'snowdrift', cond: { flag: 'chapter4' } },
+    { x: 29, y: 0, tile: 'snowdrift', cond: { all: [{ flag: 'chapter4' }, { not: { flag: 'pass_open' } }] } },
   ],
   interacts: [
     ...[[16, 4], [17, 4], [16, 5], [17, 5]].map(([x, y]) => ({ x, y, script: bellScript })),
@@ -117,6 +122,10 @@ export const summit: Required<Pick<MapData, 'objects' | 'interacts' | 'npcs' | '
     { id: 'hushH', sprite: 'hush2', name: 'Hush Agent', x: 14, y: 6, facing: 'right', cond: hushHere, script: [{ say: '...', who: 'Hush Agent' }] },
     { id: 'kestra', sprite: 'kestra', name: KESTRA, x: 15, y: 5, facing: 'left', cond: open, script: kestraWaits },
     { id: 'tamsin', sprite: 'tamsin', name: 'Tamsin', x: 14, y: 3, facing: 'right', cond: at(3), script: tamsinScript },
+    {
+      id: 'hale', sprite: 'hale', name: 'Gatekeeper Hale', x: 31, y: 2, facing: 'left', cond: { flag: 'pass_open' },
+      script: [{ say: "Straight on, and mind the edges. I'll keep it clear. It's nice to look after a gate that's open for once.", who: 'Gatekeeper Hale' }],
+    },
   ],
   // The whole width of the summit, so nobody walks past them.
   triggers: [{ x: 12, y: 1, h: 5, cond: hushHere, script: hushScene }],
@@ -128,6 +137,6 @@ export const kestraHome: MapData['npcs'][number] = {
   script: [{
     if: { night: true },
     then: [{ say: ['I still wake up falling. Then I remember the next bit, where I got caught.', 'You know who caught me? Hale. With a hat full of eggs. Nobody tells that part.'], who: KESTRA }],
-    else: [{ say: ["Forty laps since breakfast! I'm terrified! It's WONDERFUL!", "When the pass is dug out, look for Warden Edda in Palefrost. She taught me to land. She writes everything down lately. I don't like that."], who: KESTRA }],
+    else: [{ say: ["Forty laps since breakfast! I'm terrified! It's WONDERFUL!", "If you go over the pass, look for Warden Edda in Palefrost. She taught me to land. She writes everything down lately. I don't like that."], who: KESTRA }],
   }],
 };

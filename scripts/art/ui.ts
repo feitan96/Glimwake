@@ -147,7 +147,7 @@ export function disguises(): Canvas {
 }
 
 export function itemIcons(): { canvas: Canvas; order: string[] } {
-  const order = ['salve', 'big_salve', 'summit_salve', 'clear_tea', 'stamina_tonic', 'forge_tonic', 'rekindle', 'tin_lantern', 'brass_lantern', 'silver_lantern', 'lucky_float', 'lamplighter_badge', 'glowing_page', 'hearth_coal', 'old_bellows', 'bell_clapper', 'song_shell', 'old_compass', 'lost_ledger', 'lidless_kettle', 'mended_net', 'striped_scarf', 'storm_feather', 'ferry_ticket'];
+  const order = ['salve', 'big_salve', 'summit_salve', 'hot_cocoa', 'clear_tea', 'stamina_tonic', 'forge_tonic', 'rekindle', 'tin_lantern', 'brass_lantern', 'silver_lantern', 'lucky_float', 'lamplighter_badge', 'glowing_page', 'hearth_coal', 'old_bellows', 'bell_clapper', 'song_shell', 'old_compass', 'lost_ledger', 'lidless_kettle', 'mended_net', 'striped_scarf', 'storm_feather', 'name_tag', 'ferry_ticket'];
   const f: Canvas[] = [];
   const jar = (ramp: 'green' | 'teal' | 'blue' | 'red' | 'gold', big: boolean) => {
     const c = new Canvas(16, 16);
@@ -158,8 +158,15 @@ export function itemIcons(): { canvas: Canvas; order: string[] } {
     return c;
   };
   f.push(jar('green', false), jar('green', true), jar('gold', true));
-  // clear tea cup
+  // hot cocoa, with something white on top
   let c = new Canvas(16, 16);
+  c.shade(c.rect(3, 6, 9, 8), 'red', { levels: [1, 2, 3, 3], round: 2 });
+  c.shade(c.curve([12, 8], [15, 10], [12, 12], 1), 'red', { levels: [1, 2, 3, 3], inner: 'none' });
+  c.fillRect(4, 6, 7, 2, col('brown', 1)); c.fillRect(5, 5, 3, 2, INK(5)); c.fillRect(8, 6, 2, 1, INK(5));
+  c.set(6, 2, INK(4)); c.set(7, 1, INK(4)); c.set(9, 2, INK(4));
+  c.outline(); f.push(c);
+  // clear tea cup
+  c = new Canvas(16, 16);
   c.shade(c.rect(3, 6, 9, 7), 'ink', { levels: [3, 4, 5, 5], round: 2 });
   c.flat(c.rect(4, 6, 7, 2), col('teal', 2));
   c.shade(c.curve([12, 8], [15, 9], [12, 11], 1), 'ink', { levels: [3, 4, 5, 5], inner: 'none' });
@@ -259,6 +266,12 @@ export function itemIcons(): { canvas: Canvas; order: string[] } {
   c.line(1, 15, 12, 3, INK(5));
   for (const [x, y] of [[6, 5], [9, 9], [11, 6]] as const) c.fillRect(x, y, 2, 1, col('gold', 2));
   c.outline(); f.push(c);
+  // a paper name tag on red string
+  c = new Canvas(16, 16);
+  c.shade(c.poly([[2, 8], [5, 5], [14, 5], [14, 13], [5, 13], [2, 10]]), 'brown', { levels: [4, 5, 5], round: 1 });
+  c.set(4, 9, INK(0)); c.line(3, 8, 1, 3, col('red', 2)); c.line(1, 3, 6, 1, col('red', 2));
+  c.line(7, 8, 12, 8, INK(1)); c.line(7, 10, 10, 10, INK(1));
+  c.outline(); f.push(c);
   // ferry ticket: a brass plate with a wave on it
   c = new Canvas(16, 16);
   c.shade(c.rect(1, 4, 14, 9), 'gold', { round: 1.5 });
@@ -296,13 +309,14 @@ function lighthouse(c: Canvas, x: number, base: number, h: number, body: number,
   c.fillRect(x - 1, base - h - 17, 2, 4, dark);
 }
 
-type BackdropArea = 'wickham' | 'mossback' | 'cindermouth' | 'market' | 'galehook';
-const PLATES: Record<BackdropArea, { ramp: 'brown' | 'green' | 'ink' | 'slate'; rim: number[]; top: number[] }> = {
+type BackdropArea = 'wickham' | 'mossback' | 'cindermouth' | 'market' | 'galehook' | 'palefrost';
+const PLATES: Record<BackdropArea, { ramp: 'brown' | 'green' | 'ink' | 'slate' | 'blue'; rim: number[]; top: number[] }> = {
   wickham: { ramp: 'brown', rim: [2, 3, 3, 4], top: [3, 4, 4, 5] },
   mossback: { ramp: 'green', rim: [0, 1, 2, 2], top: [1, 2, 3, 3] },
   cindermouth: { ramp: 'ink', rim: [0, 1, 1, 2], top: [1, 2, 2, 3] },
   market: { ramp: 'slate', rim: [0, 0, 1, 1], top: [0, 1, 1, 2] },
   galehook: { ramp: 'green', rim: [2, 2, 3, 3], top: [3, 4, 4, 5] },
+  palefrost: { ramp: 'blue', rim: [2, 3, 3, 4], top: [4, 5, 5, 5] },
 };
 
 export function battleBg(area: BackdropArea): Canvas {
@@ -392,6 +406,26 @@ export function battleBg(area: BackdropArea): Canvas {
     bands(c, 156, 270, [col('green', 5), col('green', 4), col('green', 4), col('green', 3)]);
     for (let x = 0; x < 480; x++) c.fillRect(x, 154 + Math.round(Math.sin(x / 13) * 2), 1, 5, col('green', 5));
     for (let i = 0; i < 240; i++) { const x = Math.floor(hash(i, 6) * 480); const y = 162 + Math.floor(hash(6, i) * 106); c.line(x, y, x + 3, y - 2, col(i % 4 ? 'green' : 'gold', i % 4 ? 3 : 2)); }
+  } else if (area === 'palefrost') {
+    // a pale winter afternoon: white mountains, a dark line of pines and a frozen lake
+    bands(c, 0, 118, [col('purple', 3), col('purple', 4), col('frost', 0), col('frost', 1), col('frost', 1)]);
+    for (const [x, w, top, far] of [[40, 190, 40, 1], [206, 210, 26, 1], [392, 230, 34, 1], [118, 150, 66, 0], [300, 170, 60, 0], [478, 130, 70, 0]] as const) {
+      const ridge: Array<[number, number]> = [[x - w / 2, 126], [x - w * 0.22, top + 34], [x - w * 0.1, top + 24], [x, top], [x + w * 0.12, top + 20], [x + w * 0.26, top + 44], [x + w / 2, 126]];
+      c.shade(c.poly(ridge), 'slate', { levels: far ? [2, 2, 2, 2] : [1, 1, 2, 2], round: 12, inner: 'none' });
+      c.flat(c.poly([[x, top], [x + w * 0.12, top + 20], [x + w * 0.05, top + 26], [x + 1, top + 20], [x - w * 0.06, top + 34], [x - w * 0.16, top + 32], [x - w * 0.1, top + 24]]), far ? col('frost', 1) : INK(5));
+    }
+    for (let i = 0; i < 70; i++) {
+      const x = i * 7 + hash(i, 3) * 5;
+      const h = 12 + hash(3, i) * 16;
+      c.flat(c.poly([[x - 5, 128], [x, 128 - h], [x + 5, 128]]), col('teal', i % 3 ? 0 : 1));
+      c.flat(c.poly([[x - 2, 128 - h * 0.55], [x, 128 - h], [x + 1, 128 - h * 0.6]]), col('frost', 1));
+    }
+    bands(c, 126, 158, [col('blue', 4), col('blue', 5), col('blue', 4)]);
+    for (let i = 0; i < 34; i++) { const x = Math.floor(hash(i, 1) * 480); const y = 130 + Math.floor(hash(1, i) * 26); c.line(x, y, x + 8 + Math.floor(hash(i, 2) * 10), y - 2, INK(5)); }
+    bands(c, 158, 270, [INK(5), col('frost', 1), col('frost', 1), col('frost', 0)]);
+    for (let x = 0; x < 480; x++) c.fillRect(x, 155 + Math.round(Math.sin(x / 17) * 2), 1, 5, INK(5));
+    for (let i = 0; i < 90; i++) { const x = Math.floor(hash(i, 6) * 480); const y = 166 + Math.floor(hash(6, i) * 100); c.fillRect(x, y, 6 + Math.floor(hash(i, 7) * 8), 1, col('frost', y > 225 ? 1 : 0)); }
+    for (let i = 0; i < 90; i++) c.fillRect(Math.floor(hash(i, 15) * 480), Math.floor(hash(15, i) * 150), i % 4 ? 1 : 2, i % 4 ? 1 : 2, INK(5));
   } else {
     bands(c, 0, 150, [col('green', 0), col('green', 1), col('teal', 0), col('green', 1), col('green', 2)]);
     // light shafts

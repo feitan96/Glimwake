@@ -28,7 +28,8 @@ class WindWalk {
     this.flags = [...new Set(m.winds!.flatMap((w) => flagsIn(w.cond)))];
     const names = namesOf(m.tileset);
     this.builds = Array.from({ length: 1 << this.flags.length }, (_, s) => {
-      const check = (c: Cond): boolean => ('not' in c ? !check(c.not) : 'flag' in c ? this.flags.includes(c.flag) && !!(s & (1 << this.flags.indexOf(c.flag))) : false);
+      // Every other flag counts as set, so gates that belong to the story are open.
+      const check = (c: Cond): boolean => ('not' in c ? !check(c.not) : 'flag' in c ? !this.flags.includes(c.flag) || !!(s & (1 << this.flags.indexOf(c.flag))) : false);
       return buildMap(m, names, check);
     });
     this.size = this.builds[0].w * this.builds[0].h;

@@ -1,6 +1,6 @@
 import type { Facing, TimeOfDay } from '../engine/state';
 
-export type Habitat = 'fern' | 'floor' | 'grass' | 'garden' | 'sand' | 'dock' | 'shore' | 'water' | 'shallows' | 'rock';
+export type Habitat = 'fern' | 'floor' | 'grass' | 'garden' | 'sand' | 'dock' | 'shore' | 'water' | 'shallows' | 'rock' | 'ice';
 
 export type Cond =
   | { flag: string }
@@ -141,11 +141,12 @@ export interface MapData {
   id: string;
   name: string;
   area: string; // area id for evolution/location rules
-  tileset: 'wickham' | 'mossback' | 'cindermouth' | 'market' | 'galehook' | 'interior';
+  tileset: 'wickham' | 'mossback' | 'cindermouth' | 'market' | 'galehook' | 'palefrost' | 'interior';
   music: string;
   nightMusic?: string;
   battleBg: string;
   indoor?: boolean;
+  snowing?: boolean; // snow falls over the whole screen
   glowingWater?: boolean; // lava lights up its surroundings after dark
   rows: string[];
   buildings?: BuildingDef[];
