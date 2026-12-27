@@ -1,0 +1,134 @@
+// What lasts after a night: stars, Cinders, upgrades, XP and the one that stays.
+import { LENT_LIST } from '../../data/vigil/lent';
+import { NIGHT_LIST } from '../../data/vigil/nights';
+import type { VigilNight } from '../../data/vigil/schema';
+import { UPGRADE_LIST, UPGRADES, type Boons, type UpgradeId } from '../../data/vigil/upgrades';
+import { createGlim, type GlimInstance } from '../glim';
+import { gainXp } from '../progression';
+import type { Rng } from '../rng';
+import type { GameState } from '../state';
+import { bestStance, stancesOf, type Stance } from './moves';
+import type { Vigil } from './vigil';
+
+export interface VigilSave {
+  stars: Record<string, number>; // the best of each night that was won
+  cinders: number;
+  upgrades: Partial<Record<UpgradeId, number>>;
+  tips: string[]; // already told
+  team: Array<{ uid: string; stance: Stance }>; // who came along last time
+}
+
+export const newVigilSave = (): VigilSave => ({ stars: {}, cinders: 0, upgrades: {}, tips: [], team: [] });
+
+/** As many as the tray has keys for. */
+export const MAX_BRING = 7;
+const CINDERS_PER_WIN = 2;
+const CINDERS_PER_STAR = 4;
+/** Part of the XP that a night gives when it is held again, and only to those who lag behind. */
+const REPEAT_XP = 0.4;
+const FRIENDS_OFFERED = 3;
+
+type Storage = Pick<GameState, 'party' | 'vault'>;
+
+/** A night opens when the one before it is won. */
+export const nightOpen = (s: VigilSave, i: number): boolean => i === 0 || !!s.stars[NIGHT_LIST[i - 1]?.id];
+
+// ── Who fights ─────────────────────────────────────────────
+
+export interface Recruit {
+  glim: GlimInstance;
+  from: 'team' | 'vault' | 'lent';
+  by?: string; // who lends it
+}
+
+/** Everyone who can come: the team, the Vault, and lent Glims for those who have too few. */
+export function recruits(s: Storage, rng: Rng): Recruit[] {
+  const own: Recruit[] = [
+    ...s.party.map((glim): Recruit => ({ glim, from: 'team' })),
+    ...[...s.vault].sort((a, b) => b.level - a.level).map((glim): Recruit => ({ glim, from: 'vault' })),
+  ];
+  const lent = LENT_LIST.slice(0, Math.max(0, MAX_BRING - own.length));
+  return [...own, ...lent.map((l): Recruit => ({ glim: { ...createGlim(l.species, l.level, rng), uid: l.id }, from: 'lent', by: l.by }))];
+}
+
+export interface Volunteer {
+  glim: GlimInstance;
+  stance: Stance;
+}
+
+/** The same Glims as last time, or the first ones for somebody new. */
+export function lastTeam(s: VigilSave, list: Recruit[]): Volunteer[] {
+  const known = s.team.flatMap(({ uid, stance }): Volunteer[] => {
+    const r = list.find((q) => q.glim.uid === uid);
+    return r ? [{ glim: r.glim, stance: stancesOf(r.glim).includes(stance) ? stance : bestStance(r.glim) }] : [];
+  });
+  if (known.length) return known.slice(0, MAX_BRING);
+  return list.slice(0, MAX_BRING).map(({ glim }) => ({ glim, stance: bestStance(glim) }));
+}
+
+// ── Brannoc's forge ────────────────────────────────────────
+
+/** The next level of an upgrade, or undefined when there is none left. */
+export const nextLevel = (s: VigilSave, id: UpgradeId) => UPGRADES[id].levels[s.upgrades[id] ?? 0];
+
+export function buyUpgrade(s: VigilSave, id: UpgradeId): boolean {
+  const next = nextLevel(s, id);
+  if (!next || s.cinders < next.cost) return false;
+  s.cinders -= next.cost;
+  s.upgrades[id] = (s.upgrades[id] ?? 0) + 1;
+  return true;
+}
+
+export const NO_BOONS: Boons = { hp: 1, power: 1, light: 0, flames: 0 };
+
+export function boonsOf(s: VigilSave): Boons {
+  return UPGRADE_LIST.reduce((all, u) => ({ ...all, ...u.levels[(s.upgrades[u.id] ?? 0) - 1]?.boons }), NO_BOONS);
+}
+
+// ── In the morning ─────────────────────────────────────────
+
+export interface Growth {
+  glim: GlimInstance;
+  xp: number;
+  before: number; // level
+  newMoves: string[];
+}
+
+export interface Morning {
+  first: boolean; // won for the first time
+  cinders: number;
+  growth: Growth[];
+}
+
+/** Writes a night that was won into the save. Only the player's own Glims that stood on the field gain XP. */
+export function rewardNight(s: Pick<GameState, 'party' | 'vault' | 'vigil'>, v: Vigil, cap: number): Morning {
+  const { night } = v;
+  const best = s.vigil.stars[night.id] ?? 0;
+  const stars = v.result?.won ? v.result.stars : 0;
+  if (!stars) return { first: false, cinders: 0, growth: [] };
+  const cinders = CINDERS_PER_WIN + CINDERS_PER_STAR * Math.max(0, stars - best);
+  s.vigil.cinders += cinders;
+  s.vigil.stars[night.id] = Math.max(best, stars);
+  const own = [...s.party, ...s.vault];
+  const fought = v.roster.filter((r) => r.fought).flatMap((r) => own.filter((g) => g.uid === r.glim.uid));
+  const mean = fought.reduce((sum, g) => sum + g.level, 0) / Math.max(1, fought.length);
+  const growth = fought.map((glim): Growth => {
+    const before = glim.level;
+    const xp = glim.level >= cap ? 0 : !best ? night.xp : glim.level < mean ? Math.round(night.xp * REPEAT_XP) : 0;
+    return { glim, xp, before, newMoves: xp ? gainXp(glim, xp, cap).newMoves : [] };
+  });
+  return { first: !best, cinders, growth };
+}
+
+/** Up to three of the Dims that were reminded and may want to stay. Kinds the player never bonded with come first. */
+export function whoMayStay(v: Vigil, bonded: string[], rng: Rng): GlimInstance[] {
+  const kinds = new Map(v.friends.map((g) => [g.species, g]));
+  const order = [...kinds.values()].map((g) => ({ g, key: rng.next() + (bonded.includes(g.species) ? 1 : 0) }));
+  return order.sort((a, b) => a.key - b.key).slice(0, FRIENDS_OFFERED).map(({ g }) => g);
+}
+
+/** The one the player chose, as a Glim of its own. */
+export const stays = (g: GlimInstance, metAt: string, rng: Rng): GlimInstance => createGlim(g.species, g.level, rng, { ivs: g.ivs, metAt });
+
+/** The kinds of Dims a night brings, without its giant. */
+export const kindsOf = (night: VigilNight): string[] => [...new Set(night.waves.filter((w) => !w.boss).map((w) => w.species))];

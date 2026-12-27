@@ -4,6 +4,7 @@ import { ITEMS } from '../data/items';
 import { SAVE_VERSION, type GameState } from './state';
 import { fillTravelMap } from './travel';
 import type { GlimInstance } from './glim';
+import { newVigilSave } from './vigil/progress';
 
 export const SLOT_COUNT = 3;
 const KEY = (slot: number) => `glimwake.save.${slot}`;
@@ -72,6 +73,7 @@ export function validateState(s: GameState): string[] {
   else for (const k of Object.keys(s.bag)) if (!ITEMS[k]) errors.push(`bag.${k}`);
   if (!s.pos || typeof s.pos.map !== 'string') errors.push('pos');
   if (typeof s.money !== 'number') errors.push('money');
+  if (typeof s.vigil?.cinders !== 'number' || !Array.isArray(s.vigil.team)) errors.push('vigil');
   return errors;
 }
 
@@ -100,6 +102,7 @@ function migrate(s: GameState): void {
   s.defeated ??= [];
   s.picked ??= [];
   s.journal ??= { seen: [], bonded: [] };
+  s.vigil = { ...newVigilSave(), ...s.vigil };
   s.difficulty ??= 'normal';
   s.version = SAVE_VERSION;
 }

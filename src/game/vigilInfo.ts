@@ -6,6 +6,7 @@ import type { MoveData, TypeId } from '../data/schema';
 import { REACTIONS, TYPE_INFO } from '../data/types';
 import { BUILD_LIST, BUILDS } from '../data/vigil/builds';
 import type { BuildData, BuildId, VigilNight, VigilWave } from '../data/vigil/schema';
+import { kindsOf } from '../engine/vigil/progress';
 import { SPECIES } from '../data/species';
 import { BEHAVIOR_TRAITS, GIANT_TRAIT, LOSS_HINTS, TYPE_TRAITS, VIGIL_REACTIONS, type TipId, type Trait } from '../data/vigil/words';
 import { displayName, speciesOf, type GlimInstance } from '../engine/glim';
@@ -15,17 +16,21 @@ import type { DimUnit, GlimUnit, Vigil } from '../engine/vigil/vigil';
 import { typeRow } from './fieldPage';
 import { TYPE_PAGE, type InfoPage } from './infoPages';
 import { dimKey, glimKey } from './sprites';
+import { NUMBER_KEYS } from './input';
 import { ui, W, type Box } from './ui';
 
 export const STANCE_NAME: Record<Stance, string> = { front: 'Front', back: 'Back' };
 export const CARD_W = 214;
+/** Structures always have the first keys and Glims the rest, whatever a night allows. */
+export const TRAY_KEYS = `${NUMBER_KEYS}-`;
+export const GLIM_KEYS = TRAY_KEYS.slice(BUILD_LIST.length);
 const LINE = 11;
 /** Frames of one structure in ui/builds: two whole, two cracked. */
 export const BUILD_FRAMES = 4;
 
-const tiles = (n: number): string => `${Math.round(n * 10) / 10} tiles`;
+export const tiles = (n: number): string => `${Math.round(n * 10) / 10} tiles`;
 const seconds = (n: number): string => `${n.toFixed(1)} s`;
-const rangeText = (mv: MoveData): string => (mv.category === 'status' ? 'Support' : mv.contact ? 'Touch' : tiles(moveRange(mv)));
+export const rangeText = (mv: MoveData): string => (mv.category === 'status' ? 'Support' : mv.contact ? 'Touch' : tiles(moveRange(mv)));
 
 /** What makes a Dim special, most important first. */
 export function traitsOf(species: { types: readonly TypeId[]; overworld: { behavior: keyof typeof BEHAVIOR_TRAITS } }, boss = false): Trait[] {
@@ -45,9 +50,9 @@ function echoPartners(type: TypeId): string[] {
 /** Two short lines: HP and damage, then reach. */
 function buildFacts(d: BuildData, v: Vigil): string[] {
   const p = d.pulse;
-  if (d.aura) return [`HP ${d.hp}   Heals ${Math.round(d.aura.heal * 100)}% every ${seconds(d.aura.every)}`, `Reach ${tiles(d.aura.range)}`];
-  if (!p) return [`HP ${d.hp}`, '+1 tile of reach for the Glim on top'];
-  return [`HP ${d.hp}   About ${v.pulseDamage(d.id)} damage every ${seconds(p.every)}`, `Reach ${tiles(p.range)}${p.push ? `   Pushes ${tiles(p.push)}` : ''}`];
+  if (d.aura) return [`HP ${v.buildHp(d.id)}   Heals ${Math.round(v.auraHeal(d.id) * 100)}% every ${seconds(d.aura.every)}`, `Reach ${tiles(d.aura.range)}`];
+  if (!p) return [`HP ${v.buildHp(d.id)}`, '+1 tile of reach for the Glim on top'];
+  return [`HP ${v.buildHp(d.id)}   About ${v.pulseDamage(d.id)} damage every ${seconds(p.every)}`, `Reach ${tiles(p.range)}${p.push ? `   Pushes ${tiles(p.push)}` : ''}`];
 }
 
 /** A card in the corner under the menu. */
@@ -138,7 +143,7 @@ export const structuresPage = (v: Vigil): InfoPage => ({
   },
 });
 
-const REACTIONS_PAGE: InfoPage = {
+export const REACTIONS_PAGE: InfoPage = {
   title: 'Echo reactions in a Vigil',
   draw(b) {
     ui.text(b, 12, 32, 'The colored dot above a Dim is its Echo. Hit it with the other type of a pair, in either order.');
@@ -265,8 +270,7 @@ export function nightPage(night: VigilNight, number: number): InfoPage {
       const builds = night.builds.map((k) => BUILDS[k].name).join(', ');
       if (builds) ui.text(b, 14, 111, `Brannoc can build: ${builds}.`);
       ui.text(b, 14, 130, 'On the way', UI.accent);
-      const coming = [...new Set(night.waves.filter((w) => !w.boss).map((w) => w.species))];
-      coming.forEach((id, i) => {
+      kindsOf(night).forEach((id, i) => {
         const [x, y] = [8 + (i % 3) * (COMING_W + 1), 142 + Math.floor(i / 3) * 35];
         const s = SPECIES[id];
         ui.panel(b, x, y, COMING_W, 33);
@@ -284,7 +288,7 @@ export function nightPage(night: VigilNight, number: number): InfoPage {
 const most = <T extends [string, number]>(list: T[]): T | undefined => list.sort((a, b) => b[1] - a[1])[0];
 
 /** The panel in the morning: how it went, who did it, and what to try next. */
-export function summary(b: Box, v: Vigil, x: number, y: number, w: number): void {
+export function summary(b: Box, v: Vigil, x: number, y: number, w: number, cinders: number): void {
   const { won, stars } = v.result!;
   const { stats } = v;
   const mid = x + w / 2;
@@ -310,6 +314,7 @@ export function summary(b: Box, v: Vigil, x: number, y: number, w: number): void
   const lost = Object.entries(stats.flamesTo).sort((p, q) => q[1] - p[1]);
   line(3, 'Flames lost', lost.length ? lost.slice(0, 3).map(([id, n]) => `${SPECIES[id].name} ${n}`).join(', ') : 'none!', lost.length ? UI.text : UI.hpGood);
   line(4, 'Glims fainted', `${stats.fainted}`);
+  if (won) ui.text(b, mid, y + 126, `Cinders for the forge: +${cinders}`, RAMPS.red[4], 0.5);
   if (won || !lost.length) return;
   const why = stats.reminded ? tipsFor(lost[0][0]).find((t) => LOSS_HINTS[t]) : undefined;
   ui.text(b, mid, y + 126, (why && LOSS_HINTS[why]) ?? LOSS_HINTS.other, RAMPS.teal[2], 0.5);

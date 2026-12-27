@@ -26,8 +26,8 @@
 // 40: the humming door and two of the echo-rooms. 41: the skaters, the last door and what Runa says after.
 // 42: Act 5 from the pass to Warden Edda. 43: the Hush, Rowan and the last echo. 44: Edda's battle and what people say after.
 // 45: number keys and the status page. 46: the battle info pages. 47: Brannoc and Edda ask for two Glims.
-// 48: the Glim that walks behind the player. 49 to 51: the Vigil. Default: all.
-// Parts 1 and 4 to 51 need nothing from each other, so they can run side by side in separate folders:
+// 48: the Glim that walks behind the player. 49 to 52: the Vigil. Default: all.
+// Parts 1 and 4 to 52 need nothing from each other, so they can run side by side in separate folders:
 // npm run playtest:all does that. GLIMWAKE_SPEED=3 runs the game's clock three times as fast.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { Driver, PART_COUNT, URL_ } from './driver';
@@ -2919,19 +2919,29 @@ const vigilPut = async (key: string, x: number, y: number) => {
 };
 const vigilAt = (seconds: number) => d.until(`${vigil}.v.time >= ${seconds} || ${vigilOver}`, 120000);
 
-/** Opens the Vigil and chooses a night, up to the moment the player gets the first orders. */
+const vigilSave = 'glimwake.session.state.vigil';
+
+/** Opens the Vigil with the ready-made team and chooses a night, up to the moment the player gets the first orders. */
 async function openVigil(night: number, shot: number): Promise<void> {
   await d.page.goto(`${URL_}?vigil`);
-  await d.until(`!!window.glimwake && glimwake.game.scene.isActive('Vigil')`, 30000);
-  await d.wait(1500);
-  if (night === 1) await d.shot(`${shot}0_which_night`);
-  for (let i = 1; i < night; i++) await d.press('ArrowDown', 150);
-  await d.press('z', 600);
-  await d.shot(`${shot}1_briefing`);
-  await d.press('ArrowRight', 300);
-  await d.shot(`${shot}2_help`);
-  await d.press('z', 600);
+  await d.until(uiShows('Whose Glims'), 30000);
+  await d.wait(500);
+  await d.press('z', 500);
+  await d.eval(`void Object.assign(${vigilSave}.stars, ${JSON.stringify(Object.fromEntries([1, 2].filter((n) => n < night).map((n) => [`cindermouth_${n}`, 1])))})`);
+  if (night === 1) await d.shot(`${shot}0_camp`);
+  await toFirstOrders(`${shot}1`);
   check((await d.eval(`${vigil}.night`)) === night - 1, `night ${night} is open`);
+}
+
+/** From the menu by the anvil into the newest night, with the Glims that are already chosen. */
+async function toFirstOrders(shot: string): Promise<void> {
+  await d.press('z', 400);
+  await d.shot(`${shot}_which_night`);
+  await d.press('z', 500);
+  await d.shot(`${shot}_briefing`);
+  await d.press('z', 500);
+  await d.shot(`${shot}_who_comes`);
+  await d.press('m', 600);
 }
 
 /** Wins the first night, goes on to the second and looks at everything the Vigil explains. */
@@ -2973,10 +2983,33 @@ async function partFortyNine(): Promise<void> {
   await d.shot('497_summary');
   check(await d.eval(`${vigil}.v.result.won && ${vigil}.v.stats.reminded > 15`), 'the first night is won');
 
-  await d.press('z', 700);
-  await d.shot('498_second_briefing');
+  // XP, new moves, evolutions and the one that stays, back to the anvil.
   await d.press('z', 500);
+  await d.shot('498_xp');
+  const seen = new Set<string>();
+  await d.until(uiShows('By the Great Anvil'), 90000, async () => {
+    if (!seen.has('friend') && (await d.eval<boolean>(uiShows('Not everyone wants')))) {
+      seen.add('friend');
+      await d.shot('498b_one_that_stays');
+    }
+    await d.press((await d.eval<boolean>(uiShows('a nickname?'))) ? 'x' : 'z', 350);
+  });
+  check(seen.has('friend'), 'three Dims offered to stay');
+  const total = 'glimwake.session.state.party.length + glimwake.session.state.vault.length';
+  check((await d.eval(total)) === 8, 'one of them joined');
+  const stars = await d.eval<number>(`${vigilSave}.stars.cindermouth_1`);
+  check((await d.eval(`${vigilSave}.cinders`)) === 2 + 4 * stars, 'Cinders for every star');
+  await d.press('ArrowDown', 150);
+  await d.press('z', 400);
+  await d.shot('498c_forge');
+  await d.press('z', 600);
+  check(await d.eval(`${vigilSave}.upgrades.footings === 1 && ${vigilSave}.cinders === ${4 * stars - 4}`), 'an upgrade was forged');
+  await d.shot('498d_forged');
+  await d.press('x', 400);
+  await d.press('ArrowUp', 150);
+  await toFirstOrders('498e');
   check(await d.eval(`${vigil}.night === 1 && ${vigil}.v.time === 0 && ${vigil}.paused`), 'the second night begins');
+  check(await d.eval(`${vigil}.v.buildHp('wall') === 195`), 'walls are stronger now');
   await vigilPut('1', 9, 5);
   await vigilPut('6', 9, 5);
   check(await d.eval(`${vigil}.v.glims[0]?.wall === ${vigil}.v.builds[0]?.id`), 'a Glim stands on the wall');
@@ -2989,6 +3022,8 @@ async function partFortyNine(): Promise<void> {
   await d.press('x', 200);
   check(await d.eval(`${vigil}.plan === null`), 'the preview goes away');
   await d.press('x', 300);
+  await d.press('ArrowUp', 100);
+  await d.press('z', 600);
   await d.press('ArrowUp', 100);
   await d.press('z', 1500);
   check(await d.eval(`glimwake.game.scene.isActive('Title') && !glimwake.game.scene.isActive('Vigil')`), 'the way out leads to the title');
@@ -3044,14 +3079,54 @@ async function partFiftyOne(): Promise<void> {
   check(await d.eval(`!${vigil}.v.result.won`), 'the fire went out');
   await d.press('z', 700);
   check(await d.eval(`${vigil}.night === 1 && ${vigil}.v.time === 0 && ${vigil}.v.flames === 10`), 'the same night starts again');
+  // Leave everyone but one behind.
   await d.press('x', 300);
   await d.press('ArrowDown', 100);
   await d.press('ArrowDown', 100);
   await d.press('z', 500);
-  await d.press('ArrowUp', 100);
-  await d.press('z', 500);
-  check((await d.eval(`${vigil}.night`)) === 0, 'another night can be chosen');
+  for (let i = 0; i < 6; i++) {
+    await d.press('z', 120);
+    await d.press('ArrowRight', 120);
+  }
+  await d.press('m', 600);
+  check(await d.eval(`${vigil}.v.roster.length === 1 && ${vigil}.v.flames === 10`), 'other Glims can be chosen');
   console.log('Lost a night and tried again');
+}
+
+/** A real save plays along as a copy: its own Glims fight, and the save itself never changes. */
+async function partFiftyTwo(): Promise<void> {
+  const text = readFileSync('tests/fixtures/m3-chapter2-done.json', 'utf8');
+  await d.until('!!window.glimwake');
+  await d.eval(`localStorage.setItem('glimwake.save.1', ${JSON.stringify(text)})`);
+  await d.page.goto(`${URL_}?vigil`);
+  await d.until(uiShows('Whose Glims'), 30000);
+  await d.wait(500);
+  await d.shot('520_whose_glims');
+  await d.press('z', 500);
+  check(await d.eval('glimwake.session.slot === 0 && glimwake.session.state.vigil.cinders === 0'), 'an old save gets a Vigil of its own');
+  for (let i = 0; i < 3; i++) await d.press('z', 500);
+  await d.shot('521_own_glims');
+  const own = await d.eval<number>('glimwake.session.state.party.length + glimwake.session.state.vault.length');
+  // Turn the first Glim around if it can, leave it out and take it back.
+  await d.press('Shift', 200);
+  await d.press('z', 200);
+  await d.press('z', 200);
+  for (let i = 0; i < 6; i++) await d.press('ArrowRight', 80);
+  await d.shot('522_somebody_else');
+  await d.press('m', 600);
+  check((await d.eval(`${vigil}.v.roster.length`)) === 7, 'seven Glims came along');
+  check((await d.eval(`${vigil}.v.roster.filter((r) => r.glim.uid.startsWith('lent_')).length`)) === Math.max(0, 7 - own), 'people lend what is missing');
+  for (const [key, x] of [['5', 12], ['6', 11], ['7', 10]] as const) await vigilPut(key, x, 6);
+  await d.shot('523_they_stand');
+  check((await d.eval(`${vigil}.v.glims.length`)) as number >= 2, 'own Glims stand on the field');
+  check((await d.eval("localStorage.getItem('glimwake.save.1')")) === text, 'the real save did not change');
+  await d.page.reload();
+  await d.until(uiShows('Whose Glims'), 30000);
+  check(await d.eval(uiShows('Go on with the last test')), 'the test itself is kept');
+  await d.wait(300);
+  await d.press('z', 500);
+  check((await d.eval(`${vigilSave}.team.length`)) === 7, 'it remembers who came along');
+  console.log('Played with a copy of a save');
 }
 
 /** In order: the first one is part 1. */
@@ -3064,7 +3139,7 @@ const PARTS = [
   partThirtyOne, partThirtyTwo, partThirtyThree, partThirtyFour, partThirtyFive, partThirtySix,
   partThirtySeven, partThirtyEight, partThirtyNine, partForty, partFortyOne, partFortyTwo,
   partFortyThree, partFortyFour, partFortyFive, partFortySix, partFortySeven, partFortyEight,
-  partFortyNine, partFifty, partFiftyOne,
+  partFortyNine, partFifty, partFiftyOne, partFiftyTwo,
 ];
 
 try {

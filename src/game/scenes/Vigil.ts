@@ -9,27 +9,31 @@ import { BUILD_LIST, BUILDS } from '../../data/vigil/builds';
 import type { BuildId } from '../../data/vigil/schema';
 import { NIGHT_LIST } from '../../data/vigil/nights';
 import { TIPS, type TipId } from '../../data/vigil/words';
-import { TRIAL_TEAM } from '../../data/vigil/trial';
-import { createGlim, displayName } from '../../engine/glim';
+import { VIGIL_FIELDS } from '../../data/vigil/fields';
+import { displayName } from '../../engine/glim';
 import type { BuiltMap } from '../../engine/mapgrid';
 import { attackReach, stancesOf, type Stance } from '../../engine/vigil/moves';
 import { builtField, startVigil } from '../../engine/vigil/setup';
-import { GLOW_RANGE, LEASH, MAX_FLAMES, STEPS_PER_SECOND, type DimUnit, type GlimUnit, type Vigil, type VigilEvent } from '../../engine/vigil/vigil';
+import { levelCap } from '../../engine/levelCap';
+import { boonsOf, nightOpen, rewardNight, type Volunteer } from '../../engine/vigil/progress';
+import { GLOW_RANGE, LEASH, STEPS_PER_SECOND, type DimUnit, type GlimUnit, type Vigil, type VigilEvent } from '../../engine/vigil/vigil';
 import { audio } from '../audio';
-import { input, NUMBER_KEYS, type Handler } from '../input';
-import { session } from '../session';
+import { input, type Handler } from '../input';
+import { save, session } from '../session';
 import { dimKey, glimKey } from '../sprites';
 import { shakeScreen, ui, W, type Box } from '../ui';
 import { infoScreen } from '../infoPages';
+import { pickTestSave } from '../vigilDev';
+import { vigilForge } from '../vigilForge';
+import { vigilPrep } from '../vigilPrep';
+import { morningRewards } from '../vigilRewards';
 import {
-  BUILD_FRAMES, buildCard, CARD_W, glimCard, HELP_PAGE, nightPage, STANCE_NAME, strongAgainst, structuresPage, summary, tipsFor, vigilPages, waveCard,
+  BUILD_FRAMES, buildCard, CARD_W, glimCard, HELP_PAGE, nightPage, REACTIONS_PAGE, STANCE_NAME, strongAgainst, structuresPage, summary, tipsFor, TRAY_KEYS, vigilPages, waveCard,
 } from '../vigilInfo';
 
 const TILE = 16;
 const TOP = 14; // height of the bar above the field
 const TRAY_Y = 222;
-/** Structures always have the first four keys and Glims the rest, whatever a night allows. */
-const TRAY_KEYS = `${NUMBER_KEYS}-`;
 const CELL = W / TRAY_KEYS.length;
 const MAX_STEPS = 12; // per frame, so a slow moment does not turn into a jump
 const FAST = 2;
@@ -75,6 +79,8 @@ export class VigilScene extends Phaser.Scene {
   cursor = { x: 9, y: 6 };
   /** Which night of the list. */
   night = 0;
+  /** Who came along tonight. */
+  private team: Volunteer[] = [];
   paused = true;
   private busy = true;
   private acc = 0;
@@ -97,8 +103,6 @@ export class VigilScene extends Phaser.Scene {
   private glimCells: Cell[] = [];
   private brannoc!: Phaser.GameObjects.Sprite;
   private tipBox!: Box;
-  /** Tips are told once, however many nights are held. */
-  private told = new Set<TipId>();
   private tips: TipId[] = [];
   private tipLeft = 0;
   private hover!: Box;
@@ -141,6 +145,7 @@ export class VigilScene extends Phaser.Scene {
     this.drawField();
     this.drawHud();
     this.begin();
+    this.showHud(false);
     void this.intro();
   }
 
@@ -182,7 +187,6 @@ export class VigilScene extends Phaser.Scene {
     this.tray = ui.box(61);
     this.tipBox = ui.box(63);
     ui.rect(this.hud, 0, 0, W, TOP, UI.bg);
-    for (let i = 0; i < MAX_FLAMES; i++) this.flames.push(ui.rect(this.hud, 5 + i * 6, 3, 4, 8, RAMPS.red[4]));
     const t = (x: number, y: number, color: string, align: 0 | 0.5 | 1 = 0) => ui.text(this.hud, x, y, '', color).setOrigin(align, 0);
     ui.rect(this.hud, 104, 5, 80, 4, UI.panelLight);
     this.nightBar = ui.rect(this.hud, 104, 5, 1, 4, RAMPS.gold[1]);
@@ -214,7 +218,9 @@ export class VigilScene extends Phaser.Scene {
     BUILD_LIST.forEach((d, i) => {
       if (builds.includes(d.id)) this.buildCells.set(d.id, cell(i, 'ui/builds', buildFrame(d.id), d.name));
     });
-    this.glimCells = TRIAL_TEAM.map((g, i) => cell(BUILD_LIST.length + i, glimKey(this, g.species, false, true), 0, ''));
+    this.glimCells = this.v.roster.map(({ glim: g }, i) => cell(BUILD_LIST.length + i, glimKey(this, g.species, g.alt, true), 0, ''));
+    for (const f of this.flames) f.destroy();
+    this.flames = Array.from({ length: this.v.maxFlames }, (_, i) => ui.rect(this.hud, 5 + i * 6, 3, 4, 8, RAMPS.red[4]));
     // The free space of the first nights reminds of the other keys.
     const from = builds.length * CELL + 10;
     if (builds.length < BUILD_LIST.length) ['Z  Choose', 'I  Explain', 'M  Pause'].forEach((s, i) => ui.text(this.tray, from, TRAY_Y + 7 + i * 12, s, UI.textDim));
@@ -240,12 +246,13 @@ export class VigilScene extends Phaser.Scene {
   }
 
   private tip(id: TipId): void {
-    if (this.told.has(id)) return;
-    this.told.add(id);
+    const { tips } = session.state.vigil;
+    if (tips.includes(id)) return;
+    tips.push(id);
     this.tips.push(id);
   }
 
-  /** Starts the night over with a fresh team. */
+  /** Starts the night over, with the same Glims rested. */
   private begin(): void {
     for (const w of this.views.values()) {
       w.spr.destroy();
@@ -254,8 +261,9 @@ export class VigilScene extends Phaser.Scene {
     for (const b of this.buildImgs.values()) b.destroy();
     this.views.clear();
     this.buildImgs.clear();
-    const glims = TRIAL_TEAM.map((t) => createGlim(t.species, t.level, session.rng, { moves: t.moves }));
-    this.v = startVigil(NIGHT_LIST[this.night].id, this.names, glims, { difficulty: session.state.difficulty, seed: session.rng.int(1, 2 ** 30) });
+    this.v = startVigil(NIGHT_LIST[this.night].id, this.names, this.team.map((p) => p.glim), {
+      difficulty: session.state.difficulty, seed: session.rng.int(1, 2 ** 30), boons: boonsOf(session.state.vigil), stances: this.team.map((p) => p.stance),
+    });
     this.drawTray();
     this.brannoc.setVisible(this.v.night.blows);
     this.tips = [];
@@ -270,27 +278,60 @@ export class VigilScene extends Phaser.Scene {
 
   private async intro(): Promise<void> {
     await ui.fade(0, 300);
-    await this.chooseNight();
-    await infoScreen([this.briefing(), HELP_PAGE, ...(this.v.night.builds.length ? [structuresPage(this.v)] : [])]);
+    await pickTestSave();
+    await this.camp();
     this.busy = false;
   }
 
-  private briefing() {
-    return nightPage(this.v.night, this.night + 1);
+  private showHud(on: boolean): void {
+    for (const b of [this.hud, this.tray, this.waves, this.hover]) b.setVisible(on);
   }
 
-  private async chooseNight(): Promise<void> {
-    const i = await ui.menu({ x: 150, y: 90, w: 180, rowH: 16, title: 'Which night?', cursor: this.night, items: NIGHT_LIST.map((n, k) => ({ label: `${k + 1}. ${n.name}` })) });
-    if (i < 0) return;
-    this.night = i;
+  /** Between nights, by the anvil: choose a night, visit the forge or leave. */
+  private async camp(): Promise<void> {
+    this.team = [];
     this.begin();
+    this.showHud(false);
+    this.brannoc.setVisible(true);
+    let cursor = 0;
+    for (;;) {
+      const { cinders } = session.state.vigil;
+      const i = await ui.menu({
+        x: 150, y: 84, w: 180, rowH: 16, title: 'By the Great Anvil', cancel: false, cursor,
+        items: [{ label: 'Hold the light' }, { label: "Brannoc's forge", right: `Cinders ${cinders}` }, { label: 'How it works' }, { label: 'Leave' }],
+      });
+      cursor = i;
+      if (i === 0 && (await this.chooseNight())) return;
+      if (i === 1) await vigilForge();
+      if (i === 2) await infoScreen([HELP_PAGE, REACTIONS_PAGE]);
+      if (i === 3) return this.quit();
+    }
   }
 
-  /** Starts a night with its briefing first. */
-  private async start(night: number): Promise<void> {
+  /** Goes from the list of nights to the first orders. False if the player went back. */
+  private async chooseNight(): Promise<boolean> {
+    const { vigil } = session.state;
+    const open = NIGHT_LIST.filter((_, k) => nightOpen(vigil, k)).length;
+    const i = await ui.menu({
+      x: 130, y: 84, w: 220, rowH: 16, title: 'Which night?', cursor: open - 1,
+      items: NIGHT_LIST.map((n, k) => ({ label: `${k + 1}. ${n.name}`, right: k >= open ? 'Locked' : vigil.stars[n.id] ? `Stars ${vigil.stars[n.id]}/3` : 'New', disabled: k >= open })),
+    });
+    if (i < 0) return false;
+    const night = NIGHT_LIST[i];
+    await infoScreen([nightPage(night, i + 1), ...(vigil.stars[NIGHT_LIST[0].id] ? [] : [HELP_PAGE])]);
+    return this.prepare(i);
+  }
+
+  /** Chooses who comes along, then sets the field up. */
+  private async prepare(night: number): Promise<boolean> {
+    const team = await vigilPrep(NIGHT_LIST[night]);
+    if (!team) return false;
     this.night = night;
+    this.team = team;
     this.begin();
-    await infoScreen([this.briefing()]);
+    this.showHud(true);
+    save();
+    return true;
   }
 
   private explain(): Promise<void> {
@@ -445,10 +486,10 @@ export class VigilScene extends Phaser.Scene {
   }
 
   private async pauseMenu(): Promise<void> {
-    const i = await ui.menu({ x: 165, y: 80, w: 150, rowH: 16, title: 'Vigil', items: [{ label: 'Go on' }, { label: 'Start over' }, { label: 'Another night' }, { label: 'Leave' }] });
+    const i = await ui.menu({ x: 165, y: 80, w: 150, rowH: 16, title: 'Vigil', items: [{ label: 'Go on' }, { label: 'Start over' }, { label: 'Change Glims' }, { label: 'Back to the anvil' }] });
     if (i === 1) this.begin();
-    else if (i === 2) await this.chooseNight();
-    else if (i === 3) await this.quit();
+    else if (i === 2) await this.prepare(this.night);
+    else if (i === 3) await this.camp();
   }
 
   private async quit(): Promise<void> {
@@ -507,14 +548,22 @@ export class VigilScene extends Phaser.Scene {
     this.draw(0);
     await ui.wait(1500);
     audio.fanfare(won ? 'victory' : 'chapter');
+    const morning = rewardNight(session.state, this.v, levelCap(session.state));
     const b = ui.box(190);
-    summary(b, this.v, 60, 18, 360);
-    const next = won && this.night + 1 < NIGHT_LIST.length;
-    const items = [...(next ? [{ label: 'Next night' }] : []), { label: won ? 'Hold it again' : 'Try again' }, { label: 'Leave' }];
-    const i = (await ui.menu({ x: 150, y: 167, w: 180, rowH: 16, cancel: false, parent: b, items })) + (next ? 0 : 1);
+    summary(b, this.v, 60, 18, 360, morning.cinders);
+    if (won) {
+      ui.text(b, 240, 170, 'Z: Go on', UI.text, 0.5);
+      await ui.key(['ok', 'back']);
+      b.destroy();
+      this.showHud(false);
+      await morningRewards(this.v, morning, VIGIL_FIELDS[this.v.night.field]);
+      return this.camp();
+    }
+    save();
+    const i = await ui.menu({ x: 150, y: 167, w: 180, rowH: 16, cancel: false, parent: b, items: [{ label: 'Try again' }, { label: 'Change Glims' }, { label: 'Back to the anvil' }] });
     b.destroy();
-    if (i === 2) return this.quit();
-    if (i === 0) return this.start(this.night + 1);
+    if (i === 1 && (await this.prepare(this.night))) return;
+    if (i) return this.camp();
     this.begin();
   }
 
@@ -677,7 +726,7 @@ export class VigilScene extends Phaser.Scene {
     this.drawCursor();
     this.drawPlan();
     const flick = 0.92 + 0.08 * Math.sin(this.time.now / 180);
-    this.fireGlow.setAlpha((0.25 + 0.75 * (this.v.flames / MAX_FLAMES)) * flick);
+    this.fireGlow.setAlpha((0.25 + 0.75 * (this.v.flames / this.v.maxFlames)) * flick);
     this.drawTexts();
     this.drawHover();
   }

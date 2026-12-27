@@ -10,7 +10,7 @@ import type { RematchData } from '../../data/rematches';
 import { RAMPS, UI } from '../../data/palette';
 import { buildMap, type BuiltMap } from '../../engine/mapgrid';
 import { createGlim, healFull, type GlimInstance } from '../../engine/glim';
-import { evolutionTarget, formAtLevel, mayEvolve } from '../../engine/progression';
+import { formAtLevel } from '../../engine/progression';
 import type { BattleResult, BattleSetup, PartyRef } from '../../engine/battle';
 import { followsClock, npcNow, restTargets, restUntil } from '../../engine/daytime';
 import { rematchTrainer } from '../../engine/rematch';
@@ -28,7 +28,8 @@ import { ClockHud } from '../clockHud';
 import { Companion } from '../companion';
 import { RaceHud } from '../raceHud';
 import { input, type Action } from '../input';
-import { evolveInto, learnMove, starterSelect, mainMenu, mapScreen } from '../screens';
+import { evolveReady, learnAll, welcome } from '../growth';
+import { starterSelect, mainMenu, mapScreen } from '../screens';
 import { rematchScreen } from '../rematchScreen';
 import { shopScreen } from '../shopScreen';
 import { vaultScreen } from '../vaultScreen';
@@ -919,20 +920,10 @@ export class World extends Phaser.Scene {
     });
     for (const k of Object.keys(s.bag)) if (s.bag[k] <= 0) delete s.bag[k];
     if (result.winner === 0 && !o.practice) {
-      for (const { uid, move } of result.pendingLearns) {
-        const g = s.party.find((q) => q.uid === uid);
-        if (g) await learnMove(g, move);
-      }
+      await learnAll(s.party, result.pendingLearns);
       for (const g of s.party) if (result.participants.includes(g.uid)) g.friendship = Math.min(255, g.friendship + 2);
-      if (result.bonded) await this.bonded(result.bonded);
-      for (const g of s.party) {
-        const before = levels.get(g.uid);
-        if (before === undefined || !mayEvolve(g, before, levelCap(s), result.participants.includes(g.uid))) continue;
-        const grew = g.level > before;
-        if (!grew && this.keepForm.has(g.uid)) continue;
-        const into = evolutionTarget(g, { area: this.map.area, time: isNight(s.clock) ? 'night' : 'day' });
-        if (into && !(await evolveInto(g, into)) && !grew) this.keepForm.add(g.uid);
-      }
+      if (result.bonded) await welcome(result.bonded);
+      await evolveReady(s.party, levels, result.participants, this.map.area, this.keepForm);
     }
     await ui.fade(1, 180);
     this.scene.stop('Battle');
@@ -941,14 +932,6 @@ export class World extends Phaser.Scene {
     audio.music(this.song());
     await ui.fade(0);
     return result;
-  }
-
-  private async bonded(g: GlimInstance): Promise<void> {
-    const name = SPECIES[g.species].name;
-    if (!session.state.journal.bonded.includes(g.species)) await ui.say(`${name} was added to your journal!`);
-    if ((await ui.ask(`Give ${name} a nickname?`)) === 0) g.nickname = (await ui.textField(`${name}'s nickname`, '', 10, true)) ?? undefined;
-    if (receiveGlim(session.state, g) === 'vault') await ui.say(`Your team is full, so ${g.nickname ?? name} went to Orlo's Vault. Use his desk in the Lamp House, or a lantern desk at an inn, to swap.`);
-    for (const q of bondSteps(session.state, g.species)) this.quest(q.id, q.stage);
   }
 
   /** Thanks the player for each area whose journal page is now full. */

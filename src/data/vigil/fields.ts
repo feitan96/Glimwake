@@ -24,6 +24,7 @@ export const VIGIL_FIELDS: Record<string, VigilField> = {
       ],
       objects: [{ x: 4, y: 6, tile: 'anvil' }],
     },
+    town: 'cindermouth',
     fire: [{ x: 6, y: 6 }, { x: 6, y: 7 }],
     gates: { east: [{ x: 29, y: 6 }, { x: 29, y: 7 }] },
   },
