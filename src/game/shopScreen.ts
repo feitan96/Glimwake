@@ -4,7 +4,7 @@ import { SHOPS } from '../data/shops';
 import { buyItem, markStockSeen, MAX_PER_SALE, maxBuy, ownsForGood, sellable, sellItem, sellPrice, shopStock } from '../engine/shop';
 import { countText, itemCount } from '../engine/state';
 import { audio } from './audio';
-import { live, page } from './screens';
+import { live, page } from './page';
 import { check, session } from './session';
 import { itemIcon } from './sprites';
 import { SIDE_LEFT, SIDE_RIGHT, ui, W, type Box, type MenuItem } from './ui';

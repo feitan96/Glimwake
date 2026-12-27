@@ -4,7 +4,7 @@
 import Phaser from 'phaser';
 import { RAMPS, UI, hex } from '../data/palette';
 import { TYPE_INFO } from '../data/types';
-import { STATUS_SHORT } from '../engine/battle';
+import { STATUSES } from '../data/statuses';
 import type { MoveCategory, StatusId, TypeId } from '../data/schema';
 import { audio } from './audio';
 import { input, type Action, type Handler } from './input';
@@ -52,14 +52,21 @@ export interface MenuOpts {
   staysOpen?: boolean;
   parent?: Box;
   allowDisabled?: boolean;
+  /** Number keys that choose an entry directly, one character for each entry. Entries past the end have none. */
+  keys?: string;
+  /** The I key closes the menu with INFO. */
+  info?: boolean;
   /** Draws a row's contents in place of its icon and texts. */
   drawRow?: (b: Box, i: number, x: number, y: number, color: string) => void;
 }
 
+/** Types whose colour needs dark letters. */
+const LIGHT_TYPES: TypeId[] = ['volt', 'frost', 'plain', 'gale', 'ember'];
 /** Height of one line of the game font. */
 const LINE_H = 11;
 export const SIDE_LEFT = -2;
 export const SIDE_RIGHT = -3;
+export const INFO = -4;
 
 export class UiScene extends Phaser.Scene {
   private fadeRect!: Phaser.GameObjects.Rectangle;
@@ -112,7 +119,7 @@ export class UiScene extends Phaser.Scene {
     const t = TYPE_INFO[type];
     this.rect(parent, x, y, w, 11, t.dark);
     this.rect(parent, x + 1, y + 1, w - 2, 9, t.color);
-    const lightBg = ['volt', 'frost', 'plain', 'gale', 'ember'].includes(type);
+    const lightBg = LIGHT_TYPES.includes(type);
     this.text(parent, x + w / 2, y + 2, t.name, lightBg ? RAMPS.ink[0] : RAMPS.ink[5], 0.5);
     return w;
   }
@@ -122,10 +129,17 @@ export class UiScene extends Phaser.Scene {
     this.image(parent, x, y, 'ui/category', ['physical', 'magic', 'status'].indexOf(c));
   }
 
-  statusChip(parent: Box, x: number, y: number, s: StatusId): void {
-    const c: Record<StatusId, string> = { burn: RAMPS.red[2], poison: RAMPS.purple[2], chill: RAMPS.blue[2], daze: RAMPS.gold[0], sleep: RAMPS.slate[1] };
-    this.rect(parent, x, y, 22, 10, c[s]);
-    this.text(parent, x + 11, y + 2, STATUS_SHORT[s], UI.text, 0.5);
+  /** The first three letters of a type, 22x9, for tight places. */
+  typeTag(parent: Box, x: number, y: number, type: TypeId): void {
+    this.rect(parent, x, y, 22, 9, TYPE_INFO[type].color);
+    this.text(parent, x + 11, y + 1, TYPE_INFO[type].name.slice(0, 3).toUpperCase(), LIGHT_TYPES.includes(type) ? RAMPS.ink[0] : RAMPS.ink[5], 0.5);
+  }
+
+  /** Short status label, with the turns it has left if they are known. */
+  statusChip(parent: Box, x: number, y: number, s: StatusId, turns?: number): void {
+    const w = turns ? 31 : 22;
+    this.rect(parent, x, y, w, 10, STATUSES[s].color);
+    this.text(parent, x + w / 2, y + 2, STATUSES[s].short + (turns ? ` ${turns}` : ''), UI.text, 0.5);
   }
 
   bar(parent: Box, x: number, y: number, w: number, h: number, frac: number, color: string): void {
@@ -339,6 +353,7 @@ export class UiScene extends Phaser.Scene {
         }
         this.text(live, tx, y + 1, it.label, col);
         if (it.right) this.text(live, x + colW - 6, y + 1, it.right, col, 1);
+        if (o.keys?.[i]) this.text(live, x + colW - 6, y + 1, o.keys[i], on ? UI.accent : UI.textDim, 1);
       }
       if (scroll > 0) this.text(live, o.x + o.w - 14, o.y + 3, '^', UI.accent);
       if (scroll + rows < total) this.text(live, o.x + o.w - 14, o.y + rows * rowH + top + 4, '`', UI.accent);
@@ -378,7 +393,16 @@ export class UiScene extends Phaser.Scene {
             draw();
           }
         } else if (rep) return;
-        else if (a === 'ok') {
+        else if (a === 'info' && o.info) {
+          audio.sfx('blip');
+          finish(INFO);
+        } else if (a === 'ok' || (a === 'num' && o.keys)) {
+          if (a === 'num') {
+            const i = o.keys!.indexOf(input.digit);
+            if (i < 0 || i >= n) return;
+            cur = i;
+            draw();
+          }
           if (!n) return;
           if (o.items[cur].disabled && !o.allowDisabled) return audio.sfx('deny');
           audio.sfx('confirm');

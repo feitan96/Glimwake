@@ -4,6 +4,7 @@ import Phaser from 'phaser';
 import { ITEMS } from '../../data/items';
 import { MOVES, REST_INFO } from '../../data/moves';
 import { RAMPS, UI, hex } from '../../data/palette';
+import { STATUSES } from '../../data/statuses';
 import type { MoveData, StageKey, StatusId, TypeId } from '../../data/schema';
 import { REACTIONS, TYPE_INFO } from '../../data/types';
 import { Battle as Engine, type Action, type BattleEvent, type BattleResult, type BattleSetup, type Combatant, type EchoState } from '../../engine/battle';
@@ -11,15 +12,17 @@ import { displayName, MAX_LEVEL, maxHp, speciesOf } from '../../engine/glim';
 import { xpProgress } from '../../engine/levelCap';
 import type { Timing } from '../../engine/progression';
 import { markSeen } from '../../engine/state';
-import { effectivenessLabel, typeMultiplier } from '../../engine/typechart';
+import { effectivenessLabel, multiplierText, typeMultiplier } from '../../engine/typechart';
 import { audio } from '../audio';
 import { input, type Handler } from '../input';
+import { fieldPage, STAGE_TAG, turnsLeft } from '../fieldPage';
 import { glimList } from '../glimList';
+import { infoScreen, REACTION_PAGE, STATUS_PAGE, TYPE_PAGE } from '../infoPages';
 import { session } from '../session';
 import { settings } from '../settings';
 import { countText } from '../../engine/state';
 import { glimKey, idle, itemIcon, trainerImage } from '../sprites';
-import { shakeScreen, ui, W, type Box, type MenuItem } from '../ui';
+import { INFO, shakeScreen, ui, W, type Box, type MenuItem } from '../ui';
 
 export interface BattleData {
   intro: string;
@@ -50,7 +53,8 @@ const BACK = Symbol('back');
 const LANTERN_FRAME: Record<string, number> = { brass_lantern: 2, silver_lantern: 4 };
 /** Particle frame used by each type. */
 const PFRAME: Record<TypeId, number> = { ember: 2, tide: 3, grove: 2, stone: 0, volt: 4, gale: 6, frost: 1, shade: 3, plain: 4 };
-const STAGE_TAG: Record<StageKey, string> = { atk: 'ATK', def: 'DEF', mag: 'MAG', spi: 'SPI', spe: 'SPE', acc: 'ACC' };
+const EFF_COLOR = { strong: UI.hpGood, weak: UI.hpLow, neutral: UI.textDim };
+const INFO_HINT = 'I: Info';
 /** Shown as floating text on the target, so the message box skips them. */
 const FLOATED = new Set(['A critical hit!', "It's strong!", "It's resisted..."]);
 
@@ -65,6 +69,8 @@ export class BattleScene extends Phaser.Scene {
   private marks!: Box;
   private mist: Array<Phaser.GameObjects.GameObject | null> = [null, null];
   private lantern: Phaser.GameObjects.Image | null = null;
+  /** True while the player decides. Turns left are only shown then: the engine is ahead of what is played back. */
+  private choosing = false;
   /** What the player is being asked for; read by the playtest bot. */
   probe = { stage: '', id: '', cur: 0, target: -1, r: 0 };
 
@@ -78,6 +84,7 @@ export class BattleScene extends Phaser.Scene {
     this.mons.clear();
     this.mist = [null, null];
     this.lantern = null;
+    this.choosing = false;
     this.probe = { stage: '', id: '', cur: 0, target: -1, r: 0 };
     this.add.image(0, 0, data.bg).setOrigin(0).setScale(1.05).setPosition(-12, -7);
     this.panel = ui.box(60);
@@ -226,14 +233,17 @@ export class BattleScene extends Phaser.Scene {
     ui.rect(b, m.side === 1 ? x + 1 : x + w - 3, y + 1, 2, 30, TYPE_INFO[speciesOf(this.glimOf(s)).types[0]].color);
     const nm = ui.text(b, x + 7, y + 4, s.name, m.side === 0 && this.e.partyForSlot(0, m.slot).controller === 'ai' ? RAMPS.teal[2] : UI.text);
     ui.text(b, x + w - 7, y + 4, `Lv${s.level}`, UI.textDim, 1);
-    if (s.status) ui.statusChip(b, x + 11 + nm.width, y + 3, s.status);
+    const c = this.choosing ? this.e.byId(m.id) : null;
+    if (s.status) ui.statusChip(b, x + 11 + nm.width, y + 3, s.status, c ? turnsLeft(this.e, c) : undefined);
     const f = s.hp / s.maxHp;
     const bw = m.side === 0 ? 88 : 140;
     ui.bar(b, x + 8, y + 16, bw, 4, f, ui.hpColor(f));
-    if (m.side === 0) ui.text(b, x + w - 7, y + 14, `${Math.ceil(s.hp)}/${s.maxHp}`, UI.text, 1);
-    // Stamina pips
-    const pw = Math.min(8, Math.floor(bw / s.maxStamina));
+    if (m.side === 0) ui.text(b, x + w - 7, y + 13, `${Math.ceil(s.hp)}/${s.maxHp}`, UI.text, 1);
+    // Stamina pips, with the types beside them
+    const pw = Math.min(8, Math.floor(88 / s.maxStamina));
     for (let i = 0; i < s.maxStamina; i++) ui.rect(b, x + 8 + i * pw, y + 24, pw - 1, 3, i < s.stamina ? UI.stamina : UI.panelLight);
+    const { types } = speciesOf(this.glimOf(s));
+    types.forEach((t, i) => ui.typeTag(b, x + w - 6 - (types.length - i) * 23, y + 21, t));
     if (m.side === 0 && this.e.partyForSlot(0, m.slot).controller === 'player') {
       const xf = xpProgress(s, this.d.setup.levelCap ?? MAX_LEVEL);
       ui.rect(b, x + 1, y + 30, Math.round((w - 4) * xf), 1, UI.xp);
@@ -278,15 +288,16 @@ export class BattleScene extends Phaser.Scene {
     const b = this.fields;
     b.removeAll(true);
     let y = 27;
-    const tag = (s: string, c: string) => {
+    const tag = (name: string, turns: number, c: string) => {
+      const s = this.choosing && turns ? `${name} ${turns}` : name;
       const w = ui.measure(s) + 10;
       ui.rect(b, 257 - Math.round(w / 2), y, w, 11, c);
       ui.text(b, 257, y + 2, s, UI.text, 0.5);
       y += 13;
     };
     for (const side of [0, 1] as const) {
-      if (this.mist[side]) tag(side ? 'Foes in mist' : 'Your side in mist', RAMPS.slate[1]);
-      if (this.e.gustLane[side] > 0) tag(side ? 'Foe tailwind' : 'Tailwind', RAMPS.teal[0]);
+      if (this.mist[side]) tag(side ? 'Foes in mist' : 'Your side in mist', this.e.mist[side], RAMPS.slate[1]);
+      if (this.e.gustLane[side] > 0) tag(side ? 'Foe tailwind' : 'Tailwind', this.e.gustLane[side], RAMPS.teal[0]);
     }
   }
 
@@ -310,6 +321,9 @@ export class BattleScene extends Phaser.Scene {
   private async choose(): Promise<Map<string, Action>> {
     const team = this.e.playerControlled();
     const plan = new Map<string, Action>();
+    this.choosing = true;
+    this.drawFields();
+    this.tags(plan);
     let i = 0;
     while (i < team.length) {
       const c = team[i];
@@ -328,6 +342,8 @@ export class BattleScene extends Phaser.Scene {
     // Everyone needs an action; a partner waits while you run.
     this.setMarks([]);
     this.line.setText('');
+    this.choosing = false;
+    this.drawFields();
     for (const m of this.mons.values()) this.drawHud(m);
     return plan;
   }
@@ -366,8 +382,18 @@ export class BattleScene extends Phaser.Scene {
       ];
       this.probe.stage = 'command';
       this.probe.id = c.id;
-      const i = await ui.menu({ x: 190, y: 211, w: 284, rowH: 20, cols: 3, items: list, cursor: cur, cancel: canBack, frame: false, parent: this.box(), allowDisabled: true });
+      const menuBox = this.box();
+      ui.text(menuBox, 14, 254, INFO_HINT, UI.textDim);
+      const i = await ui.menu({
+        x: 190, y: 211, w: 284, rowH: 20, cols: 3, items: list, cursor: cur, cancel: canBack, frame: false, parent: menuBox, allowDisabled: true, info: true,
+        onMove: (n) => (cur = n),
+      });
+      menuBox.destroy();
       this.probe.stage = '';
+      if (i === INFO) {
+        await this.showInfo();
+        continue;
+      }
       if (i === -1) return BACK;
       cur = i;
       if (list[i].disabled) {
@@ -388,7 +414,7 @@ export class BattleScene extends Phaser.Scene {
         const n = await this.pickSwap(`Swap ${displayName(c.glim)} for...`, others, true);
         if (n !== BACK) return { kind: 'swap', partyIndex: n };
       } else if (i === 4) return { kind: 'run' };
-      else await this.teamView();
+      else await this.showInfo();
     }
   }
 
@@ -406,16 +432,21 @@ export class BattleScene extends Phaser.Scene {
     return this.e.foesOf(this.e.playerControlled()[0]).length > 1 ? 'Bond when only one wild Glim is left.' : 'One lantern at a time.';
   }
 
-  /** Temporary parent so a menu sits with the command panel. */
+  /** Temporary parent so a menu sits with the command panel. The caller destroys it. */
   private box(): Box {
     const b = ui.box(61);
-    // The menu destroys itself; its empty parent goes with the scene's panel.
     this.panel.add(b);
     return b;
   }
 
-  private effOn(mv: MoveData, foe: Combatant): 'strong' | 'weak' | 'neutral' {
-    return effectivenessLabel(typeMultiplier(mv.type, speciesOf(foe.glim).types));
+  /** Writes a move's exact multiplier against each foe, in the order they stand. Returns the width. */
+  private drawMults(b: Box, x: number, y: number, mv: MoveData, foes: Combatant[]): number {
+    let at = x;
+    for (const f of foes) {
+      const m = this.multOn(mv, f);
+      at += ui.text(b, at, y, multiplierText(m), EFF_COLOR[effectivenessLabel(m)]).width + 8;
+    }
+    return at - x - 8;
   }
 
   /** Everyone a move will touch, for the arrows. */
@@ -451,6 +482,7 @@ export class BattleScene extends Phaser.Scene {
         if (on) ui.text(b, 9, y + 1, '{', UI.accent);
         if (i === moves.length) {
           ui.text(b, 74, y + 1, 'Rest', on ? UI.accent : UI.text);
+          ui.text(b, 154, y + 1, INFO_HINT, UI.textDim);
           ui.text(b, 284, y + 1, `+${Math.ceil(c.maxStamina / 2)} Stamina`, UI.stamina, 1);
           continue;
         }
@@ -461,11 +493,7 @@ export class BattleScene extends Phaser.Scene {
         ui.text(b, 74, y + 1, mv.name, !ok ? UI.textDim : on ? UI.accent : UI.text);
         const r = this.e.previewReaction(c, mv.id, plan).reaction;
         if (r) ui.text(b, 154, y + 1, `* ${r.name}`, RAMPS.gold[2]);
-        else if (mv.category !== 'status') {
-          const best = foes.map((f) => this.effOn(mv, f));
-          if (best.includes('strong')) ui.text(b, 154, y + 1, 'Strong', UI.hpGood);
-          else if (best.every((q) => q === 'weak')) ui.text(b, 154, y + 1, 'Resisted', UI.hpLow);
-        }
+        else if (mv.category !== 'status') this.drawMults(b, 154, y + 1, mv, foes);
         const cost = this.e.moveCost(c, mv);
         for (let p = 0; p < cost; p++) ui.rect(b, 281 - p * 6, y + 3, 4, 5, ok ? UI.stamina : UI.hpLow);
       }
@@ -484,8 +512,13 @@ export class BattleScene extends Phaser.Scene {
     for (;;) {
       draw();
       this.probe = { ...this.probe, stage: 'fight', cur, target };
-      const a = await ui.key(['up', 'down', 'left', 'right', 'ok', 'back']);
+      const a = await ui.key(['up', 'down', 'left', 'right', 'ok', 'back', 'info']);
       this.probe.stage = '';
+      if (a === 'info') {
+        audio.sfx('blip');
+        await this.showInfo();
+        continue;
+      }
       if (target >= 0) {
         if (a === 'back') {
           audio.sfx('cancel');
@@ -519,7 +552,7 @@ export class BattleScene extends Phaser.Scene {
         }
         audio.sfx('confirm');
         if (mv.target === 'enemy' && foes.length > 1) {
-          target = Math.max(0, foes.findIndex((f) => this.effOn(mv, f) === 'strong'));
+          target = Math.max(0, foes.findIndex((f) => effectivenessLabel(this.multOn(mv, f)) === 'strong'));
           continue;
         }
         return end({ kind: 'move', move: mv.id, target: this.e.targetsFor(c, mv.id)[0] });
@@ -540,18 +573,23 @@ export class BattleScene extends Phaser.Scene {
     ui.categoryIcon(b, x, y - 1, mv.category);
     ui.text(b, x + 17, y + 1, mv.power ? `Power ${mv.power}` : 'Support', UI.text);
     ui.text(b, 470, y + 1, mv.accuracy ? `Accuracy ${mv.accuracy}` : 'Never misses', UI.textDim, 1);
+    const r = this.e.previewReaction(c, mv.id, plan).reaction;
     let line = y + 13;
     if (shown && mv.category !== 'status') {
-      const eff = this.effOn(mv, shown);
-      const nm = displayName(shown.glim);
-      ui.text(b, x, line, eff === 'strong' ? `Strong against ${nm}` : eff === 'weak' ? `${nm} resists it` : `Normal against ${nm}`, eff === 'strong' ? UI.hpGood : eff === 'weak' ? UI.hpLow : UI.textDim);
+      const nm = ui.text(b, x, line, displayName(shown.glim), UI.text);
+      speciesOf(shown.glim).types.forEach((t, i) => ui.typeTag(b, x + nm.width + 6 + i * 23, line - 1, t));
+      const mult = this.multOn(mv, shown);
+      ui.text(b, 470, line, multiplierText(mult), EFF_COLOR[effectivenessLabel(mult)], 1);
     } else {
       const who = { enemy: 'Hits: one foe', enemies: 'Hits: every foe', all: 'Hits: everyone else', ally: 'Helps: partner', self: 'Helps: itself', allySide: 'Helps: your side' }[mv.target];
       ui.text(b, x, line, target ? `Target: ${displayName(target.glim)}` : who, UI.textDim);
+      // A reaction hides the numbers in the list.
+      if (r) this.drawMults(b, x + 92, line, mv, foes);
     }
     line += 13;
-    const r = this.e.previewReaction(c, mv.id, plan).reaction;
-    ui.para(b, x, line, r ? `${r.name}! ${r.description}` : mv.description, 166, r ? RAMPS.gold[2] : UI.text);
+    const causes = r?.status?.status ?? mv.effects.flatMap((q) => (q.kind === 'status' && q.chance >= 1 ? [q.status] : []))[0];
+    const words = [r ? `${r.name}! ${r.description}` : mv.description, causes && `${STATUSES[causes].brief}.`].filter(Boolean).join(' ');
+    ui.para(b, x, line, words, 166, r ? RAMPS.gold[2] : UI.text);
   }
 
   private async pickSwap(title: string, others: Action[], cancel: boolean): Promise<number | typeof BACK> {
@@ -606,26 +644,9 @@ export class BattleScene extends Phaser.Scene {
     }
   }
 
-  /** Read-only overview of everyone on the field. */
-  private async teamView(): Promise<void> {
-    const b = ui.box(210);
-    ui.panel(b, 60, 40, 360, 32 + this.e.all().length * 34);
-    ui.text(b, 74, 50, 'On the field, fastest first', UI.accent);
-    this.e.all().sort((p, q) => this.e.effectiveSpeed(q) - this.e.effectiveSpeed(p)).forEach((c, i) => {
-      const y = 66 + i * 34;
-      const sp = speciesOf(c.glim);
-      ui.image(b, 72, y - 2 + (32 - sp.overworld.size) / 2, glimKey(ui, c.glim.species, c.glim.alt, true));
-      ui.text(b, 110, y + 3, displayName(c.glim), c.side === 0 ? UI.text : UI.hpLow);
-      ui.text(b, 110, y + 15, c.side === 0 ? 'Your side' : 'Foe', UI.textDim);
-      sp.types.forEach((t, n) => ui.typeChip(b, 206 + n * 42, y + 2, t));
-      const st = this.e.statusOf(c);
-      if (st) ui.statusChip(b, 294, y + 2, st.id);
-      const stages = (Object.entries(c.stages) as Array<[StageKey, number]>).filter(([, v]) => v).map(([key, v]) => `${STAGE_TAG[key]}${v > 0 ? '+' : ''}${v}`).join(' ');
-      ui.text(b, 206, y + 16, stages || 'No stat changes', UI.textDim);
-    });
-    await ui.key();
-    audio.sfx('cancel');
-    b.destroy();
+  /** Pages about this battle and the rules, back to the same choice afterwards. */
+  private async showInfo(): Promise<void> {
+    await infoScreen([fieldPage(this.e), STATUS_PAGE, TYPE_PAGE, REACTION_PAGE]);
   }
 
   // ── bonding ring ─────────────────────────────────────────

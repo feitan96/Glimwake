@@ -326,7 +326,7 @@ describe('battle flow', () => {
     const team = TRAINERS.edda.team.map((g): [string, number, string[]] => [g.species, g.level, g.moves!]);
     let [hollows, sleeps] = [0, 0];
     for (let seed = 1; seed <= 40; seed++) {
-      const b = battle({ seed, player: party('P', ['hearthorn', 'porchmoth', 'kitefinch', 'cargolem'].map((s): [string, number] => [s, 37]), 'ai'), enemies: [party('E', team, 'ai', 'warden')] });
+      const b = battle({ seed, format: 'double', player: party('P', ['hearthorn', 'porchmoth', 'kitefinch', 'cargolem'].map((s): [string, number] => [s, 37]), 'ai'), enemies: [party('E', team, 'ai', 'warden')] });
       while (!b.result && b.turn < 60) {
         for (const e of b.submitTurn(new Map())) {
           if (e.t === 'reaction' && e.reaction === 'hollow') hollows++;
@@ -336,6 +336,18 @@ describe('battle flow', () => {
     }
     expect(hollows / 40).toBeGreaterThan(1);
     expect(sleeps / 40).toBeGreaterThan(0.5);
+  });
+
+  it('Brannoc sets off Firewhirl with a partner', () => {
+    const team = TRAINERS.brannoc.team.map((g): [string, number, string[]] => [g.species, g.level, g.moves!]);
+    let whirls = 0;
+    for (let seed = 1; seed <= 40; seed++) {
+      const b = battle({ seed, format: 'double', player: party('P', ['hearthorn', 'rivetoad', 'buzzbat', 'cocoil'].map((s): [string, number] => [s, 23]), 'ai'), enemies: [party('E', team, 'ai', 'warden')] });
+      while (!b.result && b.turn < 60) {
+        for (const e of b.submitTurn(new Map())) if (e.t === 'reaction' && e.reaction === 'firewhirl') whirls++;
+      }
+    }
+    expect(whirls / 40).toBeGreaterThan(0.5);
   });
 
   it('Edda catches Glims that rest', () => {

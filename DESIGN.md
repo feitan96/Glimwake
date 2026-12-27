@@ -46,6 +46,11 @@ before the player gets control back (enforced by an automated test).
 | Cancel / back | X / Esc |
 | Run (louder!) | hold X or Shift while walking around |
 | Menu | Enter / M / Esc while walking around |
+| Main menu entry | the number beside it: 1 to 9, then 0 (only while the menu is open) |
+| Battle info | I, while choosing an action, a move or a target |
+
+Menu numbers follow the order of the list, so a new entry gets one by itself. An 11th entry
+would have none: Close is last, and X closes the menu anyway.
 
 **Always run** (Options, off by default) flips this: you run, and holding the
 button walks.
@@ -312,7 +317,7 @@ talking about the Cinderfall (an old eruption that took eleven people).
    invited us. Rowan is waiting." Tamsin overhears.
 3. **Tamsin battle 2** at the Great Anvil (her starter has evolved). Win or lose, it goes on.
 4. Brannoc admits he asked the Hush to come: his father was one of the eleven. **Warden
-   battle.** Losing sends you to your last healing spot.
+   battle**, in doubles. Losing sends you to your last healing spot.
 5. He strikes the anvil once for every name and the forge wakes. He mentions that Orlo
    once asked him for "a lamp that makes things go quiet". Ferry ticket. *Chapter 2 complete.*
 
@@ -364,7 +369,7 @@ and has written to the Hush.
 4. Edda wants to hear how the tune ends, and opens the door. In **the Last Echo** a young keeper
    sings a child to sleep and leaves a very small lantern burning. Its tag says "Lise", like the one
    in the Lamp House. He is not named, and only the player can connect the two.
-5. **Warden battle** (singles) by the statue in Palefrost. Losing sends you to your last healing spot.
+5. **Warden battle** (doubles) by the statue in Palefrost. Losing sends you to your last healing spot.
    Afterwards Edda remembers the first person who asked to forget: a lighthouse keeper with a very
    small lantern. *Chapter 5 complete.*
 
@@ -394,12 +399,15 @@ section 4.)
 
 ## 6. The five Wardens
 
+Every Warden battle is a double battle (the user's decision). With one Glim that can fight, the
+Warden asks you to come back with two.
+
 | Warden | Area | Personality | Story role | Strategy (beyond one type) |
 |---|---|---|---|---|
-| **Brannoc** | Cindermouth | gruff smith, proud, soft spot for apprentices | knew Orlo; first hint about the Hush's founder | ✅ *Slow burn*: Cocoil walls up with Iron Hide, Samovarr burns and heals with High Tea, Bellowtoad sets a Stone Echo and answers it with Bellows Blast (Stone→Gale "Sandblast"). Swaps out of bad matchups. Singles. |
+| **Brannoc** | Cindermouth | gruff smith, proud, soft spot for apprentices | knew Orlo; first hint about the Hush's founder | **Doubles.** ✅ *Fire and bellows*, four Glims: Teakit and Samovarr leave Ember Echoes with Ember Spray, Bellowtoad answers with Bellows Blast for *Firewhirl*. Samovarr heals both with High Tea; Cocoil, last, rings Bell Toll over both foes. |
 | **Ysolde** | Drowned Market | charming merchant queen, haggles mid-battle | funds the ferry; trades info about Rowan | **Doubles.** Tide setter + Volt reactor for repeated *Surge*; Beckon to protect her reactor. |
 | **Kestra** | Galehook | daredevil, laughs into storms | lost her nerve after a fall; regains it | **Doubles.** ✅ Opens with Gust Lane (Gustrel, and later Porchmoth or Bellwether, renew it). Foundrake and Samovarr leave Ember Echoes that the Gale moves turn into *Firewhirl* on both foes. Five Glims. |
-| **Edda** | Palefrost | elderly, kind, forgetting | sympathises with the Hush; gives the twist clue | ✅ *Lockdown*, singles, five Glims: Sleep (Spore Puff, Snowed In) and Daze, Frost→Shade *Hollow* to drain Stamina (Toadstoic, Figurehaunt and Aurorabbit do both halves alone), then Yarnulf's Cold Snap on whoever rests. |
+| **Edda** | Palefrost | elderly, kind, forgetting | sympathises with the Hush; gives the twist clue | **Doubles.** ✅ *Lockdown*, six Glims: Sleep (Spore Puff, Snowed In) and Daze, Frost and Shade in turn for *Hollow* to drain Stamina, then Yarnulf's Cold Snap on whoever rests. Globe Shake and Long Lament hit both foes. |
 | **Rowan** | Lighthouse | Tamsin's brother; tired, earnest | Hush lieutenant; redeemed | **Doubles.** Echo stealing: deliberately goes after your setters, uses Echo Call to bait and overwrite. |
 
 ---
@@ -435,7 +443,7 @@ each other).
   overwrites the Echo.
 - Echo is shared by the whole field. In doubles your partner can set you up, and
   the enemy can steal a reaction you planned.
-- The battle HUD shows the active Echo and the turns left; the move menu previews
+- The battle HUD shows the active Echo, which always ends with the turn being chosen; the move menu previews
   any reaction, including from moves your partner has already queued earlier in
   the turn order.
 
@@ -484,11 +492,25 @@ each other).
 | Daze | 33% chance to stumble (lose the turn, 1/12 HP) | 2 turns |
 | Sleep | Cannot act; wakes after 1–2 turns, then immune to Sleep for 2 turns | ≤2 turns |
 
+A Glim has one status at a time. Ember Glims cannot be Burned and Frost Glims cannot be Chilled.
+The numbers and the words shown in the game share one table, `src/data/statuses.ts`.
+
 All statuses clear at the end of battle, so Clear Tea can only be used in battle.
 
 **Resting is a risk ✅:** *Cold Snap* (Frost, power 60) hits ×1.75 while its target has rested
 and not acted since. A slower attacker catches the rest in the same turn, a faster
 one at the start of the next.
+
+### What the battle screen tells you ✅
+- **HUD boxes**: name, level, HP, Stamina, types, stat changes and status. While you choose, the
+  status, mist and tailwind also show their turns left (not Sleep: its length is a surprise).
+- **Moves**: the exact multiplier against each foe, in the order they stand (×2.25 to ×0.45). A
+  reaction takes that place in gold and the numbers move to the panel on the right. Moves and
+  reactions that surely cause a status say in short what it does.
+- **I** opens four pages, then returns to the same choice: the field (weaknesses, statuses, stat
+  changes as multipliers, Echo, mist and tailwind), status effects, the type chart and Echo
+  reactions. The last three are the journal's own pages (`src/game/infoPages.ts`). "Team" opens
+  the field page too.
 
 ### Choosing a Glim
 Swapping and using an item in battle, and Glims > Move to..., share one list (`src/game/glimList.ts`): each Glim's
@@ -565,11 +587,11 @@ be outlevelled by much. Story has no cap.
 | Pell Twins | 8–9 (their Glims 8, 9) |
 | Hush tag battle | 11–12 (agents 8–9; Tamsin L11 fights beside you) |
 | Tamsin 2 | 19-20 (hers 17, 17, 19) |
-| Brannoc | 21-22 (his 23, 21, 20) |
+| Brannoc | 21-22 (his 18, 19, 20, 23) |
 | Ysolde | 27-29 (hers 25, 24, 27, 28) |
 | Tamsin 3 | 31-34 (hers 30, 30, 32) |
 | Kestra | 32-34 (hers all 32) |
-| Edda | 37-39 (hers 36, 36, 37, 37, 37) |
+| Edda | 37-39 (hers 36, 37, 37, 36, 36, 37) |
 | Rowan / Orlo | 43 / 47 |
 | Post-game | 45–60 |
 
@@ -715,6 +737,7 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
 | The Snowfields: sliding on ice, two side quests, the Globbit family | ✅ M4 |
 | The Echo-Rooms: memories that show how to solve their rooms | ✅ M4 |
 | Act 5: the Hush pair, Rowan, the Last Echo, Warden Edda | ✅ M4 |
+| All Wardens in doubles, battle info pages, menu number keys, status effects in the journal | ✅ M4 |
 | Areas 3–7, Wardens, endings, legendaries, post-game | ⬜ M3–M5 |
 
 ---
@@ -802,24 +825,25 @@ Hard (careful). From 400 journeys per starter:
 
 | | Normal, careful | Normal, careless | Story, careless | Hard, careful |
 |---|---|---|---|---|
-| Brannoc | 74% | 45% | 92% | 52% |
+| Brannoc (100 journeys) | 66% | 45% | 95% | 48% |
 | Ysolde | 68% | 35% | 94% | 46% |
 | Kestra (100 journeys) | 87% | 62% | 100% | 42% |
-| Edda (100 journeys) | 92% | 42% | 100% | 40% |
+| Edda (100 journeys) | 85% | 44% | 100% | 35% |
 
 Kestra is above the Normal target and near the Hard one. By then every Glim of the simulated team
 is at the cap, which is 2 levels above her on Normal and none on Hard, so a team that hits one
 target misses the other. Left for `balance/m4-final-pass`.
-Edda has the same problem, and her battle is long: about 21 turns, against 9 for Kestra.
+Edda has the same problem. In doubles her battle takes about 10 turns; as a single it took 21.
+Brannoc's takes about 8. He and Edda were changed from singles to doubles in `feat/m4-battle-info`.
 
 The level cap came later. Side by side (100 journeys per starter) it changes nothing on Normal
 and moves Ysolde on Hard from 51% to 49%, so it only holds back teams that train far ahead.
 
-By starter (Normal, careful): Brannoc: Cindle 63%, Corkle 85%, Pressprig 75%. Ysolde: Cindle
-62%, Corkle 64%, Pressprig 78%. Brannoc's Stone and Ember team is weak to Corkle's Tide, so
-that gap stays wider than the 15 points aimed for. Players who skip every optional trainer
-win about 51% against Brannoc and 32% against Ysolde, so those trainers are the way to
-prepare.
+By starter (Normal, careful): Brannoc: Cindle 49%, Corkle 85%, Pressprig 65%. Ysolde: Cindle
+62%, Corkle 64%, Pressprig 78%. Brannoc's Stone and Ember team is weak to Corkle's Tide and
+resists Cindle, so that gap is far wider than the 15 points aimed for: also left for
+`balance/m4-final-pass`. Players who skip every optional trainer win about 32% against Ysolde
+(and won 51% against Brannoc as a single), so those trainers are the way to prepare.
 
 Other battles (Normal, careful / careless): Tamsin 1 73% / 68%, first wild alone 92% / 89%,
 Hush finale 99% / 83%, Cinder Depths trainers 97-100% / 88-94%, Hush agent (Act 2) 93% / 71%,

@@ -39,7 +39,7 @@ describe('rebattle list', () => {
   });
 
   it('knows which battles are doubles', () => {
-    expect(REMATCH_LIST.filter(isDouble).map((r) => r.trainer)).toEqual(['ysolde', 'kestra', 'twins', 'hush_a', 'haul_crew', 'lamp_patrol', 'rope_team', 'hush_e', 'firewood_crew', 'hush_g']);
+    expect(REMATCH_LIST.filter(isDouble).map((r) => r.trainer)).toEqual(['brannoc', 'ysolde', 'kestra', 'edda', 'twins', 'hush_a', 'haul_crew', 'lamp_patrol', 'rope_team', 'hush_e', 'firewood_crew', 'hush_g']);
   });
 });
 
@@ -54,7 +54,7 @@ describe('rebattle levels', () => {
   });
 
   it('Wardens are never more than 2 levels below the strongest Glim', () => {
-    expect(rematchLevels(TRAINERS.brannoc, team(30, 5))).toEqual([30, 28, 28]);
+    expect(rematchLevels(TRAINERS.brannoc, team(30, 5))).toEqual([28, 28, 28, 30]);
     expect(rematchLevels(TRAINERS.ysolde, team(30, 12, 9))).toEqual([28, 28, 29, 30]);
   });
 

@@ -20,7 +20,7 @@ Original pixel-art monster-taming RPG: Phaser 3 + Vite + TypeScript, offline, 48
   (merged), then `feat/battle-swap-list` (merged).
 - **Milestone 4 has started.** Branches, in order: `feat/m4-new-evolutions` (merged), then
   `-galehook-village` (merged), `-galehook-cliffs` (merged), `-wind-and-kestra` (merged), `-palefrost-town` (merged), `-snowfields` (merged),
-  `-echo-rooms` (merged), `-snow-and-edda` (built), and `balance/m4-final-pass`.
+  `-echo-rooms` (merged), `-snow-and-edda` (merged), `-battle-info` (built, asked for by the user), and `balance/m4-final-pass`.
 - Agreed for M4: 38 Glims (the 2 legendaries are Milestone 5); a town map and a wild map per
   area; required wind puzzles use steady wind and levers, timed gusts only guard secrets and
   shortcuts; Rowan talks and leaves without a battle.
@@ -46,6 +46,9 @@ Original pixel-art monster-taming RPG: Phaser 3 + Vite + TypeScript, offline, 48
   Chapter 1 is done, 25 / 23 until Chapter 2, 30 / 28 until Chapter 3, 34 / 32 until Chapter 4,
   39 / 37 until Chapter 5, then 45 / 43. Glims at the cap gain no XP but can
   still evolve; nobody ever loses a level.
+- Every Warden battle is a double battle, Rowan's too when it comes.
+- Main menu entries have number keys, 1 to 9 then 0, only while the menu is open.
+- In battle, types, multipliers and turns left are always shown, and I opens the info pages.
 - Icons mark physical, magic and support moves in move lists and in battle.
 
 ## Working here
@@ -53,8 +56,8 @@ Original pixel-art monster-taming RPG: Phaser 3 + Vite + TypeScript, offline, 48
 - `npm run dev` (port 5173, usually the user's own server: do not stop it; use
   `npx vite --port 5199` for tests, with `GLIMWAKE_URL=http://localhost:5199/`).
 - `npm run typecheck`, `npm test`, `npm run simulate` (balance),
-  `npm run playtest -- <shots folder> [1 to 44]` (real browser; 2 needs the save from 1, 3
-  the one from 2, 4 to 44 start from `tests/fixtures/` and can run side by side).
+  `npm run playtest -- <shots folder> [1 to 47]` (real browser; 2 needs the save from 1, 3
+  the one from 2, 4 to 47 start from `tests/fixtures/` and can run side by side).
 - Do not edit `src/` or `public/` during a playtest: hot reload breaks the run.
 - Art is generated: edit `scripts/art/`, then `npm run art`. Do not edit PNGs in `public/assets/`.
 - Existing saves must keep loading. Content lives in `src/data/`, not in the engine.
