@@ -818,6 +818,9 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
   always load and be able to continue.
 - `npm run playtest` (needs `npm run dev` and Microsoft Edge): a bot plays the
   chapter with real key presses, takes screenshots and fails on console errors.
+- `npm run check` runs the first three side by side. `npm run playtest:all` starts its own server and
+  plays all parts, up to 4 at a time depending on free memory. With `--fast` the game's clock runs at 3x,
+  and a part that fails is tried again at normal speed.
 
 **Simulated players.** The careful one picks good moves in Learn moves after every battle;
 the careless one accepts every new move and drops the oldest. Neither uses items. (Until the
@@ -861,3 +864,34 @@ to 64% (Yarnulf, Belfright). At level 34 the new forms win 49% (Moorwhal) to 68%
 Gustrel, which Kitefinch becomes at Galehook, wins about 60% at both levels. Bellwether wins 53%
 at 24 and 37% at 34. The cliffs' trainers are won 99-100% / 86-100% of the time.
 Aurorabbit wins 72% at 34, just above Foundrake (70%); Globbit wins 21% at 24, two levels before it evolves.
+
+---
+
+## 16. The Vigil ⬜[M6]
+
+A tower defense mode for the Glims that are not in the team. This is a draft: Milestone 6 starts with
+one map and 6 to 8 Glims, and goes on only if that is fun. Balance and polish become Milestone 7.
+
+Agreed with the user: the first Vigil is a required part of the story, and Glims can be placed
+between waves and during them. The rest below is proposed.
+
+**Story.** Memories the Hush erased come back as **Dims**: Glims that forgot what they were. They
+crowd toward the Waylamps because they want the light, and would smother it. Nobody kills a Dim. It is
+reminded, brightens and wanders off. Milestone 5 gives a few hints about them.
+
+**Where.** Late in Act 6 the player climbs the lighthouse with the team while the Glims in the Vault
+hold Wickham below. After the ending, each of the five towns has a Vigil of its own.
+The Warden of a town helps there. Wickham has none, so its helper is still open.
+
+**Rules.**
+- Dims walk set paths to the Waylamp. Too many reaching it dims the lamp, and the Vigil can be tried
+  again for free.
+- **Towers and soldiers:** a Glim with more Magic than Attack is a tower beside the path, any other is
+  a soldier who stands on it and blocks. This comes from the base stats, so every Glim works.
+- Speed sets how often a Glim acts; HP and Defense set how long a soldier holds.
+- **Echo:** a hit leaves its type on a Dim, and the next hit can react with it, as in battle.
+- Placing costs light, which grows over time and with every Dim reminded. There is a pause button.
+- **Towns:** lava lanes, tides, wind and ice each change a map.
+- **Fairness:** Vault Glims are raised to a suitable level for the Vigil only, and townspeople lend
+  Glims to a player who has few.
+- **Rewards:** XP for the Vault Glims that took part (within the level cap), items, and a star rating.
