@@ -9,8 +9,10 @@
     "preview": "vite preview",
     "art": "tsx scripts/art/build.ts",
     "test": "vitest run",
+    "check": "tsx scripts/check.ts",
     "simulate": "tsx scripts/simulate.ts",
     "playtest": "tsx scripts/playtest.ts",
+    "playtest:all": "tsx scripts/playtestAll.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

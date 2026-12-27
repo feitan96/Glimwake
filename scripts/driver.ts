@@ -2,6 +2,26 @@
 import { chromium, type Browser, type Page } from 'playwright-core';
 
 export const URL_ = process.env.GLIMWAKE_URL ?? 'http://localhost:5173/';
+/** How many parts scripts/playtest.ts has. */
+export const PART_COUNT = 47;
+/** How many times faster than real time the game and the bot's waits run. */
+const SPEED = Number(process.env.GLIMWAKE_SPEED ?? 1);
+if (!(SPEED >= 1)) throw new Error('GLIMWAKE_SPEED must be a number of 1 or more.');
+/** One frame: the game reads held keys once a frame, so no wait may be cut below it. */
+const FRAME_MS = 17;
+
+/** Speeds up every clock the page can read. Runs before the game loads, and again on each reload. */
+const FAST_CLOCK = `(() => {
+  const speed = ${SPEED}, t0 = performance.now(), d0 = Date.now();
+  const now = performance.now.bind(performance), frame = window.requestAnimationFrame.bind(window);
+  const timeout = window.setTimeout.bind(window), interval = window.setInterval.bind(window);
+  const quick = (t) => t0 + (t - t0) * speed;
+  performance.now = () => quick(now());
+  Date.now = () => Math.floor(d0 + (now() - t0) * speed);
+  window.requestAnimationFrame = (f) => frame((t) => f(quick(t)));
+  window.setTimeout = (f, ms = 0, ...a) => timeout(f, ms / speed, ...a);
+  window.setInterval = (f, ms = 0, ...a) => interval(f, ms / speed, ...a);
+})()`;
 
 export class Driver {
   errors: string[] = [];
@@ -24,12 +44,13 @@ export class Driver {
     page.on('console', (m) => {
       if (m.type() === 'error' && !/favicon/.test(m.location().url)) d.errors.push(m.text());
     });
+    if (SPEED > 1) await page.addInitScript(FAST_CLOCK);
     await page.goto(URL_ + path);
     return d;
   }
 
   wait(ms: number): Promise<void> {
-    return this.page.waitForTimeout(ms);
+    return this.page.waitForTimeout(SPEED === 1 ? ms : Math.max(Math.min(ms, FRAME_MS), ms / SPEED));
   }
   async press(k: string, after = 90): Promise<void> {
     await this.page.keyboard.down(k);

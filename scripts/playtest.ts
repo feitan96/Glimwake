@@ -26,9 +26,10 @@
 // 40: the humming door and two of the echo-rooms. 41: the skaters, the last door and what Runa says after.
 // 42: Act 5 from the pass to Warden Edda. 43: the Hush, Rowan and the last echo. 44: Edda's battle and what people say after.
 // 45: number keys and the status page. 46: the battle info pages. 47: Brannoc and Edda ask for two Glims. Default: all.
-// Parts 1 and 4 to 47 need nothing from each other, so they can run side by side in separate folders.
+// Parts 1 and 4 to 47 need nothing from each other, so they can run side by side in separate folders:
+// npm run playtest:all does that. GLIMWAKE_SPEED=3 runs the game's clock three times as fast.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { Driver } from './driver';
+import { Driver, PART_COUNT } from './driver';
 import { Bot } from './bot';
 import { lampFlag } from '../src/data/places';
 import { SPECIES_LIST } from '../src/data/species';
@@ -2820,54 +2821,22 @@ async function partFortyFour(): Promise<void> {
   await log('Afterwards');
 }
 
+/** In order: the first one is part 1. */
+const PARTS = [
+  partOne, partTwo, partThree, partFour, partFive, partSix,
+  partSeven, partEight, partNine, partTen, partEleven, partTwelve,
+  partThirteen, partFourteen, partFifteen, partSixteen, partSeventeen, partEighteen,
+  partNineteen, partTwenty, partTwentyOne, partTwentyTwo, partTwentyThree, partTwentyFour,
+  partTwentyFive, partTwentySix, partTwentySeven, partTwentyEight, partTwentyNine, partThirty,
+  partThirtyOne, partThirtyTwo, partThirtyThree, partThirtyFour, partThirtyFive, partThirtySix,
+  partThirtySeven, partThirtyEight, partThirtyNine, partForty, partFortyOne, partFortyTwo,
+  partFortyThree, partFortyFour, partFortyFive, partFortySix, partFortySeven,
+];
+
 try {
-  if (part === 'all' || part === '1') await partOne();
-  if (part === 'all' || part === '2') await partTwo();
-  if (part === 'all' || part === '3') await partThree();
-  if (part === 'all' || part === '4') await partFour();
-  if (part === 'all' || part === '5') await partFive();
-  if (part === 'all' || part === '6') await partSix();
-  if (part === 'all' || part === '7') await partSeven();
-  if (part === 'all' || part === '8') await partEight();
-  if (part === 'all' || part === '9') await partNine();
-  if (part === 'all' || part === '10') await partTen();
-  if (part === 'all' || part === '11') await partEleven();
-  if (part === 'all' || part === '12') await partTwelve();
-  if (part === 'all' || part === '13') await partThirteen();
-  if (part === 'all' || part === '14') await partFourteen();
-  if (part === 'all' || part === '15') await partFifteen();
-  if (part === 'all' || part === '16') await partSixteen();
-  if (part === 'all' || part === '17') await partSeventeen();
-  if (part === 'all' || part === '18') await partEighteen();
-  if (part === 'all' || part === '19') await partNineteen();
-  if (part === 'all' || part === '20') await partTwenty();
-  if (part === 'all' || part === '21') await partTwentyOne();
-  if (part === 'all' || part === '22') await partTwentyTwo();
-  if (part === 'all' || part === '23') await partTwentyThree();
-  if (part === 'all' || part === '24') await partTwentyFour();
-  if (part === 'all' || part === '25') await partTwentyFive();
-  if (part === 'all' || part === '26') await partTwentySix();
-  if (part === 'all' || part === '27') await partTwentySeven();
-  if (part === 'all' || part === '28') await partTwentyEight();
-  if (part === 'all' || part === '29') await partTwentyNine();
-  if (part === 'all' || part === '30') await partThirty();
-  if (part === 'all' || part === '31') await partThirtyOne();
-  if (part === 'all' || part === '32') await partThirtyTwo();
-  if (part === 'all' || part === '33') await partThirtyThree();
-  if (part === 'all' || part === '34') await partThirtyFour();
-  if (part === 'all' || part === '35') await partThirtyFive();
-  if (part === 'all' || part === '36') await partThirtySix();
-  if (part === 'all' || part === '37') await partThirtySeven();
-  if (part === 'all' || part === '38') await partThirtyEight();
-  if (part === 'all' || part === '39') await partThirtyNine();
-  if (part === 'all' || part === '40') await partForty();
-  if (part === 'all' || part === '41') await partFortyOne();
-  if (part === 'all' || part === '42') await partFortyTwo();
-  if (part === 'all' || part === '43') await partFortyThree();
-  if (part === 'all' || part === '44') await partFortyFour();
-  if (part === 'all' || part === '45') await partFortyFive();
-  if (part === 'all' || part === '46') await partFortySix();
-  if (part === 'all' || part === '47') await partFortySeven();
+  check(PARTS.length === PART_COUNT, 'PART_COUNT in driver.ts matches the parts here');
+  check(part === 'all' || !!PARTS[Number(part) - 1], `there is a part ${part}`);
+  for (const [i, play] of PARTS.entries()) if (part === 'all' || part === String(i + 1)) await play();
 } catch (e) {
   console.log('FAILED:', e);
   process.exitCode = 1;
@@ -2876,4 +2845,5 @@ try {
 }
 await d.eval(`localStorage.getItem('glimwake.save.1')`).then((v) => console.log('save size', String(v).length));
 console.log('Console errors:', d.errors.length, d.errors.slice(0, 5));
+if (d.errors.length) process.exitCode = 1;
 await d.browser.close();
