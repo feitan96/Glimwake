@@ -47,9 +47,12 @@ const WIND_FRAME = 0.1;
 /** Drawn over the night tint (8000) and the lamp glows (8001). */
 const ABOVE_NIGHT = 8002;
 /** Tiles that glow after dark. A tileset only has some of them. */
+/** Echoes are the color of old ice. */
+const ECHO_TINT = RAMPS.frost[1];
 const LIGHT_TILES = [
   'lamp_top', 'waylamplit_tl', 'waylamplit_tr', 'campfire', 'wall_window', 'shrinelit_tr', 'i_hearth_b',
   'stall_fish_tr', 'stall_fruit_tr', 'stall_cloth_tr', 'stall_odds_tr', 'ferry_bow_tr',
+  'echolamp_red_lit', 'echolamp_white_lit', 'echolamp_blue_lit',
 ];
 const ALL: Facing[] = ['up', 'down', 'left', 'right'];
 
@@ -98,6 +101,8 @@ export class World extends Phaser.Scene {
   private carried = false;
   /** Which way the player is sliding over ice. */
   private sliding: Facing | null = null;
+  /** Somebody else the camera follows during a scene. */
+  private eye: Actor | null = null;
   private race: { def: RaceDef; left: number } | null = null;
   private raceHud!: RaceHud;
   private turnDelay = 0;
@@ -155,6 +160,7 @@ export class World extends Phaser.Scene {
     const before = this.map;
     this.race = null;
     this.sliding = null;
+    this.eye = null;
     this.raceHud.hide();
     if (!first) await ui.fade(1);
     this.wild.clear();
@@ -345,6 +351,10 @@ export class World extends Phaser.Scene {
   private addNpc(def: NpcDef): void {
     const a = new Actor(this, `chars/${def.sprite}`, def.x, def.y, def.facing, 3) as Npc;
     a.def = def;
+    if (def.echo) {
+      a.sprite.setAlpha(0.75).setTint(Phaser.Display.Color.HexStringToColor(ECHO_TINT).color);
+      a.shadow.setAlpha(0.1);
+    }
     this.npcs.set(def.id, a);
   }
 
@@ -508,7 +518,8 @@ export class World extends Phaser.Scene {
   }
 
   private follow(): void {
-    this.cameras.main.centerOn(Math.round(this.player.px), Math.round(this.player.py - 8));
+    const at = this.eye ?? this.player;
+    this.cameras.main.centerOn(Math.round(at.px), Math.round(at.py - 8));
   }
 
   private animateTiles(): void {
@@ -963,6 +974,8 @@ export class World extends Phaser.Scene {
   }
 
   private stepP(a: Actor, d: Facing, speed: number): Promise<void> {
+    const i = (a.y + DIRS[d][1]) * this.built.w + a.x + DIRS[d][0];
+    a.gliding = !!this.built.slick[i];
     return new Promise((r) => a.step(d, speed, r));
   }
 
@@ -1018,7 +1031,8 @@ export class World extends Phaser.Scene {
       } else if ('face' in c) {
         const a = this.who(c.face);
         a?.face(c.dir === 'player' ? dirTo(a.x, a.y, this.player.x, this.player.y) : c.dir);
-      } else if ('emote' in c) {
+      } else if ('camera' in c) this.eye = c.camera === 'player' ? null : this.who(c.camera) ?? null;
+      else if ('emote' in c) {
         this.who(c.emote)?.showEmote(EMOTE[c.icon], 800);
         if (c.icon === 'alert') audio.sfx('alert');
         await ui.wait(700);

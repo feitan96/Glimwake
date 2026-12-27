@@ -235,9 +235,20 @@ export const palefrostInn: MapData = {
       id: 'runa', sprite: 'runa', name: 'Runa', x: 3, y: 3, facing: 'down',
       script: [
         {
-          if: { night: true },
-          then: [{ say: "Everybody in bed? One, two, seven... Let's say yes. There's soup on the stove, and your blankets are warm. Both of them.", who: 'Runa' }],
-          else: [{ say: ["Welcome to the Second Blanket! Or welcome back! I've stopped guessing. Sit by the fire, it's free for Lamplighters.", "The desk in the corner reaches Orlo's Vault. Such a kind man. He always writes to ask how everybody is sleeping."], who: 'Runa' }],
+          if: { quest: 'fourth_note', stage: 0 },
+          then: [
+            { say: ["How does it end? How does WHAT end? ...Oh! Was I humming? I'm always humming. I thought everybody had that one.", 'Hmm, hmm, hmm... and then down. A low one, like sitting in a good chair. My mother got it from a lighthouse, she said.'], who: 'Runa' },
+            { quest: 'fourth_note', stage: 1 },
+          ],
+          else: [{
+            if: { quest: 'fourth_note', done: true },
+            then: [{ say: ['It has WORDS now. Did you do that? I woke up and it had words. There is a harbor in it, and a kettle.', "Somebody small was meant to fall asleep to it. I'll keep humming, in case she's still up."], who: 'Runa' }],
+            else: [{
+              if: { night: true },
+              then: [{ say: "Everybody in bed? One, two, seven... Let's say yes. There's soup on the stove, and your blankets are warm. Both of them.", who: 'Runa' }],
+              else: [{ say: ["Welcome to the Second Blanket! Or welcome back! I've stopped guessing. Sit by the fire, it's free for Lamplighters.", "The desk in the corner reaches Orlo's Vault. Such a kind man. He always writes to ask how everybody is sleeping."], who: 'Runa' }],
+            }],
+          }],
         },
         { heal: true }, { sfx: 'heal' },
       ],

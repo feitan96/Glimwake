@@ -18,7 +18,7 @@ export interface BuiltMap {
   windTiles: Array<{ i: number; wind: Breeze; frames: number[]; stirring: number; calm: number }>;
 }
 
-type Kind = 'shallows' | 'tide' | 'grass' | 'flowers' | 'fern' | 'path' | 'sand' | 'water' | 'dock' | 'floor' | 'tree' | 'ice' | 'slick' | 'inherit' | 'interior';
+type Kind = 'shallows' | 'tide' | 'grass' | 'flowers' | 'fern' | 'path' | 'sand' | 'water' | 'dock' | 'floor' | 'tree' | 'ice' | 'slick' | 'icefloor' | 'icewall' | 'inherit' | 'interior';
 
 interface CharDef {
   kind: Kind;
@@ -79,6 +79,9 @@ const OUT: Record<string, CharDef> = {
   // Palefrost: a frozen pond, and things that stand in the snow.
   I: { kind: 'ice', habitat: 'ice' },
   z: { kind: 'slick' }, // smooth ice: people slide until something stops them (src/engine/ice.ts)
+  E: { kind: 'icewall', solid: true },
+  q: { kind: 'icefloor' },
+  g: { kind: 'icefloor', deco: 'crystal', solid: true },
   Y: { kind: 'inherit', deco: 'tagpost', solid: true },
   M: { kind: 'inherit', deco: 'postbox', solid: true },
   X: { kind: 'inherit', deco: 'woodpile', solid: true },
@@ -228,6 +231,8 @@ export function buildMap(map: MapData, names: Record<string, number>, check: (c:
           }
           case 'ice': g = `ice_${auto(x, y, (c) => c === null || c === 'I')}`; break;
           case 'slick': g = `slick_${auto(x, y, (c) => c === null || c === 'z')}`; break;
+          case 'icefloor': g = `icefloor_${Math.floor(hash(x, y, 2) * 3)}`; break;
+          case 'icewall': g = ch(x, y + 1) === null || ch(x, y + 1) === c ? 'icewall_top' : 'icewall'; break;
           case 'tide':
             g = low ? `tidestreet_${auto(x, y, notDeep)}` : 'tidedeep_0';
             if (!low) anims.push({ i, layer: 'ground', frames: [id('tidedeep_0'), id('tidedeep_1')] });
@@ -277,11 +282,16 @@ export function buildMap(map: MapData, names: Record<string, number>, check: (c:
   // Multi-tile objects
   for (const o of map.objects ?? []) {
     if (o.cond && !check(o.cond)) continue;
+    if (o.small) {
+      deco[o.y * w + o.x] = id(o.tile);
+      solid[o.y * w + o.x] = 1;
+      continue;
+    }
     for (const [n, dx, dy] of [['tl', 0, 0], ['tr', 1, 0], ['bl', 0, 1], ['br', 1, 1]] as const) {
       const i = (o.y + dy) * w + (o.x + dx);
       deco[i] = id(`${o.tile}_${n}`);
       if (o.frames) anims.push({ i, layer: 'deco', frames: [o.tile, ...o.frames].map((t) => id(`${t}_${n}`)) });
-      solid[i] = 1;
+      if (!o.walk || !dy) solid[i] = 1;
     }
   }
 
