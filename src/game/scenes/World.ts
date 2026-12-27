@@ -52,7 +52,7 @@ const ECHO_TINT = RAMPS.frost[1];
 const LIGHT_TILES = [
   'lamp_top', 'waylamplit_tl', 'waylamplit_tr', 'campfire', 'wall_window', 'shrinelit_tr', 'i_hearth_b',
   'stall_fish_tr', 'stall_fruit_tr', 'stall_cloth_tr', 'stall_odds_tr', 'ferry_bow_tr',
-  'echolamp_red_lit', 'echolamp_white_lit', 'echolamp_blue_lit',
+  'echolamp_red_lit', 'echolamp_white_lit', 'echolamp_blue_lit', 'smalllantern_lit',
 ];
 const ALL: Facing[] = ['up', 'down', 'left', 'right'];
 

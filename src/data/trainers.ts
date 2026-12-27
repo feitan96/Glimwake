@@ -302,6 +302,40 @@ export const TRAINER_LIST: TrainerData[] = [
     after: ['Best battle in three weeks. Best battle in YEARS.'],
     waitForTwo: ["It's no fun with one! Bring two Glims that can fight, and I'll bring the weather."],
   },
+
+  // ── Act 5 ────────────────────────────────────────────────
+  {
+    id: 'hush_g', name: 'Hush Agent', title: 'The Hush', sprite: 'hush', ai: 'trainer', reward: 1100, music: 'hush',
+    team: [{ species: 'toadstoic', level: 35 }, { species: 'belfright', level: 36 }],
+    intro: ['She asked us, Lamplighter. You did not even ask her.'],
+    defeat: ['You are very sure that everybody wants to keep it all.'],
+    after: ['...'],
+  },
+  {
+    id: 'hush_h', name: 'Hush Agent', title: 'The Hush', sprite: 'hush2', ai: 'trainer', reward: 1100, music: 'hush',
+    team: [{ species: 'figurehaunt', level: 35 }, { species: 'yarnulf', level: 36 }],
+    intro: ['Softly, now.'],
+    defeat: ['...'],
+    after: ['...'],
+  },
+  {
+    id: 'tamsin_ally_2', name: 'Tamsin', title: 'Rival', sprite: 'tamsin', ai: 'trainer', reward: 0,
+    team: [{ species: '$rival', level: 36 }, { species: 'gustrel', level: 35 }],
+    intro: [], defeat: [], after: [],
+  },
+  {
+    id: 'edda', name: 'Warden Edda', title: 'Warden of Palefrost', sprite: 'edda', ai: 'warden', reward: 3800, music: 'warden',
+    team: [
+      { species: 'toadstoic', level: 36, moves: ['spore_puff', 'night_peal', 'frost_nip', 'gill_glow'] },
+      { species: 'yarnulf', level: 37, moves: ['cold_snap', 'snow_pounce', 'gloom_bite', 'pincer'] },
+      { species: 'figurehaunt', level: 36, moves: ['snowed_in', 'northern_ribbon', 'night_peal', 'tidal_ring'] },
+      { species: 'belfright', level: 37, moves: ['hex_whisper', 'midnight_toll', 'arc_lash', 'frost_nip'] },
+      { species: 'aurorabbit', level: 37, moves: ['snowed_in', 'northern_ribbon', 'night_peal', 'kite_string'] },
+    ],
+    intro: ["Now, which one of you is... never mind. They know who they are."],
+    defeat: ["Oh! OH! I'll be thinking about that for days. Days!"],
+    after: ['That was a good one. I kept it.'],
+  },
 ];
 
 export const TRAINERS: Record<string, TrainerData> = Object.fromEntries(TRAINER_LIST.map((t) => [t.id, t]));

@@ -322,6 +322,36 @@ describe('battle flow', () => {
     expect(whirls / turns).toBeGreaterThan(0.2);
   });
 
+  it('Edda drains Stamina with Hollow, and puts Glims to sleep', () => {
+    const team = TRAINERS.edda.team.map((g): [string, number, string[]] => [g.species, g.level, g.moves!]);
+    let [hollows, sleeps] = [0, 0];
+    for (let seed = 1; seed <= 40; seed++) {
+      const b = battle({ seed, player: party('P', ['hearthorn', 'porchmoth', 'kitefinch', 'cargolem'].map((s): [string, number] => [s, 37]), 'ai'), enemies: [party('E', team, 'ai', 'warden')] });
+      while (!b.result && b.turn < 60) {
+        for (const e of b.submitTurn(new Map())) {
+          if (e.t === 'reaction' && e.reaction === 'hollow') hollows++;
+          if (e.t === 'status' && e.status === 'sleep') sleeps++;
+        }
+      }
+    }
+    expect(hollows / 40).toBeGreaterThan(1);
+    expect(sleeps / 40).toBeGreaterThan(0.5);
+  });
+
+  it('Edda catches Glims that rest', () => {
+    const yarnulf = TRAINERS.edda.team.find((g) => g.species === 'yarnulf')!;
+    let [caught, turns] = [0, 0];
+    for (let seed = 1; seed <= 40; seed++) {
+      const b = battle({ seed, player: party('P', [['cargolem', 45, ['glare']]], 'player'), enemies: [party('E', [[yarnulf.species, yarnulf.level, yarnulf.moves]], 'ai', 'warden')] });
+      for (let t = 0; t < 4 && !b.result; t++) {
+        const ev = b.submitTurn(new Map<string, Action>([['0-0', { kind: 'rest' }]]));
+        turns++;
+        if (ev.some((e) => e.t === 'msg' && e.text.includes('resting!'))) caught++;
+      }
+    }
+    expect(caught / turns).toBeGreaterThan(0.5);
+  });
+
   it('a Warden uses Beckon to cover a hurt partner that is about to react', () => {
     const beckons = (ai: PartyRef['ai'], hurt: boolean, echo: boolean) => {
       let n = 0;

@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { echoRooms, SKATED } from '../src/data/maps/echoRooms';
 import { snowfields } from '../src/data/maps/snowfields';
+import { lastEcho } from '../src/data/maps/theSnow';
 import type { Cmd, Cond } from '../src/data/mapSchema';
 import { slidePath } from '../src/engine/ice';
 import { buildMap } from '../src/engine/mapgrid';
@@ -110,5 +111,36 @@ describe('the last door', () => {
       run(w, at(19, 3));
       expect(w.quests.fourth_note.done).toBe(true);
     }
+  });
+
+  const edda = echoRooms.npcs.find((n) => n.id === 'edda')!.script!;
+  it('brings the Hush once the echoes are free, with or without reading the almanac', () => {
+    for (const stage of [0, 1]) for (const script of [edda, at(19, 3)]) for (const pick of [0, 1]) {
+      const w = fresh(3);
+      w.quests.snow = { stage, done: false };
+      run(w, edda);
+      expect(w.quests.snow.stage).toBe(stage);
+      run(w, at(19, 3));
+      expect(w.quests.fourth_note.done).toBe(true);
+      expect(w.quests.snow.stage).toBe(stage);
+      run(w, script, pick);
+      expect(w.flags.rowan_met).toBe(true);
+      expect(w.quests.snow.stage).toBe(2);
+    }
+  });
+
+  it('opens for Warden Edda, and stays open', () => {
+    const w: World = { flags: { rowan_met: true }, quests: { fourth_note: { stage: 3, done: true }, snow: { stage: 2, done: false } } };
+    run(w, at(19, 3));
+    expect(w.flags.last_door_open).toBeUndefined();
+    run(w, edda);
+    expect(w.flags.last_door_open).toBe(true);
+    expect(w.quests.snow.stage).toBe(3);
+    run(w, edda);
+    expect(w.quests.snow.stage).toBe(3);
+    for (const t of lastEcho.triggers!) run(w, t.script);
+    const lantern = lastEcho.interacts!.find((i) => i.x === 14 && i.y === 6)!.script;
+    run(w, lantern);
+    expect(w.quests.snow.stage).toBe(4);
   });
 });

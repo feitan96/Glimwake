@@ -280,6 +280,16 @@ export const SONGS: Record<string, SongData> = {
     ],
   },
 
+  // The last echo — "The Big Light Goes Round": the humming tune with all its notes, and the words left out.
+  lullaby: {
+    bpm: 72, stepsPerBeat: 4, loop: true,
+    tracks: [
+      { wave: 'triangle', vol: 0.17, notes: 'A4:4 C5:4 B4:4 E4:4 | G4:4 A4:12 | C5:4 E5:4 D5:4 G4:4 | B4:4 C5:12 | A4:4 C5:4 F5:4 E5:4 | D5:4 C5:4 B4:8 | A4:4 C5:4 B4:4 E4:4 | G4:4 A4:12' },
+      { wave: 'pulse12', vol: 0.03, notes: '.:8 E5:8 | .:8 E5:8 | .:8 G5:8 | .:8 G5:8 | .:8 A5:8 | .:8 G5:8 | .:8 E5:8 | .:8 A5:8' },
+      { wave: 'triangle', vol: 0.12, notes: 'A2:16 F2:16 G2:16 C3:16 F2:16 E2:16 A2:16 A2:16' },
+    ],
+  },
+
   // Houses — "Hearthside": slow and warm, F major.
   home: {
     bpm: 84, stepsPerBeat: 2, loop: true,

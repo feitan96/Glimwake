@@ -104,6 +104,9 @@ export const lampHouse: MapData = {
               if: { night: true },
               then: [{ say: ["Can't sleep either? I never do, much. The dark is very loud at my age.", 'Sit by the hearth as long as you like. It is good to have footsteps in here at night.'], who: 'Keeper Orlo' }],
               else: [{
+              if: { flag: 'chapter5' },
+              then: [{ say: ['You have been to Palefrost. And how is Edda? ...Ah. She remembers, does she? Good. That is good.', '(He pours the tea, and misses the cup.) You should get some sleep, {player}. Everybody should.'], who: 'Keeper Orlo' }],
+              else: [{
               if: { flag: 'chapter4' },
               then: [{ say: ["So the bell at Galehook is ringing. On a still night you could hear it from the top of the lighthouse. Somebody I knew used to count along.", 'Do people really want to keep such things? The falling, and all of it? ...No, no. Only an old man wondering.'], who: 'Keeper Orlo' }],
               else: [{
@@ -116,6 +119,7 @@ export const lampHouse: MapData = {
               if: { flag: 'chapter1' },
               then: [{ say: ['The hearth will patch you up any time. And {player}... thank you for checking on the shrine.', 'The Cinder Road starts past it, at the north end of Mossback. Cindermouth is worth the walk.'], who: 'Keeper Orlo' }],
               else: [{ say: ['The shrine is north, through Mossback Trail. Walk softly near Glims; run, and they hear you.', 'If your team gets hurt, the hearth here will warm them right up.'], who: 'Keeper Orlo' }],
+              }],
               }],
               }],
               }],
@@ -133,7 +137,14 @@ export const lampHouse: MapData = {
     { x: 6, y: 4, script: [{ say: 'An empty pedestal. A little warm still.' }] },
     { x: 7, y: 4, script: [{ say: 'An empty pedestal. A little warm still.' }] },
     { x: 11, y: 4, script: [{ if: { flag: 'got_starter' }, then: [{ say: "Orlo's desk, and the lantern Vault beneath it. Glims you store rest easy here. A photo of a girl is turned face-down." }, { vault: true }], else: [{ say: "Orlo's desk. A photo of a girl with a lantern is turned face-down." }] }] },
-    { x: 1, y: 4, script: [{ say: 'A rack of old lanterns, each with a name tag. One tag just says "Lise".' }] },
+    {
+      x: 1, y: 4,
+      script: [{
+        if: { flag: 'last_echo_seen' },
+        then: [{ say: 'A rack of old lanterns, each with a name tag. One tag just says "Lise", in blue ink. You have seen that tag before, on a much smaller light.' }],
+        else: [{ say: 'A rack of old lanterns, each with a name tag. One tag just says "Lise".' }],
+      }],
+    },
     { x: 2, y: 2, script: [{ say: "Logbooks of the lighthouse keepers. The last entry is a hundred years old." }] },
     { x: 11, y: 2, script: [{ say: "A book called 'Glims and Where They Come From'. Someone has underlined: memories need a place to land." }] },
   ],

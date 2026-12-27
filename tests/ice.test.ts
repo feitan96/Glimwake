@@ -11,10 +11,13 @@ import type { Facing } from '../src/engine/state';
 const DIRS: Array<[Facing, number, number]> = [['up', 0, -1], ['down', 0, 1], ['left', -1, 0], ['right', 1, 0]];
 const namesOf = (tileset: string) => JSON.parse(readFileSync(join(process.cwd(), 'public', 'assets', 'tiles', `${tileset}.json`), 'utf8')) as Record<string, number>;
 
+/** People who can be met here, so no echoes and nobody who only appears during a scene. */
+const standing = (m: MapData) => m.npcs.filter((n) => !n.echo && !(n.cond && 'flag' in n.cond && n.cond.flag === '__never__'));
+
 /** The map with story gates open and everybody standing in their place. */
 function peopled(m: MapData): BuiltMap {
   const b = buildMap(m, namesOf(m.tileset), () => false);
-  for (const n of m.npcs) if (!n.echo) b.solid[n.y * b.w + n.x] = 1;
+  for (const n of standing(m)) b.solid[n.y * b.w + n.x] = 1;
   return b;
 }
 
@@ -69,7 +72,7 @@ describe('ice', () => {
       const beside = (x: number, y: number) => DIRS.some(([, dx, dy]) => reach.has(at(x + dx, y + dy)));
       const missing = [
         ...(m.items ?? []).filter((o) => !reach.has(at(o.x, o.y)) && !(o.hidden && beside(o.x, o.y))).map((o) => o.id),
-        ...m.npcs.filter((o) => !o.echo && !beside(o.x, o.y)).map((o) => o.id),
+        ...standing(m).filter((o) => !beside(o.x, o.y)).map((o) => o.id),
         ...[...(m.interacts ?? []), ...(m.signs ?? [])].filter((o) => !reach.has(at(o.x, o.y)) && !beside(o.x, o.y)).map((o) => `${o.x},${o.y}`),
       ];
       expect(missing).toEqual([]);

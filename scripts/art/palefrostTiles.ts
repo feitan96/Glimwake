@@ -153,6 +153,21 @@ export function snowTown(b: TileBuilder): void {
   b.add('snowpile', standing((t) => { t.shade(t.poly([[1, 14], [3, 8], [7, 4], [11, 6], [15, 14]]), 'frost', { levels: [0, 0, 1, 1], round: 4 }); t.fillRect(5, 6, 4, 1, WHITE); t.fillRect(4, 9, 2, 1, WHITE); }));
   const hook = (t: Canvas): void => { t.shade(t.rect(3, 1, 2, 14), 'slate', { levels: [0, 1, 2], round: 1 }); t.fillRect(3, 1, 8, 2, col('slate', 1)); t.fillRect(1, 14, 6, 1, col('slate', 0)); };
   b.add('emptyhook', standing(hook));
+  // the last echo: a child's bed made of frost, and a lantern for a small hand
+  b.add2x2('smallbed', big((t) => {
+    t.shade(t.rect(4, 3, 24, 9), 'blue', { levels: [2, 3, 4, 5], round: 3 }); t.fillRect(5, 3, 22, 2, WHITE);
+    t.shade(t.rect(5, 9, 22, 20), 'frost', { levels: [0, 0, 1, 1], round: 4 });
+    t.shade(t.rect(9, 8, 14, 6), 'frost', { levels: [1, 1, 1], round: 2 }); t.fillRect(10, 8, 12, 1, WHITE);
+    t.fillRect(5, 16, 22, 2, WHITE); t.fillRect(5, 18, 22, 1, col('blue', 4));
+    for (const [x, y] of [[9, 21], [16, 23], [22, 20], [12, 26], [20, 27]] as const) { t.set(x, y, col('blue', 4)); t.set(x + 1, y, WHITE); }
+    for (const x of [3, 26]) t.shade(t.rect(x, 26, 3, 5), 'blue', { levels: [1, 2, 3], round: 1 });
+  }));
+  for (const lit of [false, true]) b.add(`smalllantern${lit ? '_lit' : ''}`, standing((t) => {
+    t.shade(t.rect(3, 11, 10, 2), 'brown', { levels: [1, 2, 3], round: 1 }); for (const x of [4, 11]) t.fillRect(x, 13, 1, 2, col('brown', 1));
+    t.fillRect(6, 2, 4, 1, col('gold', 0)); t.set(5, 3, col('gold', 0)); t.set(10, 3, col('gold', 0));
+    t.shade(t.rect(5, 4, 6, 7), 'gold', { levels: [0, 0, 1], round: 1 }); t.fillRect(6, 5, 4, 5, lit ? col('gold', 2) : INK(1)); if (lit) t.fillRect(7, 6, 2, 3, WHITE);
+    t.fillRect(11, 6, 3, 3, WHITE); t.set(12, 7, col('blue', 2)); // the tag
+  }));
   b.add('greylantern', standing((t) => { hook(t); t.set(10, 3, INK(2)); t.shade(t.rect(7, 4, 7, 8), 'ink', { levels: [1, 2, 3], round: 1 }); t.fillRect(9, 6, 3, 4, INK(4)); t.set(10, 7, INK(5)); }));
   for (const [name, ramp, k] of [['red', 'red', 2], ['white', 'frost', 1], ['blue', 'blue', 3]] as const) for (const lit of [false, true]) b.add(`echolamp_${name}${lit ? '_lit' : ''}`, standing((t) => {
     t.shade(t.rect(7, 9, 2, 6), 'slate', { levels: [0, 1, 2], round: 1 }); t.fillRect(4, 14, 8, 1, col('slate', 0));

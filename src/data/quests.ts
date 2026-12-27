@@ -56,6 +56,18 @@ export const QUEST_LIST: QuestData[] = [
     doneText: 'Chapter 4 complete. The bell rings again, and Warden Kestra is back in the sky, laughing.',
   },
   {
+    id: 'snow', name: 'The Snow', kind: 'main', area: 'Palefrost', after: 'wind',
+    at: ['palefrost', 'snowfields', 'snowfields', 'snowfields', 'palefrost'],
+    stages: [
+      'Cross the pass to Palefrost and find Warden Edda. She lives in the Almanac House, north of the square.',
+      'Edda has gone to meet the Hush by the last door of the echo-rooms, behind the frozen door in the Snowfields. Free the echoes on the way.',
+      'Talk to Warden Edda by the last door of the echo-rooms.',
+      'See who is humming behind the last door.',
+      'Battle Warden Edda by the statue in Palefrost.',
+    ],
+    doneText: 'Chapter 5 complete. Warden Edda remembers the first person who asked to forget: a lighthouse keeper with a very small lantern.',
+  },
+  {
     id: 'lucky_float', name: 'The Lucky Float', kind: 'side', area: 'Wickham',
     at: ['mossback', 'wickham'],
     stages: ["Find Fisher Dunn's lucky float somewhere in Mossback Trail.", 'Bring the float back to Fisher Dunn on Wickham beach.'],

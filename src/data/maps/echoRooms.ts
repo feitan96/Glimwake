@@ -1,4 +1,5 @@
 import type { Cmd, Cond, MapData } from '../mapSchema';
+import { atLastDoor, lastDoorNow } from './theSnow';
 
 const NEVER: Cond = { flag: '__never__' }; // echoes only appear while their memory plays
 const SOLVED = ['echo_lamps', 'echo_skates', 'echo_biscuit'];
@@ -112,7 +113,7 @@ export const echoRooms: MapData = {
     'EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE',
     'EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE',
     'EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE',
-    'EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE',
+    'EEEEEEEEEEEEEEEEEEEqqEEEEEEEEEEEEEEEEEEE',
     'EEEEEEEEEEEEEEEgqqqqqqqqqEEEEEEEEEEEEEEE',
     'EEEEEEEEEEEEEEEqqqqqqqqqqEEEEEEEEEEEEEEE',
     'EEEEEEEEEEEEEEEqqqqqqqqqgEEEEEEEEEEEEEEE',
@@ -148,7 +149,7 @@ export const echoRooms: MapData = {
     'EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE',
   ],
   objects: [
-    { x: 19, y: 2, tile: 'icedoor' },
+    ...atLastDoor.objects,
     { x: 17, y: 27, tile: 'tagpost', small: true }, { x: 17, y: 4, tile: 'tagpost', small: true },
     ...([['echo_lamps', 5, 20], ['echo_skates', 22, 4], ['echo_biscuit', 33, 20]] as const).flatMap(([flag, x, y]) => [
       { x, y, tile: 'greylantern', small: true, cond: caught(flag) }, { x, y, tile: 'emptyhook', small: true, cond: { flag } },
@@ -178,12 +179,13 @@ export const echoRooms: MapData = {
     },
     { x: 8, y: 21, script: lamp(0) }, { x: 3, y: 21, script: lamp(1) }, { x: 5, y: 27, script: lamp(2) },
     ...PILES.map(([x, y]) => ({ x, y, script: pile(x, y) })),
-    ...[19, 20].map((x) => ({ x, y: 3, script: lastDoor })),
+    ...[19, 20].map((x) => ({ x, y: 3, script: lastDoorNow(lastDoor) })),
   ],
   triggers: [
     once('echo_lamps', 9, 24, 1, 2, lampsMemory),
     once('echo_biscuit', 30, 24, 1, 2, biscuitMemory),
     once('echo_skates', 19, 20, 2, 1, skatesMemory),
+    ...atLastDoor.triggers,
   ],
   items: [
     { id: 'er_hall', x: 13, y: 27, item: 'hot_cocoa' },
@@ -191,6 +193,7 @@ export const echoRooms: MapData = {
     { id: 'er_pile', x: 36, y: 27, item: 'summit_salve', hidden: true },
   ],
   npcs: [
+    ...atLastDoor.npcs,
     { id: 'echo_edda', sprite: 'edda_young', x: 6, y: 24, facing: 'down', echo: true, cond: NEVER },
     { id: 'echo_kestra', sprite: 'kestra_small', x: 7, y: 25, facing: 'up', echo: true, cond: NEVER },
     { id: 'echo_solveig', sprite: 'solveig', x: 19, y: 18, facing: 'up', echo: true, cond: NEVER },

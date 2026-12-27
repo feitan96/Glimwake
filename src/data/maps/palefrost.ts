@@ -1,4 +1,5 @@
 import type { Cmd, MapData } from '../mapSchema';
+import { almanacNote, snowInTown, tamsinAtInn } from './theSnow';
 import { waylamp } from './waylamp';
 
 const BIRK = 'Birk';
@@ -71,6 +72,7 @@ export const palefrost: MapData = {
   nightMusic: 'palefrost_night',
   battleBg: 'palefrost',
   snowing: true,
+  onEnter: [{ if: { all: [{ quest: 'snow', done: false }, { not: { flag: 'chapter5_card' } }] }, then: [{ set: 'chapter5_card' }, { chapter: 'Chapter 5', sub: 'The Snow' }] }],
   rows: [
     'TTTTTTTTTTTTTTTTTTTT.::.TTTTTTTTTTTTTTTTTTTT',
     'TTTTTTTTTTTTTTTTTTTT.::.TTTTTTTTTTTTTTTTTTTT',
@@ -136,6 +138,7 @@ export const palefrost: MapData = {
     { x: 8, y: 23, to: 'palefrost_inn', tx: 6, ty: 7, facing: 'up', sfx: 'door' },
     { x: 35, y: 22, to: 'mikkel_shop', tx: 4, ty: 6, facing: 'up', sfx: 'door' },
     { x: 32, y: 31, to: 'post_office', tx: 5, ty: 6, facing: 'up', sfx: 'door' },
+    { x: 29, y: 10, to: 'almanac_house', tx: 5, ty: 6, facing: 'up', sfx: 'door' },
     { x: 12, y: 10, to: 'anders_house', tx: 4, ty: 6, facing: 'up', sfx: 'door' },
   ],
   signs: [
@@ -159,7 +162,7 @@ export const palefrost: MapData = {
     }] }))),
     ...[17, 18].flatMap((x) => [13, 14].map((y) => ({ x, y, script: [{ say: ['A statue of somebody holding up a lantern. The name is worn off the stone.', 'A tag hangs on its wrist: "WHO IS THIS?" And under that, in another hand: "Somebody kind, I think."'] }] }))),
     ...[13, 14].map((x) => ({ x, y: 22, script: [{ say: 'A sled with a parcel and a sack on it. The tag says: "SLED. You were on your way somewhere."' }] })),
-    { x: 29, y: 10, script: [{ say: ["THE ALMANAC HOUSE. Warden Edda. A note is pinned to the door: 'GONE FOR A WALK.'", "Under it, in the same careful hand: 'If you are Edda: your scarf is on the hook, and you are doing fine.'"] }] },
+    { x: 27, y: 10, script: almanacNote },
   ],
   items: [
     { id: 'pf_alley', x: 41, y: 14, item: 'rekindle', n: 2 },
@@ -167,6 +170,7 @@ export const palefrost: MapData = {
     { id: 'pf_wood', x: 16, y: 10, item: 'hot_cocoa', hidden: true },
   ],
   npcs: [
+    ...snowInTown,
     {
       id: 'birk', sprite: 'birk', name: BIRK, x: 23, y: 5, facing: 'down', night: { x: 19, y: 25, facing: 'down' },
       script: [{
@@ -177,12 +181,16 @@ export const palefrost: MapData = {
           { say: "Same number both times! That means it's open. Follow the posts, and if you meet two people with a lot of firewood, send them home.", who: BIRK },
         ],
         else: [{
+          if: { flag: 'chapter5' },
+          then: [{ say: ['People are putting their little grey lanterns out by the road. Warden Edda goes round with a sled and collects them.', 'She called me Birk this morning, before she read the tag! I had to go and stand behind the post office for a bit.'], who: BIRK }],
+          else: [{
           if: { night: true },
           then: [{ say: ["All's well! I think. I wrote down what 'well' looks like, so I can check.", "Half the town keeps a little grey lantern by the bed now. They say it helps them sleep. They sleep all right. It's the mornings I don't like."], who: BIRK }],
           else: [{
             if: { flag: 'beat_firewood_crew' },
             then: [{ say: ["Nils came by and asked me which way home was. Then he read his own hat and ran off, shouting 'BLUE DOOR!'", 'Best thing I have seen all winter. I wrote it down.'], who: BIRK }],
             else: [{ say: ['The ropes are up! Follow the posts north. If a post says it is a post, that is one of mine.', 'The lake is all smooth ice. Slide from stone to stone, and look before you leap. Well. Before you slide.'], who: BIRK }],
+          }],
           }],
         }],
       }],
@@ -231,6 +239,7 @@ export const palefrostInn: MapData = {
   ],
   warps: [{ x: 6, y: 8, to: 'palefrost', tx: 8, ty: 24, facing: 'down', sfx: 'door' }],
   npcs: [
+    tamsinAtInn,
     {
       id: 'runa', sprite: 'runa', name: 'Runa', x: 3, y: 3, facing: 'down',
       script: [
