@@ -10,6 +10,7 @@ import { PEOPLE_ART } from './people';
 import { buildTilesets } from './tiles';
 import { mapClouds, mapMarks, MARK_FRAMES, worldMap } from './worldmap';
 import { buildFont } from './font';
+import { VIGIL_COLS, vigilBuilds } from './vigil';
 import { categories, daytime, frame, emotes, particles, shadow, lanterns, LANTERN_FRAMES, disguises, itemIcons, battleBg, titleBg, appIcon } from './ui';
 import { SPECIES_LIST } from '../../src/data/species';
 
@@ -91,6 +92,7 @@ writeFileSync(join(ROOT, 'ui/items.json'), JSON.stringify(items.order));
 write('ui/map.png', worldMap(), { group: 'UI', name: 'travel map' });
 write('ui/mapclouds.png', mapClouds(), { group: 'UI', name: 'travel map: places not found yet' });
 write('ui/mapmarks.png', mapMarks(), { group: 'UI', name: 'travel map markers', frameW: 16, frameH: 16, frames: MARK_FRAMES, cols: MARK_FRAMES });
+write('ui/builds.png', vigilBuilds(), { group: 'UI', name: 'Vigil structures: whole and cracked', frameW: 16, frameH: 24, frames: 16, cols: VIGIL_COLS, anim: [[0, 1], [2, 3], [4, 5], [6, 7], [8, 9], [10, 11], [12, 13], [14, 15]] });
 write('ui/icon.png', appIcon(), { group: 'UI', name: 'app icon' });
 
 // Backdrops

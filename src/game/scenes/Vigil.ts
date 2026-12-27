@@ -7,6 +7,8 @@ import { SPECIES } from '../../data/species';
 import { REACTIONS, TYPE_INFO } from '../../data/types';
 import { BUILD_LIST, BUILDS } from '../../data/vigil/builds';
 import type { BuildId } from '../../data/vigil/schema';
+import { NIGHT_LIST } from '../../data/vigil/nights';
+import { TIPS, type TipId } from '../../data/vigil/words';
 import { TRIAL_TEAM } from '../../data/vigil/trial';
 import { createGlim, displayName } from '../../engine/glim';
 import type { BuiltMap } from '../../engine/mapgrid';
@@ -18,14 +20,17 @@ import { input, NUMBER_KEYS, type Handler } from '../input';
 import { session } from '../session';
 import { dimKey, glimKey } from '../sprites';
 import { shakeScreen, ui, W, type Box } from '../ui';
-import { infoScreen, type InfoPage } from '../infoPages';
-import { buildCard, CARD_W, glimCard, HELP_PAGE, STANCE_NAME, strongAgainst, structuresPage, vigilPages, waveCard } from '../vigilInfo';
+import { infoScreen } from '../infoPages';
+import {
+  BUILD_FRAMES, buildCard, CARD_W, glimCard, HELP_PAGE, nightPage, STANCE_NAME, strongAgainst, structuresPage, summary, tipsFor, vigilPages, waveCard,
+} from '../vigilInfo';
 
-const NIGHT = 'cindermouth_trial';
 const TILE = 16;
 const TOP = 14; // height of the bar above the field
 const TRAY_Y = 222;
-const CELL = 48;
+/** Structures always have the first four keys and Glims the rest, whatever a night allows. */
+const TRAY_KEYS = `${NUMBER_KEYS}-`;
+const CELL = W / TRAY_KEYS.length;
 const MAX_STEPS = 12; // per frame, so a slow moment does not turn into a jump
 const FAST = 2;
 const HOLD_DELAY = 200; // ms before a held arrow repeats
@@ -35,11 +40,12 @@ const NIGHT_HOURS = 9;
 const NIGHT_TINT = 0x8c94cc;
 const DAWN_TINT = 0xffe2c0;
 const ROW = { down: 0, left: 1, right: 2, up: 3 } as const;
-/** Tiles standing in for the builds until they get art of their own. */
-const BUILD_TILES: Record<BuildId, string[]> = { wall: ['crate'], brazier: ['campfire', 'campfire2'], bellows: ['vent', 'vent2'] };
-const WALL_HEIGHT = 7;
+const WALL_HEIGHT = 13; // how high the floor of a wall is
+const ANVIL = { x: 5 * TILE, y: 7 * TILE };
+const BRANNOC = { x: 3 * TILE + 8, y: 8 * TILE - 1, frame: 6 };
+const TIP_SECONDS = 5;
 const WAVES_SHOWN = 3;
-const WAVE_W = 92;
+const WAVE_W = 100;
 
 /** Something the player is thinking about placing, shown on the field before it is paid for. */
 type Plan = { kind: BuildId } | { slot: number; stance: Stance };
@@ -54,6 +60,9 @@ interface View {
   big: boolean;
 }
 
+/** The first frame of a structure in ui/builds. */
+const buildFrame = (kind: BuildId): number => BUILD_LIST.findIndex((d) => d.id === kind) * BUILD_FRAMES;
+
 interface Cell {
   cost: Phaser.GameObjects.BitmapText;
   note: Phaser.GameObjects.BitmapText;
@@ -64,6 +73,8 @@ interface Cell {
 export class VigilScene extends Phaser.Scene {
   v!: Vigil;
   cursor = { x: 9, y: 6 };
+  /** Which night of the list. */
+  night = 0;
   paused = true;
   private busy = true;
   private acc = 0;
@@ -79,9 +90,17 @@ export class VigilScene extends Phaser.Scene {
   private fireGlow!: Phaser.GameObjects.Image;
   private hud!: Box;
   private flames: Phaser.GameObjects.Rectangle[] = [];
-  private texts!: Record<'time' | 'light' | 'slots' | 'next' | 'state' | 'line', Phaser.GameObjects.BitmapText>;
+  private texts!: Record<'time' | 'light' | 'slots' | 'blows' | 'next' | 'state' | 'line', Phaser.GameObjects.BitmapText>;
   private nightBar!: Phaser.GameObjects.Rectangle;
-  private cells: Cell[] = [];
+  private tray!: Box;
+  private buildCells = new Map<BuildId, Cell>();
+  private glimCells: Cell[] = [];
+  private brannoc!: Phaser.GameObjects.Sprite;
+  private tipBox!: Box;
+  /** Tips are told once, however many nights are held. */
+  private told = new Set<TipId>();
+  private tips: TipId[] = [];
+  private tipLeft = 0;
   private hover!: Box;
   private hoverKey = '';
   private waves!: Box;
@@ -103,7 +122,6 @@ export class VigilScene extends Phaser.Scene {
     this.views.clear();
     this.buildImgs.clear();
     this.layers = [];
-    this.cells = [];
     this.flames = [];
     this.labels = [];
     this.hoverKey = this.wavesKey = '';
@@ -115,6 +133,8 @@ export class VigilScene extends Phaser.Scene {
       this.hud.destroy();
       this.hover.destroy();
       this.waves.destroy();
+      this.tray.destroy();
+      this.tipBox.destroy();
     });
     this.names = this.cache.json.get('tiles/cindermouth') as Record<string, number>;
     this.built = builtField('cindermouth', this.names);
@@ -138,6 +158,7 @@ export class VigilScene extends Phaser.Scene {
     this.glowTexture();
     this.fireGlow = this.add.image(5 * TILE, 7 * TILE, 'glow').setScale(1.8).setDepth(1001).setBlendMode(Phaser.BlendModes.ADD);
     this.glow = this.add.image(0, 0, 'glow').setDepth(1001).setBlendMode(Phaser.BlendModes.ADD);
+    this.brannoc = this.add.sprite(BRANNOC.x, BRANNOC.y, 'chars/brannoc', BRANNOC.frame).setOrigin(0.5, 1).setDepth(12);
     this.marks = this.add.graphics().setDepth(1100);
   }
 
@@ -158,6 +179,8 @@ export class VigilScene extends Phaser.Scene {
     this.hud = ui.box(60);
     this.hover = ui.box(62);
     this.waves = ui.box(61);
+    this.tray = ui.box(61);
+    this.tipBox = ui.box(63);
     ui.rect(this.hud, 0, 0, W, TOP, UI.bg);
     for (let i = 0; i < MAX_FLAMES; i++) this.flames.push(ui.rect(this.hud, 5 + i * 6, 3, 4, 8, RAMPS.red[4]));
     const t = (x: number, y: number, color: string, align: 0 | 0.5 | 1 = 0) => ui.text(this.hud, x, y, '', color).setOrigin(align, 0);
@@ -165,36 +188,61 @@ export class VigilScene extends Phaser.Scene {
     this.nightBar = ui.rect(this.hud, 104, 5, 1, 4, RAMPS.gold[1]);
     ui.rect(this.hud, 0, TRAY_Y, W, 48, UI.bg);
     this.texts = {
-      time: t(72, 3, UI.text), light: t(192, 3, RAMPS.gold[2]), slots: t(250, 3, UI.textDim),
-      next: t(W - 5, 3, UI.textDim, 1), state: t(8, TOP + 4, UI.accent), line: t(W / 2, TRAY_Y - 13, UI.text, 0.5),
+      time: t(72, 3, UI.text), light: t(192, 3, RAMPS.gold[2]), slots: t(250, 3, UI.textDim), blows: t(318, 3, UI.accent),
+      next: t(W - 5, 3, UI.textDim, 1), state: t(8, TOP + 4, UI.accent), line: t(W / 2, 74, UI.text, 0.5),
     };
-    const cell = (i: number, key: string, frame: number | string, name: string) => {
-      const x = i * CELL;
-      ui.panel(this.hud, x, TRAY_Y, CELL, 48, 'dark');
-      ui.text(this.hud, x + 6, TRAY_Y + 5, NUMBER_KEYS[i], UI.accent);
-      const icon = this.addTo(this.hud, x + CELL / 2, TRAY_Y + 17, key, frame);
-      const cost = ui.text(this.hud, x + CELL - 6, TRAY_Y + 5, '', RAMPS.gold[2]).setOrigin(1, 0);
-      const note = ui.text(this.hud, x + CELL / 2, TRAY_Y + 34, name, UI.textDim).setOrigin(0.5, 0);
-      const strong = ui.text(this.hud, x + 6, TRAY_Y + 17, '', UI.hpGood);
-      this.cells.push({ icon, cost, note, strong });
-    };
-    BUILD_LIST.forEach((b, i) => cell(i, 'tiles/cindermouth', this.tileFrame(BUILD_TILES[b.id][0]), b.name));
-    TRIAL_TEAM.forEach((g, i) => cell(BUILD_LIST.length + i, glimKey(this, g.species, false, true), 0, ''));
   }
 
-  /** One tile of the tileset as a frame for a sprite. Tilesets are loaded as a single picture. */
-  private tileFrame(name: string): string {
-    const t = this.textures.get('tiles/cindermouth');
-    const cols = Math.floor(t.getSourceImage().width / TILE);
-    const i = this.names[name];
-    if (!t.has(name)) t.add(name, 0, (i % cols) * TILE, Math.floor(i / cols) * TILE, TILE, TILE);
-    return name;
+  /** The keys at the bottom: what can be built tonight, and the Glims. */
+  private drawTray(): void {
+    this.tray.removeAll(true);
+    this.buildCells.clear();
+    const cell = (i: number, key: string, frame: number, name: string): Cell => {
+      const x = Math.round(i * CELL);
+      const w = Math.round((i + 1) * CELL) - x;
+      const mid = x + Math.round(w / 2);
+      ui.panel(this.tray, x, TRAY_Y, w, 48, 'dark');
+      ui.text(this.tray, x + 5, TRAY_Y + 5, TRAY_KEYS[i], UI.accent);
+      return {
+        icon: this.addTo(this.tray, mid, TRAY_Y + 20, key, frame),
+        cost: ui.text(this.tray, x + w - 5, TRAY_Y + 5, '', RAMPS.gold[2]).setOrigin(1, 0),
+        note: ui.text(this.tray, mid, TRAY_Y + 34, name, UI.textDim).setOrigin(0.5, 0),
+        strong: ui.text(this.tray, x + 5, TRAY_Y + 17, '', UI.hpGood),
+      };
+    };
+    const { builds } = this.v.night;
+    BUILD_LIST.forEach((d, i) => {
+      if (builds.includes(d.id)) this.buildCells.set(d.id, cell(i, 'ui/builds', buildFrame(d.id), d.name));
+    });
+    this.glimCells = TRIAL_TEAM.map((g, i) => cell(BUILD_LIST.length + i, glimKey(this, g.species, false, true), 0, ''));
+    // The free space of the first nights reminds of the other keys.
+    const from = builds.length * CELL + 10;
+    if (builds.length < BUILD_LIST.length) ['Z  Choose', 'I  Explain', 'M  Pause'].forEach((s, i) => ui.text(this.tray, from, TRAY_Y + 7 + i * 12, s, UI.textDim));
   }
 
-  private addTo(parent: Box, x: number, y: number, key: string, frame: number | string): Phaser.GameObjects.Image {
+  private addTo(parent: Box, x: number, y: number, key: string, frame: number): Phaser.GameObjects.Image {
     const img = ui.add.image(x, y, key, frame);
     parent.add(img);
     return img;
+  }
+
+  private showTip(ms: number): void {
+    this.tipLeft -= ms / 1000;
+    if (this.tipLeft > 0) return;
+    this.tipBox.removeAll(true);
+    const id = this.tips.shift();
+    if (!id) return;
+    this.tipLeft = TIP_SECONDS;
+    const text = ui.text(this.tipBox, W / 2, 55, TIPS[id], UI.text, 0.5);
+    const w = Math.ceil(text.width) + 20;
+    ui.panel(this.tipBox, Math.round((W - w) / 2), 49, w, 20, 'select');
+    this.tipBox.bringToTop(text);
+  }
+
+  private tip(id: TipId): void {
+    if (this.told.has(id)) return;
+    this.told.add(id);
+    this.tips.push(id);
   }
 
   /** Starts the night over with a fresh team. */
@@ -207,7 +255,12 @@ export class VigilScene extends Phaser.Scene {
     this.views.clear();
     this.buildImgs.clear();
     const glims = TRIAL_TEAM.map((t) => createGlim(t.species, t.level, session.rng, { moves: t.moves }));
-    this.v = startVigil(NIGHT, this.names, glims, { difficulty: session.state.difficulty, seed: session.rng.int(1, 2 ** 30) });
+    this.v = startVigil(NIGHT_LIST[this.night].id, this.names, glims, { difficulty: session.state.difficulty, seed: session.rng.int(1, 2 ** 30) });
+    this.drawTray();
+    this.brannoc.setVisible(this.v.night.blows);
+    this.tips = [];
+    this.tipLeft = 0;
+    this.tipBox.removeAll(true);
     this.paused = true;
     this.acc = 0;
     this.moving = null;
@@ -217,17 +270,32 @@ export class VigilScene extends Phaser.Scene {
 
   private async intro(): Promise<void> {
     await ui.fade(0, 300);
-    await infoScreen([HELP_PAGE, this.structures()]);
+    await this.chooseNight();
+    await infoScreen([this.briefing(), HELP_PAGE, ...(this.v.night.builds.length ? [structuresPage(this.v)] : [])]);
     this.busy = false;
   }
 
-  private structures(): InfoPage {
-    return structuresPage(this.v, (b, x, y, kind) => ui.image(b, x, y, 'tiles/cindermouth').setFrame(this.tileFrame(BUILD_TILES[kind][0])));
+  private briefing() {
+    return nightPage(this.v.night, this.night + 1);
+  }
+
+  private async chooseNight(): Promise<void> {
+    const i = await ui.menu({ x: 150, y: 90, w: 180, rowH: 16, title: 'Which night?', cursor: this.night, items: NIGHT_LIST.map((n, k) => ({ label: `${k + 1}. ${n.name}` })) });
+    if (i < 0) return;
+    this.night = i;
+    this.begin();
+  }
+
+  /** Starts a night with its briefing first. */
+  private async start(night: number): Promise<void> {
+    this.night = night;
+    this.begin();
+    await infoScreen([this.briefing()]);
   }
 
   private explain(): Promise<void> {
     const { x, y } = this.cursor;
-    return infoScreen(vigilPages(this.under(), !!this.v.buildAt(x, y), this.structures()));
+    return infoScreen(vigilPages(this.v, this.under(), !!this.v.buildAt(x, y)));
   }
 
   // ── Orders ──────────────────────────────────────────────
@@ -235,7 +303,8 @@ export class VigilScene extends Phaser.Scene {
   private onKey(a: Parameters<Handler>[0], rep: boolean): void {
     if (this.busy || rep) return;
     if (a === 'menu') return this.togglePause();
-    if (a === 'num') return this.quick(NUMBER_KEYS.indexOf(input.digit));
+    if (a === 'special') return this.done(this.v.strikeAnvil(), 'confirm');
+    if (a === 'num') return this.quick(TRAY_KEYS.indexOf(input.digit));
     if (a === 'ok') void this.guard(() => this.choose());
     else if (a === 'info') void this.guard(() => this.explain());
     else if (a === 'back') {
@@ -278,7 +347,7 @@ export class VigilScene extends Phaser.Scene {
       const kind = BUILD_LIST[n].id;
       const why = this.v.buildBlock(kind, x, y);
       if (!why) this.v.build(kind, x, y);
-      return this.done(why, 'shield');
+      return this.done(why, 'build');
     }
     this.placeHere(n - BUILD_LIST.length);
   }
@@ -322,8 +391,8 @@ export class VigilScene extends Phaser.Scene {
     const slots = this.v.roster.map((r, slot) => ({ r, slot })).filter(({ r }) => r.unit === null);
     interface Choice { label: string; right?: string; disabled?: boolean; plan?: Plan; run: () => void }
     const items: Choice[] = [
-      ...(b ? [{ label: `Take down the ${BUILDS[b.kind].name}`, run: () => this.done(this.v.dismantle(b.id) ? null : 'Not now.', 'break') }] : BUILD_LIST.map((d, i) => ({
-        label: d.name, right: `${d.cost}`, disabled: !!this.v.buildBlock(d.id, x, y), plan: { kind: d.id }, run: () => this.quick(i),
+      ...(b ? [{ label: `Take down the ${BUILDS[b.kind].name}`, run: () => this.done(this.v.dismantle(b.id) ? null : 'Not now.', 'break') }] : BUILD_LIST.filter((d) => this.v.night.builds.includes(d.id)).map((d) => ({
+        label: d.name, right: `${d.cost}`, disabled: !!this.v.buildBlock(d.id, x, y), plan: { kind: d.id }, run: () => this.quick(BUILD_LIST.indexOf(d)),
       }))),
       ...slots.map(({ r, slot }) => ({
         label: displayName(r.glim), right: `${r.rest > 0 ? 'resting' : STANCE_NAME[this.stanceHere(slot)]} ${r.cost}`, disabled: !!this.v.placeBlock(slot, x, y, this.stanceHere(slot)),
@@ -331,7 +400,7 @@ export class VigilScene extends Phaser.Scene {
       })),
     ];
     const card = ui.box(205);
-    const i = await ui.menu({ x: x < 15 ? 316 : 12, y: 20, w: 152, items, onMove: (n) => this.preview(card, items[n].plan ?? null) });
+    const i = await ui.menu({ x: x < 15 ? 316 : 12, y: 20, w: 152, rows: 10, items, onMove: (n) => this.preview(card, items[n].plan ?? null) });
     card.destroy();
     this.plan = null;
     items[i]?.run();
@@ -376,9 +445,10 @@ export class VigilScene extends Phaser.Scene {
   }
 
   private async pauseMenu(): Promise<void> {
-    const i = await ui.menu({ x: 165, y: 80, w: 150, rowH: 16, title: 'Vigil', items: [{ label: 'Go on' }, { label: 'Start over' }, { label: 'Leave' }] });
+    const i = await ui.menu({ x: 165, y: 80, w: 150, rowH: 16, title: 'Vigil', items: [{ label: 'Go on' }, { label: 'Start over' }, { label: 'Another night' }, { label: 'Leave' }] });
     if (i === 1) this.begin();
-    else if (i === 2) await this.quit();
+    else if (i === 2) await this.chooseNight();
+    else if (i === 3) await this.quit();
   }
 
   private async quit(): Promise<void> {
@@ -399,6 +469,7 @@ export class VigilScene extends Phaser.Scene {
         this.acc = n < MAX_STEPS ? this.acc - 1 : 0;
         for (const e of this.v.step()) this.show(e);
       }
+      this.showTip(ms);
       if (this.v.result) void this.guard(() => this.finish());
     }
     this.draw(ms);
@@ -423,9 +494,10 @@ export class VigilScene extends Phaser.Scene {
   }
 
   private async finish(): Promise<void> {
-    const { won, stars } = this.v.result!;
+    const { won } = this.v.result!;
+    this.tipBox.removeAll(true);
     if (won) {
-      audio.sfx('relight');
+      audio.sfx('dawn');
       ui.flash(UI.accent, 900, 0.6);
       this.tint.setFillStyle(DAWN_TINT);
     } else {
@@ -436,15 +508,13 @@ export class VigilScene extends Phaser.Scene {
     await ui.wait(1500);
     audio.fanfare(won ? 'victory' : 'chapter');
     const b = ui.box(190);
-    ui.panel(b, 120, 40, 240, 98);
-    ui.text(b, 240, 52, won ? 'Dawn!' : 'The fire went out', UI.accent, 0.5);
-    ui.text(b, 240, 66, won ? 'Every Dim left has its color back.' : 'It can be lit again. Nothing is lost.', UI.text, 0.5);
-    if (won) ui.text(b, 240, 82, '* '.repeat(stars).trim() + ` (${stars} of 3 stars)`, RAMPS.gold[2], 0.5);
-    ui.text(b, 240, 98, `Dims reminded: ${this.v.stats.reminded}   Reactions: ${this.v.stats.reactions}`, UI.textDim, 0.5);
-    ui.text(b, 240, 112, `Flames left: ${this.v.flames}   Glims fainted: ${this.v.stats.fainted}`, UI.textDim, 0.5);
-    const i = await ui.menu({ x: 150, y: 146, w: 180, rowH: 16, cancel: false, parent: b, items: [{ label: 'Another night' }, { label: 'Leave' }] });
+    summary(b, this.v, 60, 18, 360);
+    const next = won && this.night + 1 < NIGHT_LIST.length;
+    const items = [...(next ? [{ label: 'Next night' }] : []), { label: won ? 'Hold it again' : 'Try again' }, { label: 'Leave' }];
+    const i = (await ui.menu({ x: 150, y: 167, w: 180, rowH: 16, cancel: false, parent: b, items })) + (next ? 0 : 1);
     b.destroy();
-    if (i === 1) return this.quit();
+    if (i === 2) return this.quit();
+    if (i === 0) return this.start(this.night + 1);
     this.begin();
   }
 
@@ -464,6 +534,7 @@ export class VigilScene extends Phaser.Scene {
       case 'damage': {
         const w = this.views.get(e.id);
         if (!w) return;
+        if (this.v.dims.some((d) => d.id === e.id && d.echo)) this.tip('echo');
         this.float(w.x, w.y - 18, `${e.amount}${e.crit ? '!' : ''}`, e.eff === 'strong' ? UI.accent : e.eff === 'weak' ? UI.textDim : UI.text);
         w.spr.setTintFill(0xffffff);
         this.time.delayedCall(60, () => w.spr.active && w.spr.clearTint());
@@ -475,6 +546,7 @@ export class VigilScene extends Phaser.Scene {
         const [x, y] = [e.x * TILE + 8, e.y * TILE + 8];
         this.float(x, y - 26, `${r.name}!`, TYPE_INFO[r.pair[0]].light, 900);
         r.pair.forEach((type, i) => this.ring(x, y, TYPE_INFO[type].color, r.spreadAll ? 34 : 20, i * 60));
+        this.tip('reaction');
         return audio.sfx('reaction');
       }
       case 'support': {
@@ -495,17 +567,27 @@ export class VigilScene extends Phaser.Scene {
       case 'pulse': {
         const b = this.v.builds.find((q) => q.id === e.build);
         const p = b && BUILDS[b.kind].pulse;
+        const aura = b && BUILDS[b.kind].aura;
         if (b && p) this.ring(b.x * TILE + 8, b.y * TILE + 8, TYPE_INFO[p.type].color, p.range * TILE);
+        if (b && aura) this.ring(b.x * TILE + 8, b.y * TILE + 8, UI.hpGood, aura.range * TILE);
         return;
       }
+      case 'spawn': {
+        const d = this.v.dims.find((q) => q.id === e.id);
+        if (d) tipsFor(d.glim.species, d.boss).forEach((t) => this.tip(t));
+        return;
+      }
+      case 'blow': return this.blow(e.n);
       case 'reminded': return this.remind(e.id);
       case 'faint': {
         const w = this.take(e.id);
         if (w) this.tweens.add({ targets: w.spr, alpha: 0, y: w.spr.y + 6, duration: 350, onComplete: () => w.spr.destroy() });
+        this.tip('faint');
         return audio.sfx('faint');
       }
       case 'flame': {
         this.take(e.id)?.spr.destroy();
+        this.tip('flame');
         shakeScreen(this, 250, 0.006);
         this.say(e.left ? `A flame went out. ${e.left} left.` : 'The last flame went out.');
         return audio.sfx('down');
@@ -515,10 +597,28 @@ export class VigilScene extends Phaser.Scene {
         if (s) this.tweens.add({ targets: s, x: s.x + 1, duration: 40, yoyo: true, repeat: 1, onComplete: () => this.placeBuilds() });
         return audio.sfx('bump');
       }
-      case 'broke': return audio.sfx('break');
-      case 'wave': return audio.sfx(this.v.dims.some((d) => d.boss) ? 'horn' : 'alert');
+      case 'broke':
+        this.tip('broke');
+        return audio.sfx('crumble');
+      case 'wave': {
+        if (!this.v.night.waves[e.index].boss) return audio.sfx('alert');
+        audio.sfx('giant');
+        shakeScreen(this, 700, 0.008);
+        return this.say('The ground shakes...');
+      }
       default: return;
     }
+  }
+
+  /** One of Brannoc's eleven blows: a wave of light over the whole field. */
+  private blow(n: number): void {
+    const c = this.add.circle(ANVIL.x, ANVIL.y, 6).setStrokeStyle(3, hex(n % 2 ? UI.accent : RAMPS.red[4])).setDepth(1140);
+    this.tweens.add({ targets: c, radius: 420, alpha: 0.1, duration: 650, onComplete: () => c.destroy() });
+    this.tweens.add({ targets: this.brannoc, y: BRANNOC.y - 4, duration: 60, yoyo: true });
+    shakeScreen(this, 120, 0.004);
+    const t = this.add.bitmapText(ANVIL.x, ANVIL.y - 34, 'glim', `${n}`, 18).setOrigin(0.5).setTint(hex(UI.accent)).setDepth(1200);
+    this.tweens.add({ targets: t, y: t.y - 6, alpha: 0, delay: 120, duration: 150, onComplete: () => t.destroy() });
+    audio.sfx('anvil');
   }
 
   /** Removes a fighter's view, but leaves its sprite for a last animation. */
@@ -589,11 +689,10 @@ export class VigilScene extends Phaser.Scene {
       this.buildImgs.delete(id);
     }
     for (const b of this.v.builds) {
-      const frames = BUILD_TILES[b.kind];
-      const s = this.buildImgs.get(b.id) ?? this.add.sprite(0, 0, 'tiles/cindermouth', this.tileFrame(frames[0])).setOrigin(0).setDepth(10 + b.y);
+      const s = this.buildImgs.get(b.id) ?? this.add.sprite(0, 0, 'ui/builds').setOrigin(0.5, 1).setDepth(10 + b.y);
       this.buildImgs.set(b.id, s);
-      s.setFrame(this.tileFrame(frames[blink % frames.length]));
-      if (!this.tweens.isTweening(s)) s.setPosition(b.x * TILE, b.y * TILE);
+      s.setFrame(buildFrame(b.kind) + (b.hp < b.maxHp / 2 ? 2 : 0) + blink);
+      if (!this.tweens.isTweening(s)) s.setPosition(b.x * TILE + 8, (b.y + 1) * TILE);
     }
   }
 
@@ -689,7 +788,8 @@ export class VigilScene extends Phaser.Scene {
       return this.reachRing(x, y, stance === 'front' ? LEASH : reach, RAMPS.teal[2]);
     }
     const kind = this.plan?.kind ?? this.v.buildAt(x, y)?.kind;
-    const pulse = kind && BUILDS[kind].pulse;
+    const { pulse, aura } = kind ? BUILDS[kind] : {};
+    if (aura) this.reachRing(x, y, aura.range, UI.hpGood);
     if (!kind || !pulse) return;
     this.reachRing(x, y, pulse.range, TYPE_INFO[pulse.type].color);
     for (const { build, reaction } of this.v.partners({ kind, x, y })) {
@@ -723,16 +823,17 @@ export class VigilScene extends Phaser.Scene {
     this.texts.next.setText(next ? 'Coming next' : 'Hold on until dawn');
     this.drawWaves();
     this.texts.state.setText(this.paused && !this.busy && !v.result ? 'Paused   M: Go on   I: Info' : '');
-    BUILD_LIST.forEach((b, i) => {
-      this.cells[i].cost.setText(`${b.cost}`);
-      this.cells[i].icon.setAlpha(v.light >= b.cost ? 1 : 0.35);
-    });
+    this.texts.blows.setText(v.canStrike ? 'B: Strike' : '');
+    for (const [kind, c] of this.buildCells) {
+      c.cost.setText(`${BUILDS[kind].cost}`);
+      c.icon.setAlpha(v.light >= BUILDS[kind].cost ? 1 : 0.35);
+    }
     v.roster.forEach((r, i) => {
-      const c = this.cells[BUILD_LIST.length + i];
+      const c = this.glimCells[i];
       const busy = r.unit !== null;
       c.cost.setText(busy ? '' : `${r.cost}`);
       c.strong.setText(!busy && next && strongAgainst(r.glim, r.stance, SPECIES[next.wave.species].types) ? '^' : '');
-      c.note.setText(busy ? 'On duty' : r.rest > 0 ? `Rest ${Math.ceil(r.rest)}` : STANCE_NAME[r.stance]);
+      c.note.setText(busy ? 'Out' : r.rest > 0 ? `Rest ${Math.ceil(r.rest)}` : STANCE_NAME[r.stance]);
       c.icon.setAlpha(busy ? 0.3 : r.rest > 0 || v.light < r.cost || v.slotsLeft <= 0 ? 0.45 : 1);
     });
   }

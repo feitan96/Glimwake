@@ -1,12 +1,13 @@
 // Everything the Vigil explains: cards beside a menu, and the pages behind the I key.
 import { MOVES } from '../data/moves';
-import { RAMPS, UI } from '../data/palette';
+import { hex, RAMPS, UI } from '../data/palette';
 import { STATUSES } from '../data/statuses';
 import type { MoveData, TypeId } from '../data/schema';
 import { REACTIONS, TYPE_INFO } from '../data/types';
 import { BUILD_LIST, BUILDS } from '../data/vigil/builds';
-import type { BuildData, BuildId, VigilWave } from '../data/vigil/schema';
-import { BEHAVIOR_TRAITS, GIANT_TRAIT, TYPE_TRAITS, VIGIL_REACTIONS, type Trait } from '../data/vigil/words';
+import type { BuildData, BuildId, VigilNight, VigilWave } from '../data/vigil/schema';
+import { SPECIES } from '../data/species';
+import { BEHAVIOR_TRAITS, GIANT_TRAIT, LOSS_HINTS, TYPE_TRAITS, VIGIL_REACTIONS, type TipId, type Trait } from '../data/vigil/words';
 import { displayName, speciesOf, type GlimInstance } from '../engine/glim';
 import { typeMultiplier, typesAgainst } from '../engine/typechart';
 import { attackReach, baseSpeed, blockCount, moveRange, rechargeSeconds, stanceAttacks, type Stance } from '../engine/vigil/moves';
@@ -19,6 +20,8 @@ import { ui, W, type Box } from './ui';
 export const STANCE_NAME: Record<Stance, string> = { front: 'Front', back: 'Back' };
 export const CARD_W = 214;
 const LINE = 11;
+/** Frames of one structure in ui/builds: two whole, two cracked. */
+export const BUILD_FRAMES = 4;
 
 const tiles = (n: number): string => `${Math.round(n * 10) / 10} tiles`;
 const seconds = (n: number): string => `${n.toFixed(1)} s`;
@@ -42,6 +45,7 @@ function echoPartners(type: TypeId): string[] {
 /** Two short lines: HP and damage, then reach. */
 function buildFacts(d: BuildData, v: Vigil): string[] {
   const p = d.pulse;
+  if (d.aura) return [`HP ${d.hp}   Heals ${Math.round(d.aura.heal * 100)}% every ${seconds(d.aura.every)}`, `Reach ${tiles(d.aura.range)}`];
   if (!p) return [`HP ${d.hp}`, '+1 tile of reach for the Glim on top'];
   return [`HP ${d.hp}   About ${v.pulseDamage(d.id)} damage every ${seconds(p.every)}`, `Reach ${tiles(p.range)}${p.push ? `   Pushes ${tiles(p.push)}` : ''}`];
 }
@@ -79,6 +83,13 @@ export function glimCard(b: Box, x: number, y: number, slot: number, stance: Sta
   else if (foe && strongAgainst(glim, stance, foe.types)) ui.text(b, x + 9, y + 74, `^ Strong against ${foe.name}, coming next`, UI.hpGood);
 }
 
+/** What to say about a kind of Dim the first time it comes, most important first. */
+export function tipsFor(species: string, boss = false): TipId[] {
+  const { types, overworld } = SPECIES[species];
+  const about = [...types, overworld.behavior].filter((t): t is TipId & TypeId => t === 'gale' || t === 'stone' || ['hidden', 'timid', 'aggressive', 'sleepy'].includes(t));
+  return boss ? ['giant'] : about;
+}
+
 // ── Pages ────────────────────────────────────────────────────
 
 export const HELP_PAGE: InfoPage = {
@@ -101,29 +112,29 @@ export const HELP_PAGE: InfoPage = {
     part(134, 'Keys', [
       'Arrows: move your lantern. Glims in its glow work 20% faster, and hidden Dims show up.',
       'Z: build, place or give orders, with a preview. Time stands still while you choose.',
-      '1 to 3: build here at once.   4 to 0: place that Glim here at once.',
+      'The keys along the bottom build or place here at once, without a preview.',
       'M: pause or go on.   Hold Shift: faster.   X: menu.',
       'I: explains whatever is under your lantern, and leads to these pages.',
+      'B: eleven blows on the anvil, on nights when Brannoc is there. Only once a night.',
     ]);
-    part(208, 'Along the bottom', ['^ in green marks Glims that hit the next Dims hard. They are shown at the top right.']);
+    part(219, 'Along the bottom', ['^ in green marks Glims that hit the next Dims hard. They are shown at the top right.']);
   },
 };
 
-export const structuresPage = (v: Vigil, icon: (b: Box, x: number, y: number, kind: BuildId) => void): InfoPage => ({
+export const structuresPage = (v: Vigil): InfoPage => ({
   title: 'Structures',
   draw(b) {
-    BUILD_LIST.forEach((d, i) => {
-      const y = 28 + i * 62;
-      ui.panel(b, 6, y, W - 12, 59);
-      icon(b, 16, y + 20, d.id);
-      ui.text(b, 44, y + 9, d.name, UI.accent);
-      ui.text(b, W - 18, y + 9, `${d.cost} light`, RAMPS.gold[2], 1);
-      ui.text(b, 44, y + 21, d.description);
-      ui.text(b, 44, y + 33, buildFacts(d, v).join('   '), UI.textDim);
-      if (d.pulse) ui.text(b, 44, y + 45, `Its ${TYPE_INFO[d.pulse.type].name} Echo reacts with ${echoPartners(d.pulse.type).join(', ')}`, RAMPS.teal[2]);
-      else ui.text(b, 44, y + 45, 'Close every way with walls and the Dims break through one of them.', RAMPS.teal[2]);
+    BUILD_LIST.filter((d) => v.night.builds.includes(d.id)).forEach((d, i) => {
+      const y = 26 + i * 50;
+      ui.panel(b, 6, y, W - 12, 49);
+      ui.image(b, 18, y + 12, 'ui/builds', BUILD_LIST.indexOf(d) * BUILD_FRAMES);
+      ui.text(b, 44, y + 6, d.name, UI.accent);
+      ui.text(b, W - 18, y + 6, `${d.cost} light`, RAMPS.gold[2], 1);
+      ui.text(b, 44, y + 16, d.description);
+      ui.text(b, 44, y + 26, buildFacts(d, v).join('   '), UI.textDim);
+      ui.text(b, 44, y + 36, d.pulse ? `Its ${TYPE_INFO[d.pulse.type].name} Echo reacts with ${echoPartners(d.pulse.type).join(', ')}` : d.tip, RAMPS.teal[2]);
     });
-    ui.para(b, 12, 220, 'Dims walk around a structure if that is not much further, and break it if it is. Taking one down gives back up to half its light.', 456, UI.textDim);
+    ui.para(b, 12, 229, 'Dims walk around a structure if that is not much further, and break it if it is. Taking one down gives back up to half its light.', 456, UI.textDim);
   },
 });
 
@@ -218,8 +229,9 @@ function dimPage(d: DimUnit): InfoPage {
 }
 
 /** The pages behind the I key, starting with whoever is under the lantern. */
-export function vigilPages(unit: GlimUnit | DimUnit | undefined, onBuild: boolean, structures: InfoPage): InfoPage[] {
-  const rules = onBuild ? [structures, HELP_PAGE] : [HELP_PAGE, structures];
+export function vigilPages(v: Vigil, unit: GlimUnit | DimUnit | undefined, onBuild: boolean): InfoPage[] {
+  const structures = v.night.builds.length ? [structuresPage(v)] : [];
+  const rules = onBuild ? [...structures, HELP_PAGE] : [HELP_PAGE, ...structures];
   const about = unit ? [unit.side === 'glim' ? glimPage(unit) : dimPage(unit)] : [];
   return [...about, ...rules, REACTIONS_PAGE, TYPE_PAGE];
 }
@@ -237,4 +249,68 @@ export function waveCard(b: Box, x: number, y: number, w: number, wave: VigilWav
   if (tag) ui.text(b, x + w - 7, y + 6, tag, UI.accent, 1);
   s.types.forEach((t, i) => ui.typeTag(b, x + 31 + i * 23, y + 17, t));
   ui.text(b, x + w - 7, y + 18, `${Math.max(0, Math.ceil(wait))}`, UI.textDim, 1);
+}
+
+const COMING_W = 154;
+
+/** Before a night: what is new, and who is on the way. */
+export function nightPage(night: VigilNight, number: number): InfoPage {
+  return {
+    title: `Night ${number}: ${night.name}`,
+    draw(b) {
+      ui.text(b, 14, 30, 'New tonight', UI.accent);
+      night.lesson.forEach((l, i) => ui.text(b, 14, 43 + i * 12, l));
+      ui.text(b, 14, 86, 'You have', UI.accent);
+      ui.text(b, 14, 99, `Room for ${night.slots} Glims at once, and ${night.light} light to begin with.`);
+      const builds = night.builds.map((k) => BUILDS[k].name).join(', ');
+      if (builds) ui.text(b, 14, 111, `Brannoc can build: ${builds}.`);
+      ui.text(b, 14, 130, 'On the way', UI.accent);
+      const coming = [...new Set(night.waves.filter((w) => !w.boss).map((w) => w.species))];
+      coming.forEach((id, i) => {
+        const [x, y] = [8 + (i % 3) * (COMING_W + 1), 142 + Math.floor(i / 3) * 35];
+        const s = SPECIES[id];
+        ui.panel(b, x, y, COMING_W, 33);
+        const img = ui.add.image(x + 18, y + 16, dimKey(ui, id), 0);
+        b.add(img);
+        ui.text(b, x + 34, y + 7, s.name);
+        traitsOf(s).filter((t) => t.tag).forEach((t, n) => ui.text(b, x + COMING_W - 8, y + 7 + n * 12, t.tag, UI.accent, 1));
+        s.types.forEach((t, n) => ui.typeTag(b, x + 34 + n * 24, y + 18, t));
+      });
+    },
+  };
+}
+
+/** The entry with the highest number, if there is one. */
+const most = <T extends [string, number]>(list: T[]): T | undefined => list.sort((a, b) => b[1] - a[1])[0];
+
+/** The panel in the morning: how it went, who did it, and what to try next. */
+export function summary(b: Box, v: Vigil, x: number, y: number, w: number): void {
+  const { won, stars } = v.result!;
+  const { stats } = v;
+  const mid = x + w / 2;
+  ui.panel(b, x, y, w, 146);
+  ui.text(b, mid, y + 10, won ? 'Dawn!' : 'The fire went out', UI.accent, 0.5);
+  if (won) for (let i = 0; i < 3; i++) {
+    b.add(ui.add.image(mid - 22 + i * 22, y + 32, 'ui/particles', 4).setScale(2).setTint(hex(i < stars ? RAMPS.gold[2] : UI.panelLight)));
+  }
+  else ui.text(b, mid, y + 27, 'It can be lit again. Nothing is lost.', UI.text, 0.5);
+  const line = (n: number, label: string, text: string, color: string = UI.text) => {
+    ui.text(b, x + 14, y + 50 + n * 14, label, UI.textDim);
+    ui.text(b, x + 120, y + 50 + n * 14, text, color);
+  };
+  line(0, 'Dims reminded', `${stats.reminded}, with ${stats.reactions} ${stats.reactions === 1 ? 'reaction' : 'reactions'}`);
+  const helpers: Array<[string, number]> = [
+    ...Object.entries(stats.byGlim).map(([slot, n]): [string, number] => [displayName(v.roster[Number(slot)].glim), n]),
+    ...Object.entries(stats.byBuild).map(([kind, n]): [string, number] => [`the ${BUILDS[kind as BuildId].name}`, n]),
+  ];
+  const best = most(helpers);
+  line(1, 'Most by', best ? `${best[0]} (${best[1]})` : 'nobody', UI.accent);
+  const reaction = most(Object.entries(stats.byReaction));
+  line(2, 'Best reaction', reaction ? `${REACTIONS.find((r) => r.id === reaction[0])!.name} (${reaction[1]} times)` : 'none yet');
+  const lost = Object.entries(stats.flamesTo).sort((p, q) => q[1] - p[1]);
+  line(3, 'Flames lost', lost.length ? lost.slice(0, 3).map(([id, n]) => `${SPECIES[id].name} ${n}`).join(', ') : 'none!', lost.length ? UI.text : UI.hpGood);
+  line(4, 'Glims fainted', `${stats.fainted}`);
+  if (won || !lost.length) return;
+  const why = stats.reminded ? tipsFor(lost[0][0]).find((t) => LOSS_HINTS[t]) : undefined;
+  ui.text(b, mid, y + 126, (why && LOSS_HINTS[why]) ?? LOSS_HINTS.other, RAMPS.teal[2], 0.5);
 }

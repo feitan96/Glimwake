@@ -34,3 +34,28 @@ export const VIGIL_REACTIONS: Record<string, string> = {
   mudslide: 'Slows the Dim and all those near it.',
   hollow: 'It cannot attack for 6 seconds. Lowers its Spirit.',
 };
+
+/** One line each, the first time something happens. */
+export const TIPS = {
+  giant: 'A giant! It is slow, but it puts out three flames. Keep everything on it.',
+  gale: 'This one flies over everything. Only Back Glims and towers can reach it.',
+  stone: 'Stone Dims break whatever you build twice as fast. Meet them early.',
+  hidden: 'Something hidden is coming. It shows up near your Glims and your lantern.',
+  timid: 'This one is shy, and goes where the fewest Glims stand.',
+  aggressive: 'This one goes for your Glims. Let a sturdy one take the hits.',
+  sleepy: 'This one naps on the way. Slow, but it takes a lot of hits.',
+  echo: 'The dot above a Dim is its Echo. Another type may react with it.',
+  reaction: 'A reaction! I shows every pair of types that can do that.',
+  faint: 'A fainted Glim rests for 20 seconds. Then you can place it again.',
+  broke: 'They broke through! Taking a cracked one down gives some light back.',
+  flame: 'One got to the fire. When all ten flames are out, the night is lost.',
+} as const;
+export type TipId = keyof typeof TIPS;
+
+/** What to try next time, by what put out the most flames. */
+export const LOSS_HINTS: Partial<Record<TipId, string>> & { other: string } = {
+  gale: 'Flyers did the most harm. Place more Back Glims.',
+  hidden: 'Hidden ones slipped by. Keep your lantern on the way they take.',
+  timid: 'Shy ones went around your Glims. Keep one near the fire.',
+  other: 'Try a Front Glim on the dotted way, to give the others time.',
+};

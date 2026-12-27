@@ -28,8 +28,10 @@ function careful(v: Vigil): void {
   const way = v.route('east');
   const spot = way[Math.max(0, way.length - 8)];
   const back = way[Math.max(0, way.length - 5)];
+  if (v.dims.length) v.lantern = { x: spot.x, y: spot.y };
   const onWay = new Set(way.map((p) => `${p.x},${p.y}`));
   const put = (kind: BuildId, x: number, y: number): boolean => {
+    if (!v.night.builds.includes(kind)) return false;
     const at = near(x, y, 2).find(([a, b]) => !onWay.has(`${a},${b}`) && !v.buildBlock(kind, a, b));
     return !!at && v.build(kind, ...at);
   };
@@ -42,11 +44,13 @@ function careful(v: Vigil): void {
     if (at) v.place(next.i, ...at);
   }
   const has = (k: BuildId) => v.builds.filter((b) => b.kind === k).length;
-  if (v.glims.length >= 3 && !has('brazier')) put('brazier', spot.x, spot.y);
-  else if (v.glims.length >= 4 && !has('bellows')) put('bellows', spot.x, spot.y);
-  else if (v.glims.length >= Math.min(6, v.night.slots) && v.light > 110) put(has('brazier') <= has('bellows') ? 'brazier' : 'bellows', spot.x, spot.y);
-  const d = v.dims[0];
-  v.lantern = d ? { x: spot.x, y: spot.y } : v.lantern;
+  const later = (['hearth', 'bellows', 'brazier'] as const).filter((k) => v.night.builds.includes(k)).sort((a, b) => has(a) - has(b))[0];
+  if (v.glims.length >= 3 && !has('brazier') && put('brazier', spot.x, spot.y)) return;
+  if (v.glims.length >= 4 && !has('bellows') && put('bellows', spot.x, spot.y)) return;
+  if (v.glims.length >= v.night.slots && v.light > 110 && later) put(later, spot.x, spot.y);
+  // The blows are for when it gets close: three Dims, or the giant, almost at the fire.
+  const close = v.dims.filter((q) => Math.hypot(q.x - 6, q.y - 6.5) < 5);
+  if (v.canStrike && (close.length >= 3 || close.some((q) => q.boss))) v.strikeAnvil();
 }
 
 function careless(v: Vigil, rng: Rng): void {
@@ -57,11 +61,11 @@ function careless(v: Vigil, rng: Rng): void {
   else v.place(rng.int(0, v.roster.length - 1), ...at);
 }
 
-export function playVigil(names: Record<string, number>, skill: Skill, difficulty: Difficulty, seed: number): Vigil {
+export function playVigil(names: Record<string, number>, night: string, skill: Skill, difficulty: Difficulty, seed: number): Vigil {
   const rng = new Rng(seed);
   const glims = trialGlims(rng);
   // One tough Glim up front and a second to help it, the rest behind.
-  const v = startVigil('cindermouth_trial', names, glims, { difficulty, seed, stances: skill === 'careless' ? glims.map((g) => rng.pick(stancesOf(g))) : undefined });
+  const v = startVigil(night, names, glims, { difficulty, seed, stances: skill === 'careless' ? glims.map((g) => rng.pick(stancesOf(g))) : undefined });
   const every = LOOKS[skill] * STEPS_PER_SECOND;
   for (let i = 0; !v.result; i++) {
     if (i % every === 0 && skill !== 'idle') skill === 'careful' ? careful(v) : careless(v, rng);
