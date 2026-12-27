@@ -31,7 +31,7 @@ export const galehookCliffs: MapData = {
   music: 'galehook_cliffs',
   battleBg: 'galehook',
   rows: [
-    '~~~~~~~~~~~~~~~~~~~~~~~~~~~..::..~~~~~~~~~~~~~~~',
+    '~~~~~~~~~~~~~~~~~~~~~~~~~~~.r::r.~~~~~~~~~~~~~~~',
     '~~~~~~~~r..."""""""..,...,...::...~~~~~~~~~~~~~~',
     '~~~~~~~...,."""""""...V.....S::..r.~~~~~~~~~~~~~',
     '~~~~~~.::::::::::::::::::::::::....~~~~~~~~~~~~~',
@@ -113,6 +113,8 @@ export const galehookCliffs: MapData = {
   warps: [
     { x: 23, y: 45, to: 'galehook', tx: 28, ty: 1, facing: 'down', sfx: 'step' },
     { x: 24, y: 45, to: 'galehook', tx: 29, ty: 1, facing: 'down', sfx: 'step' },
+    { x: 29, y: 0, to: 'palefrost', tx: 21, ty: 40, facing: 'up', sfx: 'step' },
+    { x: 30, y: 0, to: 'palefrost', tx: 22, ty: 40, facing: 'up', sfx: 'step' },
   ],
   signs: [
     { x: 21, y: 43, text: ['GALEHOOK CLIFFS. The wind will carry you. Step into a lane and let it.', 'It carries you over the gaps too. Please do not look down to check.'] },

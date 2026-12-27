@@ -32,6 +32,7 @@ import { shopScreen } from '../shopScreen';
 import { vaultScreen } from '../vaultScreen';
 import { check, fillText, rivalId, save, session, setStarter, usable } from '../session';
 import { settings } from '../settings';
+import { Snowfall } from '../snowfall';
 import { itemIcon } from '../sprites';
 import { shakeScreen, ui } from '../ui';
 import { WildManager, type Wild } from '../wild';
@@ -75,6 +76,7 @@ export class World extends Phaser.Scene {
   private pickups = new Map<string, Phaser.GameObjects.Image>();
   private layers: Phaser.Tilemaps.Tilemap[] = [];
   private glows: Phaser.GameObjects.Image[] = [];
+  private snow!: Snowfall;
   private tint!: Phaser.GameObjects.Rectangle;
   private clockHud!: ClockHud;
   private night = false;
@@ -120,6 +122,7 @@ export class World extends Phaser.Scene {
     this.tint = this.add.rectangle(0, 0, 480, 270, 0xffffff).setOrigin(0).setScrollFactor(0).setDepth(8000).setBlendMode(Phaser.BlendModes.MULTIPLY);
     this.clockHud = new ClockHud(this);
     this.raceHud = new RaceHud(this);
+    this.snow = new Snowfall(this);
     this.race = null;
     this.carried = false;
     if (!this.textures.exists('glow')) {
@@ -172,6 +175,7 @@ export class World extends Phaser.Scene {
       else if (now) this.addNpc(now);
     }
     this.refreshPickups();
+    this.snow.show(!!this.map.snowing);
     const cam = this.cameras.main;
     const mw = this.built.w * TILE;
     const mh = this.built.h * TILE;
@@ -425,6 +429,7 @@ export class World extends Phaser.Scene {
     const lift = this.solid(this.player.x, this.player.y) ? LIFT : 0;
     this.player.hop += (lift - this.player.hop) * Math.min(1, dt * 12);
     this.follow();
+    this.snow.update();
   }
 
   /** Lets the wind carry the player one tile on. Returns whether it did. */

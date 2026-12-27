@@ -7,6 +7,7 @@ import { amaHouse, countingHouse, drownedMarket, lanternShop, marketInn } from '
 import { sunkenStreets } from './sunkenStreets';
 import { galehook, galeInn, kiteShop, osricHouse } from './galehook';
 import { galehookCliffs } from './galehookCliffs';
+import { andersHouse, mikkelShop, palefrost, palefrostInn, postOffice } from './palefrost';
 import { breeHouse, lampHouse, dunnShack } from './interiors';
 
 export const MAPS: Record<string, MapData> = Object.fromEntries([
@@ -14,4 +15,5 @@ export const MAPS: Record<string, MapData> = Object.fromEntries([
   cindermouth, cinderInn, cinderSmithy, cinderShop, ashHouse, cinderDepths,
   drownedMarket, marketInn, lanternShop, countingHouse, amaHouse, sunkenStreets,
   galehook, galeInn, kiteShop, osricHouse, galehookCliffs,
+  palefrost, palefrostInn, mikkelShop, postOffice, andersHouse,
 ].map((m) => [m.id, m]));

@@ -17,7 +17,7 @@ export interface BuiltMap {
   windTiles: Array<{ i: number; wind: Breeze; frames: number[]; stirring: number; calm: number }>;
 }
 
-type Kind = 'shallows' | 'tide' | 'grass' | 'flowers' | 'fern' | 'path' | 'sand' | 'water' | 'dock' | 'floor' | 'tree' | 'inherit' | 'interior';
+type Kind = 'shallows' | 'tide' | 'grass' | 'flowers' | 'fern' | 'path' | 'sand' | 'water' | 'dock' | 'floor' | 'tree' | 'ice' | 'inherit' | 'interior';
 
 interface CharDef {
   kind: Kind;
@@ -75,6 +75,11 @@ const OUT: Record<string, CharDef> = {
   i: { kind: 'water', deco: 'bridge_h' },
   V: { kind: 'inherit', deco: 'windsock', solid: true, anim: ['windsock', 'windsock2'] },
   j: { kind: 'inherit', deco: 'pinwheel', solid: true, anim: ['pinwheel', 'pinwheel2'] },
+  // Palefrost: a frozen pond, and things that stand in the snow.
+  I: { kind: 'ice', habitat: 'ice' },
+  Y: { kind: 'inherit', deco: 'tagpost', solid: true },
+  M: { kind: 'inherit', deco: 'postbox', solid: true },
+  X: { kind: 'inherit', deco: 'woodpile', solid: true },
   B: { kind: 'grass', solid: true },
   A: { kind: 'grass', solid: true },
   Q: { kind: 'grass', solid: true },
@@ -217,6 +222,7 @@ export function buildMap(map: MapData, names: Record<string, number>, check: (c:
             anims.push({ i, layer: 'ground', frames: [id(`shallows_${m}_0`), id(`shallows_${m}_1`)] });
             break;
           }
+          case 'ice': g = `ice_${auto(x, y, (c) => c === null || c === 'I')}`; break;
           case 'tide':
             g = low ? `tidestreet_${auto(x, y, notDeep)}` : 'tidedeep_0';
             if (!low) anims.push({ i, layer: 'ground', frames: [id('tidedeep_0'), id('tidedeep_1')] });

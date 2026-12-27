@@ -18,13 +18,17 @@ const shoal = (x: number, y: number) => 30 - Math.hypot((x - 65) * 0.62, (y - 16
 /** Galehook: a tall island of cliffs in the northwest. */
 const cliffs = (x: number, y: number) => 27 - Math.hypot((x - 48) * 0.78, (y - 62) * 0.62) + wobble(x, y) * 0.6;
 
+/** Palefrost: the white northern shore between the cliffs and the mainland. */
+const snow = (x: number, y: number) => 29 - Math.hypot((x - 108) * 0.86, (y - 20) * 0.72) + wobble(x, y) * 0.6;
+
 export function worldMap(): Canvas {
   const c = new Canvas(MAP_W, MAP_H);
   for (let y = 0; y < MAP_H; y++) for (let x = 0; x < MAP_W; x++) {
     const l = land(x, y);
     const h = hash(x, y);
     let v: number;
-    if (l > 0) {
+    if (snow(x, y) > 0) v = snow(x, y) < 2 && l <= 0 ? col('slate', 2) : snow(x, y + 5) <= 0 ? col('frost', 0) : h > 0.94 ? col('frost', 0) : h < 0.03 ? col('blue', 4) : col('frost', 1);
+    else if (l > 0) {
       const ember = y < 84 + wobble(y, x) * 1.5;
       if (l < 3) v = col('brown', 5);
       else if (ember) v = h > 0.93 ? col('ink', 3) : h < 0.08 ? col('brown', 1) : (x + y) % 7 === 0 ? col('ink', 1) : col('ink', 2);
@@ -88,6 +92,14 @@ export function worldMap(): Canvas {
   for (const [x, y, r] of [[30, 76, 'red'], [64, 78, 'teal'], [56, 68, 'blue']] as const) house(x, y, r);
   c.flat(c.poly([[38, 80], [40, 70], [44, 70], [46, 80]]), INK(4)); for (const s of [-1, 1]) { c.line(42 - 5, 70 - 5 * s, 42 + 5, 70 + 5 * s, col('brown', 1)); }
   trail([[54, 72], [48, 58], [46, 50]], col('gold', 2), 1);
+  // Palefrost: white peaks, pines and roofs, and the road over the pass
+  for (const [x, y, s] of [[88, 14, 11], [126, 10, 13], [104, 5, 9]] as const) {
+    c.shade(c.poly([[x - s, y + s], [x, y - s], [x + s, y + s]]), 'slate', { levels: [0, 1, 2, 2], round: 4 });
+    c.flat(c.poly([[x - s * 0.5, y], [x, y - s], [x + s * 0.5, y], [x + 1, y - 2], [x - 2, y + 2]]), INK(5));
+  }
+  for (const [x, y] of [[84, 34], [90, 40], [128, 34], [122, 42], [132, 28], [96, 47], [110, 50]] as const) { c.shade(c.poly([[x - 4, y + 4], [x, y - 5], [x + 4, y + 4]]), 'teal', { levels: [0, 0, 1], round: 2 }); c.fillRect(x - 1, y - 4, 2, 2, INK(5)); }
+  for (const [x, y, r] of [[93, 28, 'red'], [122, 24, 'blue'], [100, 38, 'teal']] as const) house(x, y, r);
+  trail([[50, 42], [66, 34], [84, 32], [108, 30]], col('slate', 1), 2);
   // smoke over the depths, and a compass rose in the open sea
   for (const [x, y, r] of [[262, 34, 3], [266, 28, 2.4], [264, 23, 1.8]] as const) c.flat(c.circle(x, y, r), col('ink', 3));
   const [rx, ry] = [212, 207];

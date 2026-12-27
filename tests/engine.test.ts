@@ -26,6 +26,23 @@ function battle(setup: Partial<BattleSetup> & Pick<BattleSetup, 'player' | 'enem
   return b;
 }
 
+describe('items in battle', () => {
+  it('Hot Cocoa heals fully and cures, even at full HP', () => {
+    for (const hurt of [true, false]) {
+      const player = party('Wren', [['moorwhal', 34]], 'player');
+      const b = battle({ player, enemies: [party('Foe', [['puffkin', 5, ['bump']]])], bag: { hot_cocoa: 1 } });
+      const g = player.glims[0];
+      b.status.set(g.uid, { id: 'chill', turns: 3 });
+      if (hurt) g.hp = 1;
+      const said = JSON.stringify(b.submitTurn(new Map<string, Action>([['0-0', { kind: 'item', item: 'hot_cocoa', partyIndex: 0 }]])));
+      expect(b.status.has(g.uid)).toBe(false);
+      expect(g.hp).toBeGreaterThan(maxHp(g) - 20); // the little foe still gets its turn
+      expect(said.includes('recovered')).toBe(hurt);
+      expect(said).toContain('feels much better');
+    }
+  });
+});
+
 describe('type matchups', () => {
   it('strong hits are 1.5x', () => {
     for (const a of TYPES) for (const d of STRONG_AGAINST[a]) expect(typeMultiplierSingle(a, d)).toBeCloseTo(STRONG);

@@ -3955,6 +3955,251 @@
   ]
  },
  {
+  "path": "assets/chars/runa.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "runa",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/mikkel.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "mikkel",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/signe.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "signe",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/anders.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "anders",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/pia.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "pia",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/birk.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "birk",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
+  "path": "assets/chars/greta.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "greta",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
   "path": "assets/chars/wenna.png",
   "group": "Characters (16x24, 4-direction walk)",
   "name": "wenna",
@@ -4650,6 +4895,41 @@
   "name": "wim"
  },
  {
+  "path": "assets/portraits/anders.png",
+  "group": "People — portraits (64x64)",
+  "name": "anders"
+ },
+ {
+  "path": "assets/portraits/birk.png",
+  "group": "People — portraits (64x64)",
+  "name": "birk"
+ },
+ {
+  "path": "assets/portraits/greta.png",
+  "group": "People — portraits (64x64)",
+  "name": "greta"
+ },
+ {
+  "path": "assets/portraits/mikkel.png",
+  "group": "People — portraits (64x64)",
+  "name": "mikkel"
+ },
+ {
+  "path": "assets/portraits/pia.png",
+  "group": "People — portraits (64x64)",
+  "name": "pia"
+ },
+ {
+  "path": "assets/portraits/runa.png",
+  "group": "People — portraits (64x64)",
+  "name": "runa"
+ },
+ {
+  "path": "assets/portraits/signe.png",
+  "group": "People — portraits (64x64)",
+  "name": "signe"
+ },
+ {
   "path": "assets/people/ansel.png",
   "group": "People — battle (64x64, 2-frame idle)",
   "name": "ansel",
@@ -4800,6 +5080,11 @@
   "name": "galehook"
  },
  {
+  "path": "assets/tiles/palefrost.png",
+  "group": "Tilesets (16x16)",
+  "name": "palefrost"
+ },
+ {
   "path": "assets/tiles/interior.png",
   "group": "Tilesets (16x16)",
   "name": "interior"
@@ -4894,7 +5179,7 @@
   "name": "item icons",
   "frameW": 16,
   "frameH": 16,
-  "frames": 24,
+  "frames": 26,
   "cols": 8
  },
  {
@@ -4945,6 +5230,11 @@
   "path": "assets/bg/battle_galehook.png",
   "group": "Backdrops",
   "name": "battle — Galehook"
+ },
+ {
+  "path": "assets/bg/battle_palefrost.png",
+  "group": "Backdrops",
+  "name": "battle — Palefrost"
  },
  {
   "path": "assets/bg/title.png",

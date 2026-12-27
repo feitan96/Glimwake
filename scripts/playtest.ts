@@ -18,8 +18,9 @@
 // 25: every journal page fits on its paper.
 // 26: the sky-lift and Galehook by day. 27: Galehook at night, and the lift back down.
 // 28: up the Galehook Cliffs and the Kite Race. 29: gusts and trainers there. 30: the islands, the summit and the feathers.
-// 31: Act 4 from Linnet to Tamsin at the summit. 32: Warden Kestra, the end of the chapter and what people say after. Default: all.
-// Parts 1 and 4 to 32 need nothing from each other, so they can run side by side in separate folders.
+// 31: Act 4 from Linnet to Tamsin at the summit. 32: Warden Kestra, the end of the chapter and what people say after.
+// 33: over the pass and through Palefrost by day. 34: Palefrost at night, its houses and Hot Cocoa. Default: all.
+// Parts 1 and 4 to 34 need nothing from each other, so they can run side by side in separate folders.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { Driver } from './driver';
 import { Bot } from './bot';
@@ -1910,6 +1911,7 @@ async function partThirty(): Promise<void> {
   const text = await saveNow();
   writeFileSync(`${dir}/cliffs.json`, text);
   await resume('cliffs');
+  await noWilds();
   check((await b.st()).map === G && (await flag('wind_gully')), 'the vanes stay as they were after loading');
   await d.press('m', 400);
   for (let i = 0; i < 4; i++) await d.press('ArrowDown', 80);
@@ -2082,11 +2084,6 @@ async function partThirtyTwo(): Promise<void> {
   await d.shot('324_she_jumps');
   await b.settle();
   check((await flag('chapter4')) && !!(await quest('wind'))?.done && (await bag('summit_salve')) === 5, 'Chapter 4 is complete');
-  await b.goTo(29, 2);
-  await b.use(29, 1);
-  await d.wait(900);
-  await d.shot('325_snow_in_the_pass');
-  await b.settle();
   // The save that later chapters start from, with a team at a normal level.
   await d.eval(`glimwake.session.state.party.forEach((g, i) => { g.level = 32 - i; g.xp = Math.floor(0.8 * g.level ** 3); g.hp = 70; }); glimwake.session.saves.save(1, glimwake.session.state)`);
   writeFileSync(`${dir}/chapter4.json`, await d.eval<string>(`localStorage.getItem('glimwake.save.1')`));
@@ -2107,6 +2104,114 @@ async function partThirtyTwo(): Promise<void> {
     await b.settle();
   }
   await log('Afterwards');
+}
+
+/** Talks to somebody or uses something, and takes a picture once it says these words. */
+async function hear(x: number, y: number, words: string, shot?: string): Promise<void> {
+  await b.use(x, y);
+  await d.until(uiShows(words), 12000, () => d.press('z', 300));
+  await d.wait(700);
+  if (shot) await d.shot(shot);
+  for (let i = 0; i < 8 && (await b.st()).captured; i++) await d.press('x', 250);
+  await b.settle();
+}
+
+async function partThirtyThree(): Promise<void> {
+  const [G, P] = ['galehook_cliffs', 'palefrost'];
+  await resume('m4-chapter4-done', 'tests/fixtures');
+  await setHour(12);
+  await enter(G, 29, 3, 'up');
+  await noWilds();
+  await d.wait(500);
+  await d.shot('331_snow_in_the_pass');
+  await hear(29, 1, 'Through!', '332_hale_digs_through');
+  check(await flag('pass_open'), 'the pass is open');
+  await hear(31, 2, 'open for once');
+  await b.goTo(29, 0);
+  await arrive(P);
+  await d.wait(900);
+  await d.shot('333_arrival');
+  await log('Walked over the pass');
+  await b.goTo(23, 23);
+  await d.wait(300);
+  await d.shot('334_square');
+  await hear(24, 23, 'I had it right here', '335_anders');
+  await hear(25, 22, 'The snowman does not');
+  await hear(21, 20, 'handprint');
+  check(await flag(lampFlag(P)), 'the Waylamp is lit');
+  const pia = await d.eval<{ x: number; y: number }>(`(({ x, y }) => ({ x, y }))(${world}.npcs.get('pia'))`);
+  await hear(pia.x, pia.y, 'I did the big letters', '336_pia');
+  await b.settle();
+  check((await bag('name_tag')) === 1, 'Pia gives a name tag');
+  await hear(18, 31, 'gave me a little grey lantern', '337_greta');
+  await b.goTo(12, 32);
+  await b.use(11, 32);
+  await b.settle();
+  await d.shot('338_pond');
+  await b.goTo(41, 15, { run: true });
+  await d.shot('339_alley');
+  await b.use(41, 14);
+  await b.settle();
+  await hear(17, 13, 'Somebody kind', '340_statue');
+  await b.use(16, 10);
+  await b.settle();
+  const picked = await d.eval<string[]>('glimwake.session.state.picked');
+  check(['pf_pond', 'pf_alley', 'pf_wood'].every((id) => picked.includes(id)), 'all three secrets can be reached');
+  await hear(23, 5, 'firewood', '341_birk');
+  await hear(21, 3, 'ROPED OFF');
+  await hear(29, 10, 'pinned to', '342_almanac_house');
+  await b.settle();
+  await d.press('m', 400);
+  for (let i = 0; i < 4; i++) await d.press('ArrowDown', 80);
+  await d.press('z', 500);
+  await d.until(uiShows('Arrows: Look around'), 5000);
+  await d.shot('343_travel_map');
+  for (let i = 0; i < 10 && (await b.st()).captured; i++) await d.press('x', 300);
+  // And back again: Hale keeps the way clear.
+  await b.goTo(21, 41, { run: true });
+  await arrive(G);
+  check((await b.st()).y === 1, 'the pass works both ways');
+  await log('Saw Palefrost by day');
+}
+
+async function partThirtyFour(): Promise<void> {
+  const P = 'palefrost';
+  await resume('m4-chapter4-done', 'tests/fixtures');
+  await setHour(12);
+  await enter(P, 8, 24, 'up');
+  await b.goTo(8, 23);
+  await arrive('palefrost_inn');
+  await d.eval('glimwake.session.state.party.forEach((g) => { g.hp = 1; })');
+  await hear(3, 3, 'how everybody is sleeping', '351_runa');
+  const inn = await d.eval<{ map: string; hp: number }>('({ map: glimwake.session.state.lastHeal.map, hp: Math.min(...glimwake.session.state.party.map((g) => g.hp)) })');
+  check(inn.map === 'palefrost_inn' && inn.hp > 1, 'the inn heals the team and is remembered');
+  await enter('mikkel_shop', 4, 5, 'up');
+  await d.eval('glimwake.session.state.money = 5000');
+  await b.use(5, 3);
+  await d.until(uiShows('In bag:'), 8000, () => d.press('z', 400));
+  for (let i = 0; i < 2; i++) await d.press('ArrowDown', 200);
+  await d.shot('352_cocoa');
+  await d.press('z', 350);
+  await d.press('z', 350);
+  for (let i = 0; i < 10 && (await b.st()).captured; i++) await d.press('x', 300);
+  check((await bag('hot_cocoa')) === 1 && (await b.st()).money === 3200, 'Mikkel sells Hot Cocoa');
+  await enter('post_office', 5, 6, 'up');
+  await hear(6, 3, 'for nobody', '353_signe');
+  await hear(2, 3, 'Pigeonholes');
+  await setHour(23);
+  await enter('anders_house', 4, 6, 'up');
+  await hear(6, 3, 'who is late', '354_anders_night');
+  await b.goTo(4, 7);
+  await arrive(P);
+  await d.wait(900);
+  await d.shot('355_night');
+  await hear(19, 25, 'grey lantern', '356_birk_night');
+  // Somewhere to fight, to see what a battle here looks like.
+  await d.eval(`void ${world}.run([{ battle: 'nettie' }])`);
+  await d.until(`glimwake.game.scene.isActive('Battle')`, 15000, () => d.press('z', 300));
+  await d.wait(4500);
+  await d.shot('357_battle_in_the_snow');
+  await log('Saw Palefrost at night');
 }
 
 try {
@@ -2142,6 +2247,8 @@ try {
   if (part === 'all' || part === '30') await partThirty();
   if (part === 'all' || part === '31') await partThirtyOne();
   if (part === 'all' || part === '32') await partThirtyTwo();
+  if (part === 'all' || part === '33') await partThirtyThree();
+  if (part === 'all' || part === '34') await partThirtyFour();
 } catch (e) {
   console.log('FAILED:', e);
   process.exitCode = 1;

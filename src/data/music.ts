@@ -233,6 +233,29 @@ export const SONGS: Record<string, SongData> = {
     ],
   },
 
+  // Palefrost — "What Was Her Name": a sparse waltz in D minor that keeps losing the end of its line.
+  palefrost: {
+    bpm: 92, stepsPerBeat: 2, loop: true,
+    tracks: [
+      { wave: 'pulse25', vol: 0.11, notes: [
+        'A4:2 D5:2 F5:2 | E5:4 D5:2 | C5:2 A4:4 | .:6 | A4:2 D5:2 F5:2 | G5:4 E5:2 | F5:6 | .:6',
+        'Bb4:2 D5:2 A5:2 | G5:4 F5:2 | E5:2 C5:4 | .:6 | A4:2 D5:2 F5:2 | E5:4 .:2 | .:6 | D5:6',
+      ].join(' ') },
+      { wave: 'pulse12', vol: 0.05, notes: ['F4 A4', 'E4 A4', 'F4 A4', 'E4 G4', 'F4 A4', 'E4 G4', 'F4 C5', 'F4 A4', 'F4 Bb4', 'G4 Bb4', 'E4 G4', 'E4 C#5', 'F4 A4', 'E4 A4', 'D4 Bb4', 'F4 A4'].map((bar) => { const [a, z] = bar.split(' '); return `.:2 ${a}:2 ${z}:2`; }).join(' ') },
+      { wave: 'triangle', vol: 0.2, notes: ['D3', 'A2', 'F2', 'C3', 'D3', 'C3', 'F2', 'F2', 'Bb2', 'G2', 'C3', 'A2', 'D3', 'A2', 'Bb2', 'D3'].map((n) => `${n}:4 .:2`).join(' ') },
+    ],
+  },
+
+  // Palefrost at night — "A Little Lighter": the same waltz with only the ends of the lines left.
+  palefrost_night: {
+    bpm: 66, stepsPerBeat: 2, loop: true,
+    tracks: [
+      { wave: 'pulse12', vol: 0.08, notes: '.:6 | E5:4 D5:2 | C5:6 | .:6 | .:6 | G5:4 E5:2 | F5:6 | .:6 | .:6 | G5:4 F5:2 | E5:6 | .:6 | .:6 | .:6 | .:6 | D5:6' },
+      { wave: 'pulse25', vol: 0.024, notes: ['D4 A4 F4', 'A3 E4 C4', 'F3 C4 A3', 'C4 G4 E4', 'D4 A4 F4', 'C4 G4 E4', 'F3 C4 A3', 'F3 C4 A3', 'Bb3 F4 D4', 'G3 D4 Bb3', 'C4 G4 E4', 'A3 E4 C#4', 'D4 A4 F4', 'A3 E4 C4', 'Bb3 F4 D4', 'D4 A4 F4'].map((n) => arp(n, 6)).join(' ') },
+      { wave: 'triangle', vol: 0.17, notes: 'D3:12 F2:12 D3:12 F2:12 Bb2:12 C3:12 D3:12 Bb2:6 D3:6' },
+    ],
+  },
+
   // Houses — "Hearthside": slow and warm, F major.
   home: {
     bpm: 84, stepsPerBeat: 2, loop: true,

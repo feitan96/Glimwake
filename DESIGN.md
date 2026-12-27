@@ -93,7 +93,7 @@ side. A tip explains this near the first wild Glim, and Journal > Sneaking keeps
 | 3 | Cindermouth ✅ | ember red, basalt grey, brass | "Anvil Heartbeat" (driving 4/4) | 10–17 | Brannoc |
 | 4 | Drowned Market and Sunken Streets ✅ | blue-green, rust, lantern gold | "Coins Under Water" (swung) | 16–23 | Ysolde |
 | 5 | Galehook and its cliffs ✅ | pale sky, slate, straw yellow | "Kites at the Edge" (bright, fast) | 26–32 | Kestra |
-| 6 | Palefrost ⬜[M4] | white, ice blue, lavender shade | "What Was Her Name" (sparse waltz) | 31–37 | Edda |
+| 6 | Palefrost (town ✅, snowfields ⬜[M4]) | white, ice blue, lavender shade | "What Was Her Name" (sparse waltz) | 31–37 | Edda |
 | 7 | Unlit Lighthouse ⬜[M5] | ink blue, gold light | "Hundred-Year Dark" | 37–47 | Rowan |
 
 ### Area details
@@ -200,9 +200,25 @@ from Mossback. Boulders block the road until Chapter 1 is done.
 - Side quest: **Feathers for the Weathervane** — three storm feathers for Osric, from the two small
   islands and the summit. Reward: 3 Silver Lanterns.
 
-**6. Palefrost** [M4] — snowy town where people are losing their memories (Hush
-experiments). Secrets: frozen echo-rooms replaying old scenes. Side quests:
-"Name the Snowman" (help an old man remember his wife), "The Last Letter".
+**6. Palefrost** [M4] — a snowed-in town where people are losing their memories (Hush
+experiments), so everything and everybody wears a paper name tag.
+- **The pass** ✅ leads there from the summit of the Galehook Cliffs. After Chapter 4 the snow in it
+  is one knock from giving way: Hale digs through from the other side and keeps it open.
+- **Palefrost town** ✅ (safe, Waylamp in the square): the Second Blanket (healing, beds, a desk to
+  Orlo's Vault), Mikkel's (supplies and Hot Cocoa, which heals fully and cures any status), the Post
+  Office full of letters to nobody, Anders' house, and the Almanac House of Warden Edda, who has
+  "gone for a walk". Snow falls over the town (`src/game/snowfall.ts`). Nothing wild roams here.
+- Pia (nine) gives the player a **Name Tag**, a key item. Anders builds the same snowman every
+  morning, the only thing in town without a tag. Greta was given a little grey lantern by somebody
+  with a soft voice, and no longer knows why she used to cry.
+- The road north to the snowfields is roped off until Birk's guide ropes are up.
+- After dark: Birk walks the square, Anders sits at a table set for two, Pia and Greta go to bed. Inn,
+  shop and Post Office stay open. Music: "What Was Her Name", a waltz that keeps losing the end of
+  its line, and "A Little Lighter" at night.
+- Secrets ✅: an alley behind Mikkel's shop (Pia gives the hint), an islet in the frozen pond, and
+  something in a stack of firewood.
+- Still to come [M4]: the snowfields, frozen echo-rooms replaying old scenes, and the side quests
+  "Name the Snowman" (help Anders remember his wife) and "The Last Letter".
 
 **7. The Unlit Lighthouse** [M5] — final dungeon, climbing floors of memory:
 each floor is a remembered room of Orlo's life.
@@ -213,8 +229,8 @@ each floor is a remembered room of Orlo's life.
 
 - **Map** in the main menu: a drawn map with a marker for every place found, the player, and
   where the followed quest leads. Places not found yet are under clouds.
-- **Waylamps:** one in every town (Wickham, Cindermouth, the Drowned Market, Galehook; later towns get
-  one too). A lamp is dark until it is touched, then lit for good. Touching a lit one opens
+- **Waylamps:** one in every town (Wickham, Cindermouth, the Drowned Market, Galehook and
+  Palefrost). A lamp is dark until it is touched, then lit for good. Touching a lit one opens
   the map.
 - **Travelling** to a lit Waylamp is free, takes no in-game time and works from any outdoor
   place. Not from indoors, battles or story scenes. Wild areas have a marker but no lamp.
@@ -309,7 +325,7 @@ bad fall three weeks ago, and sits by the silent summit bell every day.
    lied to the other agents so they would let her be, then jumps, and flies. *Chapter 4 complete.*
 
 Afterwards Kestra is by the kite pole (at her door after dark), the village and Orlo have new
-lines, and three weeks of snow fill the pass. Hale is digging: that opens with Palefrost.
+lines, and three weeks of snow fill the pass until the player knocks and Hale digs through.
 
 ### Act 5 — The Snow [M4]
 In Palefrost everything has a name tag, because people forget. Warden **Edda** is forgetting
@@ -659,6 +675,7 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
 | Galehook village, the sky-lift, Summit Salve | ✅ M4 |
 | Galehook Cliffs: wind lanes, vanes, the Kite Race | ✅ M4 |
 | Act 4: the summit bell, Tamsin 3, Warden Kestra | ✅ M4 |
+| Palefrost town, the pass, falling snow, Hot Cocoa | ✅ M4 |
 | Areas 3–7, Wardens, endings, legendaries, post-game | ⬜ M3–M5 |
 
 ---

@@ -527,6 +527,16 @@ export class Battle {
     if (bag && !infinite?.includes(id)) bag[id]--;
   }
 
+  /** Ends a status condition. Returns false if there was none. */
+  private cureStatus(target: GlimInstance, tc: Combatant | null): boolean {
+    const st = this.status.get(target.uid);
+    if (!st) return false;
+    this.status.delete(target.uid);
+    if (tc) this.emit({ t: 'statusEnd', id: tc.id, status: st.id });
+    this.msg(`${displayName(target)} feels much better.`);
+    return true;
+  }
+
   private doItem(c: Combatant, itemId: string, partyIndex: number): void {
     const item = ITEMS[itemId];
     if (!item || !item.use || !this.hasItem(itemId)) return;
@@ -539,16 +549,15 @@ export class Battle {
     const use = item.use;
     if (use.kind === 'heal' || use.kind === 'healFull') {
       const amt = Math.min(max - target.hp, use.kind === 'heal' ? use.amount : max);
-      target.hp += amt;
-      if (tc) this.emit({ t: 'heal', id: tc.id, amount: amt, hp: target.hp, maxHp: max });
-      this.msg(`${displayName(target)} recovered ${amt} HP.`);
+      if (amt > 0) {
+        target.hp += amt;
+        if (tc) this.emit({ t: 'heal', id: tc.id, amount: amt, hp: target.hp, maxHp: max });
+        this.msg(`${displayName(target)} recovered ${amt} HP.`);
+      }
+      const cured = use.kind === 'healFull' && this.cureStatus(target, tc);
+      if (amt <= 0 && !cured) this.msg('It had no effect.');
     } else if (use.kind === 'cure') {
-      const st = this.status.get(target.uid);
-      if (st) {
-        this.status.delete(target.uid);
-        if (tc) this.emit({ t: 'statusEnd', id: tc.id, status: st.id });
-        this.msg(`${displayName(target)} feels much better.`);
-      } else this.msg('It had no effect.');
+      if (!this.cureStatus(target, tc)) this.msg('It had no effect.');
     } else if (use.kind === 'stamina') {
       if (tc) {
         tc.stamina = Math.min(tc.maxStamina, tc.stamina + use.amount);
