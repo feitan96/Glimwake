@@ -6,7 +6,7 @@ import { hex, RAMPS, UI } from '../../data/palette';
 import { SPECIES } from '../../data/species';
 import { REACTIONS, TYPE_INFO } from '../../data/types';
 import { BUILD_LIST, BUILDS } from '../../data/vigil/builds';
-import type { BuildId } from '../../data/vigil/schema';
+import type { BuildId, VigilField } from '../../data/vigil/schema';
 import { NIGHT_LIST } from '../../data/vigil/nights';
 import { TIPS, type TipId } from '../../data/vigil/words';
 import { VIGIL_FIELDS } from '../../data/vigil/fields';
@@ -74,6 +74,12 @@ interface Cell {
   strong: Phaser.GameObjects.BitmapText;
 }
 
+/** Comes from the world. Without it the Vigil is a test on the dev server, with a copy of a save. */
+export interface VigilData {
+  /** Called when the player leaves: where they are in the morning, or null if no night was won. */
+  done?: (morning: VigilField['morning'] | null) => void;
+}
+
 export class VigilScene extends Phaser.Scene {
   v!: Vigil;
   cursor = { x: 9, y: 6 };
@@ -81,6 +87,8 @@ export class VigilScene extends Phaser.Scene {
   night = 0;
   /** Who came along tonight. */
   private team: Volunteer[] = [];
+  private leave: VigilData['done'];
+  private morning: VigilField['morning'] | null = null;
   paused = true;
   private busy = true;
   private acc = 0;
@@ -121,7 +129,11 @@ export class VigilScene extends Phaser.Scene {
     super('Vigil');
   }
 
-  create(): void {
+  create(data: VigilData): void {
+    this.leave = data.done;
+    this.morning = null;
+    this.night = 0;
+    this.cursor = { x: 9, y: 6 };
     this.cameras.main.setScroll(0, -TOP).setBackgroundColor(UI.bg);
     this.views.clear();
     this.buildImgs.clear();
@@ -278,7 +290,7 @@ export class VigilScene extends Phaser.Scene {
 
   private async intro(): Promise<void> {
     await ui.fade(0, 300);
-    await pickTestSave();
+    if (!this.leave) await pickTestSave();
     await this.camp();
     this.busy = false;
   }
@@ -494,6 +506,7 @@ export class VigilScene extends Phaser.Scene {
 
   private async quit(): Promise<void> {
     await ui.fade(1);
+    if (this.leave) return this.leave(this.morning);
     this.scene.launch('Title');
     this.scene.stop();
   }
@@ -556,8 +569,10 @@ export class VigilScene extends Phaser.Scene {
       await ui.key(['ok', 'back']);
       b.destroy();
       this.showHud(false);
-      await morningRewards(this.v, morning, VIGIL_FIELDS[this.v.night.field]);
-      return this.camp();
+      const field = VIGIL_FIELDS[this.v.night.field];
+      this.morning = field.morning;
+      await morningRewards(this.v, morning, field);
+      return this.leave && morning.first && this.v.night.finale ? this.quit() : this.camp();
     }
     save();
     const i = await ui.menu({ x: 150, y: 167, w: 180, rowH: 16, cancel: false, parent: b, items: [{ label: 'Try again' }, { label: 'Change Glims' }, { label: 'Back to the anvil' }] });

@@ -4,6 +4,7 @@ export interface QuestData {
   kind: 'main' | 'side';
   area: string;
   after?: string; // starts by itself once this quest is done
+  orWith?: string; // or for anyone who already has this item, as in older saves
   at: string[]; // place on the travel map per stage
   stages: string[]; // objective text per stage
   doneText: string;
@@ -33,7 +34,7 @@ export const QUEST_LIST: QuestData[] = [
     doneText: 'Chapter 2 complete. The forge is roaring, and Cindermouth says the names out loud again.',
   },
   {
-    id: 'low_tide', name: 'Low Tide', kind: 'main', area: 'The Drowned Market', after: 'embers',
+    id: 'low_tide', name: 'Low Tide', kind: 'main', area: 'The Drowned Market', after: 'first_vigil', orWith: 'ferry_ticket',
     at: ['drowned_market', 'sunken_streets', 'sunken_streets', 'drowned_market'],
     stages: [
       "Sail from Wickham to the Drowned Market and meet Warden Ysolde. Skipper Juno's ferry waits at the pier.",
@@ -66,6 +67,17 @@ export const QUEST_LIST: QuestData[] = [
       'Battle Warden Edda by the statue in Palefrost. Bring two Glims that can fight.',
     ],
     doneText: 'Chapter 5 complete. Warden Edda remembers the first person who asked to forget: a lighthouse keeper with a very small lantern.',
+  },
+  {
+    // Part of Act 2. It comes last so that it never replaces the followed quest in an older save.
+    id: 'first_vigil', name: 'First Vigil', kind: 'main', area: 'Cindermouth', after: 'embers',
+    at: ['cindermouth', 'cindermouth', 'cindermouth'],
+    stages: [
+      'Hold the light by the Great Anvil until dawn. Ask Warden Brannoc, in the smithy by day or at the anvil after dark.',
+      'Hold the light for a second night. Warden Brannoc has bricks for a wall.',
+      'Hold the light for a third night, then talk to Warden Brannoc.',
+    ],
+    doneText: 'Three nights by the Great Anvil. The fire never went out, and a lot of grey Glims ran home in color.',
   },
   {
     id: 'lucky_float', name: 'The Lucky Float', kind: 'side', area: 'Wickham',

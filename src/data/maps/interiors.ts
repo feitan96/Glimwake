@@ -114,7 +114,11 @@ export const lampHouse: MapData = {
               then: [{ say: ["Old silver, with a lamp on it? ...There was a lot of that about, once. Every keeper had a drawer full.", 'Sit down, {player}. You look tired. Everybody looks so tired lately.'], who: 'Keeper Orlo' }],
               else: [{
               if: { flag: 'chapter2' },
-              then: [{ say: ['Brannoc asked after me? Ha. He makes a fine lamp, and he asks too many questions.', 'The fog has lifted at last. Skipper Juno will take you to the Drowned Market from the pier. Mind the edges.'], who: 'Keeper Orlo' }],
+              then: [{
+                if: { item: 'ferry_ticket' },
+                then: [{ say: ['Brannoc asked after me? Ha. He makes a fine lamp, and he asks too many questions.', 'The fog has lifted at last. Skipper Juno will take you to the Drowned Market from the pier. Mind the edges.'], who: 'Keeper Orlo' }],
+                else: [{ say: ['There is a glow over the mountain again. I could see it from my window, all night. I had forgotten how far a forge can shine.', 'A light like that draws things in. Stay by it for now, {player}. Brannoc will need you more than I do.'], who: 'Keeper Orlo' }],
+              }],
               else: [{
               if: { flag: 'chapter1' },
               then: [{ say: ['The hearth will patch you up any time. And {player}... thank you for checking on the shrine.', 'The Cinder Road starts past it, at the north end of Mossback. Cindermouth is worth the walk.'], who: 'Keeper Orlo' }],

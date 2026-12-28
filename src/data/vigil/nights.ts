@@ -38,7 +38,7 @@ export const NIGHT_LIST: VigilNight[] = [
   },
   {
     id: 'cindermouth_3', name: 'Eleven blows', field: 'cindermouth',
-    level: 20, slots: 6, seconds: 190, light: 160, xp: 1500, builds: ['wall', 'brazier', 'bellows', 'hearth'], blows: true,
+    level: 20, slots: 6, seconds: 190, light: 160, xp: 1500, builds: ['wall', 'brazier', 'bellows', 'hearth'], blows: true, finale: true,
     lesson: [
       'Bellows beside a Brazier make Firewhirls. A Hearth heals the Glims around it.',
       'B: Brannoc strikes the anvil eleven times and drives every Dim back. Only once!',

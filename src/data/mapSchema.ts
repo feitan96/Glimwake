@@ -11,6 +11,7 @@ export type Cond =
   | { quest: string; stage?: number; done?: boolean }
   | { var: string; eq: string | number | boolean }
   | { partyHas: string }
+  | { held: string } // a night of the Vigil that was won
   | { bonded: string } // species ever bonded, even if it is in the Vault now
   | { night: boolean };
 
@@ -27,6 +28,7 @@ export type Cmd =
   | { rest: true } // offers to sleep until morning or night
   | { shop: string } // opens a shop from shops.ts
   | { travel: true } // opens the travel map
+  | { vigil: true } // nights by the Great Anvil. After a win the script goes on in the morning, at the field's `morning` place
   | { vault: true } // swap Glims between the party and Orlo's Vault
   | { battle: string; ally?: string; with?: string; lose?: 'continue' | 'blackout'; bg?: string }
   | { starter: true }
