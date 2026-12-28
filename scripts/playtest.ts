@@ -26,8 +26,9 @@
 // 40: the humming door and two of the echo-rooms. 41: the skaters, the last door and what Runa says after.
 // 42: Act 5 from the pass to Warden Edda. 43: the Hush, Rowan and the last echo. 44: Edda's battle and what people say after.
 // 45: number keys and the status page. 46: the battle info pages. 47: Brannoc and Edda ask for two Glims.
-// 48: the Glim that walks behind the player. 49 to 52: the Vigil. Default: all.
-// Parts 1 and 4 to 52 need nothing from each other, so they can run side by side in separate folders:
+// 48: the Glim that walks behind the player. 49 to 52: the Vigil.
+// 53: the story leads into the Vigil and out again, up to the ferry ticket. 54: the same with an older save. Default: all.
+// Parts 1 and 4 to 54 need nothing from each other, so they can run side by side in separate folders:
 // npm run playtest:all does that. GLIMWAKE_SPEED=3 runs the game's clock three times as fast.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { Driver, PART_COUNT, URL_ } from './driver';
@@ -846,6 +847,13 @@ async function partTen(): Promise<void> {
   await log('Tamsin');
 }
 
+/** Goes on talking to Brannoc until he asks whether to hold the light. */
+async function toOffer(shot: string): Promise<void> {
+  await d.until(uiShows('Hold the light'), 30000, () => d.press('z', 300));
+  await d.wait(300);
+  await d.shot(shot);
+}
+
 async function partEleven(): Promise<void> {
   await resume('m2-chapter1-done', 'tests/fixtures');
   await strongTeam();
@@ -866,8 +874,12 @@ async function partEleven(): Promise<void> {
   await winAgainst('brannoc');
   await d.wait(700);
   await d.shot('108_forge_awake');
+  await toOffer('108b_dims');
+  await d.press('ArrowDown', 150);
+  await d.press('z', 500);
   await b.settle();
-  check((await flag('chapter2')) && !!(await quest('embers'))?.done && (await bag('ferry_ticket')) === 1, 'Chapter 2 is complete');
+  check((await flag('chapter2')) && !!(await quest('embers'))?.done, 'Chapter 2 is complete');
+  check((await quest('first_vigil'))?.stage === 0 && (await bag('ferry_ticket')) === 0, 'the Vigil comes before the ticket');
   await d.shot('109_after');
   // The save that later chapters start from, with a team at a normal level.
   await d.eval(`glimwake.session.state.party.forEach((g, i) => { g.level = 21 - i; g.xp = Math.floor(0.8 * g.level ** 3); g.hp = 40; }); glimwake.session.saves.save(1, glimwake.session.state)`);
@@ -3129,6 +3141,132 @@ async function partFiftyTwo(): Promise<void> {
   console.log('Played with a copy of a save');
 }
 
+const hour = () => d.eval<number>('Math.floor((glimwake.session.state.clock % 1440) / 60)');
+const inWorld = `glimwake.game.scene.isActive('World') && !glimwake.game.scene.isActive('Vigil')`;
+
+/** Says yes to Brannoc, up to the menu by the anvil. */
+async function acceptVigil(shot: string): Promise<void> {
+  await toOffer(`${shot}_offer`);
+  await d.press('z', 300);
+  await d.until(uiShows('By the Great Anvil'), 15000);
+  await d.wait(400);
+  await d.shot(`${shot}_camp`);
+  check(await d.eval(`glimwake.session.slot === 1 && !glimwake.game.scene.isActive('World')`), 'the Vigil plays with the real save');
+}
+
+/** Holds the newest night for a few seconds, then skips to just before dawn. Stops once `until` holds. */
+async function winNight(shot: string, until: string): Promise<void> {
+  await toFirstOrders(shot);
+  await vigilPut('5', 12, 6);
+  await vigilPut('6', 11, 6);
+  await d.press('m', 50);
+  await vigilAt(11);
+  await d.eval(`void (${vigil}.v.time = ${vigil}.v.night.seconds - 0.5)`);
+  await d.until(vigilOver, 20000);
+  check(await d.eval(`${vigil}.v.result.won`), 'the night is won');
+  await d.wait(2600);
+  await d.until(until, 90000, async () => d.press((await d.eval<boolean>(uiShows('a nickname?'))) ? 'x' : 'z', 350));
+}
+
+/** Out of the menu by the anvil. */
+async function leaveCamp(): Promise<void> {
+  await d.press('ArrowUp', 150);
+  await d.press('z', 300);
+  await d.until(inWorld, 15000);
+  await d.wait(900);
+}
+
+/** From Brannoc's defeat through three nights to the ferry ticket, on the save itself. */
+async function partFiftyThree(): Promise<void> {
+  await resume('m2-chapter1-done', 'tests/fixtures');
+  await d.eval(`(() => { const s = glimwake.session.state; s.quests.embers = { stage: 3, done: true }; for (const f of ['chapter2_card', 'brannoc_told', 'chapter2', 'beat_brannoc']) s.flags[f] = true; })()`);
+  await setHour(10);
+  await enter('lamp_house', 6, 6, 'up');
+  check((await quest('first_vigil'))?.stage === 0 && !(await quest('low_tide')), 'only the Vigil is next');
+  await d.eval(`void (${world}.map.npcs.find((n) => n.id === 'orlo') && ${world}.talk(${world}.npcs.get('orlo')))`);
+  await d.wait(1500);
+  await d.shot('530_orlo');
+  await b.settle();
+
+  // Leaving without a win changes nothing.
+  await enter('cinder_smithy', 6, 6, 'up');
+  await b.use(6, 3);
+  await acceptVigil('531');
+  await leaveCamp();
+  const back = await b.st();
+  check(back.map === 'cinder_smithy' && back.y === 4 && (await hour()) === 10, 'back at the same time and place');
+  await d.shot('532_back');
+  await b.settle();
+  check((await quest('first_vigil'))?.stage === 0, 'no night was won');
+
+  // One night, and the morning after.
+  await b.use(6, 3);
+  await acceptVigil('533');
+  await winNight('534', uiShows('By the Great Anvil'));
+  await leaveCamp();
+  await d.shot('535_morning');
+  check((await b.st()).map === 'cinder_smithy' && (await hour()) === 6, 'the next morning in the smithy');
+  await b.settle();
+  check((await quest('first_vigil'))?.stage === 1 && (await bag('ferry_ticket')) === 0, 'two nights to go');
+
+  // Brannoc catches up on a night he has not talked about yet, by the anvil.
+  await setHour(22);
+  await d.eval(`void (${vigilSave}.stars.cindermouth_2 = 1)`);
+  await enter('cindermouth', 19, 20, 'up');
+  await b.use(19, 17);
+  await b.settle();
+  check((await quest('first_vigil'))?.stage === 2, 'the second night counts');
+
+  // The first win of the third night leads straight to the ticket.
+  await b.use(19, 17);
+  await acceptVigil('536');
+  await winNight('537', inWorld);
+  await d.wait(900);
+  await d.shot('538_after_the_third');
+  await d.until(uiShows('received a Ferry Ticket'), 20000, () => d.press('z', 300));
+  await d.wait(500);
+  await d.shot('539_ticket');
+  await b.settle();
+  check(!!(await quest('first_vigil'))?.done && (await bag('ferry_ticket')) === 1, 'the third night gives the ticket');
+  check((await b.st()).map === 'cinder_smithy' && (await hour()) === 6, 'and it is morning in the smithy');
+  await d.wait(600);
+  await d.shot('539b_done');
+
+  // The save itself holds all of it.
+  writeFileSync(`${dir}/first-vigil-done.json`, await d.eval<string>(`localStorage.getItem('glimwake.save.1')`));
+  await resume('first-vigil-done');
+  check((await bag('ferry_ticket')) === 1 && (await quest('low_tide'))?.stage === 0, 'Act 3 begins');
+  await enter('cindermouth', 20, 12, 'down');
+  await d.wait(300);
+  await d.shot('539c_act_3');
+  await log('Held the first Vigil');
+}
+
+/** A save from before the Vigil keeps its ticket and its place in the story. */
+async function partFiftyFour(): Promise<void> {
+  await resume('m3-chapter2-done', 'tests/fixtures');
+  check((await quest('low_tide'))?.stage === 0 && (await quest('first_vigil'))?.stage === 0, 'both quests are open');
+  await setHour(10);
+  await enter('cinder_smithy', 6, 6, 'up');
+  await b.use(6, 3);
+  await toOffer('540_offer');
+  await d.press('ArrowDown', 150);
+  await d.press('z', 700);
+  await d.shot('541_not_now');
+  await b.settle();
+  await d.eval(`void Object.assign(${vigilSave}.stars, { cindermouth_1: 1, cindermouth_2: 1 })`);
+  await b.use(6, 3);
+  await b.settle();
+  await b.use(6, 3);
+  await acceptVigil('542');
+  await winNight('543', inWorld);
+  await d.until(uiShows('You have your ticket already'), 20000, () => d.press('z', 300));
+  await b.settle();
+  check(!!(await quest('first_vigil'))?.done && (await bag('ferry_ticket')) === 1, 'still one ticket');
+  check((await quest('low_tide'))?.stage === 0, 'Act 3 is where it was');
+  await log('Held the Vigil with an older save');
+}
+
 /** In order: the first one is part 1. */
 const PARTS = [
   partOne, partTwo, partThree, partFour, partFive, partSix,
@@ -3139,7 +3277,7 @@ const PARTS = [
   partThirtyOne, partThirtyTwo, partThirtyThree, partThirtyFour, partThirtyFive, partThirtySix,
   partThirtySeven, partThirtyEight, partThirtyNine, partForty, partFortyOne, partFortyTwo,
   partFortyThree, partFortyFour, partFortyFive, partFortySix, partFortySeven, partFortyEight,
-  partFortyNine, partFifty, partFiftyOne, partFiftyTwo,
+  partFortyNine, partFifty, partFiftyOne, partFiftyTwo, partFiftyThree, partFiftyFour,
 ];
 
 try {

@@ -1,9 +1,9 @@
 import { QUEST_LIST, type QuestData } from '../data/quests';
 import type { GameState } from './state';
 
-/** Quests that begin by themselves, because the one before them is done. Old saves pick them up the same way. */
-export function dueQuests(s: Pick<GameState, 'quests'>, list: QuestData[] = QUEST_LIST): string[] {
-  return list.filter((q) => q.after && !s.quests[q.id] && s.quests[q.after]?.done).map((q) => q.id);
+/** Quests that begin by themselves: the one before them is done, or the player has what it would have given. Old saves pick them up the same way. */
+export function dueQuests(s: Pick<GameState, 'quests' | 'bag'>, list: QuestData[] = QUEST_LIST): string[] {
+  return list.filter((q) => !s.quests[q.id] && ((q.after && s.quests[q.after]?.done) || (q.orWith && s.bag[q.orWith] > 0))).map((q) => q.id);
 }
 
 /** Open quests that move on when a Glim of this species is bonded, with their new stage. */

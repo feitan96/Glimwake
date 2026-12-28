@@ -1,4 +1,4 @@
-import type { Cmd, MapData } from '../mapSchema';
+import type { Cmd, Cond, MapData } from '../mapSchema';
 import { waylamp } from './waylamp';
 
 /** Grandma Ash sits by her garden vent in the day and by her hearth at night. */
@@ -22,14 +22,86 @@ const ashScript: Cmd[] = [{
   }],
 }];
 
-/** Brannoc keeps the smithy by day and the Great Anvil after dark. His story continues in both places. */
-const brannocScript: Cmd[] = [{
-  if: { quest: 'embers', done: true },
+const FIRST_VIGIL_OPEN: Cond = { quest: 'first_vigil', done: false };
+/** A night was won, and the quest is still at one of these stages. */
+const justHeld = (night: string, ...stages: number[]): Cond => ({ all: [{ held: night }, { any: stages.map((stage): Cond => ({ quest: 'first_vigil', stage, done: false })) }] });
+
+/** What Brannoc says about nights that were won since the last talk. Also catches up if the game was closed in between. */
+const afterVigil = (otherwise: Cmd[]): Cmd[] => [{
+  if: { all: [FIRST_VIGIL_OPEN, { held: 'cindermouth_3' }] },
+  then: [
+    { say: ['Three nights, and the fire never went out. I counted who ran home. More than eleven. Many more.', 'My father would have liked you. He would not have said so.'], who: 'Warden Brannoc' },
+    {
+      if: { item: 'ferry_ticket' },
+      then: [{ say: 'You have your ticket already. So take my thanks. I do not hand those out either.', who: 'Warden Brannoc' }],
+      else: [{ say: 'Here. A ferry ticket, my own stamp. Skipper Juno sails from Wickham pier. Give Orlo my regards. He will not enjoy them.', who: 'Warden Brannoc' }, { give: 'ferry_ticket' }],
+    },
+    { quest: 'first_vigil', done: true }, { autosave: true },
+  ],
+  else: [{
+    if: justHeld('cindermouth_2', 0, 1),
+    then: [
+      { say: ['The wall held. Good bricks. Good Glims.', 'Something big was moving out there at dawn. It has seen the fire. Next time you get the bellows, the hearth, and me.'], who: 'Warden Brannoc' },
+      { quest: 'first_vigil', stage: 2 }, { autosave: true },
+    ],
+    else: [{
+      if: justHeld('cindermouth_1', 0),
+      then: [
+        { say: ['Dawn. And they ran home in color. I had not seen that before. I will not forget it.', 'More will come. Next time we build a wall. I have bricks.'], who: 'Warden Brannoc' },
+        { quest: 'first_vigil', stage: 1 }, { autosave: true },
+      ],
+      else: otherwise,
+    }],
+  }],
+}];
+
+/** What Brannoc says before he asks. The first time he explains the Vigil. */
+const vigilTalk: Cmd = {
+  if: { quest: 'first_vigil', done: true },
   then: [{
     if: { night: true },
     then: [{ say: 'Eleven names, out loud, every night. The anvil stays warm until morning now.', who: 'Warden Brannoc' }],
-    else: [{ say: ['Hear that? That is a forge. Flint swings the hammer now. The small one.', 'Your ferry ticket is good from Wickham pier. Ask for Skipper Juno. Give Orlo my regards. He will not enjoy them.'], who: 'Warden Brannoc' }],
+    else: [{ say: ['Hear that? That is a forge. Flint swings the hammer now. The small one.', 'Your ferry ticket is good from Wickham pier. And the Dims still come after dark, if you want a night of it.'], who: 'Warden Brannoc' }],
   }],
+  else: [{
+    if: { quest: 'first_vigil', stage: 2 },
+    then: [{ say: 'The third night. The big one is coming, and I have a hammer and eleven names. Are you ready?', who: 'Warden Brannoc' }],
+    else: [{
+      if: { quest: 'first_vigil', stage: 1 },
+      then: [{ say: 'The bricks are stacked. The grey ones will be back after dark. Are you ready?', who: 'Warden Brannoc' }],
+      else: [{
+        if: { flag: 'vigil_told' },
+        then: [{ say: 'They come after dark, for the fire. Hold them off until dawn. Are you ready?', who: 'Warden Brannoc' }],
+        else: [
+          { say: ['Look there. Grey ones, walking to my fire. Dims. Glims the Hush drained, until they forgot what they were.', 'They want the warmth, and they would smother it. We do not hurt them. We hold the light until dawn, and remind them. Will you stand with me?'], who: 'Warden Brannoc' },
+          { set: 'vigil_told' },
+        ],
+      }],
+    }],
+  }],
+};
+
+const offerVigil: Cmd[] = [
+  vigilTalk,
+  { choice: ['Hold the light', 'Not now'], into: 'vigil_choice' },
+  {
+    if: { var: 'vigil_choice', eq: 0 },
+    then: [{ unset: 'vigil_choice' }, { vigil: true }, ...afterVigil([])],
+    else: [
+      { unset: 'vigil_choice' },
+      {
+        if: { all: [FIRST_VIGIL_OPEN, { item: 'ferry_ticket' }] },
+        then: [{ say: 'Your choice. Your ferry ticket is good from Wickham pier either way. Ask for Skipper Juno.', who: 'Warden Brannoc' }],
+        else: [{ if: FIRST_VIGIL_OPEN, then: [{ say: 'Rest, then. I will keep it burning. In the smithy by day, at the anvil after dark.', who: 'Warden Brannoc' }] }],
+      },
+    ],
+  },
+];
+
+/** Brannoc keeps the smithy by day and the Great Anvil after dark. His story continues in both places. */
+const brannocScript: Cmd[] = [{
+  if: { quest: 'embers', done: true },
+  then: afterVigil(offerVigil),
   else: [{
     if: { quest: 'embers', stage: 3 },
     then: [
@@ -45,8 +117,10 @@ const brannocScript: Cmd[] = [{
       { sfx: 'relight' }, { shake: 400 }, { flash: true },
       { say: 'Brannoc takes up his hammer and strikes once for every name. At the eleventh blow, the forge roars awake.' },
       { say: ['I will not need the Hush. Forgetting my father was never the same as missing him less.', 'You are from Wickham. Is Orlo still keeper? He once asked me for a lamp that makes things go quiet. I never asked him why.'], who: 'Warden Brannoc' },
-      { heal: true }, { give: 'ferry_ticket' },
-      { set: 'chapter2' }, { quest: 'embers', done: true }, { chapter: 'Chapter 2 complete', sub: 'Cindermouth remembers' }, { autosave: true },
+      { heal: true },
+      { set: 'chapter2' }, { quest: 'embers', done: true }, { chapter: 'Chapter 2 complete', sub: 'Cindermouth remembers' },
+      { quest: 'first_vigil', stage: 0 }, { autosave: true },
+      ...offerVigil,
     ],
     else: [{
       if: { quest: 'embers', stage: 2 },

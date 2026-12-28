@@ -334,7 +334,9 @@ talking about the Cinderfall (an old eruption that took eleven people).
 4. Brannoc admits he asked the Hush to come: his father was one of the eleven. **Warden
    battle**, in doubles. Losing sends you to your last healing spot.
 5. He strikes the anvil once for every name and the forge wakes. He mentions that Orlo
-   once asked him for "a lamp that makes things go quiet". Ferry ticket. *Chapter 2 complete.*
+   once asked him for "a lamp that makes things go quiet". *Chapter 2 complete.*
+6. The fire draws **Dims**, and the quest **First Vigil** begins: three nights by the Great Anvil (section 16). After the
+   third, Brannoc hands over the ferry ticket.
 
 Afterwards the townspeople have new lines, and Hollowstag appears in Mossback's glade at
 dusk, and Orlo and Brannoc point the way to the ferry.
@@ -342,7 +344,8 @@ dusk, and Orlo and Brannoc point the way to the ferry.
 ### Act 3 — Low Tide ✅ (Milestone 3)
 The Drowned Market. Warden **Ysolde** runs it like a shop, and rented the Hush a hall
 without asking what for.
-1. The quest starts by itself once Act 2 is done. Ysolde asks who is talking to the
+1. The quest starts by itself once the first Vigil is done, or for anyone who already has the ferry ticket (`orWith` in
+   `quests.ts`), as older saves do. Ysolde asks who is talking to the
    sailors' families in the old market hall.
 2. The hall, in the Sunken Streets: two **Hush** agents offer to make Maren stop waiting for
    her lost brother. **Battle.** She does not sign.
@@ -757,7 +760,7 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
 | Act 5: the Hush pair, Rowan, the Last Echo, Warden Edda | ✅ M4 |
 | The first Glim walks behind the player | ✅ before M5 |
 | All Wardens in doubles, battle info pages, menu number keys, status effects in the journal | ✅ M4 |
-| The Vigil: three nights, forge and rewards, on the dev server only | 🟡 before M5 |
+| The Vigil: three nights, forge and rewards, required after Brannoc | 🟡 before M5 |
 | Areas 3–7, Wardens, endings, legendaries, post-game | ⬜ M3–M5 |
 
 ---
@@ -904,10 +907,10 @@ Aurorabbit wins 72% at 34, just above Foundrake (70%); Globbit wins 21% at 24, t
 A tower defense mode with the Glims the player has caught. Agreed with the user: it comes before Milestone 5, and the
 first one is required after Warden Brannoc is beaten. Milestone 6 is balance and polish again, as in the brief.
 
-**Built so far ✅:** the three nights the story will ask for, choosing who comes along, Brannoc's forge and the rewards. The
-story does not lead there yet: it is only on the dev server at `/?vigil`, where it plays with a **copy** of a save, in a hidden
-slot of its own (`src/game/vigilDev.ts`). The player's saves never change there. The user played both real time and steps of
-3 seconds, and chose real time.
+**Built so far ✅:** the three nights the story will ask for, choosing who comes along, Brannoc's forge, the rewards, and
+the quest that leads there. For testing, the dev server also has it at `/?vigil`, where it plays with a **copy** of a save, in a
+hidden slot of its own (`src/game/vigilDev.ts`). The player's saves never change there. The user played both real time and steps
+of 3 seconds, and chose real time.
 
 | Night | New | Slots | Dims |
 |---|---|---|---|
@@ -915,10 +918,17 @@ slot of its own (`src/game/vigilDev.ts`). The player's saves never change there.
 | 2. The long wall | Wall, Brazier | 5 | Stone Dims that smash walls, flyers |
 | 3. Eleven blows | Bellows, Hearth, the eleven blows | 6 | hidden and aggressive ones, a giant Bellowtoad |
 
-**Story ⬜.** Brannoc's forge roars awake, and its light draws **Dims**: memories the Hush drained, now grey Glims that
+**Story ✅.** Brannoc's forge roars awake, and its light draws **Dims**: memories the Hush drained, now grey Glims that
 forgot what they were. Nobody kills a Dim. It is reminded, gets its color back and runs home. Three nights by the Great
 Anvil are required, and the ferry ticket comes after the third instead of after Brannoc's defeat. Older saves that already
 have the ticket keep it, and the Vigil is optional for them.
+
+- Brannoc asks each time, in the smithy by day and at the anvil after dark. Nights can be held in a row or one at a time.
+- After at least one won night the player wakes up in the smithy the next morning, with a rested team. Without a win, place
+  and time stay as they were (agreed with the user).
+- The first win of the third night leads straight to the ticket. If the game was closed before that, talking to Brannoc
+  catches up.
+- In scripts: `{ vigil: true }` opens it, and the condition `{ held: '<night>' }` is true once a night was won.
 
 **A night ✅.** One screen of 30 x 13 tiles. Dims walk to the fire, which has 10 flames; each one that arrives puts out one, a
 giant three. Dawn brings back the color of every Dim still there. No flames left: try again, nothing is lost.
@@ -981,7 +991,8 @@ tile back and shakes a little of the grey off it.
 attack them, sleepy ones nap, hidden ones stay unseen until a Glim or the lantern is near. Gale Dims fly over walls, and
 Stone Dims hit them twice as hard. The cursor is the player's **lantern**: Glims in its glow act 20% faster.
 
-**Planned ⬜:** nights 4 and 5 and an endless Long Watch, up to 12 slots. After
+**Planned ⬜:** nights 4 and 5 and an endless Long Watch, up to 12 slots. In `balance/vigil`, Brannoc also offers extra starting
+light after two losses in a row. After
 Milestone 5 the other towns can get a Vigil, with tides, wind and ice.
 
 **Code:** rules in `src/engine/vigil/`, data in `src/data/vigil/`, screen in `src/game/scenes/Vigil.ts`. `npm run simulate:vigil`

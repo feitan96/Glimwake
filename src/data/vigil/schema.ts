@@ -1,3 +1,4 @@
+import type { Facing } from '../../engine/state';
 import type { MapData } from '../mapSchema';
 import type { TypeId } from '../schema';
 
@@ -8,6 +9,8 @@ export interface VigilField {
   map: Pick<MapData, 'id' | 'name' | 'tileset' | 'rows' | 'objects'>;
   /** The map whose people know the Glims that stay. */
   town: string;
+  /** Where the player is in the morning after a win. */
+  morning: { map: string; x: number; y: number; facing: Facing };
   /** Tiles next to the fire. A Dim that gets to one of them puts out a flame. */
   fire: Tile[];
   /** Ways in. Dims appear on one of the tiles of their gate. */
@@ -53,5 +56,6 @@ export interface VigilNight {
   builds: BuildId[]; // what can be built
   blows: boolean; // whether Brannoc can strike the anvil, once
   lesson: string[]; // what is new tonight
+  finale?: boolean; // the story goes on right after the first win
   waves: VigilWave[];
 }

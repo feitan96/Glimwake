@@ -10,7 +10,7 @@ import { createGlim, xpForLevel } from '../src/engine/glim';
 import { areaProgress, claimAreas, glimsOf } from '../src/engine/journal';
 import { buildMap, reachable } from '../src/engine/mapgrid';
 import { evolutionTarget, evolve, formAtLevel, gainXp } from '../src/engine/progression';
-import { dueQuests } from '../src/engine/quests';
+import { currentQuest, dueQuests } from '../src/engine/quests';
 import { Rng } from '../src/engine/rng';
 import { deserialize, serialize } from '../src/engine/save';
 import { markBonded, type GameState } from '../src/engine/state';
@@ -136,25 +136,41 @@ describe('older saves', () => {
     expect(dueQuests(s)).not.toContain('embers');
   });
 
-  it('begin Act 3 once Chapter 2 is done', () => {
+  /** Begins every quest that is due, as entering a map does. */
+  const begin = (s: GameState): string[] => {
+    const due = dueQuests(s);
+    for (const q of due) s.quests[q] = { stage: 0, done: false };
+    return due;
+  };
+
+  it('begin Act 3 with the ticket they already have, and the Vigil beside it', () => {
     expect(dueQuests(load('m2-chapter1-done'))).not.toContain('low_tide');
     const s = load('m3-chapter2-done');
-    expect(dueQuests(s)).toEqual(['low_tide']);
-    s.quests.low_tide = { stage: 0, done: false };
+    expect(begin(s)).toEqual(['low_tide', 'first_vigil']);
+    expect(currentQuest(s)?.quest.id).toBe('low_tide');
     expect(dueQuests(s)).toEqual([]);
     const done = load('m3-chapter3-done');
     expect(done.flags.chapter3).toBe(true);
-    expect(dueQuests(done)).toEqual(['wind']); // and so begins Act 4
-    done.quests.wind = { stage: 0, done: false };
+    expect(begin(done)).toEqual(['wind', 'first_vigil']); // and so begins Act 4
+    expect(currentQuest(done)?.quest.id).toBe('wind');
     expect(dueQuests(done)).toEqual([]);
+  });
+
+  it('hold the first Vigil before Act 3 if they have no ticket yet', () => {
+    const s = load('m3-chapter2-done');
+    delete s.bag.ferry_ticket;
+    expect(begin(s)).toEqual(['first_vigil']);
+    expect(sail(MAPS.wickham.npcs.find((n) => n.id === 'juno')!.script!, s)).toBeNull();
+    s.quests.first_vigil.done = true;
+    expect(begin(s)).toEqual(['low_tide']);
   });
 
   it('begin Act 5 once Chapter 4 is done', () => {
     const s = load('m4-chapter4-done');
-    expect(dueQuests(s)).toEqual(['snow']);
-    s.quests.snow = { stage: 0, done: false };
+    expect(begin(s)).toEqual(['snow', 'first_vigil']);
+    expect(currentQuest(s)?.quest.id).toBe('snow');
     expect(dueQuests(s)).toEqual([]);
-    expect(dueQuests(load('m4-chapter5-done'))).toEqual([]);
+    expect(dueQuests(load('m4-chapter5-done'))).toEqual(['first_vigil']);
   });
 
   it('meet Tamsin with a starter grown to its level', () => {

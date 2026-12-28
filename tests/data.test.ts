@@ -10,6 +10,8 @@ import { SHOP_LIST, SHOPS } from '../src/data/shops';
 import { TRAINERS, TRAINER_LIST, RIVAL_PICK } from '../src/data/trainers';
 import { MAPS } from '../src/data/maps';
 import { QUESTS } from '../src/data/quests';
+import { VIGIL_FIELDS } from '../src/data/vigil/fields';
+import { VIGIL_NIGHTS } from '../src/data/vigil/nights';
 import { SONGS } from '../src/data/music';
 import type { Cmd, Cond, MapData } from '../src/data/mapSchema';
 import { npcNow, spawnsAt } from '../src/engine/daytime';
@@ -44,12 +46,13 @@ function condRefs(c: Cond, errs: string[], where: string) {
   else if ('any' in c) c.any.forEach((x) => condRefs(x, errs, where));
   else if ('item' in c && !ITEMS[c.item]) errs.push(`${where}: unknown item ${c.item}`);
   else if ('quest' in c && !QUESTS[c.quest]) errs.push(`${where}: unknown quest ${c.quest}`);
+  else if ('held' in c && !VIGIL_NIGHTS[c.held]) errs.push(`${where}: unknown night ${c.held}`);
   else if ('partyHas' in c && !SPECIES[c.partyHas]) errs.push(`${where}: unknown species ${c.partyHas}`);
   else if ('bonded' in c && !SPECIES[c.bonded]) errs.push(`${where}: unknown species ${c.bonded}`);
 }
 
 /** Every path through a script: the max number of text boxes shown before control returns. */
-const INTERACTIVE = (c: Cmd) => 'choice' in c || 'battle' in c || 'starter' in c;
+const INTERACTIVE = (c: Cmd) => 'choice' in c || 'battle' in c || 'starter' in c || 'vigil' in c || 'chapter' in c; // a chapter card fills the screen
 function maxBoxes(cmds: Cmd[], run = 0): number {
   let worst = run;
   for (let i = 0; i < cmds.length; i++) {
@@ -72,6 +75,20 @@ describe('quest and item data', () => {
       if (!q.onBond) continue;
       expect(SPECIES[q.onBond.species], q.id).toBeDefined();
       expect(q.stages[q.onBond.stage], q.id).toBeDefined();
+    }
+  });
+  it('quests that begin by themselves name a real quest and item', () => {
+    for (const q of Object.values(QUESTS)) {
+      if (q.after) expect(QUESTS[q.after], q.id).toBeDefined();
+      if (q.orWith) expect(ITEMS[q.orWith], q.id).toBeDefined();
+    }
+  });
+  it('the morning after a Vigil begins on a free tile', () => {
+    for (const { morning } of Object.values(VIGIL_FIELDS)) {
+      const m = MAPS[morning.map];
+      const built = buildMap(m, tilesetNames(m.tileset), () => true);
+      expect(built.solid[morning.y * built.w + morning.x]).toBeFalsy();
+      expect(m.npcs.some((n) => n.x === morning.x && n.y === morning.y)).toBe(false);
     }
   });
   it('every item has its own icon, in the order the game looks them up', () => {

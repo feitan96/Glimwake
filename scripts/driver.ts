@@ -3,7 +3,7 @@ import { chromium, type Browser, type Page } from 'playwright-core';
 
 export const URL_ = process.env.GLIMWAKE_URL ?? 'http://localhost:5173/';
 /** How many parts scripts/playtest.ts has. */
-export const PART_COUNT = 52;
+export const PART_COUNT = 54;
 /** How many times faster than real time the game and the bot's waits run. */
 const SPEED = Number(process.env.GLIMWAKE_SPEED ?? 1);
 if (!(SPEED >= 1)) throw new Error('GLIMWAKE_SPEED must be a number of 1 or more.');

@@ -40,6 +40,7 @@ import { itemIcon } from '../sprites';
 import { shakeScreen, ui } from '../ui';
 import { WildManager, type Wild } from '../wild';
 import type { BattleData } from './Battle';
+import type { VigilData } from './Vigil';
 
 /** Pixels the wind lifts the player over open sky. */
 const LIFT = 5;
@@ -934,6 +935,31 @@ export class World extends Phaser.Scene {
     return result;
   }
 
+  /** Nights by the Great Anvil. After a win the player wakes up there the next morning, or else nothing here has changed. */
+  private async vigil(): Promise<void> {
+    const s = session.state;
+    this.savePos();
+    await ui.fade(1);
+    const morning = await new Promise<Parameters<NonNullable<VigilData['done']>>[0]>((done) => {
+      const data: VigilData = { done };
+      this.scene.launch('Vigil', data);
+      this.scene.sleep();
+    });
+    this.scene.stop('Vigil');
+    this.scene.wake();
+    if (morning) {
+      s.clock = restUntil(s.clock, 'morning');
+      await this.enter(morning.map, morning.x, morning.y, morning.facing);
+      this.busy = true;
+      this.healTeam();
+      save();
+      return;
+    }
+    this.follow();
+    audio.music(this.song());
+    await ui.fade(0);
+  }
+
   /** Thanks the player for each area whose journal page is now full. */
   private async areaGifts(): Promise<void> {
     for (const { map, reward } of claimAreas(session.state)) {
@@ -1005,6 +1031,7 @@ export class World extends Phaser.Scene {
           this.busy = true;
         }
       } else if ('vault' in c) await vaultScreen();
+      else if ('vigil' in c) await this.vigil();
       else if ('battle' in c) {
         const ts = [TRAINERS[c.battle], ...(c.with ? [TRAINERS[c.with]] : [])];
         if (ts[0].doublesSpecialist && usable() < 2) {
