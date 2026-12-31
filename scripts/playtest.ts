@@ -3091,6 +3091,16 @@ async function partFiftyOne(): Promise<void> {
   check(await d.eval(`!${vigil}.v.result.won`), 'the fire went out');
   await d.press('z', 700);
   check(await d.eval(`${vigil}.night === 1 && ${vigil}.v.time === 0 && ${vigil}.v.flames === 10`), 'the same night starts again');
+  // The second loss in a row: Brannoc offers his light.
+  const light = await d.eval<number>(`${vigil}.v.light`);
+  await d.press('m', 50);
+  await d.until(vigilOver, 120000);
+  await d.until(uiShows('Yes, please'), 20000);
+  await d.shot('514_brannoc_offers');
+  await d.press('z', 500);
+  await d.shot('515_after_the_offer');
+  await d.press('z', 700);
+  check((await d.eval(`${vigil}.v.light`)) === light + 50, 'the night begins with more light');
   // Leave everyone but one behind.
   await d.press('x', 300);
   await d.press('ArrowDown', 100);
@@ -3102,6 +3112,13 @@ async function partFiftyOne(): Promise<void> {
   }
   await d.press('m', 600);
   check(await d.eval(`${vigil}.v.roster.length === 1 && ${vigil}.v.flames === 10`), 'other Glims can be chosen');
+  // Back to the anvil: the page before the night tells of the light too.
+  await d.press('x', 300);
+  for (let i = 0; i < 3; i++) await d.press('ArrowDown', 100);
+  await d.press('z', 600);
+  await d.press('z', 400);
+  await d.press('z', 500);
+  await d.shot('516_briefing_with_help');
   console.log('Lost a night and tried again');
 }
 

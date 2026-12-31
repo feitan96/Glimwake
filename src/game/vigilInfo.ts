@@ -260,7 +260,7 @@ export function waveCard(b: Box, x: number, y: number, w: number, wave: VigilWav
 const COMING_W = 154;
 
 /** Before a night: what is new, and who is on the way. */
-export function nightPage(night: VigilNight, number: number): InfoPage {
+export function nightPage(night: VigilNight, number: number, help: number): InfoPage {
   return {
     title: night.endless ? night.name : `Night ${number}: ${night.name}`,
     draw(b) {
@@ -269,6 +269,7 @@ export function nightPage(night: VigilNight, number: number): InfoPage {
       ui.text(b, 14, 86, 'You have', UI.accent);
       ui.text(b, 14, 99, `Room for ${night.slots} Glims at once, and ${night.light} light to begin with.`);
       const builds = night.builds.map((k) => BUILDS[k].name).join(', ');
+      if (help) ui.text(b, 466, 86, `Brannoc adds ${help} light`, RAMPS.gold[2], 1);
       if (builds) ui.text(b, 14, 111, `Brannoc can build: ${builds}.`);
       ui.text(b, 14, 130, 'On the way', UI.accent);
       kindsOf(night).forEach((id, i) => {

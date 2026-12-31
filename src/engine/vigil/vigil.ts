@@ -59,7 +59,7 @@ const TIMID_FEAR = 5;
 const HEAL_BELOW = 0.65;
 const SPUR = 1.5;
 const REACTION_REACH = 2;
-/** Dims are easier or harder to remind. */
+/** Dims are easier or harder to remind. A night can have its own numbers. */
 const DIM_HP: Record<Difficulty, number> = { story: 0.65, normal: 1, hard: 1.35 };
 /** Brannoc strikes eleven times. Every blow shoves all Dims back and shakes a little of the grey off them. */
 export const BLOWS = { count: 11, every: 0.2, push: 0.5, hurt: 0.015 };
@@ -511,7 +511,7 @@ export class Vigil {
       const gate = this.rng.pick(this.field.gates[wave.gate]);
       const f = this.fighter(createGlim(wave.species, wave.level, this.rng), gate.x, gate.y);
       const o = speciesOf(f.glim).overworld;
-      f.hp = f.maxHp = Math.round(f.maxHp * DIM_HP[this.difficulty] * (wave.hp ?? 1) * (wave.boss ? BOSS_HP : 1));
+      f.hp = f.maxHp = Math.round(f.maxHp * (this.night.dimHp ?? DIM_HP)[this.difficulty] * (wave.hp ?? 1) * (wave.boss ? BOSS_HP : 1));
       this.dims.push({
         ...f, side: 'dim', boss: !!wave.boss, flies: f.types.includes('gale'), echo: null, hidden: o.behavior === 'hidden', seenFor: 0,
         nap: -NAP.every * this.rng.next(), heldBy: null, weary: 0, lastHit: null, lane: (this.rng.next() - 0.5) * 0.5,
