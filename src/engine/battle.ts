@@ -1,4 +1,4 @@
-import type { MoveData, ReactionData, StageKey, StatusId, Stats, Tactic, TacticLines, TypeId } from '../data/schema';
+import type { LampRule, MoveData, ReactionData, StageKey, StatusId, Stats, Tactic, TacticLines, TypeId, WakeRule } from '../data/schema';
 import { MOVES } from '../data/moves';
 import { ITEMS } from '../data/items';
 import { STATUSES, type StatusData } from '../data/statuses';
@@ -24,6 +24,7 @@ export interface PartyRef {
   ai: AiLevel;
   tactic?: Tactic;
   says?: TacticLines;
+  wakes?: WakeRule;
 }
 
 export interface BattleSetup {
@@ -43,6 +44,7 @@ export interface BattleSetup {
   noBond?: boolean;
   /** A rebattle for practice: no XP, no change in friendship, and the player can give up. */
   practice?: boolean;
+  lamps?: LampRule;
   /** The player's Glims gain no XP from this level on. */
   levelCap?: number;
 }
@@ -79,6 +81,8 @@ export type BattleEvent =
   | { t: 'echo'; echo: EchoState | null }
   | { t: 'reaction'; reaction: string; by: string }
   | { t: 'field'; side: SideId; effect: 'mist' | 'gustLane' | 'shelter'; on: boolean }
+  | { t: 'lamps'; lit: number; count: number }
+  | { t: 'wake'; id: string }
   | { t: 'bondThrow'; target: string; item: string }
   | { t: 'bondShake'; n: number }
   | { t: 'bondResult'; success: boolean; uid: string }
@@ -161,6 +165,10 @@ export class Battle {
   /** The Glim (uid) on each side that left the latest Echo. */
   lastSetter: [string | null, string | null] = [null, null];
   private said = new Set<string>();
+  /** Lamps still burning, in battles that have them. */
+  lampsLit = 0;
+  /** Partners (uid) that have woken up. */
+  private awake = new Set<string>();
 
   constructor(setup: BattleSetup) {
     this.setup = setup;
@@ -168,6 +176,7 @@ export class Battle {
     this.format = setup.format;
     this.slots = setup.format === 'double' ? 2 : 1;
     this.active = [new Array(this.slots).fill(null), new Array(this.slots).fill(null)];
+    this.lampsLit = setup.lamps?.count ?? 0;
   }
 
   get difficulty(): Difficulty {
@@ -177,7 +186,11 @@ export class Battle {
   // ── Setup helpers ────────────────────────────────────────
 
   partyForSlot(side: SideId, slot: number): PartyRef {
-    if (side === 0) return slot === 1 && this.setup.ally ? this.setup.ally : this.setup.player;
+    if (side === 0) {
+      const { ally, player } = this.setup;
+      // While a partner that wakes is down, its place is the player's to fill.
+      return slot === 1 && ally && !(ally.wakes && ally.glims.every((g) => g.hp <= 0)) ? ally : player;
+    }
     const e = this.setup.enemies;
     return e.length > 1 ? e[slot] ?? e[0] : e[0];
   }
@@ -255,6 +268,7 @@ export class Battle {
         }
       }
     }
+    if (this.setup.lamps) this.emit({ t: 'lamps', lit: this.lampsLit, count: this.setup.lamps.count });
     if (this.setup.ambush === 0) this.msg('You caught them off guard! Your side is faster this turn.');
     if (this.setup.ambush === 1) this.msg('Ambushed from behind! The foe is faster this turn.');
     return this.flush();
@@ -291,7 +305,7 @@ export class Battle {
 
   label(c: Combatant): string {
     const n = displayName(c.glim);
-    if (c.side === 0) return c.party === this.setup.player ? n : `${c.party.name}'s ${n}`;
+    if (c.side === 0) return c.party === this.setup.player || c.party.name === n ? n : `${c.party.name}'s ${n}`; // a Glim on its own is nobody's
     return this.setup.kind === 'wild' ? `Wild ${n}` : `Foe ${n}`;
   }
 
@@ -467,6 +481,8 @@ export class Battle {
     }
 
     if (!this.result) this.endOfTurn();
+    if (!this.result) this.wakePartner();
+    if (!this.result) this.lampGoesOut();
     if (!this.result) this.aiReplacements();
     for (const c of this.all()) {
       c.protecting = false;
@@ -826,9 +842,71 @@ export class Battle {
       if (reaction.healSide) for (const x of this.active[c.side]) if (x && x.glim.hp > 0) this.healCombatant(x, Math.max(1, Math.floor(x.stats.hp * reaction.healSide)));
       this.echo = null;
       this.emit({ t: 'echo', echo: null });
+      if (c.side === 0) this.lightLamp();
     } else if (damaging && anyHit && mv.type !== 'plain') {
       this.leaveEcho(c, mv.type);
     }
+  }
+
+  /** How hard the player's side hits by the light that is left. */
+  lampPower(): number {
+    const l = this.setup.lamps;
+    return l ? 1 - l.loss * (l.count - this.lampsLit) : 1;
+  }
+
+  private lampGoesOut(): void {
+    const l = this.setup.lamps;
+    if (!l || !this.lampsLit || this.turn % l.every) return;
+    this.lampsLit--;
+    this.emit({ t: 'lamps', lit: this.lampsLit, count: l.count });
+    this.msg(`${this.setup.enemies[0].name} put out a lamp. Your side hits weaker in the dark.`);
+    this.sayOnce('lamp_out', this.setup.enemies[0].name, l.says?.out);
+  }
+
+  private lightLamp(): void {
+    const l = this.setup.lamps;
+    if (!l || this.lampsLit >= l.count) return;
+    this.lampsLit++;
+    this.emit({ t: 'lamps', lit: this.lampsLit, count: l.count });
+    this.msg('The reaction lights a lamp again!');
+    this.sayOnce('lamp_back', this.setup.enemies[0].name, l.says?.back);
+  }
+
+  private wakePartner(): void {
+    const { ally, enemies } = this.setup;
+    const w = ally?.wakes;
+    const g = ally?.glims[0];
+    if (!w || !g || this.awake.has(g.uid) || enemies.flatMap((p) => p.glims).filter((q) => q.hp > 0).length > w.foesLeft) return;
+    this.awake.add(g.uid);
+    g.moves = [...w.moves];
+    if (g.hp <= 0) {
+      // Even one that has fallen gets up again, and whoever stood in for it steps back.
+      const standIn = this.active[0][1];
+      if (standIn && standIn.glim.hp > 0) {
+        this.msg(`${this.label(standIn)} makes room for ${displayName(g)}.`);
+        this.emit({ t: 'recall', id: standIn.id, uid: standIn.glim.uid });
+        this.active[0][1] = null;
+      }
+      g.hp = 1;
+      this.sendIn(0, 1, 0);
+    }
+    const c = this.active[0][1]!;
+    this.emit({ t: 'wake', id: c.id });
+    this.msg(`${this.label(c)} is wide awake!`);
+    this.healCombatant(c, Math.floor(c.stats.hp * w.heals));
+    c.stamina = c.maxStamina;
+    this.emit({ t: 'stamina', id: c.id, value: c.stamina, max: c.maxStamina });
+  }
+
+  isAwake(c: Combatant): boolean {
+    return !c.party.wakes || this.awake.has(c.glim.uid);
+  }
+
+  /** A trainer's line, the first time it fits. */
+  private sayOnce(key: string, name: string, line: string | undefined): void {
+    if (!line || this.said.has(key)) return;
+    this.said.add(key);
+    this.emit({ t: 'msg', text: `${name}: "${line}"`, spoken: true });
   }
 
   private leaveEcho(c: Combatant, type: TypeId): void {
@@ -841,10 +919,7 @@ export class Battle {
   private tellTactic(c: Combatant, what: keyof TacticLines): void {
     if (c.party.tactic !== 'echoThief') return;
     this.msg(what === 'steal' ? `${c.party.name} used the Echo your side left!` : `${c.party.name} sang over the Echo your side left!`);
-    const line = c.party.says?.[what];
-    if (!line || this.said.has(what)) return;
-    this.said.add(what);
-    this.emit({ t: 'msg', text: `${c.party.name}: "${line}"`, spoken: true });
+    this.sayOnce(what, c.party.name, c.party.says?.[what]);
   }
 
   /** Damage formula. Exposed (with deterministic options) for tests & AI. */
@@ -885,7 +960,7 @@ export class Battle {
       if (atkSp.ability === 'echo_sense') m *= 1.25;
       if (cAlly && cAlly.glim.hp > 0 && speciesOf(cAlly.glim).ability === 'chorus') m *= 1.3;
     }
-    if (c.side === 1) m *= ENEMY_DAMAGE[this.difficulty];
+    m *= c.side === 1 ? ENEMY_DAMAGE[this.difficulty] : this.lampPower();
     return { damage: Math.max(1, Math.floor(base * m)), mult: typeMult };
   }
 

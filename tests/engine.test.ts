@@ -379,6 +379,102 @@ describe('battle flow', () => {
     expect(hits('echoThief')).toBeGreaterThan(hits(undefined));
   });
 
+  describe('the last battle', () => {
+    const rule = { count: 5, every: 2, loss: 0.06 };
+    const rest = (...ids: string[]) => new Map<string, Action>(ids.map((id) => [id, { kind: 'rest' }]));
+    const quiet = (lamps?: typeof rule) => battle({ seed: 5, format: 'double', lamps, player: party('P', [['cindle', 45, ['cinder']], ['kitefinch', 45, ['gust']]], 'player'), enemies: [party('E', [['cargolem', 45, ['glare']], ['cargolem', 45, ['glare']]], 'ai', 'trainer')] });
+
+    it('a lamp goes out every second turn, down to none, and each takes its share of the player\'s damage only', () => {
+      const b = quiet(rule);
+      const [mine, foe] = [b.active[0][0]!, b.active[1][0]!];
+      const hit = (from: typeof mine, to: typeof mine) => b.computeDamage(from, to, { ...MOVES.cinder, power: 400 }, { roll: 1 }).damage;
+      const [full, back] = [hit(mine, foe), hit(foe, mine)];
+      const seen: number[] = [];
+      for (let t = 0; t < 14; t++) {
+        b.submitTurn(rest('0-0', '0-1'));
+        seen.push(b.lampsLit);
+        for (const c of b.all()) c.stages.atk = 0;
+      }
+      expect(seen).toEqual([5, 4, 4, 3, 3, 2, 2, 1, 1, 0, 0, 0, 0, 0]);
+      expect(b.lampPower()).toBeCloseTo(0.7);
+      expect(hit(mine, foe) / full).toBeCloseTo(0.7, 1);
+      expect(hit(foe, mine)).toBe(back);
+    });
+
+    it('an Echo reaction of the player\'s side lights one again, but never more than there are', () => {
+      const b = quiet(rule);
+      const react = () => b.submitTurn(new Map<string, Action>([['0-0', { kind: 'move', move: 'cinder', target: '1-0' }], ['0-1', { kind: 'move', move: 'gust', target: '1-0' }]]));
+      expect(react().some((e) => e.t === 'reaction')).toBe(true);
+      expect(b.lampsLit).toBe(5);
+      b.lampsLit = 2;
+      b.turn = 2;
+      react();
+      expect(b.lampsLit).toBe(3);
+    });
+
+    it('leaves every other battle alone', () => {
+      const b = quiet();
+      const ev = [...Array(4)].flatMap(() => b.submitTurn(rest('0-0', '0-1')));
+      expect(b.lampPower()).toBe(1);
+      expect(ev.some((e) => e.t === 'lamps' || e.t === 'wake')).toBe(false);
+    });
+
+    const beside = () => {
+      const ally = { ...party('Phaross', [['phaross', 45, ['steady_breath']]], 'ai', 'trainer'), wakes: { foesLeft: 1, heals: 1, moves: ['homeward_beam'], enters: '' } };
+      return battle({ seed: 9, format: 'double', player: party('P', [['cargolem', 50, ['glare']]], 'player'), ally, enemies: [party('E', [['puffkin', 5, ['steady_breath']], ['puffkin', 5, ['steady_breath']], ['puffkin', 5, ['steady_breath']]], 'ai', 'trainer')] });
+    };
+
+    it('the partner wakes once, healed, when few foes are left', () => {
+      const b = beside();
+      const p = b.active[0][1]!;
+      p.glim.hp = 10;
+      expect(b.submitTurn(rest('0-0')).some((e) => e.t === 'wake')).toBe(false);
+      expect(b.isAwake(p)).toBe(false);
+      for (const g of b.setup.enemies[0].glims.slice(1)) g.hp = 0;
+      expect(b.submitTurn(rest('0-0')).filter((e) => e.t === 'wake')).toHaveLength(1);
+      expect([p.glim.hp, p.glim.moves, b.isAwake(p)]).toEqual([p.stats.hp, ['homeward_beam'], true]);
+      expect(b.submitTurn(rest('0-0')).some((e) => e.t === 'wake')).toBe(false);
+    });
+
+    it('lets the player fill a fallen partner\'s place, until the partner wakes and takes it back', () => {
+      const ally = { ...party('Phaross', [['phaross', 45, ['steady_breath']]], 'ai', 'trainer'), wakes: { foesLeft: 1, heals: 0.5, moves: ['homeward_beam'], enters: '' } };
+      const b = battle({ seed: 9, format: 'double', player: party('P', [['cargolem', 50, ['glare']], ['snailor', 50, ['glare']], ['cindle', 50, ['glare']]], 'player'), ally, enemies: [party('E', [['puffkin', 5, ['steady_breath']], ['puffkin', 5, ['steady_breath']], ['puffkin', 5, ['steady_breath']]], 'ai', 'trainer')] });
+      expect(b.pendingReplacements()).toEqual([]);
+      const fall = () => { ally.glims[0].hp = 0; b.active[0][1] = null; };
+      fall();
+      b.submitTurn(rest('0-0'));
+      expect(b.pendingReplacements()).toEqual([1]);
+      b.submitReplacement(1, 1);
+      expect(b.playerControlled().map((c) => c.glim.species)).toEqual(['cargolem', 'snailor']);
+      expect(b.benchFor(0, 1)).toEqual([2]);
+      for (const g of b.setup.enemies[0].glims.slice(1)) g.hp = 0;
+      const ev = b.submitTurn(rest('0-0', '0-1'));
+      expect(ev.filter((e) => ['recall', 'send', 'wake'].includes(e.t)).map((e) => e.t)).toEqual(['recall', 'send', 'wake']);
+      expect(b.active[0].map((c) => c!.glim.species)).toEqual(['cargolem', 'phaross']);
+      expect(b.setup.player.glims[1].hp).toBeGreaterThan(0);
+      expect(b.benchFor(0, 0)).toEqual([1, 2]);
+      fall();
+      b.submitTurn(rest('0-0'));
+      expect(b.pendingReplacements()).toEqual([1]);
+    });
+
+    it('goes on without a fallen partner, who gets up again when it wakes, and only that once', () => {
+      const b = beside();
+      const p = b.active[0][1]!;
+      const fall = () => { b.setup.ally!.glims[0].hp = 0; b.active[0][1] = null; };
+      fall();
+      expect(b.submitTurn(rest('0-0')).some((e) => e.t === 'wake')).toBe(false);
+      expect(b.result).toBeNull();
+      expect(b.active[0][1]).toBeNull();
+      for (const g of b.setup.enemies[0].glims.slice(1)) g.hp = 0;
+      expect(b.submitTurn(rest('0-0')).filter((e) => e.t === 'wake' || e.t === 'send').map((e) => e.t)).toEqual(['send', 'wake']);
+      expect(b.active[0][1]!.glim.hp).toBe(p.stats.hp);
+      fall();
+      expect(b.submitTurn(rest('0-0')).some((e) => e.t === 'wake')).toBe(false);
+      expect(b.result).toBeNull();
+    });
+  });
+
   it('Brannoc sets off Firewhirl with a partner', () => {
     const team = TRAINERS.brannoc.team.map((g): [string, number, string[]] => [g.species, g.level, g.moves!]);
     let whirls = 0;

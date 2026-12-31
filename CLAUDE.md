@@ -29,7 +29,7 @@ Original pixel-art monster-taming RPG: Phaser 3 + Vite + TypeScript, offline, 48
   the third night), `feat/vigil-long-watch` (merged: nights 4 and 5, 12 Glims, the endless Long Watch), `balance/vigil` (merged: final numbers, and Brannoc's extra
   starting light after two losses in a row).
 - **Milestone 5 has begun.** Branches, in order, each with its own short plan: `feat/m5-causeway` (merged: The Light begins, the
-  frozen sea and the lighthouse island), `-lighthouse-floors` (merged: three memory floors, up to Rowan on the stairs), `-warden-rowan` (built: Tamsin comes up, the Echo thief battle, the shut hatch), `-orlo-and-phaross`, `-endings`, `-post-game`,
+  frozen sea and the lighthouse island), `-lighthouse-floors` (merged: three memory floors, up to Rowan on the stairs), `-warden-rowan` (merged: Tamsin comes up, the Echo thief battle, the shut hatch), `-orlo-and-phaross` (built: the lamp room, Orlo's story and the last battle), `-endings`, `-post-game`,
   and `balance/m5-final-pass`.
 - **Later:** gamepad support. The user has no controller to test with right now, so do not start it until they ask.
 - **After Milestone 5:** Milestone 6 is balance and polish. The user wants frame rate work (a 120 fps cap, smoother movement) left alone for now.
@@ -64,7 +64,10 @@ Original pixel-art monster-taming RPG: Phaser 3 + Vite + TypeScript, offline, 48
 - From Act 3 on, a careful player on Normal beats ordinary trainers 85 to 90% of the time.
 - The first healthy Glim walks behind the player (an option, on by default). It never blocks the way, stays away in wind,
   on ice and in scenes, and talking to it does not raise friendship.
-- Every Warden battle is a double battle, Rowan's too when it comes.
+- Every Warden battle is a double battle, Rowan's too.
+- Orlo puts out a lamp every second turn, and the player's side hits weaker for each dark one; Echo reactions light them again.
+  Phaross fights beside the player half asleep, and wakes once Orlo is down to three Glims. If it falls, the player sends another Glim in its place
+  until it gets up again: never two against one while somebody is on the bench. After a loss the team is healed on the spot.
 - Main menu entries have number keys, 1 to 9 then 0, only while the menu is open.
 - In battle, types, multipliers and turns left are always shown, and I opens the info pages.
 - The Vigil: only the first one is required, after beating Brannoc. Only caught Glims can fight (copies are caught
@@ -89,9 +92,9 @@ Original pixel-art monster-taming RPG: Phaser 3 + Vite + TypeScript, offline, 48
   a server of its own (port 5199). While building, run the affected parts with `--fast`.
   Before the user merges, run all parts with `--fast`. If timing changed (movement, wind, ice, races, animations), also run
   the affected parts without it. Run all parts without it once, at the end of each milestone (agreed with the user).
-- `npm run playtest -- <shots folder> [1 to 65]` (real browser; 2 needs the save from 1, 3
+- `npm run playtest -- <shots folder> [1 to 68]` (real browser; 2 needs the save from 1, 3
   the one from 2, 4 to 48 start from `tests/fixtures/` and can run side by side; 49 to 56 hold Vigils,
-  57 to 60 play the Sea Road, 61 to 65 the lighthouse).
+  57 to 60 play the Sea Road, 61 to 65 the lighthouse, 66 to 68 the lamp room).
 - Do not edit `src/` or `public/` during a playtest: a part would get half-changed code.
 - Art is generated: edit `scripts/art/`, then `npm run art`. Do not edit PNGs in `public/assets/`.
 - Existing saves must keep loading. Content lives in `src/data/`, not in the engine.

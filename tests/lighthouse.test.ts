@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { causeway } from '../src/data/maps/causeway';
 import { LAST_LAMPS, lighthouse1, lighthouse2, lighthouse3, RUG_START, RUG_WAY, RUGS, winterSun } from '../src/data/maps/lighthouse';
+import { lighthouseCrown } from '../src/data/maps/theCrown';
 import { palefrostInn } from '../src/data/maps/palefrost';
 import type { Cmd, Cond, MapData } from '../src/data/mapSchema';
 import { beamPath } from '../src/engine/beam';
@@ -220,5 +221,45 @@ describe('Rowan on the stairs', () => {
     expect(['1,2', '2,3', '3,2'].some((p) => !at.has(p))).toBe(true);
     expect(at.has('2,3')).toBe(false);
     expect(step(s, lighthouse3, 20, 1)).toBe(true);
+    expect(s.quests.light.stage).toBe(10);
+    expect(s.warps).toEqual(['lighthouse_crown']);
+    step(s, lighthouse3, 20, 1);
+    expect(s.warps).toEqual(['lighthouse_crown', 'lighthouse_crown']);
+  });
+});
+
+describe('Orlo in the lamp room', () => {
+  const npc = (id: string) => lighthouseCrown.npcs.find((n) => n.id === id)!;
+  const there = (s: State) => lighthouseCrown.npcs.filter((n) => holds(s, n.cond)).map((n) => n.id);
+  const up = (): State => ({ ...fresh(10), flags: { rowan_remembers: true } });
+
+  it.each([0, 1])('tells everything, loses nothing by a lost battle, and puts his lantern down after a won one (answers %i)', (pick) => {
+    const s = up();
+    expect(there(s)).toEqual(['orlo']);
+    run(s, lighthouseCrown.triggers![0].script, pick); // the battle is lost: the flag for a won one is not set here
+    expect(s.flags.orlo_told).toBe(true);
+    expect(!!s.flags.orlo_lost_once).toBe(pick === 0);
+    expect(s.quests.light.stage).toBe(10);
+    expect(there(s)).toEqual(['orlo', 'phaross']);
+    expect(step(s, lighthouseCrown, 8, 9)).toBe(false);
+    run(s, npc('orlo').script!, 1);
+    expect(s.quests.light.stage).toBe(10);
+    s.flags.beat_orlo = true;
+    run(s, npc('orlo').script!, 0);
+    expect(s.quests.light).toEqual({ stage: 11, done: false });
+    expect(there(s)).toEqual(['orloAfter', 'pharossAfter']);
+    for (const id of there(s)) run(s, npc(id).script!);
+  });
+
+  it('everybody can be reached, and the way down stays open, at every step', () => {
+    for (const [stage, told] of [[10, false], [10, true], [11, true]] as const) {
+      const s = { ...fresh(stage), flags: { orlo_told: told } };
+      const b = room(s, lighthouseCrown);
+      const people = lighthouseCrown.npcs.filter((n) => holds(s, n.cond));
+      for (const n of people) b.solid[n.y * b.w + n.x] = 1;
+      const seen = reachable(b, 8, 10);
+      const near = (x: number, y: number) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => seen[(y + dy) * b.w + x + dx]);
+      for (const t of [...people, ...lighthouseCrown.interacts!, ...lighthouseCrown.warps]) expect(near(t.x, t.y), `${stage}: ${t.x},${t.y}`).toBe(true);
+    }
   });
 });

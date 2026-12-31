@@ -70,6 +70,11 @@ export function fieldPage(e: Battle): InfoPage {
         typeRow(b, RESIST_X, y + 34, 'Resists', weak);
       });
       ui.text(b, 12, 30 + all.length * CARD_H, fieldText(e), UI.accent);
+      const { lamps } = e.setup;
+      if (lamps) {
+        const share = (n: number) => `${Math.round(n * 100)}%`;
+        ui.text(b, 12, 41 + all.length * CARD_H, `${e.lampsLit} of ${lamps.count} lamps lit: your side hits ${share(1 - e.lampPower())} weaker. Reactions light a lamp again.`, UI.accent);
+      }
     },
   };
 }

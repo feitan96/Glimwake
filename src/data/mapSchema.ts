@@ -55,7 +55,8 @@ export type Cmd =
 
 export interface NpcDef {
   id: string;
-  sprite: string;
+  sprite?: string;
+  glim?: string; // a Glim that stands here instead of a person
   name?: string;
   x: number;
   y: number;

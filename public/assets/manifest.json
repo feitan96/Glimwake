@@ -1596,6 +1596,48 @@
   ]
  },
  {
+  "path": "assets/glims/phaross.png",
+  "group": "Glims — battle (64x64, 2-frame idle)",
+  "name": "Phaross",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/phaross_ow.png",
+  "group": "Glims — overworld (4 directions)",
+  "name": "Phaross",
+  "frameW": 32,
+  "frameH": 32,
+  "frames": 8,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    6,
+    7
+   ]
+  ]
+ },
+ {
   "path": "assets/chars/player0.png",
   "group": "Characters (16x24, 4-direction walk)",
   "name": "player0",
@@ -6464,6 +6506,11 @@
   "path": "assets/bg/battle_tower.png",
   "group": "Backdrops",
   "name": "battle — Inside the lighthouse"
+ },
+ {
+  "path": "assets/bg/battle_crown.png",
+  "group": "Backdrops",
+  "name": "battle — The lamp room"
  },
  {
   "path": "assets/bg/battle_lighthouse.png",

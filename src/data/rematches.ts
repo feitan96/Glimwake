@@ -5,6 +5,8 @@ export interface RematchData {
   ally?: string; // trainer who fights beside the player
   map: string; // where it first happened; sets the background
   tab: string;
+  /** Not offered before this flag is set, even if it has been won. */
+  from?: string;
   /** For story battles that go on after a loss: when the story has moved past them. */
   passed?: { flag: string } | { quest: string; stage: number };
 }
@@ -18,6 +20,7 @@ export const REMATCH_LIST: RematchData[] = [
   { trainer: 'kestra', map: 'galehook_cliffs', tab: WARDENS },
   { trainer: 'edda', map: 'palefrost', tab: WARDENS },
   { trainer: 'rowan', map: 'lighthouse_3', tab: WARDENS },
+  { trainer: 'orlo', ally: 'phaross_ally', map: 'lighthouse_crown', tab: WARDENS, from: 'chapter6' },
 
   { trainer: 'tamsin_1', map: 'wickham', tab: MOSSBACK, passed: { flag: 'got_starter' } },
   { trainer: 'pip', map: 'mossback', tab: MOSSBACK },

@@ -39,7 +39,16 @@ describe('rebattle list', () => {
   });
 
   it('knows which battles are doubles', () => {
-    expect(REMATCH_LIST.filter(isDouble).map((r) => r.trainer)).toEqual(['brannoc', 'ysolde', 'kestra', 'edda', 'rowan', 'twins', 'hush_a', 'haul_crew', 'lamp_patrol', 'rope_team', 'hush_e', 'firewood_crew', 'hush_g', 'lamp_walkers', 'hush_k']);
+    expect(REMATCH_LIST.filter(isDouble).map((r) => r.trainer)).toEqual(['brannoc', 'ysolde', 'kestra', 'edda', 'rowan', 'orlo', 'twins', 'hush_a', 'haul_crew', 'lamp_patrol', 'rope_team', 'hush_e', 'firewood_crew', 'hush_g', 'lamp_walkers', 'hush_k']);
+  });
+});
+
+describe('Orlo', () => {
+  it('is only offered after the ending, not right after the last battle', () => {
+    const offered = (flags: Record<string, boolean>) => availableRematches({ flags, quests: {} }).some((r) => r.trainer === 'orlo');
+    expect(offered({ beat_orlo: true })).toBe(false);
+    expect(offered({ beat_orlo: true, chapter6: true })).toBe(true);
+    expect(offered({ chapter6: true })).toBe(false);
   });
 });
 

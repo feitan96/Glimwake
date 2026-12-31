@@ -17,7 +17,8 @@ const average = (team: Team): number => team.reduce((sum, g) => sum + g.level, 0
 
 /** Battles the player has won, or that the story has moved past. */
 export function availableRematches(s: Pick<GameState, 'flags' | 'quests'>, list: RematchData[] = REMATCH_LIST): RematchData[] {
-  return list.filter(({ trainer, passed }) => {
+  return list.filter(({ trainer, passed, from }) => {
+    if (from && !s.flags[from]) return false;
     if (s.flags[`beat_${trainer}`]) return true;
     if (!passed) return false;
     return 'flag' in passed ? !!s.flags[passed.flag] : (s.quests[passed.quest]?.stage ?? -1) >= passed.stage;
