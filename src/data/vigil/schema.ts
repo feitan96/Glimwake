@@ -62,6 +62,7 @@ export interface VigilNight {
   xp: number; // for each Glim that fought, the first time
   builds: BuildId[]; // what can be built
   blows: boolean; // whether Brannoc can strike the anvil, once
+  dimHp?: Record<'story' | 'normal' | 'hard', number>; // times the usual HP of Dims, instead of the usual factors
   lesson: string[]; // what is new tonight
   finale?: boolean; // the story goes on right after the first win
   waves: VigilWave[];
