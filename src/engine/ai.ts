@@ -29,9 +29,16 @@ const HURT = 0.8;
 /** Score for a Warden to start a Gust Lane, high enough to open with it unless a knockout is on offer. */
 const WARDEN_LANE = 75;
 
+/** Echo thieves: scores for reacting to an Echo the foes left, for hitting whoever leaves them, and for singing over one. */
+const STEAL_ECHO = 45;
+const HUNT_SETTER = 18;
+const OVERWRITE_ECHO = 130;
+
 function reactsTo(c: Combatant, echo: TypeId): boolean {
   return c.glim.moves.some((m) => MOVES[m] && MOVES[m].category !== 'status' && !!findReaction(echo, MOVES[m].type));
 }
+
+const callsEcho = (a: Action | undefined): boolean => a?.kind === 'move' && MOVES[a.move].effects.some((ef) => ef.kind === 'echoCall');
 
 /** Whether a partner that has already planned its move will set off an Echo reaction with it. */
 function aboutToReact(b: Battle, ally: Combatant, planned: Map<string, Action>): boolean {
@@ -44,9 +51,12 @@ function scoreMove(b: Battle, c: Combatant, mv: MoveData, targetId: string | und
   const foes = b.foesOf(c);
   const hpFrac = c.glim.hp / c.stats.hp;
   let score = 0;
+  const thief = c.party.tactic === 'echoThief';
+  const foesEcho = b.echo && b.echo.side !== c.side ? b.echo.type : null;
 
   if (mv.category !== 'status') {
-    const { reaction } = smart ? projectedEcho(b, c, planned, mv) : { reaction: null };
+    const { reaction, echoBefore } = smart ? projectedEcho(b, c, planned, mv) : { reaction: null, echoBefore: null };
+    if (thief && reaction && foesEcho && echoBefore === foesEcho) score += STEAL_ECHO;
     const rMult = reaction?.powerMult ?? 1;
     let targets: Combatant[] = [];
     if (mv.target === 'enemy') {
@@ -63,6 +73,7 @@ function scoreMove(b: Battle, c: Combatant, mv: MoveData, targetId: string | und
         score -= frac * 140 + (dmg >= t.glim.hp ? 80 : 0);
       } else {
         score += frac * 100 + (dmg >= t.glim.hp ? 45 : 0);
+        if (thief && b.lastSetter[t.side] === t.glim.uid) score += HUNT_SETTER;
         // Focus fire: partner already attacking this target.
         if (smart && ally) {
           const pa = planned.get(ally.id);
@@ -129,6 +140,8 @@ function scoreMove(b: Battle, c: Combatant, mv: MoveData, targetId: string | und
           const t = speciesOf(c.glim).types[0];
           if (ally && t !== 'plain' && smart) {
             score += reactsTo(ally, t) ? 32 : 0;
+            // Nothing is sung over that the partner is about to use, or that the foes cannot use either.
+            if (thief && foesEcho && foesEcho !== t && !aboutToReact(b, ally, planned) && !callsEcho(planned.get(ally.id)) && foes.some((f) => reactsTo(f, foesEcho))) score += OVERWRITE_ECHO;
           }
           break;
         }

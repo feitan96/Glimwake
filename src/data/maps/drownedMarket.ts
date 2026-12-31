@@ -62,7 +62,11 @@ const ysoldeScript: Cmd[] = [{
         then: [{
           if: { quest: 'low_tide', done: false },
           then: [{ say: 'The grey ones were in the old market hall, east of Lantern Street. If they have moved on, they went by water. Try the wreck.', who: 'Warden Ysolde' }],
-          else: ysoldeTalk,
+          else: [{
+            if: { flag: 'rowan_remembers' },
+            then: [{ say: ['The scarf boy has his name back? Good. I wrote him down as "passenger, one way". I do not like to be wrong in a ledger.', 'I have crossed out "one way". No charge, love. Do not tell anyone about that either.'], who: 'Warden Ysolde' }],
+            else: ysoldeTalk,
+          }],
         }],
         else: [
           { say: ['Now, that job. My first ledger is still at my old shop on Low Street. Every plank I ever lent is in it.', 'The street is dry only at low tide, after dark. South of the old gardens, in the Sunken Streets. I would go, but these boots are silk.'], who: 'Warden Ysolde' },

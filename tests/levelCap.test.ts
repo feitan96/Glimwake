@@ -27,7 +27,7 @@ describe('level cap', () => {
   });
 
   it('is the Warden’s strongest Glim on Hard, and on Normal 2 more or, from Kestra on, 1 more', () => {
-    for (const [until, warden, above] of [['chapter2', 'brannoc', 2], ['chapter3', 'ysolde', 2], ['chapter4', 'kestra', 1], ['chapter5', 'edda', 1]] as const) {
+    for (const [until, warden, above] of [['chapter2', 'brannoc', 2], ['chapter3', 'ysolde', 2], ['chapter4', 'kestra', 1], ['chapter5', 'edda', 1], [undefined, 'rowan', 2]] as const) {
       expect(LEVEL_CAPS.find((c) => c.until === until)!.caps).toEqual({ normal: best(warden) + above, hard: best(warden) });
     }
   });

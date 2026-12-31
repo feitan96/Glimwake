@@ -16,5 +16,5 @@ export const LEVEL_CAPS: LevelCap[] = [
   { until: 'chapter3', caps: { normal: 30, hard: 28 } }, // Ysolde
   { until: 'chapter4', caps: { normal: 33, hard: 32 } }, // Kestra
   { until: 'chapter5', caps: { normal: 38, hard: 37 } }, // Edda
-  { caps: { normal: 45, hard: 43 } },
+  { caps: { normal: 45, hard: 43 } }, // Rowan
 ];

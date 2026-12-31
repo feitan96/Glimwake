@@ -176,10 +176,49 @@ describe('the stairs', () => {
     expect(s.flags[`lh${floor}_free`]).toBe(true);
     expect(canClimb(s, m, stairs)).toBe(true);
   });
-  it('have Rowan on them at the top, who moves the story on once', () => {
-    const s = fresh();
-    const rowan = lighthouse3.npcs.find((n) => n.id === 'rowan')!;
-    for (const pick of [0, 1]) run(s, rowan.script!, pick);
-    expect(s.quests.light).toEqual({ stage: 6, done: false });
+});
+
+describe('Rowan on the stairs', () => {
+  const npc = (m: MapData, id: string) => m.npcs.find((n) => n.id === id)!;
+  const talk = (s: State, m: MapData, id: string, pick = 0) => { expect(holds(s, npc(m, id).cond), id).toBe(true); run(s, npc(m, id).script!, pick); };
+  const upstairs = (stage: number): State => ({ ...fresh(stage), flags: { lh3_free: true, tamsin_at_door: true, lighthouse_open: true } });
+
+  it.each([0, 1])('is fetched by his sister, fights, and remembers (answers %i)', (pick) => {
+    const s = upstairs(5);
+    talk(s, lighthouse3, 'rowan', pick);
+    expect(s.quests.light.stage).toBe(6);
+    talk(s, lighthouse3, 'rowan');
+    expect(s.quests.light.stage).toBe(7);
+    talk(s, lighthouse3, 'rowan');
+    expect(s.quests.light.stage).toBe(7);
+    talk(s, causeway, 'tamsin', pick);
+    expect(s.quests.light.stage).toBe(8);
+    expect(s.warps).toEqual(pick ? [] : ['lighthouse_3']);
+    expect(holds(s, npc(causeway, 'tamsin').cond)).toBe(false);
+    // Wanting to rest first loses nothing.
+    talk(s, lighthouse3, 'rowan', 1);
+    expect(s.quests.light.stage).toBe(8);
+    talk(s, lighthouse3, 'rowan', 0);
+    expect(s.quests.light).toEqual({ stage: 9, done: false });
+    for (const id of ['rowan', 'tamsin']) expect(holds(s, npc(lighthouse3, id).cond)).toBe(false);
+    for (const id of ['rowanHome', 'tamsinHome']) talk(s, lighthouse3, id);
+  });
+
+  it('also comes up for those who skip his second talk', () => {
+    const s = upstairs(6);
+    talk(s, causeway, 'tamsin', 1);
+    expect(s.quests.light.stage).toBe(8);
+  });
+
+  it('can be reached with Tamsin beside him, and frees the way to the hatch and the stove', () => {
+    const before = room(upstairs(8), lighthouse3);
+    const seen = reachable(before, 12, 12);
+    expect(seen[3 * before.w + 20]).toBe(1);
+    const s = { ...upstairs(9), flags: { ...upstairs(9).flags, rowan_remembers: true } };
+    expect(canClimb(s, lighthouse3, 20)).toBe(true);
+    const at = new Set(lighthouse3.npcs.filter((n) => holds(s, n.cond)).map((n) => `${n.x},${n.y}`));
+    expect(['1,2', '2,3', '3,2'].some((p) => !at.has(p))).toBe(true);
+    expect(at.has('2,3')).toBe(false);
+    expect(step(s, lighthouse3, 20, 1)).toBe(true);
   });
 });

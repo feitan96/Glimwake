@@ -335,6 +335,50 @@ describe('battle flow', () => {
     expect(sleeps / 40).toBeGreaterThan(0.5);
   });
 
+  it('Rowan steals Echoes, sings over them, and says so', () => {
+    const team = TRAINERS.rowan.team.map((g): [string, number, string[]] => [g.species, g.level, g.moves!]);
+    const count = (tactic: PartyRef['tactic']) => {
+      let [steals, songs] = [0, 0];
+      for (let seed = 1; seed <= 60; seed++) {
+        const foe = { ...party('Rowan', team, 'ai', 'warden'), tactic, says: TRAINERS.rowan.says };
+        const b = battle({ seed, format: 'double', player: party('P', ['hearthorn', 'porchmoth', 'moorwhal', 'verdantome', 'yarnulf'].map((s): [string, number] => [s, 44]), 'ai'), enemies: [foe] });
+        let theirs = false;
+        const lines: string[] = [];
+        while (!b.result && b.turn < 60) {
+          for (const e of b.submitTurn(new Map())) {
+            if (e.t === 'reaction' && e.by.startsWith('1-') && theirs) steals++;
+            if (e.t === 'echo') theirs = e.echo?.side === 0;
+            if (e.t === 'move' && e.id.startsWith('1-') && e.move === 'echo_call') songs++;
+            if (e.t === 'msg' && e.text.startsWith('Rowan: "')) lines.push(e.text);
+          }
+        }
+        // Each line comes once, and only from somebody who fights this way.
+        expect(new Set(lines).size).toBe(lines.length);
+        if (!tactic) expect(lines).toEqual([]);
+      }
+      return { steals: steals / 60, songs: songs / 60 };
+    };
+    const [thief, other] = [count('echoThief'), count(undefined)];
+    expect(thief.steals).toBeGreaterThan(1);
+    expect(thief.songs).toBeGreaterThan(0.5);
+    expect(other.songs).toBeLessThan(0.2);
+  });
+
+  it('an Echo thief goes for whoever left the last Echo', () => {
+    const hits = (tactic: PartyRef['tactic']) => {
+      let n = 0;
+      for (let seed = 1; seed <= 60; seed++) {
+        const b = battle({ seed, format: 'double', player: party('P', [['cargolem', 45, ['glare']], ['cargolem', 45, ['glare']]], 'player'), enemies: [{ ...party('E', [['conchord', 41, ['bottle_rocket']], ['conchord', 41, ['bottle_rocket']]], 'ai', 'warden'), tactic }] });
+        b.lastSetter[0] = b.active[0][1]!.glim.uid;
+        b.submitTurn(new Map<string, Action>([['0-0', { kind: 'rest' }], ['0-1', { kind: 'rest' }]]));
+        for (const id of ['1-0', '1-1']) { const a = b.turnActions.get(id); if (a?.kind === 'move' && a.target === '0-1') n++; }
+      }
+      return n;
+    };
+    expect(hits('echoThief')).toBeGreaterThan(100);
+    expect(hits('echoThief')).toBeGreaterThan(hits(undefined));
+  });
+
   it('Brannoc sets off Firewhirl with a partner', () => {
     const team = TRAINERS.brannoc.team.map((g): [string, number, string[]] => [g.species, g.level, g.moves!]);
     let whirls = 0;

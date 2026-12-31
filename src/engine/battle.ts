@@ -1,4 +1,4 @@
-import type { MoveData, ReactionData, StageKey, StatusId, Stats, TypeId } from '../data/schema';
+import type { MoveData, ReactionData, StageKey, StatusId, Stats, Tactic, TacticLines, TypeId } from '../data/schema';
 import { MOVES } from '../data/moves';
 import { ITEMS } from '../data/items';
 import { STATUSES, type StatusData } from '../data/statuses';
@@ -22,6 +22,8 @@ export interface PartyRef {
   glims: GlimInstance[];
   controller: 'player' | 'ai';
   ai: AiLevel;
+  tactic?: Tactic;
+  says?: TacticLines;
 }
 
 export interface BattleSetup {
@@ -61,7 +63,7 @@ export interface EchoState {
 }
 
 export type BattleEvent =
-  | { t: 'msg'; text: string }
+  | { t: 'msg'; text: string; spoken?: boolean } // spoken: a trainer says it, so it stays longer
   | { t: 'send'; id: string; uid: string; side: SideId; slot: number; species: string; name: string; alt: boolean; level: number; xp: number; hp: number; maxHp: number; stamina: number; maxStamina: number; status: StatusId | null }
   | { t: 'recall'; id: string; uid: string }
   | { t: 'move'; id: string; move: string; targets: string[]; reaction?: string }
@@ -155,6 +157,10 @@ export class Battle {
   private allParticipants = new Set<string>();
   pendingLearns: Array<{ uid: string; move: string }> = [];
   private events: BattleEvent[] = [];
+
+  /** The Glim (uid) on each side that left the latest Echo. */
+  lastSetter: [string | null, string | null] = [null, null];
+  private said = new Set<string>();
 
   constructor(setup: BattleSetup) {
     this.setup = setup;
@@ -715,6 +721,7 @@ export class Battle {
     if (reaction) {
       this.emit({ t: 'reaction', reaction: reaction.id, by: c.id });
       this.msg(`Echo reaction: ${reaction.name}!`);
+      if (this.echo && this.echo.side !== c.side) this.tellTactic(c, 'steal');
     }
 
     // Field-level status moves.
@@ -734,8 +741,9 @@ export class Battle {
         const t = speciesOf(c.glim).types[0];
         if (t === 'plain') this.msg('But it has no memory to sing...');
         else {
-          this.echo = { type: t, by: c.id, side: c.side, setTurn: this.turn };
-          this.emit({ t: 'echo', echo: this.echo });
+          const over = !!this.echo && this.echo.side !== c.side;
+          this.leaveEcho(c, t);
+          if (over) this.tellTactic(c, 'overwrite');
         }
       } else if (ef.kind === 'protect') {
         c.protecting = true;
@@ -819,9 +827,24 @@ export class Battle {
       this.echo = null;
       this.emit({ t: 'echo', echo: null });
     } else if (damaging && anyHit && mv.type !== 'plain') {
-      this.echo = { type: mv.type, by: c.id, side: c.side, setTurn: this.turn };
-      this.emit({ t: 'echo', echo: this.echo });
+      this.leaveEcho(c, mv.type);
     }
+  }
+
+  private leaveEcho(c: Combatant, type: TypeId): void {
+    this.echo = { type, by: c.id, side: c.side, setTurn: this.turn };
+    this.lastSetter[c.side] = c.glim.uid;
+    this.emit({ t: 'echo', echo: this.echo });
+  }
+
+  /** Trainers with a tactic say what they just did, so that it can be played around. */
+  private tellTactic(c: Combatant, what: keyof TacticLines): void {
+    if (c.party.tactic !== 'echoThief') return;
+    this.msg(what === 'steal' ? `${c.party.name} used the Echo your side left!` : `${c.party.name} sang over the Echo your side left!`);
+    const line = c.party.says?.[what];
+    if (!line || this.said.has(what)) return;
+    this.said.add(what);
+    this.emit({ t: 'msg', text: `${c.party.name}: "${line}"`, spoken: true });
   }
 
   /** Damage formula. Exposed (with deterministic options) for tests & AI. */

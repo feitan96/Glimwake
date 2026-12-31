@@ -828,7 +828,7 @@ export class World extends Phaser.Scene {
 
   private party(t: TrainerData): PartyRef {
     const glims = t.team.map((g) => createGlim(g.species === '$rival' ? formAtLevel(rivalId(), g.level) : g.species, g.level, session.rng, { moves: g.moves, alt: false, metAt: 'trainer' }));
-    return { name: t.name, glims, controller: 'ai', ai: t.ai };
+    return { name: t.name, glims, controller: 'ai', ai: t.ai, tactic: t.tactic, says: t.says };
   }
 
   private trainerFightOpts(ts: TrainerData[], ally: TrainerData | undefined, bg?: string): FightOpts {

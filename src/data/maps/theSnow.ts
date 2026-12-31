@@ -178,7 +178,11 @@ export const snowInTown: MapData['npcs'] = [
   },
   {
     id: 'eddaHome', sprite: 'edda', name: EDDA, x: 20, y: 13, facing: 'down', cond: { flag: 'chapter5' }, night: 'home',
-    script: [say(["Good morning, {player}! And I never looked at your tag. Well. I looked, but only afterwards.", "If you see an old lighthouse keeper on your travels, tell him I owe him some soup."], EDDA)],
+    script: [{
+      if: { flag: 'rowan_remembers' },
+      then: [say(['The boy who hummed! He has his own name back? Then it CAN be done, from the far side. I did wonder.', 'I have written it on the first page, dear, where I will see it every morning. "Rowan did it."'], EDDA)],
+      else: [say(["Good morning, {player}! And I never looked at your tag. Well. I looked, but only afterwards.", "If you see an old lighthouse keeper on your travels, tell him I owe him some soup."], EDDA)],
+    }],
   },
 ];
 

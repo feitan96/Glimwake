@@ -146,6 +146,15 @@ export interface GlimSpec {
   moves?: string[];
 }
 
+/** A way of fighting that only some trainers have. Thieves react to the Echoes their foes leave, and sing over the rest. */
+export type Tactic = 'echoThief';
+
+/** What a trainer says in battle, once each, to give the tactic away. */
+export interface TacticLines {
+  steal: string;
+  overwrite: string;
+}
+
 export interface TrainerData {
   id: string;
   name: string;
@@ -160,5 +169,7 @@ export interface TrainerData {
   defeat: string[];
   after: string[];
   waitForTwo?: string[];
+  tactic?: Tactic;
+  says?: TacticLines;
   music?: string;
 }

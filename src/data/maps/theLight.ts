@@ -1,4 +1,5 @@
 import type { Cmd, Cond, MapData } from '../mapSchema';
+import { tamsinComesUp } from './theStairs';
 
 /** Act 6: Orlo has gone back to the lighthouse, and the way there is a sea that freezes at night. */
 const at = (stage: number): Cond => ({ quest: 'light', stage, done: false });
@@ -109,8 +110,8 @@ const gooseSong: Cmd[] = [
 /** Tamsin and the open door, for the island's map. */
 export const atTheDoor: Required<Pick<MapData, 'npcs' | 'triggers'>> = {
   npcs: [{
-    id: 'tamsin', sprite: 'tamsin', name: TAMSIN, x: 24, y: 50, facing: 'left', cond: { flag: 'tamsin_at_door' },
-    script: [{ if: at(4), then: gooseSong, else: [say("Nobody has come out yet. I'm not going anywhere. I've got half a sandwich, and all four lines.", TAMSIN)] }],
+    id: 'tamsin', sprite: 'tamsin', name: TAMSIN, x: 24, y: 50, facing: 'left', cond: { all: [{ flag: 'tamsin_at_door' }, { any: [at(4), at(5), at(6), at(7)] }] },
+    script: [{ if: at(4), then: gooseSong, else: [{ if: { any: [at(6), at(7)] }, then: tamsinComesUp, else: [say("Nobody has come out yet. I'm not going anywhere. I've got half a sandwich, and all four lines.", TAMSIN)] }] }],
   }],
   triggers: [
     { x: 22, y: 50, w: 2, cond: at(4), script: gooseSong },

@@ -25,7 +25,11 @@ export const breeHouse: MapData = {
       script: [
         {
           if: { flag: 'got_starter' },
-          then: [{ if: { quest: 'light', done: false }, then: breeWorries, else: [{
+          then: [{ if: { quest: 'light', done: false }, then: [{
+            if: { flag: 'rowan_remembers' },
+            then: [{ say: ["Rowan's FOUND? Oh, that boy. He used to carry my flour up the hill, and pretend it was a baby.", "I'll put two more plates out. No, three. You bring that silly old man home as well."], who: 'Aunt Bree' }],
+            else: breeWorries,
+          }], else: [{
             if: { night: true },
             then: [{ say: ['Out past dark again! There, let me see to your team.', "Your bed's made. Sleep, or don't. I'm not your mother, I'm worse."], who: 'Aunt Bree' }],
             else: [{ say: ['A real Lamplighter! Come here, let me fuss over you.', '...There. Fussed. Now eat something. You look peaky.'], who: 'Aunt Bree' }],
