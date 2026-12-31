@@ -315,7 +315,7 @@ function lighthouse(c: Canvas, x: number, base: number, h: number, body: number,
   c.fillRect(x - 1, base - h - 17, 2, 4, dark);
 }
 
-type BackdropArea = 'wickham' | 'mossback' | 'cindermouth' | 'market' | 'galehook' | 'palefrost';
+type BackdropArea = 'wickham' | 'mossback' | 'cindermouth' | 'market' | 'galehook' | 'palefrost' | 'lighthouse';
 const PLATES: Record<BackdropArea, { ramp: 'brown' | 'green' | 'ink' | 'slate' | 'blue'; rim: number[]; top: number[] }> = {
   wickham: { ramp: 'brown', rim: [2, 3, 3, 4], top: [3, 4, 4, 5] },
   mossback: { ramp: 'green', rim: [0, 1, 2, 2], top: [1, 2, 3, 3] },
@@ -323,6 +323,7 @@ const PLATES: Record<BackdropArea, { ramp: 'brown' | 'green' | 'ink' | 'slate' |
   market: { ramp: 'slate', rim: [0, 0, 1, 1], top: [0, 1, 1, 2] },
   galehook: { ramp: 'green', rim: [2, 2, 3, 3], top: [3, 4, 4, 5] },
   palefrost: { ramp: 'blue', rim: [2, 3, 3, 4], top: [4, 5, 5, 5] },
+  lighthouse: { ramp: 'blue', rim: [0, 1, 1, 2], top: [1, 2, 2, 3] },
 };
 
 export function battleBg(area: BackdropArea): Canvas {
@@ -432,6 +433,23 @@ export function battleBg(area: BackdropArea): Canvas {
     for (let x = 0; x < 480; x++) c.fillRect(x, 155 + Math.round(Math.sin(x / 17) * 2), 1, 5, INK(5));
     for (let i = 0; i < 90; i++) { const x = Math.floor(hash(i, 6) * 480); const y = 166 + Math.floor(hash(6, i) * 100); c.fillRect(x, y, 6 + Math.floor(hash(i, 7) * 8), 1, col('frost', y > 225 ? 1 : 0)); }
     for (let i = 0; i < 90; i++) c.fillRect(Math.floor(hash(i, 15) * 480), Math.floor(hash(15, i) * 150), i % 4 ? 1 : 2, i % 4 ? 1 : 2, INK(5));
+  } else if (area === 'lighthouse') {
+    // the longest night: stars, the frozen sea, and a tower with one small window lit
+    bands(c, 0, 114, [INK(0), col('blue', 0), col('blue', 0), col('blue', 1), col('blue', 1)]);
+    for (let i = 0; i < 130; i++) { const [x, y] = [Math.floor(hash(i, 3) * 480), Math.floor(hash(3, i) * 104)]; c.set(x, y, hash(i, 4) > 0.75 ? col('gold', 2) : col('blue', i % 3 ? 3 : 5)); }
+    c.shade(c.circle(78, 34, 13), 'frost', { inner: 'none' }); c.flat(c.circle(84, 30, 11), col('blue', 0));
+    // far land, low and white
+    for (const [x, w, h] of [[30, 150, 12], [160, 120, 8], [440, 160, 14]] as const) c.flat(c.ellipse(x, 114, w / 2, h), col('blue', 2));
+    lighthouse(c, 268, 118, 64, col('slate', 1), col('slate', 0), false);
+    c.fillRect(266, 84, 3, 5, col('gold', 2)); c.flat(c.ellipse(268, 119, 44, 6), col('slate', 0));
+    // sea ice, paler toward the front, with leads of open water
+    bands(c, 114, 270, [col('blue', 1), col('blue', 2), col('blue', 3), col('blue', 3), col('blue', 4)]);
+    for (let i = 0; i < 60; i++) {
+      const y = 120 + Math.floor(hash(1, i) ** 1.4 * 148);
+      const [x, w] = [Math.floor(hash(i, 1) * 480), 8 + Math.floor(((y - 110) / 160) * 46)];
+      c.fillRect(x, y, w, 1 + Math.floor((y - 114) / 60), col('blue', y > 200 ? 5 : y > 150 ? 4 : 3)); c.fillRect(x + 3, y + 1 + Math.floor((y - 114) / 60), w, 1, col('blue', y > 170 ? 2 : 1));
+    }
+    for (let i = 0; i < 70; i++) c.fillRect(Math.floor(hash(i, 15) * 480), 150 + Math.floor(hash(15, i) * 118), i % 3 ? 1 : 2, 1, INK(5));
   } else {
     bands(c, 0, 150, [col('green', 0), col('green', 1), col('teal', 0), col('green', 1), col('green', 2)]);
     // light shafts

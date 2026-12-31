@@ -99,7 +99,7 @@ side. A tip explains this near the first wild Glim, and Journal > Sneaking keeps
 | 4 | Drowned Market and Sunken Streets ✅ | blue-green, rust, lantern gold | "Coins Under Water" (swung) | 16–23 | Ysolde |
 | 5 | Galehook and its cliffs ✅ | pale sky, slate, straw yellow | "Kites at the Edge" (bright, fast) | 26–32 | Kestra |
 | 6 | Palefrost (town ✅, snowfields ✅, echo-rooms ✅) | white, ice blue, lavender shade | "What Was Her Name" (sparse waltz) | 31–37 | Edda |
-| 7 | Unlit Lighthouse ⬜[M5] | ink blue, gold light | "Hundred-Year Dark" | 37–47 | Rowan |
+| 7 | The Sea Road ✅ and the Unlit Lighthouse ⬜[M5] | ink blue, gold light | "The Long Way Over", then "Hundred-Year Dark" | 37–47 | Rowan |
 
 ### Area details
 
@@ -249,7 +249,21 @@ experiments), so everything and everybody wears a paper name tag.
   shut until Warden Edda opens it in Act 5. `tests/echoRooms.test.ts` checks that every echo shows a way that works.
 - **The Last Echo** ✅ and the **Almanac House** ✅ belong to Act 5 (section 5).
 
-**7. The Unlit Lighthouse** [M5] — final dungeon, climbing floors of memory:
+**7. The Sea Road** ✅ — a frozen sea south-east of Palefrost, and the lighthouse island at its far end.
+- The sea freezes at night and is water again by day. It is the low tide rule with `frozenSea`: the ice waits at
+  dawn, also after saving and loading, for as long as breaking up would strand the player. By day the island can
+  still be left on foot, because the ice stays until the player is ashore.
+- Three stretches: plain ice, a band of smooth ice (five slides from shore to shore, `tests/ice.test.ts`), plain ice again.
+  Four snowy islets keep their trainers and finds above water.
+- The island: the tower, the keeper's garden with a swing that is much too low, a row of keepers' stones with the last
+  name rubbed out, and a camp that heals.
+- Wild Glims (level 37 to 41, all known families) change with the hour; Figurehaunt is the rare one, at night.
+- Trainers: Sten, Liv, Marit & Jonas (doubles), Olaug and Frode.
+- Side quest: **The Way Lights**. Jonas asks for three old marker lamps on the ice to be lit. Reward: 5 Hot Cocoa.
+- Secrets: a gap in the bushes north-east of the tower, one in the south-west, and something in the snow of the north beach.
+- Music: "The Long Way Over", and "Hard as a Plate" at night.
+
+**The Unlit Lighthouse** [M5] — final dungeon, climbing floors of memory:
 each floor is a remembered room of Orlo's life.
 
 ---
@@ -395,7 +409,15 @@ Afterwards Edda is by the statue (at home after dark), Tamsin practises by the f
 Birk and Orlo have new lines. Orlo's full confession waits for Act 6. Script: `src/data/maps/theSnow.ts`.
 
 ### Act 6 — The Light [M5]
-The Lighthouse. Each floor is a memory: Orlo and Lise, Lise's illness, the night
+Built so far (`src/data/maps/theLight.ts`):
+1. ✅ Quest **The Light** starts by itself once Act 5 is done, in older saves too. The Lamp House is empty. The hearth
+   burns, Lise's photo stands upright, and a letter says Orlo has gone back to put something right. Healing and the
+   Vault work without him, and Aunt Bree worries.
+2. ✅ Birk let an old man with a very small lantern over the sea road. He takes the rope down for the player.
+3. ✅ Over the ice at night to the lighthouse door. Rowan keeps it for Orlo, politely, and bars it from the inside. He
+   hums three lines of the goose song; the fourth does not come.
+
+Still to build: the Lighthouse itself. Each floor is a memory: Orlo and Lise, Lise's illness, the night
 Orlo put out the light so no one would have to remember her. Warden **Rowan**
 blocks the stairs (Tamsin talks him down after the battle). At the top, Orlo,
 gently: "I only wanted it to stop hurting." Final battle beside the legendary.
@@ -761,7 +783,8 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
 | The first Glim walks behind the player | ✅ before M5 |
 | All Wardens in doubles, battle info pages, menu number keys, status effects in the journal | ✅ M4 |
 | The Vigil: five nights, the Long Watch, forge and rewards; the first three are required after Brannoc | ✅ before M5 |
-| Areas 3–7, Wardens, endings, legendaries, post-game | ⬜ M3–M5 |
+| The Sea Road: a sea that freezes at night, the lighthouse island, the start of Act 6 | ✅ M5 |
+| The lighthouse floors, Warden Rowan, Orlo, endings, legendaries, post-game | ⬜ M5 |
 
 ---
 
@@ -808,7 +831,7 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
   out of date. Evolutions are named only once met. Area pages hint at when unmet Glims appear.
 - **Area gifts** (`src/data/areas.ts`): bonding with every wild Glim of an area pays once,
   right away (Wickham 2 Brass Lanterns, Mossback 2 Rekindles, Cinder Depths a Hearth Coal,
-  Sunken Streets 3 Silver Lanterns, Galehook Cliffs 3 Rekindles, Snowfields 3 Hot Cocoa). Evolved Glims count too.
+  Sunken Streets 3 Silver Lanterns, Galehook Cliffs 3 Rekindles, Snowfields 3 Hot Cocoa, the Sea Road 5 Rekindles). Evolved Glims count too.
   Older saves with a full page get theirs on loading.
 - **Evolution items** are key items: shops sell you one at a time, and stopping the
   evolution keeps the item.
@@ -832,7 +855,7 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
 - `npm test`: rules (damage, types, capture, XP, evolution, saves) and data
   references (every move, item, map, script and sprite id must exist).
 - `npm run simulate`: about 69,000 battles. Even matrices at levels 9, 16, 24 and 34 (evolved),
-  then whole journeys through Acts 1 to 4 and the Snowfields for each starter, difficulty and skill level. Fails
+  then whole journeys through Acts 1 to 5 and over the Sea Road for each starter, difficulty and skill level. Fails
   on engine errors or stalemates. Parts 1 to 5 can run side by side (`npm run simulate -- 2`).
 - `tests/fixtures/`: real saves from the end of Milestone 2 and of Chapters 2, 3, 4 and 5. They must
   always load and be able to continue.
@@ -889,8 +912,9 @@ Tamsin 2 98% / 90%.
 | Tamsin 3 | 90% | 54% | 100% | 63% |
 | Snowfields trainers | 90-93% | 27-65% | 100% | 56-76% |
 | Hush pair (Act 5) | 91% | 65% | 100% | 72% |
+| Sea Road trainers | 85-94% | 19-70% | 99-100% | 54-73% |
 
-Toadstoic is kept out of late single battles: with it Sedge took 25 turns. Nettie has the longest now (21).
+Toadstoic is kept out of late single battles: with it Sedge took 25 turns. Frode and Nettie have the longest now (22 and 21).
 On Hard Tamsin 1 is won 20% of the time, but losing to her is allowed.
 
 Even matrix: at level 9, 24% (Puffkin, which evolves at 13) to 58% (Teakit), leaving out

@@ -27,8 +27,10 @@
 // 42: Act 5 from the pass to Warden Edda. 43: the Hush, Rowan and the last echo. 44: Edda's battle and what people say after.
 // 45: number keys and the status page. 46: the battle info pages. 47: Brannoc and Edda ask for two Glims.
 // 48: the Glim that walks behind the player. 49 to 52: the Vigil.
-// 53: the story leads into the Vigil and out again, up to the ferry ticket. 54: the same with an older save. Default: all.
-// Parts 1 and 4 to 56 need nothing from each other, so they can run side by side in separate folders:
+// 53: the story leads into the Vigil and out again, up to the ferry ticket. 54: the same with an older save. 55 and 56: the later nights and the Long Watch.
+// 57: Act 6 from the empty Lamp House over the frozen sea to the lighthouse door. 58: the trainers of the Sea Road and their rebattles.
+// 59: the marker lamps, the finds, the camp, and dawn on the island. 60: the Sea Road at every time of day and on the travel map. Default: all.
+// Parts 1 and 4 to 60 need nothing from each other, so they can run side by side in separate folders:
 // npm run playtest:all does that. GLIMWAKE_SPEED=3 runs the game's clock three times as fast.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { Driver, PART_COUNT, URL_ } from './driver';
@@ -2832,12 +2834,11 @@ async function partFortyFour(): Promise<void> {
 
   for (const [map, x, y, tx, ty, hour, words, shot] of [
     [P, 21, 14, 20, 13, 12, 'looked at your tag', '453_edda_after'], [P, 23, 7, 23, 5, 12, 'called me Birk', '454_birk_after'], ['palefrost_inn', 6, 5, 7, 3, 12, 'ANCIENT', '455_tamsin_at_the_inn'],
-    ['almanac_house', 5, 5, 6, 4, 22, 'spoon', '456_edda_at_home'], ['almanac_house', 4, 5, 3, 3, 22, 'book 62', '457_new_almanac'], ['lamp_house', 6, 6, 6, 4, 12, 'misses the cup', '458_orlo_after'],
+    ['almanac_house', 5, 5, 6, 4, 22, 'spoon', '456_edda_at_home'], ['almanac_house', 4, 5, 3, 3, 22, 'book 62', '457_new_almanac'], ['lamp_house', 11, 5, 11, 4, 12, 'Do not forget the half', '458_orlo_gone'],
   ] as const) {
     await setHour(hour);
     await enter(map, x, y, 'up');
-    const at = map === 'lamp_house' ? await d.eval<{ x: number; y: number }>(`(({ x, y }) => ({ x, y }))(${world}.npcs.get('orlo'))`) : { x: tx, y: ty };
-    await hear(at.x, at.y, words, shot);
+    await hear(tx, ty, words, shot);
   }
   await log('Afterwards');
 }
@@ -3388,6 +3389,182 @@ async function partFiftySix(): Promise<void> {
   await log('Kept the Long Watch');
 }
 
+const SEA = 'causeway';
+const onSea = async (hour: number, ...flags: string[]) => {
+  await resume('m4-chapter5-done', 'tests/fixtures');
+  await setHour(hour);
+  await surelyWins();
+  await setFlags('causeway_open', 'chapter6_card', ...flags);
+};
+
+async function partFiftySeven(): Promise<void> {
+  await resume('m4-chapter5-done', 'tests/fixtures');
+  await setHour(12);
+  await enter('palefrost', 30, 37, 'down');
+  check(!!(await quest('light')), 'The Light begins by itself in an older save');
+  await hear(30, 38, 'A rope hangs', '570_rope');
+  await d.eval(`void ${world}.enter('lamp_house', 6, 6, 'up')`);
+  await d.until(uiShows('says hello'), 10000);
+  await d.wait(700);
+  await d.shot('571_nobody_home');
+  await b.settle();
+  check(!(await d.eval(`!!${world}.npcs.get('orlo')`)), 'Orlo is gone');
+  await hear(11, 4, 'no place', '572_letter');
+  check((await quest('light'))?.stage === 1, 'the letter sends the player to Birk');
+  await d.eval('glimwake.session.state.party.forEach((g) => { g.hp = 1; })');
+  await enter('bree_house', 6, 6, 'up');
+  const bree = await standStill('bree');
+  await hear(bree.x, bree.y, 'good coat', '573_bree');
+  check(await d.eval<boolean>('glimwake.session.state.party.every((g) => g.hp > 1)'), 'Aunt Bree still heals');
+
+  await enter('palefrost', 23, 7, 'up');
+  await hear(23, 5, 'lantern', '574_birk');
+  check((await quest('light'))?.stage === 2 && (await flag('causeway_open')), 'Birk opens the sea road');
+  await hear(23, 5, 'Too early');
+  await b.goTo(30, 41, { run: true });
+  await b.settle();
+  await arrive(SEA);
+  await noWilds();
+  await d.shot('575_sea_by_day');
+  const shut = await b.goTo(22, 12).then(() => false, (e) => /No path/.test(String(e)));
+  check(shut, 'by day there is only water');
+  await d.eval(`(() => { const s = glimwake.session.state; s.clock = Math.floor(s.clock / 1440) * 1440 + 20 * 60 - 0.2; })()`);
+  await d.until(`${world}.low`, 8000);
+  await d.wait(900);
+  await d.shot('576_sea_freezes');
+  await setFlags('beat_sten', 'beat_liv', 'beat_olaug', 'beat_lamp_walkers', 'beat_frode');
+  await d.eval(`['sten', 'liv', 'olaug', 'lamp_walkers', 'frode'].forEach((t) => { if (!glimwake.session.state.defeated.includes(t)) glimwake.session.state.defeated.push(t); })`);
+  await b.goTo(22, 17, { run: true });
+  await d.shot('577_smooth_ice');
+  await b.goTo(22, 28, { run: true });
+  await d.shot('578_across');
+  await b.goTo(16, 40, { run: true });
+  await d.shot('579_island');
+  await b.goTo(22, 51, { run: true });
+  check((await quest('light'))?.stage === 2, 'nothing happens before the doorstep');
+  await d.hold('ArrowUp', 250);
+  await d.until(uiShows('Is Orlo in there'), 15000, () => d.press('z', 300));
+  await d.wait(500);
+  await d.shot('580_door_choice');
+  await d.press('z', 400);
+  await d.until(uiShows('goose song'), 15000, () => d.press('z', 300));
+  await d.wait(900);
+  await d.shot('581_goose_song');
+  await b.settle();
+  check((await quest('light'))?.stage === 3, 'the door is barred');
+  await hear(22, 49, 'barred', '582_door_after');
+  writeFileSync(`${dir}/sea-road-done.json`, await d.eval<string>(`localStorage.getItem('glimwake.save.1')`));
+  await log('Reached the lighthouse door');
+}
+
+/** The saved team still has its first moves, which are too weak for five late Glims in a row. */
+const lateMoves = () => d.eval(`(() => { const s = glimwake.session.state; const lead = s.party[0];
+  const team = { hearthorn: ['mantel_crash', 'kiln_breath', 'wick_lash', 'quake'], moorwhal: ['homecoming', 'anchor_drop', 'tidal_ring', 'undertow'],
+    verdantome: ['page_cut', 'last_chapter', 'thorn_lash', 'gust_lane'], belfright: ['midnight_toll', 'arc_lash', 'night_peal', 'gloom_bite'] };
+  s.party = Object.entries(team).map(([species, moves]) => ({ ...structuredClone(lead), uid: lead.uid + species, species, moves })); })()`);
+
+async function partFiftyEight(): Promise<void> {
+  await onSea(22);
+  await lateMoves();
+  for (const [id, x, y, at] of [['sten', 12, 14, [13, 15]], ['liv', 11, 30, [12, 31]], ['lamp_walkers', 15, 44, [15, 45]], ['olaug', 19, 50, [18, 50]], ['frode', 32, 58, [32, 59]]] as const) {
+    await enter(SEA, at[0], at[1], 'up');
+    await noWilds();
+    await surelyWins();
+    b.shots = { command: `583_${id}` };
+    await b.use(x, y);
+    await winAgainst(id);
+    await b.settle();
+    await log(`Beat ${id}`);
+  }
+  await enter('lamp_house', 6, 6, 'up');
+  await openRebattle();
+  await d.press('z', 500);
+  await d.press('ArrowLeft', 400);
+  await shows('Olaug', 'the Lighthouse tab lists its trainers');
+  await d.shot('584_rebattle_tab');
+  await log('Rebattles');
+}
+
+async function partFiftyNine(): Promise<void> {
+  await onSea(22, 'beat_lamp_walkers', 'beat_sten', 'beat_liv', 'beat_olaug', 'beat_frode');
+  await d.eval(`glimwake.session.state.defeated.push('sten', 'liv', 'olaug', 'lamp_walkers', 'frode')`);
+  await enter(SEA, 13, 48, 'up');
+  await noWilds();
+  await answer(13, 47, 'Maybe later', 0, '585_jonas_asks');
+  check((await quest('way_lights'))?.stage === 0, 'The Way Lights begins');
+  await enter(SEA, 22, 28, 'up');
+  await noWilds();
+  await b.use(30, 20);
+  await b.settle();
+  await d.shot('586_lamp_east');
+  await b.use(13, 23);
+  await b.settle();
+  await d.shot('587_lamp_west');
+  await b.use(34, 12);
+  await b.settle();
+  await d.shot('588_lamp_wreck');
+  check((await quest('way_lights'))?.stage === 1, 'all three lamps burn');
+  for (const [x, y] of [[33, 14], [14, 24], [33, 32], [35, 40], [36, 44], [5, 55]] as const) {
+    await b.use(x, y);
+    await b.settle();
+  }
+  const picked = await d.eval<string[]>('glimwake.session.state.picked');
+  check(['cw_wreck', 'cw_rock', 'cw_east', 'cw_pocket', 'cw_garden', 'cw_cove'].every((id) => picked.includes(id)), `the finds can be reached: ${picked.filter((id) => id.startsWith('cw_')).join(' ')}`);
+  const cocoa = await bag('hot_cocoa');
+  await hear(13, 47, 'All three', '589_jonas_thanks');
+  check(!!(await quest('way_lights'))?.done && (await bag('hot_cocoa')) === cocoa + 5, 'The Way Lights is done');
+  await hear(32, 47, 'much too low', '590_swing');
+  await hear(28, 56, 'smells burnt', '591_last_stone');
+  await log('Lamps, finds and stones');
+
+  // Dawn on the island: the way home stays, also after saving, and goes once the player is ashore.
+  await d.eval(`(() => { const s = glimwake.session.state; s.clock = Math.floor(s.clock / 1440) * 1440 + 1440 + 5 * 60 - 0.2; })()`);
+  await d.until(`!${world}.night`, 8000);
+  await d.wait(700);
+  check(await lowTide(), 'the ice waits at dawn');
+  await d.shot('592_dawn');
+  writeFileSync(`${dir}/ice.json`, await saveNow());
+  await resume('ice');
+  await d.until(`${world}.map?.id === 'causeway'`, 10000);
+  await noWilds();
+  check(await lowTide(), 'the ice still waits after loading');
+  await b.goTo(22, 12, { run: true });
+  check(await lowTide(), 'and never breaks under anybody');
+  await b.goTo(22, 6, { run: true });
+  await d.until(`!${world}.low`, 5000);
+  await d.shot('593_ice_gone');
+  await log('Home before the ice went');
+  await d.eval('glimwake.session.state.party.forEach((g) => { g.hp = 1; })');
+  await enter(SEA, 11, 49, 'up');
+  await b.use(11, 48);
+  await b.settle();
+  check(await d.eval<boolean>('glimwake.session.state.party.every((g) => g.hp > 1)'), 'the camp heals');
+  await log('Rested at the camp');
+}
+
+async function partSixty(): Promise<void> {
+  await onSea(12, 'found_causeway');
+  for (const [hour, name] of [[7, 'morning'], [12, 'day'], [18, 'evening'], [23, 'night']] as const) {
+    await setHour(hour);
+    await enter(SEA, 18, 53, 'up');
+    await d.eval(`${world}.safe = 60`);
+    await d.wait(2500);
+    const seen = await wilds();
+    check(seen.length > 0, `wild Glims are about in the ${name}`);
+    console.log(name, [...new Set(seen.map((w) => w.species))].join(' '));
+    await d.shot(`594_island_${name}`);
+  }
+  await enter(SEA, 32, 48, 'up');
+  await d.shot('595_garden');
+  await enter(SEA, 22, 6, 'down');
+  await d.shot('596_shore_at_night');
+  await d.press('m', 400);
+  await d.press('5', 700);
+  await d.shot('597_travel_map');
+  await shows('The Sea Road', 'the travel map knows the place');
+  await log('Looked around the Sea Road');
+}
+
 /** In order: the first one is part 1. */
 const PARTS = [
   partOne, partTwo, partThree, partFour, partFive, partSix,
@@ -3399,7 +3576,7 @@ const PARTS = [
   partThirtySeven, partThirtyEight, partThirtyNine, partForty, partFortyOne, partFortyTwo,
   partFortyThree, partFortyFour, partFortyFive, partFortySix, partFortySeven, partFortyEight,
   partFortyNine, partFifty, partFiftyOne, partFiftyTwo, partFiftyThree, partFiftyFour,
-  partFiftyFive, partFiftySix,
+  partFiftyFive, partFiftySix, partFiftySeven, partFiftyEight, partFiftyNine, partSixty,
 ];
 
 try {

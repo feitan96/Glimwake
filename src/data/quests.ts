@@ -69,6 +69,17 @@ export const QUEST_LIST: QuestData[] = [
     doneText: 'Chapter 5 complete. Warden Edda remembers the first person who asked to forget: a lighthouse keeper with a very small lantern.',
   },
   {
+    id: 'light', name: 'The Light', kind: 'main', area: 'The Sea Road', after: 'snow',
+    at: ['wickham', 'palefrost', 'causeway', 'causeway'],
+    stages: [
+      'Tell Keeper Orlo what Warden Edda remembers. He is at the Lamp House in Wickham.',
+      'Orlo has gone back to the lighthouse. Ask Birk, the watchman of Palefrost, how to get over the sea.',
+      'Cross the frozen sea after dark, south-east of Palefrost, and knock on the lighthouse door.',
+      'Orlo is at the top of the lighthouse, and Rowan keeps the door barred from the inside until he has finished.',
+    ],
+    doneText: 'The lighthouse is not dark any more.',
+  },
+  {
     // Part of Act 2. It comes last so that it never replaces the followed quest in an older save.
     id: 'first_vigil', name: 'First Vigil', kind: 'main', area: 'Cindermouth', after: 'embers',
     at: ['cindermouth', 'cindermouth', 'cindermouth'],
@@ -179,6 +190,15 @@ export const QUEST_LIST: QuestData[] = [
       'Bring the letter to Greta. She is by the frozen pond in Palefrost in the daytime.',
     ],
     doneText: "Greta read her brother's last letter, and cried, and was glad of it. She gave back the grey lantern.",
+  },
+  {
+    id: 'way_lights', name: 'The Way Lights', kind: 'side', area: 'The Sea Road',
+    at: ['causeway', 'causeway'],
+    stages: [
+      'Light the three old marker lamps on the frozen sea: one by the wreck, and two on the little rocks in the smooth ice.',
+      'Tell Jonas that the lamps are burning. He is at the camp on the lighthouse island.',
+    ],
+    doneText: 'Three lamps burn on the ice between Palefrost and the island. Jonas and Marit count them every night.',
   },
 ];
 

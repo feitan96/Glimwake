@@ -280,6 +280,27 @@ export const SONGS: Record<string, SongData> = {
     ],
   },
 
+  // The Sea Road — "The Long Way Over": the humming tune from the ice, walked instead of sung, and still short of its end.
+  sea_road: {
+    bpm: 84, stepsPerBeat: 4, loop: true,
+    tracks: [
+      { wave: 'pulse25', vol: 0.1, notes: 'A4:4 C5:4 B4:8 | E4:12 .:4 | G4:4 B4:4 A4:8 | .:16 | A4:4 C5:4 E5:8 | D5:4 C5:4 B4:8 | C5:4 D5:4 A4:8 | .:16' },
+      { wave: 'pulse12', vol: 0.045, notes: ['A3 E4 A4 C5', 'E4 G4 B4 G4', 'F3 C4 F4 A4', 'F3 C4 A4 F4', 'A3 E4 A4 C5', 'G3 D4 G4 B4', 'D4 F4 A4 F4', 'E4 G4 B4 G4'].map((n) => arp(n, 16)).join(' ') },
+      { wave: 'triangle', vol: 0.19, notes: 'A2:12 E2:4 E2:16 F2:12 C3:4 F2:16 A2:12 E2:4 G2:16 D3:12 A2:4 E2:16' },
+      { wave: 'noise', vol: 0.02, notes: rep('h:4 .:4 h:2 .:6', 8) },
+    ],
+  },
+
+  // The Sea Road at night — "Hard as a Plate": wide steps with a lot of dark between them.
+  sea_road_night: {
+    bpm: 66, stepsPerBeat: 4, loop: true,
+    tracks: [
+      { wave: 'triangle', vol: 0.15, notes: 'E5:4 .:4 C5:8 | .:16 | D5:4 .:4 B4:8 | .:16 | C5:4 E5:4 A5:8 | G5:8 E5:8 | D5:4 C5:4 B4:8 | .:16' },
+      { wave: 'pulse12', vol: 0.03, notes: ['A3 E4 C5 E4', 'A3 E4 B4 E4', 'G3 D4 B4 D4', 'G3 D4 A4 D4', 'F3 C4 A4 C4', 'C4 E4 G4 E4', 'D4 F4 A4 F4', 'E3 B3 G4 B3'].map((n) => arp(n, 16)).join(' ') },
+      { wave: 'triangle', vol: 0.15, notes: 'A2:32 G2:32 F2:16 C3:16 D3:16 E2:16' },
+    ],
+  },
+
   // The last echo — "The Big Light Goes Round": the humming tune with all its notes, and the words left out.
   lullaby: {
     bpm: 72, stepsPerBeat: 4, loop: true,

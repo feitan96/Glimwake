@@ -317,6 +317,74 @@ export const TRAINER_LIST: TrainerData[] = [
     after: ['Driftlop go up into the sky when they are ready. It only happens here. I have eleven paintings of the wrong moment.'],
   },
 
+  // ── The Sea Road ─────────────────────────────────────────
+  {
+    id: 'sten', name: 'Sten', title: 'Ice Pilot', sprite: 'sten', ai: 'trainer', reward: 720,
+    team: [
+      { species: 'cargolem', level: 40, moves: ['cargo_drop', 'undertow', 'rockfall', 'brine_slap'] },
+      { species: 'driftlop', level: 39, moves: ['drift_ride', 'kite_string', 'snow_pounce', 'globe_shake'] },
+      { species: 'lampret', level: 40, moves: ['arc_lash', 'undertow', 'bottle_rocket', 'static_nip'] },
+      { species: 'yarnulf', level: 40, moves: ['cold_snap', 'headbutt', 'snow_pounce', 'unravel'] },
+    ],
+    intro: ['Stop there! I test the ice. I test everything that walks on it, too. Hup!'],
+    defeat: ['You hold. Good. So does the ice.'],
+    after: ['By day I sit on this rock and wait for it to freeze again. It is a very quiet job. I like the hours.'],
+  },
+  {
+    id: 'liv', name: 'Liv', title: 'Star Counter', sprite: 'liv', ai: 'trainer', reward: 740,
+    team: [
+      { species: 'porchmoth', level: 41, moves: ['kite_string', 'arc_lash', 'moth_dust', 'charge_up'] },
+      { species: 'belfright', level: 40, moves: ['midnight_toll', 'arc_lash', 'night_peal', 'gloom_bite'] },
+      { species: 'aurorabbit', level: 40, moves: ['northern_ribbon', 'kite_string', 'drift_ride', 'snow_pounce'] },
+      { species: 'gustrel', level: 40, moves: ['storm_stoop', 'thunder_talon', 'kite_string', 'peck_dive'] },
+    ],
+    intro: ['Four thousand and eleven, four thousand and... oh, you made me look down! Now you have to battle me.'],
+    defeat: ['One, two, three...'],
+    after: ["You can only see them all from here, because the lighthouse is dark. I'd still trade. You could see people with a light like that."],
+  },
+  {
+    id: 'lamp_walkers', name: 'Marit & Jonas', title: 'Lamp Walkers', sprite: 'marit', partner: 'jonas', ai: 'trainer', reward: 980, doublesSpecialist: true,
+    team: [
+      { species: 'samovarr', level: 41, moves: ['ember_spray', 'kettle_shriek', 'high_tea', 'kiln_breath'] },
+      { species: 'conchord', level: 41, moves: ['tidal_ring', 'undertow', 'sea_shanty', 'brine_slap'] },
+      { species: 'belfright', level: 41, moves: ['midnight_toll', 'arc_lash', 'night_peal', 'gloom_bite'] },
+      { species: 'bellwether', level: 42, moves: ['gust_lane', 'weather_chime', 'cyclone', 'headbutt'] },
+      { species: 'yarnulf', level: 41, moves: ['cold_snap', 'headbutt', 'snow_pounce', 'unravel'] },
+      { species: 'toadstoic', level: 41, moves: ['spore_puff', 'night_peal', 'page_cut', 'mend_pulse'] },
+    ],
+    intro: ['MARIT: Sixty-one winters we have walked out here, and nobody ever came the other way!', 'JONAS: She means hello.'],
+    defeat: ['MARIT: Well! That warmed my feet.', 'JONAS: Mine too, dear.'],
+    after: ["MARIT: The lamp is dark, so we bring our own. That's all there is to it."],
+    waitForTwo: ['MARIT: One Glim against the two of us? You will catch cold.', 'JONAS: Bring two that can fight.'],
+  },
+  {
+    id: 'olaug', name: 'Olaug', title: 'Lighthouse Expert', sprite: 'olaug', ai: 'trainer', reward: 760,
+    team: [
+      { species: 'hollowstag', level: 41, moves: ['dusk_charge', 'thorn_lash', 'quick_dash', 'gloom_bite'] },
+      { species: 'foundrake', level: 42, moves: ['ladle_pour', 'rockfall', 'bellows_blast', 'rivet_ram'] },
+      { species: 'moorwhal', level: 41, moves: ['homecoming', 'anchor_drop', 'tidal_ring', 'undertow'] },
+      { species: 'verdantome', level: 42, moves: ['page_cut', 'last_chapter', 'thorn_lash', 'gust_lane'] },
+      { species: 'hearthorn', level: 41, moves: ['mantel_crash', 'kiln_breath', 'wick_lash', 'quake'] },
+    ],
+    intro: ['I have visited every lighthouse on the Isles! It took me forty years. There is one. I am in no hurry to finish.'],
+    defeat: ['I shall write that down under "Weather".'],
+    after: ['A hundred and ninety-six steps. Three keepers, and then a fourth that nobody will talk about. And now there is a light on the first landing!'],
+  },
+  {
+    id: 'frode', name: 'Frode', title: 'Wreck Diver', sprite: 'frode', ai: 'trainer', reward: 800,
+    team: [
+      { species: 'shroudsail', level: 41, moves: ['night_peal', 'tidal_ring', 'bottle_rocket', 'hex_whisper'] },
+      { species: 'lampret', level: 42, moves: ['arc_lash', 'undertow', 'bottle_rocket', 'static_nip'] },
+      { species: 'cargolem', level: 41, moves: ['cargo_drop', 'undertow', 'rockfall', 'brine_slap'] },
+      { species: 'yarnulf', level: 41, moves: ['cold_snap', 'headbutt', 'snow_pounce', 'unravel'] },
+      { species: 'moorwhal', level: 41, moves: ['homecoming', 'anchor_drop', 'tidal_ring', 'undertow'] },
+      { species: 'figurehaunt', level: 42, moves: ['long_lament', 'night_peal', 'tidal_ring', 'bottle_rocket'] },
+    ],
+    intro: ['I dive for wrecks. Tonight the wreck is on top of the water, so I have a free evening. Battle?'],
+    defeat: ['Down I go. As usual.'],
+    after: ['That boat brought supplies for two. The last crate was full of children\'s books. I put it back where I found it.'],
+  },
+
   // ── Act 4 ────────────────────────────────────────────────
   {
     id: 'hush_e', name: 'Hush Agent', title: 'The Hush', sprite: 'hush', ai: 'trainer', reward: 900, music: 'hush',

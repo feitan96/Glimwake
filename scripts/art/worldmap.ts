@@ -103,6 +103,11 @@ export function worldMap(): Canvas {
   // the snowfields: a frozen lake
   c.flat(c.ellipse(74, 18, 9, 3.4), col('blue', 4)); c.line(68, 18, 72, 17, INK(5)); c.line(75, 19, 79, 18, INK(5));
   trail([[106, 24], [96, 23], [86, 19]], col('slate', 1), 2);
+  // the way over the frozen sea, and the lighthouse on its rock
+  trail([[108, 40], [106, 56], [101, 80]], col('frost', 1), 2);
+  c.flat(c.ellipse(100, 91, 11, 5), col('blue', 4)); c.shade(c.ellipse(100, 90, 9, 4), 'slate', { levels: [0, 1, 1, 2], round: 3 });
+  c.flat(c.poly([[97, 90], [98, 76], [102, 76], [103, 90]]), INK(4)); c.fillRect(101, 76, 1, 14, INK(3)); c.fillRect(98, 80, 4, 2, col('blue', 1)); c.fillRect(97, 85, 5, 2, col('blue', 1));
+  c.fillRect(97, 75, 6, 1, INK(1)); c.fillRect(98, 72, 4, 3, col('blue', 0)); c.line(98, 71, 101, 71, INK(1)); c.fillRect(99, 70, 2, 1, INK(1));
   // smoke over the depths, and a compass rose in the open sea
   for (const [x, y, r] of [[262, 34, 3], [266, 28, 2.4], [264, 23, 1.8]] as const) c.flat(c.circle(x, y, r), col('ink', 3));
   const [rx, ry] = [212, 207];

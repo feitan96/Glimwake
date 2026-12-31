@@ -102,6 +102,7 @@ write('bg/battle_cindermouth.png', battleBg('cindermouth'), { group: 'Backdrops'
 write('bg/battle_market.png', battleBg('market'), { group: 'Backdrops', name: 'battle — Drowned Market' });
 write('bg/battle_galehook.png', battleBg('galehook'), { group: 'Backdrops', name: 'battle — Galehook' });
 write('bg/battle_palefrost.png', battleBg('palefrost'), { group: 'Backdrops', name: 'battle — Palefrost' });
+write('bg/battle_lighthouse.png', battleBg('lighthouse'), { group: 'Backdrops', name: 'battle — Lighthouse' });
 write('bg/title.png', titleBg(), { group: 'Backdrops', name: 'title' });
 
 writeFileSync(join(ROOT, 'manifest.json'), JSON.stringify(manifest, null, 1));

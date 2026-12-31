@@ -9,8 +9,8 @@ export interface RematchData {
   passed?: { flag: string } | { quest: string; stage: number };
 }
 
-export const REMATCH_TABS = ['Wardens', 'Mossback', 'Cindermouth', 'Market', 'Galehook', 'Palefrost'];
-const [WARDENS, MOSSBACK, CINDERMOUTH, MARKET, GALEHOOK, PALEFROST] = REMATCH_TABS;
+export const REMATCH_TABS = ['Wardens', 'Mossback', 'Cindermouth', 'Market', 'Galehook', 'Palefrost', 'Lighthouse'];
+const [WARDENS, MOSSBACK, CINDERMOUTH, MARKET, GALEHOOK, PALEFROST, LIGHTHOUSE] = REMATCH_TABS;
 
 export const REMATCH_LIST: RematchData[] = [
   { trainer: 'brannoc', map: 'cindermouth', tab: WARDENS },
@@ -55,4 +55,10 @@ export const REMATCH_LIST: RematchData[] = [
   { trainer: 'saga', map: 'snowfields', tab: PALEFROST },
   { trainer: 'astrid', map: 'snowfields', tab: PALEFROST },
   { trainer: 'hush_g', with: 'hush_h', ally: 'tamsin_ally_2', map: 'snowfields', tab: PALEFROST, passed: { flag: 'rowan_met' } },
+
+  { trainer: 'sten', map: 'causeway', tab: LIGHTHOUSE },
+  { trainer: 'liv', map: 'causeway', tab: LIGHTHOUSE },
+  { trainer: 'lamp_walkers', map: 'causeway', tab: LIGHTHOUSE },
+  { trainer: 'olaug', map: 'causeway', tab: LIGHTHOUSE },
+  { trainer: 'frode', map: 'causeway', tab: LIGHTHOUSE },
 ];

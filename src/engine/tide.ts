@@ -1,4 +1,5 @@
-// Low tide opens some streets at night. The sea comes back at dawn, but never while that would strand anyone.
+// Low tide opens some streets at night, and the sea round the lighthouse freezes over. At dawn the water comes back,
+// but never while that would strand anyone.
 import type { Cond, MapData } from '../data/mapSchema';
 import { buildMap, reachable } from './mapgrid';
 

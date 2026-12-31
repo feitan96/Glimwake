@@ -1,4 +1,5 @@
 import type { MapData } from '../mapSchema';
+import { breeWorries, emptyLampHouse, orloDesk } from './theLight';
 import { dunnScript } from './wickham';
 
 // Legend: # wall top  W wall  w window  P picture  K clock  H wall shelf  . floor  m exit mat  r rug
@@ -24,11 +25,11 @@ export const breeHouse: MapData = {
       script: [
         {
           if: { flag: 'got_starter' },
-          then: [{
+          then: [{ if: { quest: 'light', done: false }, then: breeWorries, else: [{
             if: { night: true },
             then: [{ say: ['Out past dark again! There, let me see to your team.', "Your bed's made. Sleep, or don't. I'm not your mother, I'm worse."], who: 'Aunt Bree' }],
             else: [{ say: ['A real Lamplighter! Come here, let me fuss over you.', '...There. Fussed. Now eat something. You look peaky.'], who: 'Aunt Bree' }],
-          }, { heal: true }, { sfx: 'heal' }],
+          }] }, { heal: true }, { sfx: 'heal' }],
           else: [{ say: "Orlo's at the Lamp House. Big green roof, smells of burnt tea. Off you go!", who: 'Aunt Bree' }],
         },
       ],
@@ -69,7 +70,7 @@ export const lampHouse: MapData = {
   warps: [{ x: 6, y: 9, to: 'wickham', tx: 19, ty: 7, facing: 'down', sfx: 'door' }],
   npcs: [
     {
-      id: 'orlo', sprite: 'orlo', name: 'Keeper Orlo', x: 9, y: 3, facing: 'down',
+      id: 'orlo', sprite: 'orlo', name: 'Keeper Orlo', x: 9, y: 3, facing: 'down', cond: { not: { flag: 'chapter5' } }, // gone, once Edda remembers him
       script: [
         {
           if: { not: { flag: 'got_starter' } },
@@ -104,9 +105,6 @@ export const lampHouse: MapData = {
               if: { night: true },
               then: [{ say: ["Can't sleep either? I never do, much. The dark is very loud at my age.", 'Sit by the hearth as long as you like. It is good to have footsteps in here at night.'], who: 'Keeper Orlo' }],
               else: [{
-              if: { flag: 'chapter5' },
-              then: [{ say: ['You have been to Palefrost. And how is Edda? ...Ah. She remembers, does she? Good. That is good.', '(He pours the tea, and misses the cup.) You should get some sleep, {player}. Everybody should.'], who: 'Keeper Orlo' }],
-              else: [{
               if: { flag: 'chapter4' },
               then: [{ say: ["So the bell at Galehook is ringing. On a still night you could hear it from the top of the lighthouse. Somebody I knew used to count along.", 'Do people really want to keep such things? The falling, and all of it? ...No, no. Only an old man wondering.'], who: 'Keeper Orlo' }],
               else: [{
@@ -127,7 +125,6 @@ export const lampHouse: MapData = {
               }],
               }],
               }],
-              }],
             }],
           }],
         },
@@ -140,7 +137,7 @@ export const lampHouse: MapData = {
     { x: 5, y: 4, script: [{ say: 'An empty pedestal. A little warm still.' }] },
     { x: 6, y: 4, script: [{ say: 'An empty pedestal. A little warm still.' }] },
     { x: 7, y: 4, script: [{ say: 'An empty pedestal. A little warm still.' }] },
-    { x: 11, y: 4, script: [{ if: { flag: 'got_starter' }, then: [{ say: "Orlo's desk, and the lantern Vault beneath it. Glims you store rest easy here. A photo of a girl is turned face-down." }, { vault: true }], else: [{ say: "Orlo's desk. A photo of a girl with a lantern is turned face-down." }] }] },
+    { x: 11, y: 4, script: [{ if: { flag: 'got_starter' }, then: orloDesk, else: [{ say: "Orlo's desk. A photo of a girl with a lantern is turned face-down." }] }] },
     {
       x: 1, y: 4,
       script: [{
@@ -152,6 +149,7 @@ export const lampHouse: MapData = {
     { x: 2, y: 2, script: [{ say: "Logbooks of the lighthouse keepers. The last entry is a hundred years old." }] },
     { x: 11, y: 2, script: [{ say: "A book called 'Glims and Where They Come From'. Someone has underlined: memories need a place to land." }] },
   ],
+  onEnter: emptyLampHouse,
 };
 
 export const dunnShack: MapData = {

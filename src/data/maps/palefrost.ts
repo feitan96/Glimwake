@@ -1,4 +1,5 @@
 import type { Cmd, MapData } from '../mapSchema';
+import { birkOpens, birkWaits, seaRoad } from './theLight';
 import { almanacNote, snowInTown, tamsinAtInn } from './theSnow';
 import { waylamp } from './waylamp';
 
@@ -110,12 +111,12 @@ export const palefrost: MapData = {
     'TTTT..IIIII.rIIII....::.................TTTT',
     'TTTTTTIIIIIIIIIITT,,l::..Y......TT..TTTTTTTT',
     'TTTTTT.IIIIIIIIITT...::...,,....TT..TTTTTTTT',
-    'TTTTTTTTTTIIII..b....::...........TTTTTTTTTT',
-    'TTTTTTTTTT...........::.S...r.....TTTTTTTTTT',
-    'TTTTTTTTTTTTTTTTTTTT.::.TTTTTTTTTTTTTTTTTTTT',
-    'TTTTTTTTTTTTTTTTTTTT.::.TTTTTTTTTTTTTTTTTTTT',
-    'TTTTTTTTTTTTTTTTTTTT.::.TTTTTTTTTTTTTTTTTTTT',
-    'TTTTTTTTTTTTTTTTTTTT.::.TTTTTTTTTTTTTTTTTTTT',
+    'TTTTTTTTTTIIII..b....:::::::::::..TTTTTTTTTT',
+    'TTTTTTTTTT...........::.S...r.::..TTTTTTTTTT',
+    'TTTTTTTTTTTTTTTTTTTT.::.TTTTTT::TTTTTTTTTTTT',
+    'TTTTTTTTTTTTTTTTTTTT.::.TTTTTT::TTTTTTTTTTTT',
+    'TTTTTTTTTTTTTTTTTTTT.::.TTTTTT::TTTTTTTTTTTT',
+    'TTTTTTTTTTTTTTTTTTTT.::.TTTTTT::TTTTTTTTTTTT',
   ],
   buildings: [
     { x: 25, y: 6, w: 9, h: 5, roof: 'B', door: 4, sign: 2, chimney: 7 },
@@ -125,12 +126,13 @@ export const palefrost: MapData = {
     { x: 30, y: 28, w: 6, h: 4, roof: 'B', door: 2, sign: 4 },
   ],
   objects: [
-    ...waylamp('palefrost').objects,
+    ...waylamp('palefrost').objects, ...seaRoad.objects,
     { x: 21, y: 2, tile: 'snowgate', cond: { not: { flag: 'snow_ropes' } } },
     { x: 25, y: 22, tile: 'snowman', cond: { not: { flag: 'snowman_named' } } }, { x: 25, y: 22, tile: 'snowman_named', cond: { flag: 'snowman_named' } },
     { x: 17, y: 13, tile: 'statue' }, { x: 13, y: 21, tile: 'sled' },
   ],
   warps: [
+    ...seaRoad.warps,
     { x: 21, y: 41, to: 'galehook_cliffs', tx: 29, ty: 1, facing: 'down', sfx: 'step' },
     { x: 22, y: 41, to: 'galehook_cliffs', tx: 30, ty: 1, facing: 'down', sfx: 'step' },
     { x: 21, y: 0, to: 'snowfields', tx: 23, ty: 44, facing: 'up', sfx: 'step' },
@@ -142,13 +144,13 @@ export const palefrost: MapData = {
     { x: 12, y: 10, to: 'anders_house', tx: 4, ty: 6, facing: 'up', sfx: 'door' },
   ],
   signs: [
-    { x: 24, y: 37, text: ['PALEFROST. Population: 61. Please check that you are one of them.', 'North: the square. South: the pass to Galehook.'] },
+    { x: 24, y: 37, text: ['PALEFROST. Population: 61. Please check that you are one of them.', 'North: the square. South: the pass to Galehook. East: down to the sea.'] },
     { x: 24, y: 10, text: ['West: ANDERS. East: WARDEN EDDA. North: the snowfields.', 'Somebody has added: "This is a sign. You have read it."'] },
     { x: 31, y: 24, text: ["MIKKEL'S. You have been in here before. You liked it."] },
     { x: 13, y: 25, text: ['THE SECOND BLANKET. Inn. If you already have a room, your name is on the door.'] },
   ],
   interacts: [
-    ...waylamp('palefrost').interacts,
+    ...waylamp('palefrost').interacts, ...seaRoad.interacts,
     { x: 17, y: 30, script: [{ say: ['A paper tag: "POND. Frozen. You like skating."', 'Smaller, underneath: "You are bad at it. Go anyway."'] }] },
     { x: 36, y: 24, script: [{ say: 'A paper tag: "SNOW. It is not your fault."' }] },
     { x: 25, y: 34, script: [{ say: 'A paper tag: "TREE. It was here first. Say hello."' }] },
@@ -181,6 +183,10 @@ export const palefrost: MapData = {
           { say: "Same number both times! That means it's open. Follow the posts, and if you meet two people with a lot of firewood, send them home.", who: BIRK },
         ],
         else: [{
+          if: { quest: 'light', stage: 1, done: false }, then: birkOpens,
+          else: [{
+          if: { flag: 'causeway_open' }, then: birkWaits,
+          else: [{
           if: { flag: 'chapter5' },
           then: [{ say: ['People are putting their little grey lanterns out by the road. Warden Edda goes round with a sled and collects them.', 'She called me Birk this morning, before she read the tag! I had to go and stand behind the post office for a bit.'], who: BIRK }],
           else: [{
@@ -190,6 +196,8 @@ export const palefrost: MapData = {
             if: { flag: 'beat_firewood_crew' },
             then: [{ say: ["Nils came by and asked me which way home was. Then he read his own hat and ran off, shouting 'BLUE DOOR!'", 'Best thing I have seen all winter. I wrote it down.'], who: BIRK }],
             else: [{ say: ['The ropes are up! Follow the posts north. If a post says it is a post, that is one of mine.', 'The lake is all smooth ice. Slide from stone to stone, and look before you leap. Well. Before you slide.'], who: BIRK }],
+          }],
+          }],
           }],
           }],
         }],

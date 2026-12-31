@@ -11,4 +11,5 @@ export const AREA_LIST: AreaData[] = [
   { map: 'sunken_streets', reward: { item: 'silver_lantern', n: 3 } },
   { map: 'galehook_cliffs', reward: { item: 'rekindle', n: 3 } },
   { map: 'snowfields', reward: { item: 'hot_cocoa', n: 3 } },
+  { map: 'causeway', reward: { item: 'rekindle', n: 5 } },
 ];

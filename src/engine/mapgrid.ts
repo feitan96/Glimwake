@@ -26,6 +26,7 @@ interface CharDef {
   solid?: boolean;
   habitat?: Habitat;
   tile?: string; // fixed ground tile
+  slick?: boolean; // people slide on it
   anim?: string[];
 }
 
@@ -72,13 +73,17 @@ const OUT: Record<string, CharDef> = {
   R: { kind: 'dock', deco: 'rail', solid: true },
   w: { kind: 'shallows', habitat: 'shallows' },
   t: { kind: 'tide' }, // deep water, or a wet street while the tide is low
+  // The frozen sea, which is there only while the tide is "low": smooth ice, a rock, and heaped-up slabs.
+  Z: { kind: 'tide', slick: true },
+  U: { kind: 'tide', deco: 'searock', solid: true },
+  J: { kind: 'tide', deco: 'icefloe', solid: true },
   // Galehook: rope bridges that run sideways, and things that move in the wind.
   i: { kind: 'water', deco: 'bridge_h' },
   V: { kind: 'inherit', deco: 'windsock', solid: true, anim: ['windsock', 'windsock2'] },
   j: { kind: 'inherit', deco: 'pinwheel', solid: true, anim: ['pinwheel', 'pinwheel2'] },
   // Palefrost: a frozen pond, and things that stand in the snow.
   I: { kind: 'ice', habitat: 'ice' },
-  z: { kind: 'slick' }, // smooth ice: people slide until something stops them (src/engine/ice.ts)
+  z: { kind: 'slick', slick: true }, // smooth ice: people slide until something stops them (src/engine/ice.ts)
   E: { kind: 'icewall', solid: true },
   q: { kind: 'icefloor' },
   g: { kind: 'icefloor', deco: 'crystal', solid: true },
@@ -129,9 +134,11 @@ export function charDefs(map: MapData): Record<string, CharDef> {
 
 const PATH_SAME = new Set([':', 'l', 'B', 's', 'e', 'x', '=', 'i', 'd', 'S', 'H', 't']);
 const SAND_SAME = new Set(['s', 'e', 'p', '~', 'd', 'D', 'P', 'c', 'k', 'n', '=', 'O', ':', 'S', 'r', 'w']);
-const WATER_SAME = new Set(['~', 'd', 'D', 'P', '=', 'i', 'O', 'L', 'W', 'K', 'N', 'u', 'H', 'R', 'w', 't']);
+const WATER_SAME = new Set(['~', 'd', 'D', 'P', '=', 'i', 'O', 'L', 'W', 'K', 'N', 'u', 'H', 'R', 'w', 't', 'Z', 'U', 'J']);
 /** What counts as deep water next to a shallow or a tide street. */
 const DEEP = new Set(['~', 'D']);
+/** Tiles that come and go with the tide. */
+const TIDAL = new Set(['t', 'Z', 'U', 'J']);
 
 function hash(x: number, y: number, s = 0): number {
   let h = (x * 374761393 + y * 668265263 + s * 974711) | 0;
@@ -191,7 +198,7 @@ export function buildMap(map: MapData, names: Record<string, number>, check: (c:
     return out.map((k) => `${kind}_ic_${k}`);
   };
 
-  const notDeep = (c: string | null) => c === null || !(DEEP.has(c) || (c === 't' && !low));
+  const notDeep = (c: string | null) => c === null || !(DEEP.has(c) || (TIDAL.has(c) && !low));
   const sameOrEdge = (set: Set<string>) => (c: string | null) => c === null || set.has(c);
 
   for (let y = 0; y < h; y++) {
@@ -202,8 +209,8 @@ export function buildMap(map: MapData, names: Record<string, number>, check: (c:
       const d = defs[c];
       if (!d) throw new Error(`Map ${map.id} has unknown char "${c}" at ${x},${y}`);
       if (d.solid || (d.kind === 'tide' && !low)) solid[i] = 1;
-      if (d.kind === 'slick') slick[i] = 1;
-      if (d.kind === 'tide' && low) habitats[i].push('shallows');
+      if (d.slick && !solid[i]) slick[i] = 1;
+      if (c === 't' && low) habitats[i].push(map.frozenSea ? 'ice' : 'shallows');
       if (d.habitat) habitats[i].push(d.habitat);
       const k = kindAt(x, y)!;
       let g: string;
@@ -234,7 +241,9 @@ export function buildMap(map: MapData, names: Record<string, number>, check: (c:
           case 'icefloor': g = `icefloor_${Math.floor(hash(x, y, 2) * 3)}`; break;
           case 'icewall': g = ch(x, y + 1) === null || ch(x, y + 1) === c ? 'icewall_top' : 'icewall'; break;
           case 'tide':
-            g = low ? `tidestreet_${auto(x, y, notDeep)}` : 'tidedeep_0';
+            if (!low) g = 'tidedeep_0';
+            else if (d.slick) g = `tideslick_${auto(x, y, (q) => q === null || q === c)}`;
+            else g = `tidestreet_${auto(x, y, notDeep)}`;
             if (!low) anims.push({ i, layer: 'ground', frames: [id('tidedeep_0'), id('tidedeep_1')] });
             break;
           case 'tree': {
