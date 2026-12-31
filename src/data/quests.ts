@@ -70,7 +70,7 @@ export const QUEST_LIST: QuestData[] = [
   },
   {
     id: 'light', name: 'The Light', kind: 'main', area: 'The Sea Road', after: 'snow',
-    at: ['wickham', 'palefrost', 'causeway', 'palefrost', 'causeway', 'causeway', 'causeway', 'causeway', 'causeway', 'causeway'],
+    at: ['wickham', 'palefrost', 'causeway', 'palefrost', 'causeway', 'causeway', 'causeway', 'causeway', 'causeway', 'causeway', 'causeway', 'causeway'],
     stages: [
       'Tell Keeper Orlo what Warden Edda remembers. He is at the Lamp House in Wickham.',
       'Orlo has gone back to the lighthouse. Ask Birk, the watchman of Palefrost, how to get over the sea.',
@@ -82,6 +82,8 @@ export const QUEST_LIST: QuestData[] = [
       'Rowan will not leave the stairs, because he promised. Fetch Tamsin. She is outside, at the lighthouse door.',
       'Battle Rowan on the top stairs of the lighthouse. Bring two Glims that can fight.',
       'Rowan remembers. The hatch at the top of the stairs is held shut, and Orlo is talking to somebody behind it.',
+      'Orlo opened the hatch. He is in the lamp room at the top of the lighthouse, with the last of the light.',
+      'The last flame is awake, and Orlo has put down his lantern. He wants to tell Lise goodnight before the light is lit again.',
     ],
     doneText: 'The lighthouse is not dark any more.',
   },

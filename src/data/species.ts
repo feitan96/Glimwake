@@ -478,6 +478,18 @@ export const SPECIES_LIST: SpeciesData[] = [
     journal: 'The fireflies inside a Hollowstag are the last evening of somebody\'s best summer. When it stands still you can hear them, and people talking far away.',
     overworld: { behavior: 'timid', size: 32, speed: 5, sight: 5 },
   },
+  {
+    id: 'phaross', num: 39, name: 'Phaross', types: ['ember', 'gale'], rarity: 'legendary',
+    concept: "The lighthouse's own light: a great bird with a lamp for a heart, whose wings are the two beams.",
+    base: { hp: 110, atk: 68, def: 100, mag: 102, spi: 105, spe: 84 },
+    ability: 'warmhearth',
+    learnset: [[1, 'cinder'], [1, 'gust'], [1, 'hearth_glow'], [1, 'steady_breath'], [18, 'kettle_shriek'], [26, 'cyclone'], [32, 'kite_string'], [36, 'gust_lane'], [40, 'kiln_breath'], [45, 'homeward_beam'], [50, 'weather_chime']],
+    habitat: 'The top of the Unlit Lighthouse. There is only one.',
+    catchRate: 12, baseXp: 300,
+    evolutions: [],
+    journal: 'For three hundred years it flew in a circle, so that nobody at sea would ever be alone. When a small girl could not sleep, it folded its wings and shone through her window instead.',
+    overworld: { behavior: 'curious', size: 32, speed: 4, sight: 6 },
+  },
 ];
 
 export const SPECIES: Record<string, SpeciesData> = Object.fromEntries(SPECIES_LIST.map((s) => [s.id, s]));

@@ -37,7 +37,7 @@ import { vaultScreen } from '../vaultScreen';
 import { check, fillText, rivalId, save, session, setStarter, usable } from '../session';
 import { settings } from '../settings';
 import { Snowfall } from '../snowfall';
-import { itemIcon } from '../sprites';
+import { glimKey, itemIcon } from '../sprites';
 import { shakeScreen, ui } from '../ui';
 import { WildManager, type Wild } from '../wild';
 import type { BattleData } from './Battle';
@@ -65,7 +65,7 @@ interface Npc extends Actor {
   def: NpcDef;
 }
 
-type FightOpts = Pick<BattleSetup, 'kind' | 'format' | 'enemies' | 'ambush' | 'ally' | 'practice'> & {
+type FightOpts = Pick<BattleSetup, 'kind' | 'format' | 'enemies' | 'ambush' | 'ally' | 'practice' | 'lamps'> & {
   music: string;
   bg?: string;
   intro: string;
@@ -386,7 +386,8 @@ export class World extends Phaser.Scene {
   }
 
   private addNpc(def: NpcDef): void {
-    const a = new Actor(this, `chars/${def.sprite}`, def.x, def.y, def.facing, 3) as Npc;
+    const [look, cols] = def.glim ? [glimKey(this, def.glim, false, true), 2 as const] : [`chars/${def.sprite}`, 3 as const];
+    const a = new Actor(this, look, def.x, def.y, def.facing, cols) as Npc;
     a.def = def;
     if (def.echo) {
       a.sprite.setAlpha(0.75).setTint(Phaser.Display.Color.HexStringToColor(ECHO_TINT).color);
@@ -828,7 +829,7 @@ export class World extends Phaser.Scene {
 
   private party(t: TrainerData): PartyRef {
     const glims = t.team.map((g) => createGlim(g.species === '$rival' ? formAtLevel(rivalId(), g.level) : g.species, g.level, session.rng, { moves: g.moves, alt: false, metAt: 'trainer' }));
-    return { name: t.name, glims, controller: 'ai', ai: t.ai, tactic: t.tactic, says: t.says };
+    return { name: t.name, glims, controller: 'ai', ai: t.ai, tactic: t.tactic, says: t.says, wakes: t.wakes };
   }
 
   private trainerFightOpts(ts: TrainerData[], ally: TrainerData | undefined, bg?: string): FightOpts {
@@ -839,7 +840,7 @@ export class World extends Phaser.Scene {
     if (same) enemies[1].name = `Other ${ts[1].name}`;
     const people = ts.flatMap((t) => (t.partner ? [t.sprite, t.partner] : [t.sprite]));
     return {
-      kind: 'trainer', format: double ? 'double' : 'single', enemies, ally: ally && this.party(ally), bg,
+      kind: 'trainer', format: double ? 'double' : 'single', enemies, ally: ally && this.party(ally), lamps: ts[0].lamps, bg,
       music: ts[0].music ?? 'trainer', trainers: people,
       intro: `${same ? `Two ${ts[0].name}s` : ts.map((t) => t.name).join(' and ')} ${people.length > 1 ? 'want' : 'wants'} to battle!`,
     };
@@ -939,7 +940,7 @@ export class World extends Phaser.Scene {
         bg: `bg/battle_${o.bg ?? this.map.battleBg}`,
         done: resolve,
         setup: {
-          kind: o.kind, format: o.format, enemies: o.enemies, ally: o.ally, ambush: o.ambush, practice: o.practice, levelCap: levelCap(s),
+          kind: o.kind, format: o.format, enemies: o.enemies, ally: o.ally, ambush: o.ambush, practice: o.practice, lamps: o.lamps, levelCap: levelCap(s),
           player: { name: s.player.name, glims: team, controller: 'player', ai: 'trainer' },
           difficulty: s.difficulty, seed: Math.floor(Math.random() * 2 ** 31), night: isNight(s.clock), bag: o.practice ? {} : s.bag, infinite: o.practice ? [] : INFINITE_ITEMS.filter((i) => isInfinite(s, i)),
         },

@@ -35,6 +35,7 @@ export interface BattleData {
 type Ev<T extends BattleEvent['t']> = Extract<BattleEvent, { t: T }>;
 
 interface Mon {
+  dim?: boolean; // a partner that is still half asleep
   id: string;
   side: 0 | 1;
   slot: number;
@@ -55,6 +56,7 @@ const LANTERN_FRAME: Record<string, number> = { brass_lantern: 2, silver_lantern
 const PFRAME: Record<TypeId, number> = { ember: 2, tide: 3, grove: 2, stone: 0, volt: 4, gale: 6, frost: 1, shade: 3, plain: 4 };
 const EFF_COLOR = { strong: UI.hpGood, weak: UI.hpLow, neutral: UI.textDim };
 const INFO_HINT = 'I: Info';
+const TILE = 16;
 /** Shown as floating text on the target, so the message box skips them. */
 const FLOATED = new Set(['A critical hit!', "It's strong!", "It's resisted..."]);
 
@@ -69,6 +71,9 @@ export class BattleScene extends Phaser.Scene {
   private line!: Phaser.GameObjects.BitmapText;
   private badge!: Box;
   private fields!: Box;
+  private lamps!: Box;
+  /** Lamps on the screen, or -1 before the first look at them. */
+  private lampsShown = -1;
   private marks!: Box;
   private mist: Array<Phaser.GameObjects.GameObject | null> = [null, null];
   private lantern: Phaser.GameObjects.Image | null = null;
@@ -93,12 +98,14 @@ export class BattleScene extends Phaser.Scene {
     this.panel = ui.box(60);
     this.badge = ui.box(55);
     this.fields = ui.box(55);
+    this.lamps = ui.box(55);
+    this.lampsShown = -1;
     this.marks = ui.box(58);
     ui.panel(this.panel, 0, 206, W, 64);
     this.line = ui.text(this.panel, 14, 220, '');
     this.events.once('shutdown', () => {
       for (const m of this.mons.values()) m.hud.destroy();
-      for (const b of [this.panel, this.badge, this.fields, this.marks]) b.destroy();
+      for (const b of [this.panel, this.badge, this.fields, this.lamps, this.marks]) b.destroy();
     });
     void this.main();
   }
@@ -146,7 +153,7 @@ export class BattleScene extends Phaser.Scene {
     for (const s of mine) {
       const p = this.e.partyForSlot(0, s.slot);
       await this.send(s);
-      await this.say(p.controller === 'player' ? `Go, ${s.name}!` : `${p.name} sent out ${s.name}!`);
+      await this.say(p.controller === 'player' ? `Go, ${s.name}!` : p.wakes?.enters ?? `${p.name} sent out ${s.name}!`, p.wakes ? SPOKEN_HOLD : undefined);
     }
     await this.play(rest);
     while (!this.e.result) {
@@ -191,7 +198,7 @@ export class BattleScene extends Phaser.Scene {
 
   private async send(s: Ev<'send'>, quiet = false): Promise<void> {
     this.drop(s.id);
-    if (s.side === 1) markSeen(session.state, s.species);
+    if (s.side === 1 || this.partners(s.uid)) markSeen(session.state, s.species); // foes, and a partner's Glims
     const [x, y] = this.spot(s.side, s.slot);
     const shadow = this.add.image(x, y - 3, 'ui/shadow').setAlpha(0.35).setScale(3, 1.5);
     const spr = this.add.image(x, y, glimKey(this, s.species, s.alt)).setOrigin(0.5, 1).setFlipX(s.side === 0).setDepth(10 + s.slot + (s.side === 0 ? 4 : 0));
@@ -199,6 +206,7 @@ export class BattleScene extends Phaser.Scene {
     const hud = ui.box(50);
     const hudY = s.side === 1 ? 6 + s.slot * 34 : this.e.slots === 2 ? 128 + s.slot * 34 : 162;
     const m: Mon = { id: s.id, side: s.side, slot: s.slot, spr, shadow, x, y, data: { ...s }, hud, hudY, marks: {} };
+    m.dim = this.partners(s.uid) && !!this.d.setup.ally?.wakes;
     this.mons.set(s.id, m);
     this.drawHud(m);
     hud.x = s.side === 1 ? -170 : 170;
@@ -212,7 +220,18 @@ export class BattleScene extends Phaser.Scene {
     this.puff(x, y - 28, UI.accent, 4, 14, 44);
     spr.setTintFill(hex(UI.accent)).setScale(0.1);
     await this.tw({ targets: spr, scale: 1, duration: 240, ease: 'Back.out' });
-    spr.clearTint();
+    this.untint(m);
+  }
+
+  /** Whether this Glim is the partner's. Its place can change hands, and the engine is ahead of what is played back. */
+  private partners(uid: string): boolean {
+    return !!this.d.setup.ally?.glims.some((g) => g.uid === uid);
+  }
+
+  /** Back to its own colors, which are dim for a partner that is still half asleep. */
+  private untint(m: Mon): void {
+    if (m.dim) m.spr.setTint(hex(RAMPS.slate[2]));
+    else m.spr.clearTint();
   }
 
   private drop(id: string): void {
@@ -234,7 +253,7 @@ export class BattleScene extends Phaser.Scene {
     ui.rect(b, x, y, w, 32, UI.bg);
     ui.rect(b, x + 1, y + 1, w - 2, 30, UI.panel);
     ui.rect(b, m.side === 1 ? x + 1 : x + w - 3, y + 1, 2, 30, TYPE_INFO[speciesOf(this.glimOf(s)).types[0]].color);
-    const nm = ui.text(b, x + 7, y + 4, s.name, m.side === 0 && this.e.partyForSlot(0, m.slot).controller === 'ai' ? RAMPS.teal[2] : UI.text);
+    const nm = ui.text(b, x + 7, y + 4, s.name, this.partners(m.data.uid) ? RAMPS.teal[2] : UI.text);
     ui.text(b, x + w - 7, y + 4, `Lv${s.level}`, UI.textDim, 1);
     const c = this.choosing ? this.e.byId(m.id) : null;
     if (s.status) ui.statusChip(b, x + 11 + nm.width, y + 3, s.status, c ? turnsLeft(this.e, c) : undefined);
@@ -247,7 +266,7 @@ export class BattleScene extends Phaser.Scene {
     for (let i = 0; i < s.maxStamina; i++) ui.rect(b, x + 8 + i * pw, y + 24, pw - 1, 3, i < s.stamina ? UI.stamina : UI.panelLight);
     const { types } = speciesOf(this.glimOf(s));
     types.forEach((t, i) => ui.typeTag(b, x + w - 6 - (types.length - i) * 23, y + 21, t));
-    if (m.side === 0 && this.e.partyForSlot(0, m.slot).controller === 'player') {
+    if (m.side === 0 && !this.partners(m.data.uid)) {
       const xf = xpProgress(s, this.d.setup.levelCap ?? MAX_LEVEL);
       ui.rect(b, x + 1, y + 30, Math.round((w - 4) * xf), 1, UI.xp);
     }
@@ -304,10 +323,25 @@ export class BattleScene extends Phaser.Scene {
     }
   }
 
+  /** The lamps round the battle, and what the light that is left does to the player's side. */
+  private drawLamps(lit: number, count: number): void {
+    const b = this.lamps;
+    b.removeAll(true);
+    const names = this.cache.json.get('tiles/tower') as Record<string, number>;
+    const sheet = this.textures.get('tiles/tower');
+    const cols = Math.floor(sheet.getSourceImage().width / TILE);
+    for (const n of ['floorlamp', 'floorlamp_lit']) if (!sheet.has(n)) sheet.add(n, 0, (names[n] % cols) * TILE, Math.floor(names[n] / cols) * TILE, TILE, TILE);
+    const x = W - 10 - count * 17;
+    ui.rect(b, x - 4, 5, count * 17 + 7, 33, UI.bg, 0.85);
+    for (let i = 0; i < count; i++) b.add(ui.add.image(x + i * 17, 7, 'tiles/tower', i < lit ? 'floorlamp_lit' : 'floorlamp').setOrigin(0));
+    const loss = Math.round((count - lit) * this.d.setup.lamps!.loss * 100);
+    ui.text(b, x + (count * 17) / 2, 27, loss ? `Your side -${loss}%` : 'All lit', loss ? UI.hpLow : UI.accent, 0.5);
+  }
+
   /** Bobbing arrows over the Glims a choice would affect. */
   private setMarks(ids: string[], strong = false): void {
     this.marks.removeAll(true);
-    for (const m of this.mons.values()) m.spr.clearTint();
+    for (const m of this.mons.values()) this.untint(m);
     for (const id of ids) {
       const m = this.mons.get(id);
       if (!m) continue;
@@ -816,6 +850,31 @@ export class BattleScene extends Phaser.Scene {
           this.drawFields();
           await this.wait(150);
           break;
+        case 'lamps': {
+          const before = this.lampsShown;
+          this.lampsShown = e.lit;
+          this.drawLamps(e.lit, e.count);
+          if (before < 0) break; // the battle has only just begun
+          audio.sfx(e.lit < before ? 'deny' : 'waylamp');
+          await this.wait(250);
+          break;
+        }
+        case 'wake': {
+          const m = this.mons.get(e.id);
+          if (!m) break;
+          audio.sfx('relight');
+          for (let n = 0; n < 3; n++) {
+            m.spr.setTintFill(hex(UI.accent));
+            this.puff(m.x, m.y - 28, UI.accent, 0, 14, 60);
+            await this.wait(110);
+            this.untint(m);
+            await this.wait(110);
+          }
+          m.dim = false;
+          this.untint(m);
+          this.rise(m, RAMPS.gold[2], 4);
+          break;
+        }
         case 'bondThrow':
           await this.throwLantern(e);
           break;
@@ -904,7 +963,7 @@ export class BattleScene extends Phaser.Scene {
       for (let i = 0; i < 3; i++) {
         m.spr.setTintFill(i % 2 ? 0xffffff : hex(UI.hpLow));
         await this.wait(45);
-        m.spr.clearTint();
+        this.untint(m);
         await this.wait(45);
       }
     };
@@ -1154,7 +1213,7 @@ export class BattleScene extends Phaser.Scene {
     this.lantern = null;
     m.spr.setVisible(true);
     await this.tw({ targets: m.spr, scale: 1, y: m.y, duration: 220, ease: 'Back.out' });
-    m.spr.clearTint();
+    this.untint(m);
   }
 
   // Playtest hooks.

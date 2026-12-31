@@ -32,8 +32,10 @@
 // 59: the marker lamps, the finds, the camp, and dawn on the island. 60: the Sea Road at every time of day and on the travel map.
 // 61: Tamsin sings the lighthouse door open, and the Summer Kitchen. 62: the mirrors of the Long Winter.
 // 63: the lamps of the Last Night, and Rowan on the stairs.
-// 64: Tamsin comes up, and Rowan is lost against once. 65: Rowan is won against, and what comes after. Default: all.
-// Parts 1 and 4 to 65 need nothing from each other, so they can run side by side in separate folders:
+// 64: Tamsin comes up, and Rowan is lost against once. 65: Rowan is won against, and what comes after.
+// 66: the hatch, Orlo's story, and a lost battle. 67: the last battle is won.
+// 68: Phaross falls early, another Glim stands in for it, and it comes back. Default: all.
+// Parts 1 and 4 to 68 need nothing from each other, so they can run side by side in separate folders:
 // npm run playtest:all does that. GLIMWAKE_SPEED=3 runs the game's clock three times as fast.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { Driver, PART_COUNT, URL_ } from './driver';
@@ -3792,12 +3794,6 @@ async function partSixtyFive(): Promise<void> {
   await b.use(2, 2);
   await b.settle();
   await b.goTo(20, 2);
-  await d.hold('ArrowUp', 250);
-  await d.until(uiShows('round hatch'), 8000, () => d.wait(100));
-  await d.wait(600);
-  await d.shot('656_the_hatch');
-  await b.settle();
-  check((await b.st()).y === 2, 'the hatch is shut');
   writeFileSync(`${dir}/rowan-remembers.json`, await saveNow());
   await log('Rowan remembers');
   await d.eval('glimwake.session.state.quests.lost_ledger = { stage: 1, done: true }'); // Ysolde would offer it first
@@ -3813,6 +3809,137 @@ async function partSixtyFive(): Promise<void> {
 }
 
 /** In order: the first one is part 1. */
+const CROWN = 'lighthouse_crown';
+
+/** Presses on until these words are on the screen, and takes a picture of them. */
+const picture = async (words: string, shot: string) => {
+  await d.until(uiShows(words), 30000, () => d.press('z', 250));
+  await d.wait(900);
+  await d.shot(shot);
+};
+
+/** Up through the hatch and Orlo's story, to the question whether the player is ready. */
+async function partSixtySix(): Promise<void> {
+  await resume('m5-under-the-hatch', 'tests/fixtures');
+  await enter('lighthouse_3', 20, 2, 'up');
+  await stepInto('round hatch');
+  await d.wait(600);
+  await d.shot('660_the_hatch');
+  await picture('Knock', '661_knock');
+  await picture('Mind your head', '662_mind_your_head');
+  await d.until(`${world}.map?.id === '${CROWN}' && !${world}.busy`, 20000, () => d.press('z', 250));
+  check((await quest('light'))?.stage === 10, 'Orlo opens the hatch');
+  await d.wait(700);
+  await d.shot('663_the_lamp_room');
+  await d.hold('ArrowUp', 250);
+  await picture('Three hundred', '665_this_is_phaross');
+  await picture('Who was Lise', '666_two_questions');
+  await picture('stop hurting', '667_stop_hurting');
+  await picture('climbs out', '668_beside_you');
+  await d.until(uiShows('Let me rest'), 20000, () => d.press('z', 250));
+  await d.press('ArrowDown', 150);
+  await d.press('z', 400);
+  await b.settle();
+  check((await flag('orlo_told')) && (await quest('light'))?.stage === 10, 'resting first is fine');
+  await d.shot('669_ready_when_you_are');
+  await d.eval('glimwake.session.state.party.forEach((g) => { g.hp = 1; })');
+  await hear(9, 8, 'weighs almost', '66a_phaross_heals');
+  check(await d.eval<boolean>('glimwake.session.state.party.every((g) => g.hp > 1)'), 'Phaross heals the team');
+  await d.eval('glimwake.session.state.party.forEach((g) => { g.level = 5; g.hp = 1; })');
+  await answer(8, 6, 'I am ready', 0, '66b_ready');
+  await b.settle();
+  const after = await b.st();
+  check(after.map === CROWN && !(await flag('beat_orlo')) && (await quest('light'))?.stage === 10, 'losing to Orlo leads back to the lamp room');
+  check((await flag('orlo_lost_once')) && (await d.eval<boolean>('glimwake.session.state.party.every((g) => g.hp > 1)')), 'the team is healed on the spot');
+  await hear(8, 6, 'stubborn', '66c_again');
+  await b.goTo(8, 10);
+  await d.hold('ArrowDown', 250);
+  await d.until(`${world}.map?.id === 'lighthouse_3' && !${world}.busy`, 8000);
+  await stepInto('');
+  await d.until(`${world}.map?.id === '${CROWN}'`, 8000);
+  await log('Lost to Orlo once');
+}
+
+/** Begins the last battle with a strong team, up to the first choice in it. */
+const lastBattle = async () => {
+  await resume('m5-under-the-hatch', 'tests/fixtures');
+  await d.eval('glimwake.session.state.quests.light = { stage: 10, done: false }');
+  await setFlags('orlo_told');
+  await d.eval(`glimwake.session.state.difficulty = 'story'`); // a picture of every moment matters here, not the odds
+  await lateMoves();
+  await surelyWins();
+  await enter(CROWN, 8, 7, 'up');
+  await askSkipper(8, 6, 'I am ready', 0);
+  await d.press('z', 400);
+  for (;;) {
+    const s = await b.st();
+    if (s.battle && s.stage === 'command') return;
+    await d.press('z', 120);
+  }
+};
+/** Takes a picture once this line shows in the battle. Says no if `over` comes first. */
+const battleLine = async (words: string, shot: string, over: () => boolean): Promise<boolean> => {
+  while (!over() && !(await d.eval<boolean>(`JSON.stringify(glimwake.game.scene.getScene('Battle').line?.text ?? '').includes('${words}')`).catch(() => false))) await d.wait(80);
+  if (!over()) await d.shot(shot);
+  return !over();
+};
+
+async function partSixtySeven(): Promise<void> {
+  await lastBattle();
+  await d.shot('670_five_lamps');
+  await d.press('i', 400);
+  await d.shot('671_lamps_on_the_info_page');
+  await d.press('x', 400);
+  let over = false;
+  const seen = (words: string, shot: string) => battleLine(words, shot, () => over);
+  const moments = [seen('put out a lamp', '672_a_lamp_goes_out'), seen('One for the boats', '673_one_for_the_boats'), seen('wide awake', '674_phaross_wakes')];
+  await winAgainst('orlo');
+  over = true;
+  const [out, , woke] = await Promise.all(moments);
+  check(out && woke, 'a lamp went out, and Phaross woke up');
+  await picture('clapped', '675_all_five');
+  await picture('all right', '676_two_questions');
+  await picture('goodnight', '677_goodnight');
+  await d.until(`!${world}.busy`, 20000, () => d.press('z', 250));
+  check((await quest('light'))?.stage === 11, 'Orlo puts his lantern down');
+  await d.wait(500);
+  await d.shot('678_afterwards');
+  await hear(9, 6, 'little goose', '679_orlo_after');
+  await hear(11, 6, 'one wing', '67a_phaross_after');
+  check(await d.eval<boolean>(`glimwake.session.state.journal.seen.includes('phaross')`), 'Phaross is in the journal');
+  writeFileSync(`${dir}/lantern-down.json`, await saveNow());
+  await enter('lighthouse_3', 5, 5, 'left');
+  await hear(3, 3, 'tea', '67b_rowan_after');
+  await hear(1, 3, 'furious', '67c_tamsin_after');
+  await log('Won against Orlo');
+}
+
+async function partSixtyEight(): Promise<void> {
+  await lastBattle();
+  const fighting = () => d.eval<string>(`glimwake.game.scene.getScene('Battle').engine.playerControlled().map((c) => c.id).join()`);
+  check((await fighting()) === '0-0', 'the player begins with one Glim');
+  await d.eval(`(() => { const e = glimwake.game.scene.getScene('Battle').engine; const g = e.setup.ally.glims[0]; g.hp = 1; e.status.set(g.uid, { id: 'poison', turns: 9 }); })()`);
+  const end = Date.now() + 60000;
+  while (!(await d.eval<boolean>(uiShows('Who goes next')))) {
+    if (Date.now() > end) throw new Error('nobody was asked to stand in');
+    const s = await b.st();
+    if (s.battle && s.stage === 'command') await b.battleStep(s);
+    else await d.wait(100);
+  }
+  await d.wait(400);
+  await d.shot('680_who_stands_in');
+  let over = false;
+  const back = battleLine('makes room', '682_makes_room', () => over);
+  const woke = battleLine('wide awake', '683_awake_again', () => over);
+  while ((await b.st()).stage !== 'command') await d.press('z', 150);
+  check((await fighting()) === '0-0,0-1', 'the player commands two Glims while Phaross is down');
+  await d.shot('681_two_of_ours');
+  await winAgainst('orlo');
+  over = true;
+  check((await back) && (await woke), 'the stand-in makes room when Phaross gets up');
+  await log('Phaross fell and came back');
+}
+
 const PARTS = [
   partOne, partTwo, partThree, partFour, partFive, partSix,
   partSeven, partEight, partNine, partTen, partEleven, partTwelve,
@@ -3824,7 +3951,7 @@ const PARTS = [
   partFortyThree, partFortyFour, partFortyFive, partFortySix, partFortySeven, partFortyEight,
   partFortyNine, partFifty, partFiftyOne, partFiftyTwo, partFiftyThree, partFiftyFour,
   partFiftyFive, partFiftySix, partFiftySeven, partFiftyEight, partFiftyNine, partSixty,
-  partSixtyOne, partSixtyTwo, partSixtyThree, partSixtyFour, partSixtyFive,
+  partSixtyOne, partSixtyTwo, partSixtyThree, partSixtyFour, partSixtyFive, partSixtySix, partSixtySeven, partSixtyEight,
 ];
 
 try {

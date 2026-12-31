@@ -99,7 +99,7 @@ side. A tip explains this near the first wild Glim, and Journal > Sneaking keeps
 | 4 | Drowned Market and Sunken Streets ✅ | blue-green, rust, lantern gold | "Coins Under Water" (swung) | 16–23 | Ysolde |
 | 5 | Galehook and its cliffs ✅ | pale sky, slate, straw yellow | "Kites at the Edge" (bright, fast) | 26–32 | Kestra |
 | 6 | Palefrost (town ✅, snowfields ✅, echo-rooms ✅) | white, ice blue, lavender shade | "What Was Her Name" (sparse waltz) | 31–37 | Edda |
-| 7 | The Sea Road ✅ and the Unlit Lighthouse (three floors ✅, crown ⬜[M5]) | ink blue, gold light | "The Long Way Over", then "Hundred-Year Dark" | 37–47 | Rowan |
+| 7 | The Sea Road ✅ and the Unlit Lighthouse ✅ | ink blue, gold light | "The Long Way Over", then "Hundred-Year Dark", then "Goodnight, Little Goose" | 37–47 | Rowan |
 
 ### Area details
 
@@ -264,7 +264,7 @@ experiments), so everything and everybody wears a paper name tag.
 - Music: "The Long Way Over", and "Hard as a Plate" at night.
 
 **The Unlit Lighthouse** — final dungeon, climbing floors of memory: each floor is a remembered room of Orlo's life.
-Three floors are built ✅ (`src/data/maps/lighthouse.ts`), the crown is not [M5]. No wild Glims live here.
+Three floors ✅ (`src/data/maps/lighthouse.ts`) and the lamp room above them ✅ (`src/data/maps/theCrown.ts`). No wild Glims live here.
 - Every floor works the same way: a puzzle, then a Hush battle beside a grey lantern, then a memory, and the mist on the
   stairs clears. A stove on every floor heals. One Starglass Lantern lies on each; there are only these three.
 - **The Summer Kitchen** ✅: the floor is the sea, and some rugs are crocodiles. Lise's echo shows the way over them, and shows it
@@ -274,7 +274,10 @@ Three floors are built ✅ (`src/data/maps/lighthouse.ts`), the crown is not [M5
 - **The Last Night** ✅: young Orlo puts out five lamps. They only come back in the opposite order, and a mistake puts them all
   out. The keeper's log shows the memory again.
 - `tests/lighthouse.test.ts` proves that every puzzle can be solved, from any mess.
-- Music: "Hundred-Year Dark".
+- **The Lamp Room** ✅, the crown: tall windows on the night, five small lamps, and the great lamp with Phaross asleep in it. Once
+  it has climbed out, Phaross heals the team whenever the player talks to it.
+- Music: "Hundred-Year Dark"; in the lamp room "Goodnight, Little Goose", which is Lise's lullaby lower and slower; in the last
+  battle "Five Lamps", the same tune at a run.
 
 ---
 
@@ -438,10 +441,14 @@ Built so far (`src/data/maps/theLight.ts`):
 8. ✅ **Warden battle** (doubles). Losing sends you to your last healing spot, and the talk before it is not repeated. Afterwards he
    remembers the dropped stitch, and Tamsin has a year of Sundays to shout about. They sit by the stove. Bree, Kestra,
    Ysolde and Edda hear of it.
-9. ✅ The stairs are free, but the hatch above them is held shut, and Orlo is talking to somebody behind it.
+9. ✅ The hatch above the stairs is held shut. The player knocks, and Orlo opens it himself: he was never any good at keeping people out.
+10. ✅ He tells it all: Phaross is the light, and the lamp is only where it sleeps. It shone in at Lise's window every night, and went on
+    shining on an empty bed, so he put it out. "I only wanted it to stop hurting." By morning it will go out for good. Phaross climbs
+    out of the lamp and stands beside the player.
+11. ✅ **The last battle** (section 15). After a loss the team is healed on the spot and Orlo says that they can stop; talking to him
+    again skips the story. After a win he puts his lantern down. The light can be lit again, but first he wants to tell Lise goodnight.
 
-Still to build: At the top, Orlo,
-gently: "I only wanted it to stop hurting." Final battle beside the legendary.
+Still to build: the ending.
 
 **Ending choice:**
 - **Relight fully** — every memory returns, painful ones too. Epilogue: the town
@@ -763,7 +770,7 @@ Bellwether on the Galehook Cliffs, and the Globbit family in the Snowfields.
 | 36 | **Hollowstag** ✅ | Grove/Shade | deer whose body is a hollow log full of fireflies | Mossback hidden glade, dusk, after Act 2 · Timid |
 | 37 | **Lampret** ✅ | Volt/Tide | lamprey of drowned lamplight | Drowned Market deep water · Hidden (ripple) |
 | 38 | **Bellwether** ✅ | Gale/Plain | cloud-sheep with a storm bell | Galehook summit · Sleepy |
-| 39 | **Phaross** ⬜[M5] | Ember/Gale | the lighthouse's own light, a winged beacon bird | Lighthouse crown, post-game |
+| 39 | **Phaross** ✅ (fights beside the player; bonding with it is still to come) | Ember/Gale | the lighthouse's own light, a winged beacon bird | Lighthouse crown, post-game |
 | 40 | **Mournwell** ⬜[M5] | Shade/Tide | a well of grief shaped like a drowned whale-moth | Deep tide at night, post-game |
 
 Evolution trigger mix: level (20 transitions), item (Snailor, Teakit,
@@ -807,7 +814,8 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
 | The Sea Road: a sea that freezes at night, the lighthouse island, the start of Act 6 | ✅ M5 |
 | The lighthouse floors: rugs, mirrors and lamps, the Hush on the stairs, Starglass Lanterns | ✅ M5 |
 | Warden Rowan, the Echo thief, and his reunion with Tamsin | ✅ M5 |
-| Orlo, endings, legendaries, post-game | ⬜ M5 |
+| The lamp room, Orlo's story, the last battle beside Phaross | ✅ M5 |
+| Endings, legendaries to bond with, post-game | ⬜ M5 |
 
 ---
 
@@ -880,7 +888,7 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
 - `npm run simulate`: about 69,000 battles. Even matrices at levels 9, 16, 24 and 34 (evolved),
   then whole journeys through Acts 1 to 5, over the Sea Road and up the lighthouse for each starter, difficulty and skill level. Fails
   on engine errors or stalemates. Parts 1 to 5 can run side by side (`npm run simulate -- 2`).
-- `tests/fixtures/`: real saves from the end of Milestone 2 and of Chapters 2, 3, 4 and 5, from the barred lighthouse door, and from Rowan on the stairs. They must
+- `tests/fixtures/`: real saves from the end of Milestone 2 and of Chapters 2, 3, 4 and 5, from the barred lighthouse door, from Rowan on the stairs, and from under the hatch. They must
   always load and be able to continue.
 - `npm run playtest` (needs `npm run dev` and Microsoft Edge): a bot plays the
   chapter with real key presses, takes screenshots and fails on console errors.
@@ -903,6 +911,7 @@ Hard (careful). From 400 journeys per starter, all four after `balance/late-trai
 | Kestra | 74% | 43% | 100% | 41% |
 | Edda | 78% | 26% | 100% | 38% |
 | Rowan (100 journeys per starter) | 80% | 37% | 100% | 31% |
+| Orlo (100 journeys per starter) | 83% | 53% | 98% | 60% |
 
 Kestra, Edda and Rowan sit a little above the Normal target and below the Hard one, on purpose: teams of
 five or six at the cap make the gap between Normal and Hard wider than the 25 points aimed for, so
@@ -913,6 +922,15 @@ and 1 Echo sung over. Tests keep these up.
 
 Rowan's tactic is `tactic: 'echoThief'` on the trainer, so the engine does not know him by name. Singing costs him turns: with it he
 is beaten a little more often than without. That is accepted, because it can be seen and played around.
+
+**The last battle.** Two rules on the trainers, so the engine names nobody. `lamps` on Orlo: five lamps burn, every second turn one goes
+out, and each dark one takes 12% off the damage of the player's side; an Echo reaction by that side lights one again. The lamps and the loss
+stand at the top of the screen and on the first info page. `wakes` on Phaross: it begins dim with gentle moves, and when three foes are left it
+gets half its HP back, all its stamina and its real moves. A fallen Phaross gets up again at that point, but only that once.
+While it is down, the player sends another Glim in its place (the user's decision: never two against one while there is somebody on the
+bench); the stand-in steps back when Phaross gets up, and may return if it falls again. Phaross is sturdy rather than strong, so that it
+falls before waking in about 17% of battles on Normal (careful); it was 58%. All of Orlo's Glims are level 47 and Phaross is 45.
+Two Glims at all times make this a little easier than a Warden, so each dark lamp weighs more than it first did.
 
 The level cap came later. Side by side (100 journeys per starter) it changes nothing on Normal
 and moves Ysolde on Hard from 51% to 49%, so it only holds back teams that train far ahead.

@@ -322,6 +322,32 @@ export const SONGS: Record<string, SongData> = {
     ],
   },
 
+  // The lamp room — "Goodnight, Little Goose": the lullaby a fifth down and slower, and one bell that waits for an answer.
+  crown: {
+    bpm: 60, stepsPerBeat: 4, loop: true,
+    tracks: [
+      { wave: 'triangle', vol: 0.17, notes: 'D4:4 F4:4 E4:4 A3:4 | C4:4 D4:12 | F4:4 A4:4 G4:4 C4:4 | E4:4 F4:12 | D4:4 F4:4 A#4:4 A4:4 | G4:4 F4:4 E4:8 | D4:4 F4:4 E4:4 A3:4 | C4:4 D4:12' },
+      { wave: 'pulse12', vol: 0.035, notes: '.:12 A5:4 | .:16 | .:12 C6:4 | .:16 | .:12 D6:4 | .:16 | .:12 A5:4 | .:16' },
+      { wave: 'triangle', vol: 0.13, notes: 'D3:16 A#2:16 C3:16 F2:16 A#2:16 A2:16 D3:16 D2:16' },
+    ],
+  },
+
+  // The last battle — "Five Lamps": the lullaby at a run, over a bass that will not let it stop.
+  last_battle: {
+    bpm: 156, stepsPerBeat: 4, loop: true,
+    tracks: [
+      { wave: 'pulse50', vol: 0.11, notes: [
+        'A4:4 C5:4 B4:4 E4:4 | G4:4 A4:6 E5:2 D5:4', 'C5:4 E5:4 D5:4 G4:4 | B4:4 C5:6 G5:2 E5:4',
+        'A4:4 C5:4 F5:4 E5:4 | D5:4 C5:4 B4:4 G#4:4', 'A4:4 C5:4 B4:4 E5:4 | G5:4 A5:12',
+        'F5:6 E5:2 C5:4 A4:4 | G5:6 F5:2 D5:4 B4:4', 'E5:4 A5:4 G5:4 E5:4 | F5:4 E5:4 C5:8',
+        'D5:4 F5:4 A5:4 F5:4 | E5:4 C5:4 A4:8', 'B4:4 D5:4 G#5:4 B5:4 | A5:8 E5:4 B4:4',
+      ].join(' ') },
+      { wave: 'pulse12', vol: 0.05, notes: ['A3 E4 A4 C5', 'A3 E4 G4 C5', 'C4 E4 G4 C5', 'C4 E4 G4 B4', 'F3 C4 F4 A4', 'E3 B3 E4 G#4', 'A3 E4 A4 C5', 'A3 E4 A4 C5', 'F3 C4 F4 A4', 'G3 D4 G4 B4', 'A3 E4 A4 C5', 'F3 C4 F4 A4', 'D3 A3 D4 F4', 'A3 E4 A4 C5', 'E3 B3 D4 G#4', 'A3 E4 A4 C5'].map((n) => arp(n, 16)).join(' ') },
+      { wave: 'triangle', vol: 0.25, notes: ['A2', 'A2', 'C3', 'C3', 'F2', 'E2', 'A2', 'A2', 'F2', 'G2', 'A2', 'F2', 'D2', 'A2', 'E2', 'A2'].map((n) => rep(`${n}:3 ${n}:1 ${n}:2 .:2`, 2)).join(' ') },
+      { wave: 'noise', vol: 0.07, notes: rep('k:2 h:2 s:2 h:2 k:2 k:2 s:2 h:1 h:1', 16) },
+    ],
+  },
+
   // Houses — "Hearthside": slow and warm, F major.
   home: {
     bpm: 84, stepsPerBeat: 2, loop: true,

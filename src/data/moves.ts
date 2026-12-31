@@ -71,6 +71,9 @@ export const MOVE_LIST: MoveData[] = [
   m({ id: 'ladle_pour', name: 'Ladle Pour', type: 'ember', category: 'physical', power: 80, accuracy: 90, cost: 4, anim: 'burst',
     effects: [{ kind: 'status', status: 'burn', chance: 0.3 }], description: 'Tips a ladle of molten slag. 30% chance to Burn.' }),
 
+  m({ id: 'homeward_beam', name: 'Homeward Beam', type: 'ember', category: 'magic', power: 75, accuracy: 100, cost: 5, target: 'enemies', anim: 'wave', doubles: true,
+    effects: [{ kind: 'stage', stat: 'acc', amount: -1, who: 'target', chance: 0.2 }], description: 'The beam that once brought every ship home. Hits both foes. 20% chance to lower accuracy.' }),
+
   // ── Tide ─────────────────────────────────────────────────
   m({ id: 'splash_shot', name: 'Splash Shot', type: 'tide', category: 'magic', power: 40, accuracy: 100, cost: 1, anim: 'projectile',
     description: 'Spits a neat bead of seawater.' }),

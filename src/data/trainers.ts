@@ -435,6 +435,28 @@ export const TRAINER_LIST: TrainerData[] = [
     after: ['...'],
   },
 
+  {
+    id: 'orlo', name: 'Keeper Orlo', title: 'Keeper of the Unlit Lighthouse', sprite: 'orlo', ai: 'warden', reward: 6000, music: 'last_battle',
+    lamps: { count: 5, every: 2, loss: 0.12, says: { out: 'One for the boats. You will not need it.', back: 'You lit it again. How did you do that?' } },
+    team: [
+      { species: 'samovarr', level: 47, moves: ['kettle_shriek', 'high_tea', 'kiln_breath', 'ember_spray'] },
+      { species: 'belfright', level: 47, moves: ['midnight_toll', 'arc_lash', 'night_peal', 'gloom_bite'] },
+      { species: 'hollowstag', level: 47, moves: ['dusk_charge', 'thorn_lash', 'night_peal', 'mend_pulse'] },
+      { species: 'figurehaunt', level: 47, moves: ['long_lament', 'bottle_rocket', 'night_peal', 'hex_whisper'] },
+      { species: 'toadstoic', level: 47, moves: ['spore_puff', 'night_peal', 'gill_glow', 'mend_pulse'] },
+      { species: 'moorwhal', level: 47, moves: ['homecoming', 'anchor_drop', 'undertow', 'bottle_rocket'] },
+    ],
+    intro: ['I taught you to light lanterns. I never told you that I was better at the other thing.'],
+    defeat: ['Oh. ...Oh, look at them all. I had forgotten how much light five lamps make.'],
+    after: ['...'],
+  },
+  {
+    id: 'phaross_ally', name: 'Phaross', title: 'The Light', sprite: 'orlo', ai: 'trainer', reward: 0, // a Glim on its own, so the sprite is never shown
+    wakes: { foesLeft: 3, heals: 0.5, moves: ['homeward_beam', 'kite_string', 'gust_lane', 'hearth_glow'], enters: 'Phaross stands beside you. Its light is very low.' },
+    team: [{ species: 'phaross', level: 45, moves: ['gust', 'hearth_glow', 'steady_breath'] }],
+    intro: [], defeat: [], after: [],
+  },
+
   // ── Act 4 ────────────────────────────────────────────────
   {
     id: 'hush_e', name: 'Hush Agent', title: 'The Hush', sprite: 'hush', ai: 'trainer', reward: 900, music: 'hush',

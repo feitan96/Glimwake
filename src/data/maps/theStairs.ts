@@ -1,4 +1,5 @@
 import type { Cmd, Cond, MapData } from '../mapSchema';
+import { theHatch } from './theCrown';
 
 /** Rowan, on the last stairs of the lighthouse, and Tamsin, who comes up to fetch him. */
 const say = (text: string | string[], who?: string): Cmd => ({ say: text, who });
@@ -98,19 +99,23 @@ export const onTheStairs: Required<Pick<MapData, 'npcs' | 'triggers'>> = {
     },
     {
       id: 'rowanHome', sprite: 'rowan', name: ROWAN, x: 3, y: 3, facing: 'left', cond: HOME,
-      script: [say(['I keep finding things. The smell of the ferry. A tooth I lost. It is like going through pockets.', 'Go up to him, please. He sat with me when I could not sleep. Somebody should sit with him.'], ROWAN)],
+      script: [{
+        if: at(11), then: [say(['The whole tower is warmer. Did you do that? Did he?', 'I will go up and sit with him in a little while. I will bring tea. He forgets to drink it, but he likes to hold it.'], ROWAN)],
+        else: [say(['I keep finding things. The smell of the ferry. A tooth I lost. It is like going through pockets.', 'Go up to him, please. He sat with me when I could not sleep. Somebody should sit with him.'], ROWAN)],
+      }],
     },
     {
       id: 'tamsinHome', sprite: 'tamsin', name: TAMSIN, x: 1, y: 3, facing: 'right', cond: HOME,
-      script: [say(["He's wearing it! He says it itches. He ALWAYS said it itches!", "We'll be right here. I'm teaching him the names of all my Glims. He got two wrong on purpose. I can tell."], TAMSIN)],
+      script: [{
+        if: at(11), then: [say(["We heard it from down here! The whole ceiling lit up, and all my Glims cheered!", "Is he okay? Orlo? He gave me my first lantern. I'm furious with him. ...Tell him I said hi."], TAMSIN)],
+        else: [say(["He's wearing it! He says it itches. He ALWAYS said it itches!", "We'll be right here. I'm teaching him the names of all my Glims. He got two wrong on purpose. I can tell."], TAMSIN)],
+      }],
     },
   ],
-  triggers: [{
-    x: 20, y: 1, cond: HOME, script: [
-      { sfx: 'bump' }, say(['The stairs end at a round hatch. It is held shut from above, and warm to the touch.', 'Through it you can hear Orlo, talking quietly to somebody. "Nearly, old friend. Nearly. Then we can both sleep."']),
-      { move: 'player', path: 'D', speed: 4 },
-    ],
-  }],
+  triggers: [
+    { x: 20, y: 1, cond: at(9), script: theHatch },
+    { x: 20, y: 1, cond: { all: [HOME, { not: at(9) }] }, script: [{ sfx: 'step' }, { warp: 'lighthouse_crown', x: 8, y: 10, facing: 'up' }] },
+  ],
 };
 
 /** At the lighthouse door: Tamsin hears that he asked for her. */

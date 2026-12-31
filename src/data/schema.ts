@@ -149,6 +149,23 @@ export interface GlimSpec {
 /** A way of fighting that only some trainers have. Thieves react to the Echoes their foes leave, and sing over the rest. */
 export type Tactic = 'echoThief';
 
+/** Lamps burn round a battle. One goes out every few turns, and each dark one weakens the player's side. Its Echo reactions light them again. */
+export interface LampRule {
+  count: number;
+  every: number; // turns between one lamp going out and the next
+  loss: number; // share of damage lost for each dark lamp
+  says?: { out: string; back: string }; // what the trainer says the first time
+}
+
+/** A partner that begins half asleep, and wakes once the foes have only so many Glims left, even if it has fallen by then.
+ * While it is down, the player sends another Glim in its place. */
+export interface WakeRule {
+  foesLeft: number;
+  heals: number; // share of its HP that comes back
+  moves: string[];
+  enters: string; // battle text when it joins, instead of "X sent out Y!"
+}
+
 /** What a trainer says in battle, once each, to give the tactic away. */
 export interface TacticLines {
   steal: string;
@@ -171,5 +188,7 @@ export interface TrainerData {
   waitForTwo?: string[];
   tactic?: Tactic;
   says?: TacticLines;
+  lamps?: LampRule;
+  wakes?: WakeRule;
   music?: string;
 }

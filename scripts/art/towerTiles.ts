@@ -62,6 +62,30 @@ export function towerRooms(b: TileBuilder, furniture: string[], paint: (c: Canva
     t.shade(t.rect(1, 2, 14, 11), 'brown', { levels: [1, 2, 3], round: 1 }); t.fillRect(2, 3, 12, 9, INK(1));
     for (const [x, y] of [[4, 9], [6, 7], [8, 8], [10, 5]] as const) t.fillRect(x, y, 1, 2, WHITE); t.line(9, 4, 12, 4, col('gold', 2)); t.line(12, 4, 12, 7, col('gold', 2)); t.fillRect(4, 13, 1, 2, col('brown', 1)); t.fillRect(11, 13, 1, 2, col('brown', 1));
   }));
+  // The lamp room: a tall window on the night, and the great lamp, with and without somebody asleep in it.
+  b.add2x2('nightwindow', (c) => {
+    c.fillRect(1, 1, 30, 31, col('slate', 0)); c.fillRect(2, 2, 28, 28, col('slate', 2)); c.fillRect(4, 4, 24, 25, INK(0));
+    for (let y = 4; y < 29; y++) for (let x = 4; x < 28; x++) { if (y > 20) c.set(x, y, col('blue', y > 25 ? 2 : 1)); else if ((x * 7 + y * 13) % 47 === 0) c.set(x, y, (x + y) % 3 ? col('blue', 4) : col('gold', 2)); }
+    c.fillRect(15, 4, 2, 25, col('slate', 1)); c.fillRect(4, 14, 24, 1, col('slate', 1)); c.fillRect(1, 30, 30, 2, col('gold', 0)); c.fillRect(1, 30, 30, 1, col('gold', 1));
+  });
+  for (const asleep of [false, true]) b.add2x2(asleep ? 'greatlamp_asleep' : 'greatlamp', (c) => {
+    c.shade(c.poly([[3, 32], [3, 11], [9, 4], [23, 4], [29, 11], [29, 32]]), 'gold', { levels: [0, 0, 1], round: 2 });
+    c.flat(c.poly([[5, 31], [5, 12], [10, 7], [22, 7], [27, 12], [27, 31]]), col('blue', asleep ? 2 : 1));
+    c.fillRect(13, 0, 6, 4, col('gold', 1)); c.fillRect(14, 0, 4, 1, col('gold', 2));
+    if (asleep) {
+      c.flat(c.ellipse(16, 24, 11, 8), col('blue', 3));
+      c.shade(c.ellipse(16, 25, 9, 6), 'red', { levels: [0, 1, 2], round: 4 }); c.shade(c.poly([[14, 20], [27, 24], [25, 30], [13, 30]]), 'red', { levels: [1, 2, 3], round: 3 });
+      c.shade(c.circle(9, 23, 4), 'gold', { levels: [0, 1, 1], round: 3 }); c.fillRect(7, 23, 3, 1, INK(0)); c.fillRect(4, 24, 2, 2, col('gold', 0)); c.fillRect(14, 26, 3, 3, col('gold', 2)); c.set(15, 27, INK(5));
+    } else c.flat(c.ellipse(16, 29, 7, 2), col('gold', 0));
+    for (const x of [11, 21]) c.fillRect(x, 6, 1, 26, col('gold', 0));
+    c.line(7, 13, 7, 27, col('blue', 5)); c.line(24, 11, 24, 16, col('blue', 5));
+  });
+  b.add2x2('greatlamp_foot', (c) => {
+    c.shade(c.rect(1, 0, 30, 5), 'gold', { levels: [0, 1, 2], round: 1 });
+    c.shade(c.poly([[6, 5], [26, 5], [23, 22], [9, 22]]), 'slate', { levels: [0, 1, 2], round: 4 }); c.fillRect(8, 11, 16, 2, col('gold', 0)); c.fillRect(8, 11, 16, 1, col('gold', 1));
+    c.shade(c.rect(3, 22, 26, 5), 'slate', { levels: [0, 1, 2], round: 1 }); c.shade(c.rect(1, 26, 30, 5), 'slate', { levels: [0, 1, 1], round: 1 });
+    c.fillRect(14, 14, 4, 5, col('gold', 1)); c.fillRect(15, 15, 2, 3, INK(0));
+  });
   // a mirror on a stand, leaning one way or the other
   for (const [name, flip] of [['mirror_a', false], ['mirror_b', true]] as const) b.add(name, standing((t) => {
     const m = (x: number) => (flip ? 15 - x : x);

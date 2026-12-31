@@ -315,7 +315,7 @@ function lighthouse(c: Canvas, x: number, base: number, h: number, body: number,
   c.fillRect(x - 1, base - h - 17, 2, 4, dark);
 }
 
-type BackdropArea = 'wickham' | 'mossback' | 'cindermouth' | 'market' | 'galehook' | 'palefrost' | 'lighthouse' | 'tower';
+type BackdropArea = 'wickham' | 'mossback' | 'cindermouth' | 'market' | 'galehook' | 'palefrost' | 'lighthouse' | 'tower' | 'crown';
 const PLATES: Record<BackdropArea, { ramp: 'brown' | 'green' | 'ink' | 'slate' | 'blue'; rim: number[]; top: number[] }> = {
   wickham: { ramp: 'brown', rim: [2, 3, 3, 4], top: [3, 4, 4, 5] },
   mossback: { ramp: 'green', rim: [0, 1, 2, 2], top: [1, 2, 3, 3] },
@@ -325,6 +325,7 @@ const PLATES: Record<BackdropArea, { ramp: 'brown' | 'green' | 'ink' | 'slate' |
   palefrost: { ramp: 'blue', rim: [2, 3, 3, 4], top: [4, 5, 5, 5] },
   lighthouse: { ramp: 'blue', rim: [0, 1, 1, 2], top: [1, 2, 2, 3] },
   tower: { ramp: 'slate', rim: [0, 0, 1, 1], top: [0, 1, 1, 2] },
+  crown: { ramp: 'slate', rim: [0, 1, 1, 2], top: [1, 1, 2, 2] },
 };
 
 export function battleBg(area: BackdropArea): Canvas {
@@ -452,6 +453,22 @@ export function battleBg(area: BackdropArea): Canvas {
       c.set(x, y, col('brown', Math.max(0, (near < 0.45 ? 3 : near < 1 ? 2 : 1) - (seam ? 1 : 0))));
     }
     c.fillRect(0, 148, 480, 4, col('slate', 0)); c.fillRect(0, 148, 480, 1, col('slate', 2));
+  } else if (area === 'crown') {
+    // the lamp room: glass all round, the night behind it, and the dark great lamp in the middle
+    bands(c, 0, 150, [INK(0), INK(0), col('blue', 0), col('blue', 0), col('blue', 1), col('blue', 1)]);
+    for (let i = 0; i < 170; i++) { const [x, y] = [Math.floor(hash(i, 6) * 480), Math.floor(hash(6, i) * 112)]; c.set(x, y, hash(i, 8) > 0.75 ? col('gold', 2) : col('blue', i % 3 ? 3 : 5)); }
+    c.fillRect(0, 122, 480, 28, col('blue', 2)); for (let i = 0; i < 60; i++) c.fillRect(Math.floor(hash(i, 21) * 470), 124 + Math.floor(hash(21, i) * 24), 6 + (i % 9), 1, col('blue', i % 2 ? 3 : 1));
+    // the panes, closer together where the room curves away
+    for (const x of [6, 46, 104, 172, 304, 372, 430, 470]) { c.shade(c.rect(x, 0, 6, 150), 'slate', { levels: [0, 1, 2], round: 2 }); c.fillRect(x + 1, 0, 1, 150, col('gold', 0)); }
+    c.fillRect(0, 60, 480, 3, col('slate', 1)); c.fillRect(0, 60, 480, 1, col('slate', 2)); c.shade(c.rect(0, 0, 480, 12), 'gold', { levels: [0, 0, 1], round: 2 });
+    c.shade(c.poly([[204, 150], [204, 44], [222, 24], [258, 24], [276, 44], [276, 150]]), 'gold', { levels: [0, 0, 1], round: 3 });
+    c.flat(c.poly([[209, 128], [209, 47], [225, 30], [255, 30], [271, 47], [271, 128]]), col('blue', 1)); c.flat(c.ellipse(240, 112, 24, 14), col('blue', 2)); c.flat(c.ellipse(240, 122, 12, 3), col('gold', 0));
+    for (const x of [224, 240, 256]) c.fillRect(x, 30, 1, 98, col('gold', 0)); c.fillRect(214, 50, 2, 60, col('blue', 5)); c.fillRect(263, 46, 1, 30, col('blue', 5));
+    for (let y = 150; y < 270; y++) for (let x = 0; x < 480; x++) {
+      const near = ((x - 240) / 230) ** 2 + ((y - 205) / 62) ** 2; const ring = Math.sqrt(((x - 240) / 3.4) ** 2 + (y - 150) ** 2);
+      c.set(x, y, col('slate', Math.max(0, (near < 0.5 ? 2 : near < 1.1 ? 1 : 0) - (Math.floor(ring) % 17 === 0 ? 1 : 0))));
+    }
+    c.fillRect(0, 148, 480, 4, col('gold', 0)); c.fillRect(0, 148, 480, 1, col('gold', 1));
   } else if (area === 'lighthouse') {
     // the longest night: stars, the frozen sea, and a tower with one small window lit
     bands(c, 0, 114, [INK(0), col('blue', 0), col('blue', 0), col('blue', 1), col('blue', 1)]);

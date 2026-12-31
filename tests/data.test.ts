@@ -196,7 +196,7 @@ describe('maps', () => {
         }
         for (const n of m.npcs) {
           if (!walk(n.x, n.y)) errs.push(`npc ${n.id} on solid tile ${n.x},${n.y}`);
-          if (!existsSync(join(ASSETS, 'chars', `${n.sprite}.png`))) errs.push(`npc ${n.id} sprite ${n.sprite}`);
+          if (n.glim ? !SPECIES[n.glim] : !existsSync(join(ASSETS, 'chars', `${n.sprite}.png`))) errs.push(`npc ${n.id} sprite ${n.sprite}`);
           if (n.trainer && !TRAINERS[n.trainer]) errs.push(`npc ${n.id} trainer ${n.trainer}`);
         }
         for (const s of m.signs ?? []) if (m.rows[s.y][s.x] !== 'S') errs.push(`sign at ${s.x},${s.y} not on an S tile`);
