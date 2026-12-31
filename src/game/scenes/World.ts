@@ -1,10 +1,11 @@
 import Phaser from 'phaser';
 import { MAPS } from '../../data/maps';
+import { ENDED, EPILOGUES } from '../../data/maps/theEnding';
 import { ITEMS } from '../../data/items';
 import { QUESTS } from '../../data/quests';
 import { TRAINERS } from '../../data/trainers';
 import { SPECIES } from '../../data/species';
-import type { Cmd, MapData, NpcDef, RaceDef } from '../../data/mapSchema';
+import type { Cmd, EndingId, MapData, NpcDef, RaceDef } from '../../data/mapSchema';
 import type { TrainerData } from '../../data/schema';
 import type { RematchData } from '../../data/rematches';
 import { RAMPS, UI } from '../../data/palette';
@@ -30,7 +31,7 @@ import { Companion } from '../companion';
 import { RaceHud } from '../raceHud';
 import { input, type Action } from '../input';
 import { evolveReady, learnAll, welcome } from '../growth';
-import { starterSelect, mainMenu, mapScreen } from '../screens';
+import { endCard, starterSelect, mainMenu, mapScreen } from '../screens';
 import { rematchScreen } from '../rematchScreen';
 import { shopScreen } from '../shopScreen';
 import { vaultScreen } from '../vaultScreen';
@@ -58,7 +59,12 @@ const LIGHT_TILES = [
   'stall_fish_tr', 'stall_fruit_tr', 'stall_cloth_tr', 'stall_odds_tr', 'ferry_bow_tr',
   'echolamp_red_lit', 'echolamp_white_lit', 'echolamp_blue_lit', 'smalllantern_lit',
   'marklamp_lit', 'tower_1_4_bl', 'tower_1_3_tl', 'tower_open_bl', 'glassstar_lit', 'floorlamp_lit',
+  'greatlamp_lit_tl', 'greatlamp_lit_br', 'tower_lit_0_1_tr', 'tower_lit_1_0_br', 'tower_lit_2_1_tl',
 ];
+/** Seconds for a full turn of the lighthouse, and how far its beams reach in pixels. */
+const BEACON_TURN = 24;
+const BEACON_REACH = 1400;
+const DAY = 24 * 60;
 const ALL: Facing[] = ['up', 'down', 'left', 'right'];
 
 interface Npc extends Actor {
@@ -112,6 +118,10 @@ export class World extends Phaser.Scene {
   private eye: Actor | null = null;
   /** A script is moving people about, so the companion stays out of the picture. */
   private staged = false;
+  /** An epilogue plays: the view travels, but the player is not there and nothing is kept. */
+  private watching = false;
+  /** The beams of the lighthouse, seen at night once it is lit. */
+  private beams!: Phaser.GameObjects.Graphics;
   private race: { def: RaceDef; left: number } | null = null;
   private raceHud!: RaceHud;
   private turnDelay = 0;
@@ -138,6 +148,8 @@ export class World extends Phaser.Scene {
     this.wild = new WildManager(this);
     this.companion = new Companion(this);
     this.staged = false;
+    this.watching = false;
+    this.beams = this.add.graphics().setBlendMode(Phaser.BlendModes.ADD).setDepth(ABOVE_NIGHT);
     this.tint = this.add.rectangle(0, 0, 480, 270, 0xffffff).setOrigin(0).setScrollFactor(0).setDepth(8000).setBlendMode(Phaser.BlendModes.MULTIPLY);
     this.clockHud = new ClockHud(this);
     this.raceHud = new RaceHud(this);
@@ -181,8 +193,8 @@ export class World extends Phaser.Scene {
     this.pickups.clear();
     this.player?.destroy();
     this.map = MAPS[id];
-    markFound(session.state, id);
-    const begun = dueQuests(session.state);
+    if (!this.watching) markFound(session.state, id);
+    const begun = this.watching ? [] : dueQuests(session.state);
     for (const q of begun) session.state.quests[q] = { stage: 0, done: false };
     this.low = tideIsLow(this.map, this.tileNames(), check, x, y, isNight(session.state.clock));
     this.tideSpot = '';
@@ -206,6 +218,11 @@ export class World extends Phaser.Scene {
     cam.setBackgroundColor(UI.bg);
     this.follow();
     cam.preRender();
+    if (this.watching) {
+      this.player.shadow.setVisible(false);
+      this.updateTint();
+      return ui.fade(0, 500);
+    }
     this.savePos();
     this.wild.fill(true);
     this.safe = Math.max(this.safe, 1);
@@ -366,6 +383,20 @@ export class World extends Phaser.Scene {
     this.updateTint();
   }
 
+  /** Two wide beams that turn round the lighthouse, wherever it stands from here. */
+  private drawBeacon(): void {
+    const g = this.beams.clear();
+    const at = this.map.beacon;
+    if (!at || !isNight(session.state.clock) || !check(ENDED)) return;
+    const [x, y] = [at.x * TILE, at.y * TILE];
+    const turn = (this.time.now / (BEACON_TURN * 1000)) * Math.PI * 2;
+    const color = Phaser.Display.Color.HexStringToColor(RAMPS.gold[2]).color;
+    for (const a of [turn, turn + Math.PI]) for (const wide of [0.11, 0.07, 0.035]) {
+      const far = (b: number): [number, number] => [x + Math.cos(b) * BEACON_REACH, y + Math.sin(b) * BEACON_REACH];
+      g.fillStyle(color, 0.07).fillTriangle(x, y, ...far(a - wide), ...far(a + wide));
+    }
+  }
+
   /** The map's beam of light as the mirrors stand now. */
   private lightPath(): BeamPath | null {
     return this.map.beam ? beamPath(this.map.beam, this.built, (flag) => !!session.state.flags[flag]) : null;
@@ -477,9 +508,10 @@ export class World extends Phaser.Scene {
       this.updateTint();
     }
     if (!this.busy) this.staged = false;
-    this.companion.update(dt, this.staged);
-    this.clockHud.update(s.clock);
-    this.player.sprite.setAlpha(free && this.safe > 0 && !this.race && Math.floor(this.time.now / 90) % 2 ? 0.45 : 1);
+    this.companion.update(dt, this.staged || this.watching);
+    this.clockHud.update(s.clock, this.watching);
+    this.drawBeacon();
+    this.player.sprite.setAlpha(this.watching ? 0 : free && this.safe > 0 && !this.race && Math.floor(this.time.now / 90) % 2 ? 0.45 : 1);
     const lift = this.solid(this.player.x, this.player.y) ? LIFT : 0;
     this.player.hop += (lift - this.player.hop) * Math.min(1, dt * 12);
     this.follow();
@@ -737,7 +769,7 @@ export class World extends Phaser.Scene {
     const it = items.find((q) => q.x === x && q.y === y) ?? items.find((q) => q.hidden && q.x === p.x && q.y === p.y);
     if (it) return void this.guard(() => this.pick(it.id));
     const sign = this.map.signs?.find((q) => q.x === x && q.y === y);
-    if (sign) return void this.guard(() => ui.say(sign.text));
+    if (sign) return void this.guard(() => ui.say(sign.later && check(sign.later.cond) ? sign.later.text : sign.text));
     const act = this.map.interacts?.find((q) => q.x === x && q.y === y);
     if (act) return void this.run(act.script);
     if (this.companion.at(x, y)) void this.guard(() => this.companion.greet());
@@ -1115,13 +1147,39 @@ export class World extends Phaser.Scene {
       } else if ('autosave' in c) {
         this.savePos();
         if (save()) audio.sfx('save');
-      } else if ('beam' in c) {
+      } else if ('watch' in c) await this.watch(c.watch);
+      else if ('theEnd' in c) await endCard(c.theEnd);
+      else if ('until' in c) s.clock = restUntil(s.clock, c.until);
+      else if ('beam' in c) {
         if (this.lightPath()?.lit && !(await this.exec(c.beam))) return false;
       } else if ('shake' in c) shakeScreen(this, c.shake, 0.006);
       else if ('flash' in c) ui.flash(UI.accent, 900);
     }
     this.refreshPickups();
     return true;
+  }
+
+  /** Plays an epilogue in its places. Afterwards the clock and every flag are as they were, and the screen is dark. */
+  private async watch(id: EndingId): Promise<void> {
+    const s = session.state;
+    const kept = { clock: s.clock, flags: { ...s.flags } };
+    this.watching = true;
+    delete s.flags.ending_relit;
+    delete s.flags.ending_chosen;
+    s.flags[`ending_${id}`] = true;
+    audio.music('epilogue');
+    try {
+      for (const { map, x, y, hour, script } of EPILOGUES[id]) {
+        await ui.fade(1, 500);
+        s.clock = Math.floor(kept.clock / DAY) * DAY + hour * 60;
+        await this.enter(map, x, y, 'down');
+        await this.exec(script);
+      }
+      await ui.fade(1, 700);
+    } finally {
+      Object.assign(s, kept);
+      this.watching = false;
+    }
   }
 
   /** Redraws the map when it depends on a flag that just changed. */

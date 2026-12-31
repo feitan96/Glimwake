@@ -1,4 +1,5 @@
 import type { Cmd, Cond, MapData } from '../mapSchema';
+import { afterwards, ENDED } from './theEnding';
 
 /** Act 4 on the summit of the cliffs: the two agents, the bell, Tamsin and Warden Kestra. */
 const open: Cond = { quest: 'wind', done: false };
@@ -134,12 +135,14 @@ export const summit: Required<Pick<MapData, 'objects' | 'interacts' | 'npcs' | '
 /** Kestra once she flies again: by the kite pole in the village, or at her door after dark. */
 export const kestraHome: MapData['npcs'][number] = {
   id: 'kestra', sprite: 'kestra', name: KESTRA, x: 31, y: 23, facing: 'down', cond: { flag: 'chapter4' }, night: { x: 23, y: 10, facing: 'down' },
-  script: [{
+  script: [{ if: ENDED, then: afterwards(KESTRA,
+    ["You can see the light from UP THERE! It comes right through the clouds! I flew once round it and it WINKED at me!", 'I remember the whole fall now. Every bit. I tell it at parties. Hale does the eggs.'],
+    ["You can see the light from UP THERE! It's low and gold, like a window somebody left on for you!", 'I could put the fall down, they say. HA! Then what would I tell at parties?']), else: [{
     if: { all: [{ flag: 'rowan_remembers' }, { not: { night: true } }] },
     then: [{ say: ["Rowan knows his own NAME? HA! I told you! Gone people don't fib that badly!", "He owes me a cup of tea and a proper goodbye. Tell him the tea can be cold. I'm not fussy."], who: KESTRA }],
     else: [{
     if: { night: true },
     then: [{ say: ['I still wake up falling. Then I remember the next bit, where I got caught.', 'You know who caught me? Hale. With a hat full of eggs. Nobody tells that part.'], who: KESTRA }],
     else: [{ say: ["Forty laps since breakfast! I'm terrified! It's WONDERFUL!", "If you go over the pass, look for Warden Edda in Palefrost. She taught me to land. She writes everything down lately. I don't like that."], who: KESTRA }],
-  }] }],
+  }] }] }],
 };

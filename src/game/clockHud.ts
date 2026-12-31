@@ -24,8 +24,8 @@ export class ClockHud {
     this.box = scene.add.container(W - WIDTH - 8, 8, [panel, this.icon, this.text]).setScrollFactor(0).setDepth(8500);
   }
 
-  update(clock: number): void {
-    this.box.setVisible(settings.clock === 1);
+  update(clock: number, hidden = false): void {
+    this.box.setVisible(settings.clock === 1 && !hidden);
     const t = Math.floor(clock / TICK) * TICK;
     if (t === this.shown) return;
     this.shown = t;

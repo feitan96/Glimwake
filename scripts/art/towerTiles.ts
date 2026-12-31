@@ -80,6 +80,19 @@ export function towerRooms(b: TileBuilder, furniture: string[], paint: (c: Canva
     for (const x of [11, 21]) c.fillRect(x, 6, 1, 26, col('gold', 0));
     c.line(7, 13, 7, 27, col('blue', 5)); c.line(24, 11, 24, 16, col('blue', 5));
   });
+  b.add2x2('greatlamp_lit', (c) => {
+    c.shade(c.poly([[3, 32], [3, 11], [9, 4], [23, 4], [29, 11], [29, 32]]), 'gold', { levels: [1, 1, 2], round: 2 });
+    c.flat(c.poly([[5, 31], [5, 12], [10, 7], [22, 7], [27, 12], [27, 31]]), col('gold', 2)); c.flat(c.ellipse(16, 20, 9, 11), WHITE);
+    c.fillRect(13, 0, 6, 4, col('gold', 1)); c.fillRect(14, 0, 4, 1, WHITE);
+    // the bird in the light, wings up
+    for (const s of [-1, 1]) {
+      c.flat(c.poly([[16 + s, 16], [16 + s * 6, 10], [16 + s * 11, 11], [16 + s * 10, 19], [16 + s * 6, 22], [16 + s, 23]]), col('red', 3));
+      c.line(16 + s * 3, 18, 16 + s * 9, 13, col('gold', 1)); c.line(16 + s * 3, 20, 16 + s * 8, 18, col('gold', 1));
+    }
+    c.flat(c.poly([[14, 22], [18, 22], [20, 30], [16, 28], [12, 30]]), col('red', 2)); // tail
+    c.flat(c.ellipse(16, 19, 3, 5), col('red', 3)); c.flat(c.circle(16, 12, 3), col('red', 3)); c.fillRect(14, 18, 4, 4, col('gold', 1));
+    c.fillRect(16, 7, 1, 3, col('gold', 1)); c.set(15, 12, INK(0)); c.set(17, 12, INK(0)); c.fillRect(16, 13, 1, 2, col('gold', 0));
+  });
   b.add2x2('greatlamp_foot', (c) => {
     c.shade(c.rect(1, 0, 30, 5), 'gold', { levels: [0, 1, 2], round: 1 });
     c.shade(c.poly([[6, 5], [26, 5], [23, 22], [9, 22]]), 'slate', { levels: [0, 1, 2], round: 4 }); c.fillRect(8, 11, 16, 2, col('gold', 0)); c.fillRect(8, 11, 16, 1, col('gold', 1));

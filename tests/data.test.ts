@@ -52,7 +52,7 @@ function condRefs(c: Cond, errs: string[], where: string) {
 }
 
 /** Every path through a script: the max number of text boxes shown before control returns. */
-const INTERACTIVE = (c: Cmd) => 'choice' in c || 'battle' in c || 'starter' in c || 'vigil' in c || 'chapter' in c; // a chapter card fills the screen
+const INTERACTIVE = (c: Cmd) => 'choice' in c || 'battle' in c || 'starter' in c || 'vigil' in c || 'chapter' in c || 'watch' in c; // a chapter card fills the screen
 function maxBoxes(cmds: Cmd[], run = 0): number {
   let worst = run;
   for (let i = 0; i < cmds.length; i++) {

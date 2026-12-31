@@ -1,5 +1,6 @@
 import type { Cmd, MapData } from '../mapSchema';
 import { waylamp } from './waylamp';
+import { afterwards, ENDED } from './theEnding';
 
 const ysoldeTalk: Cmd[] = [{
   if: { all: [{ flag: 'chapter3' }, { not: { night: true } }] },
@@ -63,9 +64,15 @@ const ysoldeScript: Cmd[] = [{
           if: { quest: 'low_tide', done: false },
           then: [{ say: 'The grey ones were in the old market hall, east of Lantern Street. If they have moved on, they went by water. Try the wreck.', who: 'Warden Ysolde' }],
           else: [{
+            if: ENDED,
+            then: afterwards('Warden Ysolde',
+              ['Everybody remembers what they owe me. It is dreadful for business. They keep trying to PAY.', 'I found the man who sold me my first boat. He is ninety. I bought it from him again, love. Full price.'],
+              ['I still wake at the hour the water came. But it is quiet now. I put the sound of it down, and only the sound.', 'Somebody asked what it cost me. Imagine! For once in my life, love, I did not know.']),
+            else: [{
             if: { flag: 'rowan_remembers' },
             then: [{ say: ['The scarf boy has his name back? Good. I wrote him down as "passenger, one way". I do not like to be wrong in a ledger.', 'I have crossed out "one way". No charge, love. Do not tell anyone about that either.'], who: 'Warden Ysolde' }],
             else: ysoldeTalk,
+            }],
           }],
         }],
         else: [

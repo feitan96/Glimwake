@@ -1,5 +1,6 @@
 import type { Cmd, Cond, MapData } from '../mapSchema';
 import { waylamp } from './waylamp';
+import { afterwards, ENDED } from './theEnding';
 
 /** Grandma Ash sits by her garden vent in the day and by her hearth at night. */
 const ashScript: Cmd[] = [{
@@ -101,7 +102,13 @@ const offerVigil: Cmd[] = [
 /** Brannoc keeps the smithy by day and the Great Anvil after dark. His story continues in both places. */
 const brannocScript: Cmd[] = [{
   if: { quest: 'embers', done: true },
-  then: afterVigil(offerVigil),
+  then: [{
+    if: { all: [ENDED, { not: { flag: 'brannoc_ending' } }] },
+    then: [{ set: 'brannoc_ending' }, ...afterwards('Warden Brannoc',
+      ['So it was Orlo. He asked me for a lamp that makes things go quiet. I should have asked him why. I will, next time, whoever it is.', 'I have my father\'s whistle back. The apprentices beg me to stop. I do not.'],
+      ['So it was Orlo. He wrote to me. Four pages, and the word "sorry" in all of them. I am making him a kettle that whistles.', 'A few people here have put something down. I keep the forge lit for them. They come and stand by it. That is enough.'])],
+    else: afterVigil(offerVigil),
+  }],
   else: [{
     if: { quest: 'embers', stage: 3 },
     then: [

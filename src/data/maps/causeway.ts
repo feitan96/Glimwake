@@ -1,5 +1,6 @@
 import type { Cmd, Cond, MapData } from '../mapSchema';
 import { atTheDoor, doorAfter, doorScene } from './theLight';
+import { ENDED } from './theEnding';
 
 const tag = (x: number, y: number, text: string | string[]): { x: number; y: number; script: Cmd[] } => ({ x, y, script: [{ say: text }] });
 
@@ -67,6 +68,7 @@ export const causeway: MapData = {
   music: 'sea_road',
   nightMusic: 'sea_road_night',
   battleBg: 'lighthouse',
+  beacon: { x: TOWER_AT.x + 3, y: TOWER_AT.y + 2 },
   frozenSea: true,
   onEnter: [{ if: { all: [{ quest: 'light', done: false }, { not: { flag: 'chapter6_card' } }] }, then: [{ set: 'chapter6_card' }, { chapter: 'Chapter 6', sub: 'The Light' }] }],
   rows: [
@@ -134,7 +136,11 @@ export const causeway: MapData = {
     '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
   ],
   objects: [
-    ...[0, 1, 2, 3, 4].flatMap((by) => [0, 1, 2].map((bx) => ({ x: TOWER_AT.x + bx * 2, y: TOWER_AT.y + by * 2, tile: `tower_${bx}_${by}` }))).filter((o) => o.tile !== 'tower_1_4'),
+    ...[0, 1, 2, 3, 4].flatMap((by) => [0, 1, 2].map((bx) => ({ x: TOWER_AT.x + bx * 2, y: TOWER_AT.y + by * 2, tile: `tower_${bx}_${by}` }))).filter((o) => o.tile !== 'tower_1_4' && o.y > TOWER_AT.y + 2),
+    ...[0, 1].flatMap((by) => [0, 1, 2].flatMap((bx) => {
+      const at = { x: TOWER_AT.x + bx * 2, y: TOWER_AT.y + by * 2 };
+      return [{ ...at, tile: `tower_${bx}_${by}`, cond: { not: ENDED } }, { ...at, tile: `tower_lit_${bx}_${by}`, cond: ENDED }];
+    })),
     { x: TOWER_AT.x + 2, y: TOWER_AT.y + 8, tile: 'tower_1_4', cond: { not: { flag: 'lighthouse_open' } } },
     { x: TOWER_AT.x + 2, y: TOWER_AT.y + 8, tile: 'tower_open', walk: true, cond: { flag: 'lighthouse_open' } },
     ...WAY_LAMPS.flatMap(([flag, x, y]) => [

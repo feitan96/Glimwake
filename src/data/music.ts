@@ -332,6 +332,16 @@ export const SONGS: Record<string, SongData> = {
     ],
   },
 
+  // The epilogues — "The Big Light, Going Round": the lullaby at last in a major key, in no hurry.
+  epilogue: {
+    bpm: 80, stepsPerBeat: 4, loop: true,
+    tracks: [
+      { wave: 'triangle', vol: 0.18, notes: 'E5:4 G5:4 F#5:4 B4:4 | D5:4 E5:12 | G5:4 B5:4 A5:4 D5:4 | F#5:4 G5:12 | E5:4 G5:4 C6:4 B5:4 | A5:4 G5:4 F#5:8 | E5:4 F#5:4 G5:4 D5:4 | A4:4 G4:12' },
+      { wave: 'pulse12', vol: 0.035, notes: ['G4 B4 D5 G5', 'C4 E4 G4 C5', 'G4 B4 D5 G5', 'E4 G4 B4 E5', 'C4 E4 G4 C5', 'D4 F#4 A4 D5', 'C4 E4 G4 C5', 'G4 B4 D5 G5'].map((n) => arp(n, 16)).join(' ') },
+      { wave: 'triangle', vol: 0.15, notes: 'G2:16 C3:16 G2:16 E3:16 C3:16 D3:16 C3:16 G2:16' },
+    ],
+  },
+
   // The last battle — "Five Lamps": the lullaby at a run, over a bass that will not let it stop.
   last_battle: {
     bpm: 156, stepsPerBeat: 4, loop: true,

@@ -1,6 +1,7 @@
 import type { MapData } from '../mapSchema';
 import { breeWorries, emptyLampHouse, orloDesk } from './theLight';
 import { dunnScript } from './wickham';
+import { afterwards, ENDED } from './theEnding';
 
 // Legend: # wall top  W wall  w window  P picture  K clock  H wall shelf  . floor  m exit mat  r rug
 // B/b bed  t/T table  c chair  S/s bookshelf  F/f hearth  p plant  C counter  k barrel  x crate
@@ -29,11 +30,13 @@ export const breeHouse: MapData = {
             if: { flag: 'rowan_remembers' },
             then: [{ say: ["Rowan's FOUND? Oh, that boy. He used to carry my flour up the hill, and pretend it was a baby.", "I'll put two more plates out. No, three. You bring that silly old man home as well."], who: 'Aunt Bree' }],
             else: breeWorries,
-          }], else: [{
+          }], else: [{ if: ENDED, then: afterwards('Aunt Bree',
+            ['Orlo comes by for bread every morning, and he STAYS. Two hours, today! I know all about that goose.', "I had a cry, and then I had some cake. You did right, {player}. Now hold still, I'm fussing."],
+            ["Your uncle's old hat is on the hook again. I'd put it away so I wouldn't have to look at it. Now I look at it.", "Nobody made me. That's the nice part. Now hold still, I'm fussing."]), else: [{
             if: { night: true },
             then: [{ say: ['Out past dark again! There, let me see to your team.', "Your bed's made. Sleep, or don't. I'm not your mother, I'm worse."], who: 'Aunt Bree' }],
             else: [{ say: ['A real Lamplighter! Come here, let me fuss over you.', '...There. Fussed. Now eat something. You look peaky.'], who: 'Aunt Bree' }],
-          }] }, { heal: true }, { sfx: 'heal' }],
+          }] }] }, { heal: true }, { sfx: 'heal' }],
           else: [{ say: "Orlo's at the Lamp House. Big green roof, smells of burnt tea. Off you go!", who: 'Aunt Bree' }],
         },
       ],
@@ -74,9 +77,14 @@ export const lampHouse: MapData = {
   warps: [{ x: 6, y: 9, to: 'wickham', tx: 19, ty: 7, facing: 'down', sfx: 'door' }],
   npcs: [
     {
-      id: 'orlo', sprite: 'orlo', name: 'Keeper Orlo', x: 9, y: 3, facing: 'down', cond: { not: { flag: 'chapter5' } }, // gone, once Edda remembers him
+      id: 'orlo', sprite: 'orlo', name: 'Keeper Orlo', x: 9, y: 3, facing: 'down', cond: { any: [{ not: { flag: 'chapter5' } }, ENDED] }, // gone, once Edda remembers him, until the light burns again
       script: [
         {
+          if: ENDED,
+          then: afterwards('Keeper Orlo',
+            ['I tell a story about her every evening now, right there by the hearth. Half the town comes. Some of them bring stories back.', "It hurts, {player}. Every day. I wouldn't sell you a minute of it. Tea? ...No? Very wise."],
+            ['People come and ask what they should keep. I say I have no idea. I say: sit down, tell me about it. Mostly they go home with all of it.', 'I kept Lise. All of her. Tea? ...No? Very wise.']),
+          else: [{
           if: { not: { flag: 'got_starter' } },
           then: [
             { face: 'orlo', dir: 'player' },
@@ -130,6 +138,7 @@ export const lampHouse: MapData = {
               }],
               }],
             }],
+          }],
           }],
         },
       ],

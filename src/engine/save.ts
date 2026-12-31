@@ -117,6 +117,7 @@ export interface SlotInfo {
   area?: string;
   corrupt?: boolean;
   lead?: string;
+  finished?: boolean; // the story has ended
 }
 
 export class SaveManager {
@@ -151,6 +152,7 @@ export class SaveManager {
         partyCount: s.party.length,
         area: areaName(s.pos.map),
         lead: s.party[0]?.species,
+        finished: !!s.flags.chapter6,
       };
     } catch {
       return { slot, empty: false, corrupt: true };

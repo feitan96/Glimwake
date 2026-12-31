@@ -1,4 +1,5 @@
 import type { Cmd, Cond, MapData } from '../mapSchema';
+import { afterwards, ENDED, theChoice, whatIf } from './theEnding';
 
 /** The lamp room at the top of the lighthouse: Orlo, the last flame, and the last battle of the story. */
 const say = (text: string | string[], who?: string): Cmd => ({ say: text, who });
@@ -118,7 +119,7 @@ export const lighthouseCrown: MapData = {
   ],
   objects: [
     ...[3, 6, 10, 13].map((x) => ({ x, y: 1, tile: 'nightwindow' })),
-    { x: 8, y: 2, tile: 'greatlamp_asleep', cond: { not: TOLD } }, { x: 8, y: 2, tile: 'greatlamp', cond: TOLD },
+    { x: 8, y: 2, tile: 'greatlamp_asleep', cond: { not: TOLD } }, { x: 8, y: 2, tile: 'greatlamp', cond: { all: [TOLD, { not: ENDED }] } }, { x: 8, y: 2, tile: 'greatlamp_lit', cond: ENDED },
     { x: 8, y: 4, tile: 'greatlamp_foot' },
     ...LAMPS.map(([x, y]) => ({ x, y, tile: 'floorlamp_lit', small: true })),
   ],
@@ -127,19 +128,20 @@ export const lighthouseCrown: MapData = {
     ...LAMPS.slice(0, 4).map(([x, y]) => ({ x, y, script: [say('A small lamp, polished every day. There is a boat scratched into its foot.')] })),
     { x: 10, y: 6, script: [say('The smallest lamp, low enough for a child to reach. A goose is scratched into its foot.')] },
     ...[8, 9].map((x) => ({
-      x, y: 5, script: [say('The great lamp stands open and empty. The glass is still warm.')],
+      x, y: 5, script: [{ if: ENDED, then: afterwards('', ['Phaross turns slowly in the great lamp, bright as noon. When it sees you, the beam wobbles for a moment.'], ['Phaross turns slowly in the great lamp, burning low and gold. When it sees you, the beam wobbles for a moment.']), else: [say('The great lamp stands open and empty. The glass is still warm.')] }],
     })),
     ...[3, 4, 6, 7, 10, 11, 13, 14].map((x) => ({ x, y: 2, script: [say('The frozen sea, and all the stars. Far off there is one small light. That must be Palefrost.')] })),
   ],
   triggers: [{ x: 2, y: 9, w: 14, cond: { all: [at(10), { not: TOLD }] }, script: [{ emote: 'player', icon: 'dots' }, ...confession, ...ask] }],
   npcs: [
-    { id: 'orlo', sprite: 'orlo', name: ORLO, x: 8, y: 6, facing: 'up', cond: { not: at(11) }, script: orloTalks },
+    whatIf,
+    { id: 'orlo', sprite: 'orlo', name: ORLO, x: 8, y: 6, facing: 'up', cond: { all: [{ not: at(11) }, { not: ENDED }] }, script: orloTalks },
     {
       id: 'orloAfter', sprite: 'orlo', name: ORLO, x: 9, y: 6, facing: 'right', cond: at(11),
-      script: [say(["I've got as far as \"goodnight, my little goose\". Then I have to start again. It's a long speech, for four words.", "Don't light it yet. But don't go too far, either. I'd like somebody to be here."], ORLO), { face: 'orloAfter', dir: 'right' }],
+      script: theChoice,
     },
     {
-      id: 'phaross', glim: 'phaross', name: 'Phaross', x: 9, y: 8, facing: 'left', cond: { all: [TOLD, { not: at(11) }] },
+      id: 'phaross', glim: 'phaross', name: 'Phaross', x: 9, y: 8, facing: 'left', cond: { all: [TOLD, { not: at(11) }, { not: ENDED }] },
       script: [say('Phaross leans its head on your shoulder. It weighs almost nothing. Your Glims crowd close and are soon rested.'), { heal: true }, { sfx: 'heal' }],
     },
     {

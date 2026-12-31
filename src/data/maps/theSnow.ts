@@ -1,5 +1,6 @@
 import type { Cmd, Cond, MapData } from '../mapSchema';
 import { tamsinHears } from './theLight';
+import { afterwards, ENDED } from './theEnding';
 
 /** Act 5: Warden Edda, who is forgetting, the Hush she wrote to, and what is behind the last door. */
 const NEVER: Cond = { flag: '__never__' }; // people who only appear during a scene
@@ -179,10 +180,15 @@ export const snowInTown: MapData['npcs'] = [
   {
     id: 'eddaHome', sprite: 'edda', name: EDDA, x: 20, y: 13, facing: 'down', cond: { flag: 'chapter5' }, night: 'home',
     script: [{
+      if: ENDED,
+      then: afterwards(EDDA,
+        ['I still write things down, dear. But only because I like my handwriting.', 'Orlo came over the ice to say sorry. I told him he had very cold hands, and he laughed, and then neither of us could stop crying. It was a lovely afternoon.'],
+        ['I have a lantern for every one of you. Yours is that one. It leans a bit.', 'Orlo came over the ice to ask what I would like to forget. "Nothing," I said, "but do come in." He stayed for soup.']),
+      else: [{
       if: { flag: 'rowan_remembers' },
       then: [say(['The boy who hummed! He has his own name back? Then it CAN be done, from the far side. I did wonder.', 'I have written it on the first page, dear, where I will see it every morning. "Rowan did it."'], EDDA)],
       else: [say(["Good morning, {player}! And I never looked at your tag. Well. I looked, but only afterwards.", "If you see an old lighthouse keeper on your travels, tell him I owe him some soup."], EDDA)],
-    }],
+    }] }],
   },
 ];
 
