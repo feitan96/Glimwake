@@ -17,6 +17,7 @@ export const REMATCH_LIST: RematchData[] = [
   { trainer: 'ysolde', map: 'drowned_market', tab: WARDENS },
   { trainer: 'kestra', map: 'galehook_cliffs', tab: WARDENS },
   { trainer: 'edda', map: 'palefrost', tab: WARDENS },
+  { trainer: 'rowan', map: 'lighthouse_3', tab: WARDENS },
 
   { trainer: 'tamsin_1', map: 'wickham', tab: MOSSBACK, passed: { flag: 'got_starter' } },
   { trainer: 'pip', map: 'mossback', tab: MOSSBACK },

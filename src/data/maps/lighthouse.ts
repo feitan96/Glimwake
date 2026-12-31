@@ -1,4 +1,5 @@
 import type { BeamDef, Cmd, Cond, Facing, MapData } from '../mapSchema';
+import { onTheStairs } from './theStairs';
 
 /** The Unlit Lighthouse: three floors, each one a room that Orlo tried to forget. */
 const NEVER: Cond = { flag: '__never__' }; // echoes only appear while their memory plays
@@ -253,25 +254,6 @@ const firstMemory: Cmd[] = [
 ];
 const agentsThree = guarded(3, 'lh3_lamps', 'This is where it began. Five lamps, and one tired man. We put our own out the same way.', { battle: 'hush_k', with: 'hush_l' }, ['hushThree', 'hushFour'], [...firstMemory, { show: 'rowan' }]);
 
-const rowanSits: Cmd[] = [
-  {
-    if: { quest: 'light', stage: 5, done: false },
-    then: [
-      say(['You came up. I forgot to put the bar back. I forget most things, but I never used to forget that.', 'He asked me to sit on these stairs until he has finished. I said yes. I think I was very tired when I said it.'], 'Rowan'),
-      { choice: ['Tamsin is downstairs', 'Do you know the last line?'], into: 'stairs_choice' },
-      {
-        if: { var: 'stairs_choice', eq: 0 },
-        then: [say('The loud one, at the door. She sang it wrong, and I wanted to tell her so. You only want that with people you know. Don\'t you?', 'Rowan')],
-        else: [say("\"And the goose said, how lovely. I'll be back soon.\" It has been going round and round all evening. It hurts. I would like to keep it.", 'Rowan')],
-      },
-      { unset: 'stairs_choice' }, { emote: 'rowan', icon: 'note' }, { wait: 500 },
-      say('Let me sit here a little longer. I have to work out which of us is supposed to be sorry.', 'Rowan'),
-      { quest: 'light', stage: 6 }, { autosave: true },
-    ],
-    else: [say('Not yet, please. I nearly have it. There was a scarf, and a dropped stitch, and somebody was shouting.', 'Rowan')],
-  },
-];
-
 export const lighthouse3: MapData = {
   id: 'lighthouse_3', name: 'The Last Night', area: 'lighthouse', tileset: 'tower', music: 'lighthouse', battleBg: 'tower', indoor: true,
   rows: [
@@ -296,12 +278,12 @@ export const lighthouse3: MapData = {
     ...LAST_LAMPS.map(({ x, y }, k) => ({ x, y, script: lastLamp(k) })),
     { x: 7, y: 1, script: [say('A keeper\'s log, open at the last page. "Light out at midnight. Weather clear. Nobody lost at sea." Under it, five small black circles.'), { if: not('lh3_lamps'), then: [{ choice: ['Touch the circles', 'Leave it'], into: 'log_choice' }, { if: { var: 'log_choice', eq: 0 }, then: nightMemory }, { unset: 'log_choice' }] }] },
   ],
-  triggers: [{ x: 12, y: 10, w: 2, cond: not('lh3_lamps'), once: 'lh3_seen', script: [{ wait: 300 }, ...nightMemory] }],
+  triggers: [{ x: 12, y: 10, w: 2, cond: not('lh3_lamps'), once: 'lh3_seen', script: [{ wait: 300 }, ...nightMemory] }, ...onTheStairs.triggers],
   items: [{ id: 'lh3_starglass', x: 24, y: 11, item: 'starglass_lantern', shines: true, cond: { flag: 'lh3_lamps' } }, { id: 'lh3_rekindle', x: 1, y: 11, item: 'rekindle', n: 2 }],
   npcs: [
     { id: 'hushThree', sprite: 'hush', name: AGENT, x: 10, y: 2, facing: 'down', cond: not('lh3_free'), script: agentsThree },
     { id: 'hushFour', sprite: 'hush2', name: AGENT, x: 12, y: 2, facing: 'down', cond: not('lh3_free'), script: agentsThree },
-    { id: 'rowan', sprite: 'rowan', name: 'Rowan', x: 20, y: 2, facing: 'down', cond: { flag: 'lh3_free' }, script: rowanSits },
+    ...onTheStairs.npcs,
     { id: 'papa', sprite: 'keeper_young', name: ORLO, x: 13, y: 10, facing: 'up', echo: true, cond: NEVER },
     { id: 'papaDoor', sprite: 'keeper_young', name: ORLO, x: 16, y: 3, facing: 'up', echo: true, cond: NEVER },
   ],

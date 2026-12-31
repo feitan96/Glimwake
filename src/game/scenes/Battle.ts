@@ -58,6 +58,9 @@ const INFO_HINT = 'I: Info';
 /** Shown as floating text on the target, so the message box skips them. */
 const FLOATED = new Set(['A critical hit!', "It's strong!", "It's resisted..."]);
 
+/** How long (ms) a line that a trainer says in battle stays, unless a key is pressed. */
+const SPOKEN_HOLD = 2200;
+
 export class BattleScene extends Phaser.Scene {
   private e!: Engine;
   private d!: BattleData;
@@ -703,7 +706,7 @@ export class BattleScene extends Phaser.Scene {
       const e = evs[i];
       switch (e.t) {
         case 'msg':
-          if (!FLOATED.has(e.text)) await this.say(e.text);
+          if (!FLOATED.has(e.text)) await this.say(e.text, e.spoken ? SPOKEN_HOLD : undefined);
           break;
         case 'send':
           await this.send(e);

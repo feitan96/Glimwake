@@ -516,6 +516,22 @@ export const TRAINER_LIST: TrainerData[] = [
     after: ['That was a good one. I kept it.'],
     waitForTwo: ['Two at a time, dear, so that if one of us forgets, the other can say. Bring a pair that can fight.'],
   },
+  {
+    id: 'rowan', name: 'Rowan', title: 'Warden of the Stairs', sprite: 'rowan', ai: 'warden', reward: 4400, music: 'warden', doublesSpecialist: true, tactic: 'echoThief',
+    team: [
+      { species: 'figurehaunt', level: 42, moves: ['long_lament', 'night_peal', 'beckon', 'echo_call'] },
+      { species: 'belfright', level: 42, moves: ['midnight_toll', 'arc_lash', 'gloom_bite', 'echo_call'] },
+      { species: 'verdantome', level: 42, moves: ['page_cut', 'last_chapter', 'gust_lane', 'echo_call'] },
+      { species: 'aurorabbit', level: 43, moves: ['northern_ribbon', 'kite_string', 'night_peal', 'echo_call'] },
+      { species: 'foundrake', level: 43, moves: ['ladle_pour', 'rockfall', 'rivet_ram', 'echo_call'] },
+      { species: 'yarnulf', level: 43, moves: ['cold_snap', 'snow_pounce', 'pincer', 'gloom_bite'] },
+    ],
+    intro: ['I do not have many Echoes of my own left. I will have to borrow yours.'],
+    defeat: ['That last one was mine. My own. I taught it that on the pier, in the rain, and somebody held the umbrella.'],
+    after: ['Best of three? Tam always wants best of three.'],
+    says: { steal: 'You left that lying there. I will look after it.', overwrite: 'Not that one, please. This one is quieter.' },
+    waitForTwo: ['Two, please. I would like to do this properly. There is a stove at the other end of the room.'],
+  },
 ];
 
 export const TRAINERS: Record<string, TrainerData> = Object.fromEntries(TRAINER_LIST.map((t) => [t.id, t]));

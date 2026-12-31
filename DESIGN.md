@@ -433,8 +433,14 @@ Built so far (`src/data/maps/theLight.ts`):
 5. ✅ Three floors of memory: Orlo and Lise, Lise's illness, and the night Orlo put out the light so no one would have
    to miss her. The Hush agents came to him by their own choice, and each says what they wanted to forget.
 6. ✅ Rowan sits on the stairs under the lamp room. The last line hurts, and he would like to keep it. He needs more time.
+7. ✅ He still will not move: he promised Orlo, and it is the only promise he remembers making. Tamsin comes up from the door,
+   past the three rooms. He does not know what to say to her, but he knows how to battle (`src/data/maps/theStairs.ts`).
+8. ✅ **Warden battle** (doubles). Losing sends you to your last healing spot, and the talk before it is not repeated. Afterwards he
+   remembers the dropped stitch, and Tamsin has a year of Sundays to shout about. They sit by the stove. Bree, Kestra,
+   Ysolde and Edda hear of it.
+9. ✅ The stairs are free, but the hatch above them is held shut, and Orlo is talking to somebody behind it.
 
-Still to build: Warden **Rowan** blocks the stairs (Tamsin talks him down after the battle). At the top, Orlo,
+Still to build: At the top, Orlo,
 gently: "I only wanted it to stop hurting." Final battle beside the legendary.
 
 **Ending choice:**
@@ -463,7 +469,7 @@ Warden asks you to come back with two.
 | **Ysolde** | Drowned Market | charming merchant queen, haggles mid-battle | funds the ferry; trades info about Rowan | **Doubles.** Tide setter + Volt reactor for repeated *Surge*; Beckon to protect her reactor. |
 | **Kestra** | Galehook | daredevil, laughs into storms | lost her nerve after a fall; regains it | **Doubles.** ✅ Opens with Gust Lane (Gustrel, and later Bellwether, renew it). Bellowtoad and Samovarr leave Ember Echoes that the Gale moves turn into *Firewhirl* on both foes. Scarfox pins one foe down with Pincer, Hollowstag heals its partner. Six Glims, all from her cliffs. |
 | **Edda** | Palefrost | elderly, kind, forgetting | sympathises with the Hush; gives the twist clue | **Doubles.** ✅ *Lockdown*, six Glims: Sleep (Spore Puff, Snowed In) and Daze, Frost and Shade in turn for *Hollow* to drain Stamina, then Yarnulf's Cold Snap on whoever rests. Globe Shake and Long Lament hit both foes, and Cargolem holds off Ember teams. |
-| **Rowan** | Lighthouse | Tamsin's brother; tired, earnest | Hush lieutenant; redeemed | **Doubles.** Echo stealing: deliberately goes after your setters, uses Echo Call to bait and overwrite. |
+| **Rowan** | Lighthouse | Tamsin's brother; tired, earnest | Hush lieutenant; redeemed | **Doubles.** Echo stealing ✅: reacts to the Echoes your side leaves, goes after whoever leaves them, and sings over the ones you could use with Echo Call. He says so once each. |
 
 ---
 
@@ -622,7 +628,7 @@ be outlevelled by much. Story has no cap.
 | Chapter 3 is done | Ysolde, 28 | 30 | 28 |
 | Chapter 4 is done | Kestra, 32 | 33 | 32 |
 | Chapter 5 is done | Edda, 37 | 38 | 37 |
-| Milestone 5 sets it | Rowan, 43 (planned) | 45 | 43 |
+| Milestone 5 sets it | Rowan, 43 | 45 | 43 |
 
 - Normal's 2 spare levels became 1 from Chapter 4 on (agreed in `balance/m4-final-pass`). By then
   whole teams arrive at the cap, and with 2 no line-up for Kestra or Edda met both the Normal and
@@ -800,7 +806,8 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
 | The Vigil: five nights, the Long Watch, forge and rewards; the first three are required after Brannoc | ✅ before M5 |
 | The Sea Road: a sea that freezes at night, the lighthouse island, the start of Act 6 | ✅ M5 |
 | The lighthouse floors: rugs, mirrors and lamps, the Hush on the stairs, Starglass Lanterns | ✅ M5 |
-| Warden Rowan, Orlo, endings, legendaries, post-game | ⬜ M5 |
+| Warden Rowan, the Echo thief, and his reunion with Tamsin | ✅ M5 |
+| Orlo, endings, legendaries, post-game | ⬜ M5 |
 
 ---
 
@@ -873,7 +880,7 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
 - `npm run simulate`: about 69,000 battles. Even matrices at levels 9, 16, 24 and 34 (evolved),
   then whole journeys through Acts 1 to 5, over the Sea Road and up the lighthouse for each starter, difficulty and skill level. Fails
   on engine errors or stalemates. Parts 1 to 5 can run side by side (`npm run simulate -- 2`).
-- `tests/fixtures/`: real saves from the end of Milestone 2 and of Chapters 2, 3, 4 and 5, and from the barred lighthouse door. They must
+- `tests/fixtures/`: real saves from the end of Milestone 2 and of Chapters 2, 3, 4 and 5, from the barred lighthouse door, and from Rowan on the stairs. They must
   always load and be able to continue.
 - `npm run playtest` (needs `npm run dev` and Microsoft Edge): a bot plays the
   chapter with real key presses, takes screenshots and fails on console errors.
@@ -895,12 +902,17 @@ Hard (careful). From 400 journeys per starter, all four after `balance/late-trai
 | Ysolde | 75% | 40% | 95% | 46% |
 | Kestra | 74% | 43% | 100% | 41% |
 | Edda | 78% | 26% | 100% | 38% |
+| Rowan (100 journeys per starter) | 80% | 37% | 100% | 31% |
 
-Kestra and Edda sit a little above the Normal target and below the Hard one, on purpose: teams of
+Kestra, Edda and Rowan sit a little above the Normal target and below the Hard one, on purpose: teams of
 five or six at the cap make the gap between Normal and Hard wider than the 25 points aimed for, so
 both miss by a few points instead of one by many. Battles take 8 to 12 turns.
 The Wardens' own reactions per battle: Brannoc 0.5 Firewhirls and 0.7 Sandblasts, Ysolde 1.3
-Surges, Kestra 1.0 Firewhirls, Edda 1.4 Hollows. Tests keep these up.
+Surges, Kestra 1.0 Firewhirls, Edda 1.4 Hollows, Rowan 2 stolen Echoes
+and 1 Echo sung over. Tests keep these up.
+
+Rowan's tactic is `tactic: 'echoThief'` on the trainer, so the engine does not know him by name. Singing costs him turns: with it he
+is beaten a little more often than without. That is accepted, because it can be seen and played around.
 
 The level cap came later. Side by side (100 journeys per starter) it changes nothing on Normal
 and moves Ysolde on Hard from 51% to 49%, so it only holds back teams that train far ahead.

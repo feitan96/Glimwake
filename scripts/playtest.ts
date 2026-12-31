@@ -31,8 +31,9 @@
 // 57: Act 6 from the empty Lamp House over the frozen sea to the lighthouse door. 58: the trainers of the Sea Road and their rebattles.
 // 59: the marker lamps, the finds, the camp, and dawn on the island. 60: the Sea Road at every time of day and on the travel map.
 // 61: Tamsin sings the lighthouse door open, and the Summer Kitchen. 62: the mirrors of the Long Winter.
-// 63: the lamps of the Last Night, and Rowan on the stairs. Default: all.
-// Parts 1 and 4 to 63 need nothing from each other, so they can run side by side in separate folders:
+// 63: the lamps of the Last Night, and Rowan on the stairs.
+// 64: Tamsin comes up, and Rowan is lost against once. 65: Rowan is won against, and what comes after. Default: all.
+// Parts 1 and 4 to 65 need nothing from each other, so they can run side by side in separate folders:
 // npm run playtest:all does that. GLIMWAKE_SPEED=3 runs the game's clock three times as fast.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { Driver, PART_COUNT, URL_ } from './driver';
@@ -3730,6 +3731,87 @@ async function partSixtyThree(): Promise<void> {
   await log('At the top of the stairs');
 }
 
+async function partSixtyFour(): Promise<void> {
+  const F = 'lighthouse_3';
+  await resume('m5-rowan-stairs', 'tests/fixtures');
+  await enter(F, 20, 4, 'up');
+  await hear(20, 2, 'only promise', '640_a_promise');
+  check((await quest('light'))?.stage === 7, 'Rowan will not leave the stairs');
+  await setHour(22);
+  await enter(SEA, 23, 51, 'up');
+  await noWilds();
+  await answer(24, 50, 'Go up together', 0, '641_going_up');
+  await d.until(`${world}.map?.id === '${F}'`, 8000);
+  await b.settle();
+  check((await quest('light'))?.stage === 8, 'Tamsin comes along');
+  await d.shot('642_brother_and_sister');
+  await hear(21, 3, 'little girl', '643_you_talk_first');
+  await answer(20, 2, 'Let me rest', 1, '644_rest_first');
+  check((await flag('rowan_told')) && (await b.st()).map === F, 'resting first is fine');
+  await hear(21, 3, 'his trick', '645_the_trick');
+  await d.eval('glimwake.session.state.party.forEach((g) => { g.level = 5; g.hp = 1; })');
+  await answer(20, 2, 'I am ready', 0, '646_ready');
+  await b.settle();
+  check(!(await flag('rowan_remembers')) && (await quest('light'))?.stage === 8 && !(await flag('beat_rowan')), 'losing to Rowan is not the end');
+  await log('Lost to Rowan once');
+}
+
+async function partSixtyFive(): Promise<void> {
+  const F = 'lighthouse_3';
+  await resume('m5-rowan-stairs', 'tests/fixtures');
+  await setFlags('rowan_told');
+  await d.eval(`glimwake.session.state.quests.light = { stage: 8, done: false }`);
+  await lateMoves();
+  await surelyWins();
+  await enter(F, 20, 4, 'up');
+  const rekindles = await bag('rekindle');
+  b.shots = { command: '650_rowan_battle' };
+  await askSkipper(20, 2, 'I am ready', 0);
+  await d.press('z', 400);
+  // His trick is only seen if one of ours leaves an Echo he likes, so this picture may be missing.
+  let over = false;
+  const trick = (async () => {
+    while (!over && !(await d.eval<boolean>(`JSON.stringify(glimwake.game.scene.getScene('Battle').line?.text ?? '').includes('Rowan: ')`).catch(() => false))) await d.wait(80);
+    if (!over) await d.shot('650b_his_trick');
+  })();
+  await winAgainst('rowan');
+  over = true;
+  await trick;
+  await d.until(uiShows('Third stripe'), 20000, () => d.press('z', 300));
+  await d.wait(900);
+  await d.shot('651_third_stripe');
+  await d.until(uiShows('in the pile'), 30000, () => d.press('z', 300));
+  await d.wait(900);
+  await d.shot('652_heavy_things');
+  await b.settle();
+  await d.until(`!!glimwake.session.state.flags.rowan_remembers && !${world}.busy`, 20000, () => d.press('z', 300));
+  check((await quest('light'))?.stage === 9 && (await bag('rekindle')) === rekindles + 5, 'Rowan remembers');
+  await d.shot('653_stairs_free');
+  await hear(3, 3, 'tooth', '654_rowan_by_the_stove');
+  await hear(1, 3, 'itches', '655_tamsin_by_the_stove');
+  await b.use(2, 2);
+  await b.settle();
+  await b.goTo(20, 2);
+  await d.hold('ArrowUp', 250);
+  await d.until(uiShows('round hatch'), 8000, () => d.wait(100));
+  await d.wait(600);
+  await d.shot('656_the_hatch');
+  await b.settle();
+  check((await b.st()).y === 2, 'the hatch is shut');
+  writeFileSync(`${dir}/rowan-remembers.json`, await saveNow());
+  await log('Rowan remembers');
+  await d.eval('glimwake.session.state.quests.lost_ledger = { stage: 1, done: true }'); // Ysolde would offer it first
+  for (const [map, x, y, tx, ty, hour, words, shot] of [
+    ['bree_house', 6, 4, 6, 3, 12, 'flour', '657_bree'], ['galehook', 31, 24, 31, 23, 12, 'NAME', '658_kestra'],
+    ['palefrost', 21, 14, 20, 13, 12, 'hummed', '659_edda'], ['drowned_market', 22, 19, 22, 18, 22, 'passenger', '65a_ysolde'],
+  ] as const) {
+    await setHour(hour);
+    await enter(map, x, y, 'up');
+    await hear(tx, ty, words, shot);
+  }
+  await log('The Wardens hear of it');
+}
+
 /** In order: the first one is part 1. */
 const PARTS = [
   partOne, partTwo, partThree, partFour, partFive, partSix,
@@ -3742,7 +3824,7 @@ const PARTS = [
   partFortyThree, partFortyFour, partFortyFive, partFortySix, partFortySeven, partFortyEight,
   partFortyNine, partFifty, partFiftyOne, partFiftyTwo, partFiftyThree, partFiftyFour,
   partFiftyFive, partFiftySix, partFiftySeven, partFiftyEight, partFiftyNine, partSixty,
-  partSixtyOne, partSixtyTwo, partSixtyThree,
+  partSixtyOne, partSixtyTwo, partSixtyThree, partSixtyFour, partSixtyFive,
 ];
 
 try {
