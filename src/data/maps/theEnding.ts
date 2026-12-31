@@ -139,9 +139,29 @@ export const endingInWickham: NpcDef[] = [
   visitor('endMite', 'filamite', 14, 23, 'right'), visitor('endPuff', 'puffkin', 25, 21, 'left'), visitor('endKite2', 'kitefinch', 23, 23, 'left'),
   {
     id: 'tamsinDock', sprite: 'tamsin', name: TAMSIN, x: 31, y: 25, facing: 'down', cond: ENDED,
-    script: afterwards(TAMSIN,
+    script: [...afterwards(TAMSIN,
       ["He's told me the whole grey year now. It took four evenings. I only shouted twice!", "Next we're going to Galehook, so he can say sorry to Kestra. With tea. HOT tea. I said cold tea was an insult."],
-      ["He kept it. The whole grey year. He says it's his, and that I come out of it quite well!", "I kept everything too. Even the porridge. You should have TASTED that porridge."]),
+      ["He kept it. The whole grey year. He says it's his, and that I come out of it quite well!", "I kept everything too. Even the porridge. You should have TASTED that porridge."]), {
+      if: { flag: 'beat_tamsin_4' },
+      then: [],
+      else: [
+        say("Oh! And you still owe me one. One last proper battle, the two of us, everything we've got. No grey coats. Nobody to rescue. Just because it's FUN.", TAMSIN),
+        { choice: ['Right now!', 'Later'], into: 'tamsin_choice' },
+        {
+          if: { var: 'tamsin_choice', eq: 0 },
+          then: [
+            { heal: true }, { battle: 'tamsin_4', lose: 'continue' }, { heal: true },
+            {
+              if: { flag: 'beat_tamsin_4' },
+              then: [say("I told Rowan I'd only cry if I lost, and look at me. Let's do it again. Tomorrow. And the day after.", TAMSIN)],
+              else: [say("I WON! Rowan, did you see? I WON! ...Best of three? Best of three hundred?", TAMSIN)],
+            },
+          ],
+          else: [say("Fine. But I'm not getting any WEAKER while you think about it.", TAMSIN)],
+        },
+        { unset: 'tamsin_choice' }, { autosave: true },
+      ],
+    }],
   },
   {
     id: 'rowanDock', sprite: 'rowan', name: ROWAN, x: 31, y: 26, facing: 'up', cond: ENDED,

@@ -1,4 +1,11 @@
 import type { Cond, MapData } from '../mapSchema';
+import { ENDED } from './theEnding';
+import { wellStairs } from './lowWell';
+
+/** After the story, bigger Glims come up the streets at night. The small ones keep to the day, except those that only live by night. */
+const GROWN: Cond = { all: [ENDED, { night: true }] };
+const SMALL: Cond = { not: GROWN };
+const grown = { visitor: true, quiet: true, cond: GROWN } as const;
 
 const hushHere: Cond = { quest: 'low_tide', stage: 1, done: false };
 
@@ -64,6 +71,7 @@ export const sunkenStreets: MapData = {
     { x: 8, y: 30, w: 6, h: 4, roof: 'B', door: 2, sign: 1 },
   ],
   objects: [
+    wellStairs.object,
     { x: 3, y: 10, tile: 'tent' },
     { x: 28, y: 31, tile: 'mast' }, { x: 36, y: 33, tile: 'mast' },
     { x: 3, y: 3, tile: 'sunkroof' }, { x: 8, y: 4, tile: 'sunkroofb' }, { x: 40, y: 2, tile: 'sunkroofb' }, { x: 45, y: 4, tile: 'sunkroof' },
@@ -132,6 +140,7 @@ export const sunkenStreets: MapData = {
     },
   ],
   triggers: [
+    wellStairs.trigger,
     {
       // The whole width of the hall, so nobody walks past them.
       x: 39, y: 15, w: 9, h: 1, cond: hushHere,
@@ -150,15 +159,20 @@ export const sunkenStreets: MapData = {
     },
   ],
   spawns: [
-    { species: 'snailor', habitat: ['shallows', 'shore'], levels: [16, 19], weight: 22, pair: 0.2 },
+    { species: 'snailor', habitat: ['shallows', 'shore'], levels: [16, 19], weight: 22, pair: 0.2, cond: SMALL },
     { species: 'snailor', habitat: ['shallows', 'shore'], levels: [16, 19], weight: 14, time: ['morning'], pair: 0.4 },
-    { species: 'mimicrate', habitat: ['floor', 'dock'], levels: [17, 20], weight: 24 },
+    { species: 'mimicrate', habitat: ['floor', 'dock'], levels: [17, 20], weight: 24, cond: SMALL },
     { species: 'kitefinch', habitat: ['grass', 'garden', 'fern'], levels: [16, 18], weight: 20, time: ['morning', 'day'], pair: 0.3 },
     { species: 'scarfox', habitat: ['grass', 'garden', 'fern', 'floor'], levels: [17, 19], weight: 18, time: ['evening'], pair: 0.2 },
-    { species: 'lampret', habitat: ['shallows'], levels: [19, 22], weight: 7, region: { x: 12, y: 20, w: 27, h: 7 } },
-    { species: 'lampret', habitat: ['shallows'], levels: [19, 22], weight: 7, time: ['night'] },
+    { species: 'lampret', habitat: ['shallows'], levels: [19, 22], weight: 7, region: { x: 12, y: 20, w: 27, h: 7 }, cond: SMALL },
+    { species: 'lampret', habitat: ['shallows'], levels: [19, 22], weight: 7, time: ['night'], cond: SMALL },
     { species: 'riggle', habitat: ['shallows'], levels: [16, 17], weight: 30, time: ['night'], pair: 0.3 },
-    { species: 'shroudsail', habitat: ['dock'], levels: [19, 22], weight: 12, time: ['evening', 'night'] },
+    { species: 'shroudsail', habitat: ['dock'], levels: [19, 22], weight: 12, time: ['evening', 'night'], cond: SMALL },
+    { species: 'conchord', habitat: ['shallows', 'shore'], levels: [45, 48], weight: 26, pair: 0.2, ...grown },
+    { species: 'cargolem', habitat: ['floor', 'dock'], levels: [45, 49], weight: 26, ...grown },
+    { species: 'shroudsail', habitat: ['dock', 'floor'], levels: [46, 49], weight: 22, ...grown },
+    { species: 'lampret', habitat: ['shallows'], levels: [46, 50], weight: 24, ...grown },
+    { species: 'figurehaunt', habitat: ['dock', 'shallows'], levels: [48, 52], weight: 10, ...grown },
   ],
   maxWild: 8,
 };

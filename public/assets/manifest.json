@@ -1638,6 +1638,48 @@
   ]
  },
  {
+  "path": "assets/glims/mournwell.png",
+  "group": "Glims — battle (64x64, 2-frame idle)",
+  "name": "Mournwell",
+  "frameW": 64,
+  "frameH": 64,
+  "frames": 2,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ]
+  ]
+ },
+ {
+  "path": "assets/glims/mournwell_ow.png",
+  "group": "Glims — overworld (4 directions)",
+  "name": "Mournwell",
+  "frameW": 32,
+  "frameH": 32,
+  "frames": 8,
+  "cols": 2,
+  "anim": [
+   [
+    0,
+    1
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    6,
+    7
+   ]
+  ]
+ },
+ {
   "path": "assets/chars/player0.png",
   "group": "Characters (16x24, 4-direction walk)",
   "name": "player0",

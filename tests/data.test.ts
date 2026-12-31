@@ -315,7 +315,7 @@ describe('maps', () => {
       if (!m.spawns) continue;
       const mixes = [6, 12, 18, 23].map((h) => m.spawns!.filter((r) => spawnsAt(r, h * 60)).map((r) => `${r.species}${r.weight}`).join());
       expect(mixes.every((x) => x.length > 0), m.id).toBe(true);
-      expect(new Set(mixes).size, m.id).toBe(4);
+      if (!m.dark) expect(new Set(mixes).size, m.id).toBe(4); // it is always night in the dark
     }
   });
 

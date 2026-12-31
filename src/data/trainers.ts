@@ -436,6 +436,20 @@ export const TRAINER_LIST: TrainerData[] = [
   },
 
   {
+    id: 'tamsin_4', name: 'Tamsin', title: 'Rival', sprite: 'tamsin', ai: 'warden', reward: 8000, music: 'rival',
+    team: [
+      { species: 'gustrel', level: 45, moves: ['gust_lane', 'kite_string', 'cyclone', 'thunder_talon'] },
+      { species: 'conchord', level: 45 },
+      { species: 'samovarr', level: 45, moves: ['kettle_shriek', 'high_tea', 'kiln_breath', 'ember_spray'] },
+      { species: 'yarnulf', level: 45, moves: ['cold_snap', 'snow_pounce', 'pincer', 'gloom_bite'] },
+      { species: 'aurorabbit', level: 45, moves: ['globe_shake', 'northern_ribbon', 'night_peal', 'kite_string'] },
+      { species: '$rival', level: 48 },
+    ],
+    intro: ["I've waited a whole YEAR to do this with nothing else on my mind. Ready? I'm SO ready!"],
+    defeat: ["That was the best one. That was the best one EVER. Did you see their FACES?"],
+    after: ['Again tomorrow!'],
+  },
+  {
     id: 'orlo', name: 'Keeper Orlo', title: 'Keeper of the Unlit Lighthouse', sprite: 'orlo', ai: 'warden', reward: 6000, music: 'last_battle',
     lamps: { count: 5, every: 2, loss: 0.12, says: { out: 'One for the boats. You will not need it.', back: 'You lit it again. How did you do that?' } },
     team: [

@@ -93,6 +93,14 @@ export function towerRooms(b: TileBuilder, furniture: string[], paint: (c: Canva
     c.flat(c.ellipse(16, 19, 3, 5), col('red', 3)); c.flat(c.circle(16, 12, 3), col('red', 3)); c.fillRect(14, 18, 4, 4, col('gold', 1));
     c.fillRect(16, 7, 1, 3, col('gold', 1)); c.set(15, 12, INK(0)); c.set(17, 12, INK(0)); c.fillRect(16, 13, 1, 2, col('gold', 0));
   });
+  b.add2x2('greatlamp_flame', (c) => {
+    c.shade(c.poly([[3, 32], [3, 11], [9, 4], [23, 4], [29, 11], [29, 32]]), 'gold', { levels: [1, 1, 2], round: 2 });
+    c.flat(c.poly([[5, 31], [5, 12], [10, 7], [22, 7], [27, 12], [27, 31]]), col('gold', 2)); c.flat(c.ellipse(16, 20, 9, 11), WHITE);
+    c.fillRect(13, 0, 6, 4, col('gold', 1)); c.fillRect(14, 0, 4, 1, WHITE);
+    // only a flame now, with one feather in it
+    c.flat(c.poly([[16, 9], [20, 17], [22, 23], [19, 29], [13, 29], [10, 23], [12, 17]]), col('gold', 1)); c.flat(c.poly([[16, 14], [19, 22], [18, 28], [14, 28], [13, 22]]), col('red', 3));
+    c.flat(c.ellipse(16, 25, 1.8, 3), WHITE);
+  });
   b.add2x2('greatlamp_foot', (c) => {
     c.shade(c.rect(1, 0, 30, 5), 'gold', { levels: [0, 1, 2], round: 1 });
     c.shade(c.poly([[6, 5], [26, 5], [23, 22], [9, 22]]), 'slate', { levels: [0, 1, 2], round: 4 }); c.fillRect(8, 11, 16, 2, col('gold', 0)); c.fillRect(8, 11, 16, 1, col('gold', 1));

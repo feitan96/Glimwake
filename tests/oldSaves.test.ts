@@ -18,7 +18,7 @@ import { markBonded, type GameState } from '../src/engine/state';
 const load = (name: string) => deserialize(readFileSync(join(process.cwd(), 'tests', 'fixtures', `${name}.json`), 'utf8'));
 
 describe('older saves', () => {
-  for (const name of ['m2-mid-chapter1', 'm2-chapter1-done', 'm3-chapter2-done', 'm3-chapter3-done', 'm4-chapter4-done', 'm4-chapter5-done', 'm5-door-barred', 'm5-rowan-stairs', 'm5-under-the-hatch', 'm5-lantern-down'])
+  for (const name of ['m2-mid-chapter1', 'm2-chapter1-done', 'm3-chapter2-done', 'm3-chapter3-done', 'm4-chapter4-done', 'm4-chapter5-done', 'm5-door-barred', 'm5-rowan-stairs', 'm5-under-the-hatch', 'm5-lantern-down', 'm5-story-done'])
     it(`${name} loads and survives another save`, () => {
       const s = load(name);
       expect(MAPS[s.pos.map]).toBeDefined();

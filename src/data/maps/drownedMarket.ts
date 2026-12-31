@@ -1,6 +1,7 @@
 import type { Cmd, MapData } from '../mapSchema';
 import { waylamp } from './waylamp';
 import { afterwards, ENDED } from './theEnding';
+import { corvinHearsIt } from './lowWell';
 
 const ysoldeTalk: Cmd[] = [{
   if: { all: [{ flag: 'chapter3' }, { not: { night: true } }] },
@@ -64,6 +65,9 @@ const ysoldeScript: Cmd[] = [{
           if: { quest: 'low_tide', done: false },
           then: [{ say: 'The grey ones were in the old market hall, east of Lantern Street. If they have moved on, they went by water. Try the wreck.', who: 'Warden Ysolde' }],
           else: [{
+            if: { bonded: 'mournwell' },
+            then: [{ say: ['So that is where it all went. I always wondered how we got up those hills with so little crying.', 'It carried mine too, then. All these years, and never sent a bill. I hope you feed it well, love.'], who: 'Warden Ysolde' }],
+            else: [{
             if: ENDED,
             then: afterwards('Warden Ysolde',
               ['Everybody remembers what they owe me. It is dreadful for business. They keep trying to PAY.', 'I found the man who sold me my first boat. He is ninety. I bought it from him again, love. Full price.'],
@@ -72,6 +76,7 @@ const ysoldeScript: Cmd[] = [{
             if: { flag: 'rowan_remembers' },
             then: [{ say: ['The scarf boy has his name back? Good. I wrote him down as "passenger, one way". I do not like to be wrong in a ledger.', 'I have crossed out "one way". No charge, love. Do not tell anyone about that either.'], who: 'Warden Ysolde' }],
             else: ysoldeTalk,
+            }],
             }],
           }],
         }],
@@ -104,7 +109,7 @@ const corvinTalk: Cmd[] = [{
 }];
 
 /** Corvin dives by day and dries off at the inn after dark. */
-const corvinScript: Cmd[] = [{
+const corvinScript: Cmd[] = corvinHearsIt([{
   if: { item: 'mended_net' },
   then: haggle(
     'Diver Corvin',
@@ -115,7 +120,7 @@ const corvinScript: Cmd[] = [{
     [{ take: 'mended_net' }, { give: 'song_shell' }, { quest: 'haggling', stage: 2 }, { sfx: 'coin' }],
   ),
   else: corvinTalk,
-}];
+}]);
 
 const amaScript: Cmd[] = [{
   if: { item: 'lidless_kettle' },

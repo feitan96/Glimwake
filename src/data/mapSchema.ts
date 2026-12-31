@@ -36,6 +36,7 @@ export type Cmd =
   | { vigil: true } // nights by the Great Anvil. After a win the script goes on in the morning, at the field's `morning` place
   | { vault: true } // swap Glims between the party and Orlo's Vault
   | { battle: string; ally?: string; with?: string; lose?: 'continue' | 'blackout'; bg?: string }
+  | { legend: string; level: number; into: string } // a battle with the only Glim of its kind. Stores 0 bonded, 1 beaten, 2 lost, 3 left
   | { starter: true }
   | { move: string; path: string; speed?: number }
   | { face: string; dir: Facing | 'player' }
@@ -106,6 +107,8 @@ export interface SpawnRule {
   cond?: Cond;
   pair?: number; // chance this spawn travels with a partner
   region?: { x: number; y: number; w: number; h: number };
+  later?: { cond: Cond; levels: [number, number] }; // it has grown once this holds
+  quiet?: boolean; // the journal does not say that it lives here
   visitor?: boolean; // roams here but does not count toward the area's journal page
 }
 
@@ -170,6 +173,7 @@ export interface MapData {
   battleBg: string;
   indoor?: boolean;
   snowing?: boolean; // snow falls over the whole screen
+  dark?: boolean; // night light at any hour, even indoors
   beacon?: { x: number; y: number }; // where the lighthouse stands, in tiles, possibly off the map. Its beams pass at night once it is lit
   frozenSea?: boolean; // the tide tiles are sea ice: there after dark, open water by day
   glowingWater?: boolean; // lava lights up its surroundings after dark

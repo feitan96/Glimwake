@@ -56,6 +56,10 @@ const jonas: Cmd[] = [{
   }],
 }];
 
+/** Wild levels on the Sea Road: once the light is back, stronger Glims come to see it. */
+const sea = (from: number, to: number) => ({ levels: [from, to] as [number, number], later: { cond: ENDED, levels: [from + GROWTH, to + GROWTH + 1] as [number, number] } });
+const GROWTH = 9;
+
 const TOWER_AT = { x: 20, y: 40 };
 
 // Legend: . dark turf  , heather  " dune grass gone gold  : old paving  s snowy sand  ~ open water  T tree (2x2)  b bush
@@ -190,16 +194,16 @@ export const causeway: MapData = {
     ...atTheDoor.npcs,
   ],
   spawns: [
-    { species: 'conchord', habitat: ['sand', 'shore'], levels: [38, 40], weight: 16, time: ['morning', 'day', 'evening'] },
-    { species: 'cargolem', habitat: ['rock', 'sand'], levels: [38, 40], weight: 14, time: ['morning', 'day'] },
-    { species: 'driftlop', habitat: ['ice', 'grass'], levels: [37, 39], weight: 16, time: ['morning', 'day', 'night'], pair: 0.2 },
-    { species: 'gustrel', habitat: ['grass', 'ice'], levels: [37, 40], weight: 16, time: ['day'] },
-    { species: 'porchmoth', habitat: ['garden', 'fern', 'grass'], levels: [37, 39], weight: 18, time: ['evening', 'night'], pair: 0.3 },
-    { species: 'toadstoic', habitat: ['fern'], levels: [37, 39], weight: 12, time: ['evening', 'night'] },
-    { species: 'yarnulf', habitat: ['ice', 'grass'], levels: [38, 41], weight: 10, time: ['evening', 'night'] },
-    { species: 'shroudsail', habitat: ['sand', 'rock', 'ice'], levels: [38, 40], weight: 14, time: ['evening', 'night'] },
-    { species: 'belfright', habitat: ['rock', 'grass'], levels: [38, 40], weight: 12, time: ['night'] },
-    { species: 'figurehaunt', habitat: ['sand', 'rock'], levels: [39, 41], weight: 4, time: ['night'] },
+    { species: 'conchord', habitat: ['sand', 'shore'], ...sea(38, 40), weight: 16, time: ['morning', 'day', 'evening'] },
+    { species: 'cargolem', habitat: ['rock', 'sand'], ...sea(38, 40), weight: 14, time: ['morning', 'day'] },
+    { species: 'driftlop', habitat: ['ice', 'grass'], ...sea(37, 39), weight: 16, time: ['morning', 'day', 'night'], pair: 0.2 },
+    { species: 'gustrel', habitat: ['grass', 'ice'], ...sea(37, 40), weight: 16, time: ['day'] },
+    { species: 'porchmoth', habitat: ['garden', 'fern', 'grass'], ...sea(37, 39), weight: 18, time: ['evening', 'night'], pair: 0.3 },
+    { species: 'toadstoic', habitat: ['fern'], ...sea(37, 39), weight: 12, time: ['evening', 'night'] },
+    { species: 'yarnulf', habitat: ['ice', 'grass'], ...sea(38, 41), weight: 10, time: ['evening', 'night'] },
+    { species: 'shroudsail', habitat: ['sand', 'rock', 'ice'], ...sea(38, 40), weight: 14, time: ['evening', 'night'] },
+    { species: 'belfright', habitat: ['rock', 'grass'], ...sea(38, 40), weight: 12, time: ['night'] },
+    { species: 'figurehaunt', habitat: ['sand', 'rock'], ...sea(39, 41), weight: 4, time: ['night'] },
   ],
   maxWild: 9,
 };

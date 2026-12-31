@@ -71,8 +71,9 @@ function starterLine(): Set<string> {
 const STARTER_LINE = starterLine();
 
 /** Why a Glim cannot be released, or null if it can. */
-export function releaseBlock(s: Storage, g: GlimInstance): 'starter' | 'last' | null {
+export function releaseBlock(s: Storage, g: GlimInstance): 'starter' | 'only' | 'last' | null {
   if (STARTER_LINE.has(g.species)) return 'starter';
+  if (SPECIES[g.species].rarity === 'legendary') return 'only'; // it could never be found again
   return s.party.includes(g) && !canLeaveTeam(s, g) ? 'last' : null;
 }
 

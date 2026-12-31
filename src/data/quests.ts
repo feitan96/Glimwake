@@ -208,6 +208,17 @@ export const QUEST_LIST: QuestData[] = [
     ],
     doneText: 'Three lamps burn on the ice between Palefrost and the island. Jonas and Marit count them every night.',
   },
+  {
+    id: 'deep_tide', name: 'The Deepest Tide', kind: 'side', area: 'The Drowned Market', after: 'light',
+    at: ['drowned_market', 'sunken_streets', 'sunken_streets', 'sunken_streets'],
+    stages: [
+      'Something woke up when the light came back. Ask Diver Corvin in the Drowned Market. He is by the stairs by day, and at the inn after dark.',
+      'Something is crying under Low Street. At low tide, after dark, take the stair by the old shop in the Sunken Streets.',
+      'Three things are missing from the rim of the Low Well: a small one, a round one and a wide one. Look round the old square.',
+      'Mournwell has come up out of the Low Well. Stay with it, and bring lanterns.',
+    ],
+    doneText: 'The Low Well is quiet, and the things people lost are on their way home.',
+  },
 ];
 
 export const QUESTS: Record<string, QuestData> = Object.fromEntries(QUEST_LIST.map((q) => [q.id, q]));

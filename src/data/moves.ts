@@ -189,6 +189,9 @@ export const MOVE_LIST: MoveData[] = [
   m({ id: 'midnight_toll', name: 'Midnight Toll', type: 'shade', category: 'magic', power: 80, accuracy: 95, cost: 4, anim: 'wave',
     effects: [{ kind: 'status', status: 'daze', chance: 0.2 }], description: 'Twelve strokes, all at once. 20% chance to Daze.' }),
 
+  m({ id: 'low_water', name: 'Low Water', type: 'shade', category: 'magic', power: 75, accuracy: 100, cost: 5, target: 'enemies', anim: 'wave', doubles: true,
+    effects: [{ kind: 'heal', fraction: 0.1, who: 'self' }], description: 'The sea draws back, and everything under it can be seen. Hits both foes and heals 10% of its own HP.' }),
+
   // ── Frost ────────────────────────────────────────────────
   m({ id: 'frost_nip', name: 'Frost Nip', type: 'frost', category: 'magic', power: 40, accuracy: 100, cost: 1, anim: 'projectile',
     effects: [{ kind: 'status', status: 'chill', chance: 0.1 }], description: 'A cold pinch. 10% chance to Chill.' }),

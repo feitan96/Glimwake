@@ -59,7 +59,7 @@ const LIGHT_TILES = [
   'stall_fish_tr', 'stall_fruit_tr', 'stall_cloth_tr', 'stall_odds_tr', 'ferry_bow_tr',
   'echolamp_red_lit', 'echolamp_white_lit', 'echolamp_blue_lit', 'smalllantern_lit',
   'marklamp_lit', 'tower_1_4_bl', 'tower_1_3_tl', 'tower_open_bl', 'glassstar_lit', 'floorlamp_lit',
-  'greatlamp_lit_tl', 'greatlamp_lit_br', 'tower_lit_0_1_tr', 'tower_lit_1_0_br', 'tower_lit_2_1_tl',
+  'greatlamp_lit_tl', 'greatlamp_lit_br', 'greatlamp_flame_tl', 'greatlamp_flame_br', 'tower_lit_0_1_tr', 'tower_lit_1_0_br', 'tower_lit_2_1_tl',
 ];
 /** Seconds for a full turn of the lighthouse, and how far its beams reach in pixels. */
 const BEACON_TURN = 24;
@@ -619,12 +619,12 @@ export class World extends Phaser.Scene {
   }
 
   private updateTint(): void {
-    if (this.map.indoor) {
+    if (this.map.indoor && !this.map.dark) {
       this.tint.setVisible(false);
       for (const g of this.glows) g.setAlpha(0.35);
       return;
     }
-    const h = (session.state.clock % 1440) / 60;
+    const h = this.map.dark ? 0 : (session.state.clock % 1440) / 60;
     // hour, r, g, b, lamp glow
     const keys = [[0, 105, 115, 190, 1], [4.5, 105, 115, 190, 1], [6.5, 255, 214, 190, 0.3], [9, 255, 255, 255, 0], [16.5, 255, 255, 255, 0], [18.5, 255, 190, 150, 0.6], [20.5, 105, 115, 190, 1], [24, 105, 115, 190, 1]];
     let i = 0;
@@ -996,6 +996,19 @@ export class World extends Phaser.Scene {
     return result;
   }
 
+  /** A battle with the only Glim of its kind. Says how it ended: 0 bonded, 1 beaten, 2 lost, 3 left. */
+  private async meetLegend(species: string, level: number): Promise<number> {
+    const { name } = SPECIES[species];
+    const res = await this.fight({
+      kind: 'wild', format: 'single', ambush: null, music: 'legend',
+      enemies: [{ name: 'Wild', glims: [createGlim(species, level, session.rng, { alt: false, metAt: this.map.name })], controller: 'ai', ai: 'warden' }],
+      intro: `${name} is watching you.`,
+    });
+    this.safe = 2;
+    if (res.winner === 1) return 2;
+    return res.reason === 'bond' ? 0 : res.reason === 'run' ? 3 : 1;
+  }
+
   /** Nights by the Great Anvil. After a win the player wakes up there the next morning, or else nothing here has changed. */
   private async vigil(): Promise<void> {
     const s = session.state;
@@ -1105,6 +1118,9 @@ export class World extends Phaser.Scene {
           await this.blackout();
           return false;
         }
+      } else if ('legend' in c) {
+        s.flags[c.into] = await this.meetLegend(c.legend, c.level);
+        this.rebuildTiles(); // the place may look different without it
       } else if ('starter' in c) await this.chooseStarter();
       else if ('move' in c) {
         const a = this.who(c.move);

@@ -342,6 +342,30 @@ export const SONGS: Record<string, SongData> = {
     ],
   },
 
+  // The Low Well — "What the Water Kept": the tune of the Market, slowly, from very far down.
+  low_well: {
+    bpm: 60, stepsPerBeat: 4, loop: true,
+    tracks: [
+      { wave: 'triangle', vol: 0.16, notes: 'A4:4 C5:4 E5:8 | G5:4 E5:12 | F#5:4 E5:4 D5:4 C5:4 | A4:16 | B4:4 D5:4 G5:8 | E5:4 D5:4 B4:8 | C5:4 B4:4 G#4:8 | A4:12 .:4' },
+      { wave: 'pulse12', vol: 0.025, notes: ['A3 . E4 . C4 . E4 .', 'C4 . G4 . E4 . G4 .', 'D4 . A4 . F#4 . A4 .', 'A3 . E4 . C4 . E4 .', 'G3 . D4 . B3 . D4 .', 'E4 . B4 . G4 . B4 .', 'E3 . B3 . G#3 . B3 .', 'A3 . E4 . C4 . E4 .'].map((n) => arp(n, 16)).join(' ') },
+      { wave: 'triangle', vol: 0.2, notes: 'A2:16 C3:16 D3:16 A2:16 G2:16 E2:16 E2:16 A2:16' },
+    ],
+  },
+
+  // The only ones of their kind — "There Is Only One": wide steps over a steady walk, more awe than danger.
+  legend: {
+    bpm: 132, stepsPerBeat: 4, loop: true,
+    tracks: [
+      { wave: 'pulse50', vol: 0.1, notes: [
+        'D4:4 A4:4 D5:6 E5:2 | F5:8 E5:4 C5:4', 'A#4:4 D5:4 F5:6 G5:2 | A5:12 .:4',
+        'D5:4 F5:4 A5:6 G5:2 | F5:4 E5:4 C5:8', 'A#4:4 G4:4 D5:4 C#5:4 | D5:12 .:4',
+      ].join(' ') },
+      { wave: 'pulse12', vol: 0.045, notes: ['D4 A4 D5 F5', 'F4 A4 C5 F5', 'A#3 F4 A#4 D5', 'A3 E4 A4 C#5', 'D4 F4 A4 D5', 'C4 E4 G4 C5', 'G3 D4 G4 A#4', 'D4 A4 D5 F5'].map((n) => arp(n, 16)).join(' ') },
+      { wave: 'triangle', vol: 0.24, notes: ['D2', 'F2', 'A#1', 'A1', 'D2', 'C2', 'G1', 'D2'].map((n) => rep(`${n}:4 ${n}:2 ${n}:2`, 2)).join(' ') },
+      { wave: 'noise', vol: 0.06, notes: rep('k:4 h:2 h:2 s:4 h:2 h:2', 8) },
+    ],
+  },
+
   // The last battle — "Five Lamps": the lullaby at a run, over a bass that will not let it stop.
   last_battle: {
     bpm: 156, stepsPerBeat: 4, loop: true,

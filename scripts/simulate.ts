@@ -95,7 +95,7 @@ if (playing(1)) for (const level of [16, 24, 34]) evenMatrix([...new Set(firstFo
 interface Stat { w: number; n: number; turns: number; re: number; lv: number }
 
 /** Beats needed in story order; wild numbers are how many a typical player meets first. */
-const ROUTE: Array<{ wild?: number; first?: boolean; depths?: boolean; streets?: boolean; cliffs?: boolean; snow?: boolean; sea?: boolean; night?: boolean; id?: string; with?: string; ally?: string }> = [
+const ROUTE: Array<{ wild?: number; first?: boolean; depths?: boolean; streets?: boolean; cliffs?: boolean; snow?: boolean; sea?: boolean; late?: boolean; night?: boolean; id?: string; with?: string; ally?: string }> = [
   { id: 'tamsin_1' }, { wild: 1, first: true }, { wild: 3 }, { id: 'pip' }, { wild: 3 }, { id: 'lyle' }, { wild: 2 }, { id: 'jory', with: 'sel' }, { wild: 2 }, { id: 'twins' }, { id: 'hush_a', with: 'hush_b', ally: 'tamsin_ally' },
   { wild: 3, depths: true }, { id: 'dell' }, { wild: 2, depths: true }, { id: 'torv' }, { id: 'vera' }, { wild: 2, depths: true }, { id: 'isolde' }, { wild: 2, depths: true }, { id: 'haul_crew' }, { wild: 1, depths: true }, { id: 'hush_c' }, { wild: 1, depths: true }, { id: 'tamsin_2' }, { id: 'brannoc' },
   { wild: 2, streets: true }, { id: 'clem' }, { wild: 1, streets: true }, { id: 'sedge' }, { wild: 1, streets: true }, { id: 'odo' }, { wild: 1, streets: true }, { id: 'perla' }, { wild: 1, streets: true }, { id: 'lamp_patrol' }, { id: 'hush_d' }, { id: 'ysolde' },
@@ -103,9 +103,12 @@ const ROUTE: Array<{ wild?: number; first?: boolean; depths?: boolean; streets?:
   { wild: 2, snow: true }, { id: 'henrik' }, { wild: 2, snow: true }, { id: 'firewood_crew' }, { id: 'ivar' }, { wild: 2, snow: true, night: true }, { id: 'saga' }, { wild: 1, snow: true }, { id: 'astrid' }, { wild: 1, snow: true }, { id: 'hush_g', with: 'hush_h', ally: 'tamsin_ally_2' }, { id: 'edda' },
   { wild: 2, sea: true, night: true }, { id: 'sten' }, { wild: 1, sea: true, night: true }, { id: 'liv' }, { wild: 2, sea: true }, { id: 'lamp_walkers' }, { id: 'olaug' }, { wild: 1, sea: true, night: true }, { id: 'frode' },
   { id: 'hush_i' }, { id: 'hush_j' }, { id: 'hush_k', with: 'hush_l' }, { id: 'rowan' }, { id: 'orlo', ally: 'phaross_ally' },
+  { wild: 24, late: true, night: true }, { id: 'tamsin_4' },
 ];
+/** Tamsin's last battle is made for a team of this level, so the late wild battles go on until then. */
+const LATE_LEVEL = 50;
 /** The battle that ends each chapter, and so raises the level cap. */
-const CHAPTER_ENDS: Record<string, string> = { hush_a: 'chapter1', brannoc: 'chapter2', ysolde: 'chapter3', kestra: 'chapter4', edda: 'chapter5' };
+const CHAPTER_ENDS: Record<string, string> = { hush_a: 'chapter1', brannoc: 'chapter2', ysolde: 'chapter3', kestra: 'chapter4', edda: 'chapter5', orlo: 'chapter6' };
 const wildPool = ['filamite', 'puffkin', 'kitefinch', 'scarfox', 'rivetoad'];
 const depthsPool = ['teakit', 'rivetoad', 'cocoil', 'mimicrate', 'buzzbat'];
 const streetsPool = ['snailor', 'mimicrate', 'riggle', 'lampret', 'shroudsail', 'scarfox'];
@@ -148,14 +151,15 @@ function journey(starter: string, difficulty: Difficulty, policy: AiLevel, out: 
     }
   };
   for (const step of ROUTE) {
-    const key = step.first ? 'first_wild' : step.id ?? (step.sea ? 'wild_sea' : step.snow ? 'wild_snow' : step.cliffs ? 'wild_clif' : step.streets ? 'wild_sunk' : step.depths ? 'wild_deep' : 'wild');
+    const key = step.first ? 'first_wild' : step.id ?? (step.late ? 'wild_late' : step.sea ? 'wild_sea' : step.snow ? 'wild_snow' : step.cliffs ? 'wild_clif' : step.streets ? 'wild_sunk' : step.depths ? 'wild_deep' : 'wild');
     if (step.cliffs) area = 'galehook';
     if (step.snow) area = 'palefrost';
     if (step.sea) area = 'lighthouse';
-    const pool = step.sea ? seaPool : step.snow ? snowPool : step.cliffs ? cliffsPool : step.streets ? streetsPool : step.depths ? depthsPool : wildPool;
-    const range: [number, number] = step.sea ? [37, 40] : step.snow ? [30, 34] : step.cliffs ? [26, 31] : step.streets ? [16, 20] : step.depths ? [11, 15] : [3, 8];
+    const pool = step.sea || step.late ? seaPool : step.snow ? snowPool : step.cliffs ? cliffsPool : step.streets ? streetsPool : step.depths ? depthsPool : wildPool;
+    const range: [number, number] = step.late ? [46, 50] : step.sea ? [37, 40] : step.snow ? [30, 34] : step.cliffs ? [26, 31] : step.streets ? [16, 20] : step.depths ? [11, 15] : [3, 8];
     const count = step.wild ?? 1;
     for (let i = 0; i < count; i++) {
+      if (step.late && Math.max(...party.map((g) => g.level)) >= LATE_LEVEL) break;
       // Two bonds along the way, like most players.
       if (step.wild && !step.first && party.length < 3 && i === 0) party.push(createGlim(rng.pick(wildPool.filter((q) => !party.some((p) => p.species === q))), wildLevel([3, 7], party, rng), rng));
       if (step.depths && party.length < 4) party.push(createGlim(rng.pick(pool.filter((q) => !party.some((p) => p.species === q))), wildLevel(range, party, rng), rng));

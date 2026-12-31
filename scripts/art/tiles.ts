@@ -792,6 +792,30 @@ function marketTown(b: Builder, p: AreaPal) {
     t.outline();
     c.blit(t, 0, 0);
   });
+  // The Low Well: a broad stone rim, dark water, and a small roof that has lost half its slates.
+  b.add2x2('oldwell', (c) => {
+    const t = new Canvas(32, 32);
+    t.shade(t.poly([[2, 16], [30, 16], [28, 31], [4, 31]]), 'slate', { levels: [0, 1, 2, 2], round: 4 });
+    for (let y = 20; y < 31; y += 4) for (let x = 0; x < 32; x++) if (t.get(x, y) && (x + y * 2) % 9 < 7) t.set(x, y, col('slate', 0));
+    t.shade(t.ellipse(16, 16, 15, 6), 'slate', { levels: [1, 2, 2], round: 2 });
+    t.flat(t.ellipse(16, 16, 11.5, 4), col('ink', 0)); t.flat(t.ellipse(16, 17, 9, 2.4), col('blue', 1)); t.fillRect(11, 16, 5, 1, col('blue', 4));
+    for (const x of [3, 27]) t.shade(t.rect(x, 3, 2, 13), 'brown', { levels: [0, 1, 2], round: 1 });
+    t.shade(t.poly([[0, 7], [16, 0], [31, 7], [31, 9], [0, 9]]), 'teal', { levels: [0, 0, 1, 2], round: 2 });
+    t.shade(t.ellipse(6, 28, 4, 2.4), 'green', { levels: [1, 2, 3, 3], inner: 'none' });
+    t.outline();
+    c.blit(t, 0, 0);
+  });
+  // What people lost when the water came. They stand on whatever ground is below them.
+  const kept = (name: string, draw: (t: Canvas) => void) => b.add(name, (c, ox, oy) => {
+    const t = new Canvas(16, 16);
+    draw(t);
+    t.outline();
+    for (const [x, y] of [[2, 3], [13, 5], [12, 1]] as const) t.set(x, y, col('gold', 2));
+    c.blit(t, ox, oy);
+  });
+  kept('kept_key', (t) => { t.shade(t.circle(4.5, 8, 3.6), 'gold'); t.flat(t.circle(4.5, 8, 1.6), INK(0)); t.fillRect(8, 7, 7, 2, col('gold', 1)); t.fillRect(8, 7, 7, 1, col('gold', 2)); t.fillRect(10, 9, 1, 3, col('gold', 1)); t.fillRect(13, 9, 1, 4, col('gold', 1)); });
+  kept('kept_bell', (t) => { t.shade(t.poly([[6, 5], [10, 5], [12, 12], [14, 13], [2, 13], [4, 12]]), 'gold', { round: 2 }); t.fillRect(7, 2, 2, 3, col('brown', 3)); t.fillRect(7, 13, 2, 2, col('gold', 0)); });
+  kept('kept_tin', (t) => { t.shade(t.ellipse(8, 10, 6.5, 3.6), 'slate', { levels: [0, 1, 2] }); t.flat(t.ellipse(8, 9.4, 4.8, 2.2), col('slate', 0)); t.fillRect(5, 9, 5, 1, col('frost', 1)); });
   b.add2x2('stairsdown', (c) => {
     for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
       const edge = x < 3 || x > 28 || y < 2;
