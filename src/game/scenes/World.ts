@@ -12,6 +12,7 @@ import { buildMap, type BuiltMap } from '../../engine/mapgrid';
 import { createGlim, healFull, type GlimInstance } from '../../engine/glim';
 import { formAtLevel } from '../../engine/progression';
 import type { BattleResult, BattleSetup, PartyRef } from '../../engine/battle';
+import { beamPath, type BeamPath } from '../../engine/beam';
 import { followsClock, npcNow, restTargets, restUntil } from '../../engine/daytime';
 import { rematchTrainer } from '../../engine/rematch';
 import { levelCap } from '../../engine/levelCap';
@@ -56,7 +57,7 @@ const LIGHT_TILES = [
   'lamp_top', 'waylamplit_tl', 'waylamplit_tr', 'campfire', 'wall_window', 'shrinelit_tr', 'i_hearth_b',
   'stall_fish_tr', 'stall_fruit_tr', 'stall_cloth_tr', 'stall_odds_tr', 'ferry_bow_tr',
   'echolamp_red_lit', 'echolamp_white_lit', 'echolamp_blue_lit', 'smalllantern_lit',
-  'marklamp_lit', 'tower_1_4_bl', 'tower_1_3_tl',
+  'marklamp_lit', 'tower_1_4_bl', 'tower_1_3_tl', 'tower_open_bl', 'glassstar_lit', 'floorlamp_lit',
 ];
 const ALL: Facing[] = ['up', 'down', 'left', 'right'];
 
@@ -85,6 +86,7 @@ export class World extends Phaser.Scene {
   private pickups = new Map<string, Phaser.GameObjects.Image>();
   private layers: Phaser.Tilemaps.Tilemap[] = [];
   private glows: Phaser.GameObjects.Image[] = [];
+  private beam?: Phaser.GameObjects.Graphics;
   private snow!: Snowfall;
   private tint!: Phaser.GameObjects.Rectangle;
   private clockHud!: ClockHud;
@@ -334,6 +336,8 @@ export class World extends Phaser.Scene {
     for (const g of this.glows) g.destroy();
     this.layers = [];
     this.glows = [];
+    this.beam?.destroy();
+    this.beam = undefined;
     const names = this.tileNames();
     const b = (this.built = buildMap(this.map, names, check, this.low));
     ([[b.ground, 0], [b.deco, 1], [b.over, 5000]] as const).forEach(([arr, depth]) => {
@@ -358,7 +362,27 @@ export class World extends Phaser.Scene {
       if (!lava && ![b.ground[i], b.deco[i], b.over[i]].some((t) => lights.has(t))) continue;
       this.glows.push(this.add.image(x * TILE + 8, y * TILE + 8, 'glow').setBlendMode(Phaser.BlendModes.ADD).setDepth(8001));
     }
+    this.drawBeam();
     this.updateTint();
+  }
+
+  /** The map's beam of light as the mirrors stand now. */
+  private lightPath(): BeamPath | null {
+    return this.map.beam ? beamPath(this.map.beam, this.built, (flag) => !!session.state.flags[flag]) : null;
+  }
+
+  private drawBeam(): void {
+    const path = this.lightPath();
+    if (!path) return;
+    const g = (this.beam = this.add.graphics().setBlendMode(Phaser.BlendModes.ADD).setDepth(ABOVE_NIGHT));
+    const color = Phaser.Display.Color.HexStringToColor(RAMPS.gold[2]).color;
+    for (const [i, to] of path.points.entries()) {
+      const from = path.points[i - 1];
+      if (!from) continue;
+      const [x0, x1] = [Math.min(from.x, to.x) * TILE + 8, Math.max(from.x, to.x) * TILE + 8];
+      const [y0, y1] = [Math.min(from.y, to.y) * TILE + 8, Math.max(from.y, to.y) * TILE + 8];
+      for (const [wide, alpha] of [[5, 0.12], [3, 0.2], [1, 0.45]] as const) g.fillStyle(color, alpha).fillRect(x0 - wide, y0 - wide, x1 - x0 + wide * 2, y1 - y0 + wide * 2);
+    }
   }
 
   private addNpc(def: NpcDef): void {
@@ -1090,6 +1114,8 @@ export class World extends Phaser.Scene {
       } else if ('autosave' in c) {
         this.savePos();
         if (save()) audio.sfx('save');
+      } else if ('beam' in c) {
+        if (this.lightPath()?.lit && !(await this.exec(c.beam))) return false;
       } else if ('shake' in c) shakeScreen(this, c.shake, 0.006);
       else if ('flash' in c) ui.flash(UI.accent, 900);
     }

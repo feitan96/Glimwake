@@ -29,14 +29,17 @@
 // 48: the Glim that walks behind the player. 49 to 52: the Vigil.
 // 53: the story leads into the Vigil and out again, up to the ferry ticket. 54: the same with an older save. 55 and 56: the later nights and the Long Watch.
 // 57: Act 6 from the empty Lamp House over the frozen sea to the lighthouse door. 58: the trainers of the Sea Road and their rebattles.
-// 59: the marker lamps, the finds, the camp, and dawn on the island. 60: the Sea Road at every time of day and on the travel map. Default: all.
-// Parts 1 and 4 to 60 need nothing from each other, so they can run side by side in separate folders:
+// 59: the marker lamps, the finds, the camp, and dawn on the island. 60: the Sea Road at every time of day and on the travel map.
+// 61: Tamsin sings the lighthouse door open, and the Summer Kitchen. 62: the mirrors of the Long Winter.
+// 63: the lamps of the Last Night, and Rowan on the stairs. Default: all.
+// Parts 1 and 4 to 63 need nothing from each other, so they can run side by side in separate folders:
 // npm run playtest:all does that. GLIMWAKE_SPEED=3 runs the game's clock three times as fast.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { Driver, PART_COUNT, URL_ } from './driver';
 import { Bot } from './bot';
 import { lampFlag } from '../src/data/places';
 import { SPECIES_LIST } from '../src/data/species';
+import { LAST_LAMPS, RUG_START, RUG_WAY, winterSun } from '../src/data/maps/lighthouse';
 
 const dir = process.argv[2] ?? 'playtest-shots';
 const part = process.argv[3] ?? 'all';
@@ -3565,6 +3568,168 @@ async function partSixty(): Promise<void> {
   await log('Looked around the Sea Road');
 }
 
+/** Starts on a floor of the lighthouse with everything below it done. */
+const upTheTower = async (map: string, x: number, y: number, ...flags: string[]) => {
+  await resume('m5-door-barred', 'tests/fixtures');
+  await setFlags('tamsin_at_door', 'lighthouse_open', ...flags);
+  await d.eval(`glimwake.session.state.quests.light = { stage: 5, done: false }`);
+  await lateMoves();
+  await surelyWins();
+  await d.eval(`void ${world}.enter('${map}', ${x}, ${y}, 'up')`);
+  await d.wait(900);
+};
+/** One step up into a scene. `goTo` would talk through it before anything can be checked. */
+const stepInto = async (words: string) => {
+  await d.hold('ArrowUp', 250);
+  await d.until(uiShows(words), 10000, () => d.wait(100));
+};
+/** Wins the battle a script begins, up to the flag it sets afterwards. */
+const winUntil = async (what: string, ms = 240000) => {
+  const end = Date.now() + ms;
+  while (!(await flag(what))) {
+    const s = await b.st();
+    if (Date.now() > end) throw new Error(`Never got to ${what}: ${JSON.stringify(s)}`);
+    if (s.battle) await b.battleStep(s);
+    else await d.press('z', 120);
+  }
+  await b.settle();
+};
+
+async function partSixtyOne(): Promise<void> {
+  await resume('m5-door-barred', 'tests/fixtures');
+  await setHour(22);
+  await enter('palefrost_inn', 6, 5, 'up');
+  await hear(7, 3, 'WHERE', '610_tamsin_hears');
+  check((await quest('light'))?.stage === 4 && !(await d.eval(`!!${world}.npcs.get('tamsin')`)), 'Tamsin sets off for the door');
+  await enter(SEA, 22, 52, 'up');
+  await noWilds();
+  await d.shot('611_at_the_door');
+  await d.hold('ArrowUp', 250);
+  await b.goTo(22, 51).catch(() => {});
+  if ((await quest('light'))?.stage === 4) await d.hold('ArrowUp', 250);
+  await d.until(`${uiShows('He went up')} || glimwake.session.state.quests.light.stage === 5 && !${world}.busy`, 30000, () => d.press('z', 300));
+  await d.shot('612_door_opens');
+  await b.settle();
+  check((await quest('light'))?.stage === 5 && (await flag('lighthouse_open')), 'the last line opens the door');
+  await d.shot('613_open_door');
+  await lateMoves();
+  await surelyWins();
+  await b.goTo(22, 51);
+  await d.hold('ArrowUp', 700);
+  await d.until(`${world}.map?.id === 'lighthouse_1'`, 8000);
+  await b.settle();
+  await d.shot('614_kitchen');
+  await stepInto('crocodiles');
+  await d.wait(700);
+  await d.shot('615_lise');
+  await b.settle();
+  check(await flag('lh1_seen'), 'Lise showed the way');
+
+  // The wrong rug.
+  await b.goTo(8, 11);
+  await d.hold('ArrowUp', 250);
+  await d.until(uiShows('SNAP'), 8000);
+  await d.wait(500);
+  await d.shot('616_crocodile');
+  await b.settle();
+  check((await b.st()).y === 11, 'a crocodile sends you back');
+  // And Lise's way, corner by corner.
+  let [x, y] = RUG_START;
+  await b.goTo(x, y);
+  for (const leg of RUG_WAY.match(/(.)\1*/g)!) {
+    x += leg[0] === 'R' ? leg.length : leg[0] === 'L' ? -leg.length : 0;
+    y += leg[0] === 'D' ? leg.length : leg[0] === 'U' ? -leg.length : 0;
+    await b.goTo(x, y);
+  }
+  await b.settle();
+  check(await flag('lh1_crossed'), 'her way leads over the rugs');
+  await b.use(19, 2);
+  await b.settle();
+  check((await b.st()).map === 'lighthouse_1', 'the mist holds the stairs');
+  b.shots = { command: '617_first_agent' };
+  await b.use(16, 2);
+  await winUntil('lh1_free');
+  await d.shot('618_kitchen_free');
+  await b.goTo(17, 9);
+  await b.settle();
+  check((await bag('starglass_lantern')) === 1, 'found a Starglass Lantern');
+  await b.goTo(19, 2);
+  await d.hold('ArrowUp', 400);
+  await arrive('lighthouse_2');
+  await log('Up to the second floor');
+}
+
+async function partSixtyTwo(): Promise<void> {
+  await upTheTower('lighthouse_2', 10, 12, 'lh1_free', 'lh1_crossed');
+  await d.shot('620_long_winter');
+  await stepInto('dark at my end');
+  await d.wait(500);
+  await d.shot('621_mirrors_memory');
+  await b.settle();
+  await hear(14, 2, 'winter in here', '622_agent_waits');
+  const turn = async (i: number) => { await b.use(winterSun.mirrors[i].x, winterSun.mirrors[i].y); await d.wait(200); };
+  for (const i of [4, 3, 0]) await turn(i);
+  await d.shot('623_beam_half_way');
+  check(!(await flag('lh2_star')), 'not there yet');
+  await turn(1);
+  await d.until(`!!glimwake.session.state.flags.lh2_star`, 5000);
+  await d.wait(900);
+  await d.shot('624_star_lit');
+  await b.settle();
+  await b.goTo(20, 9).catch(() => {});
+  await b.use(20, 10);
+  await b.settle();
+  check((await bag('starglass_lantern')) === 1, 'the treasure behind the bed');
+  b.shots = { command: '625_second_agent' };
+  await b.use(14, 2);
+  await winUntil('lh2_free');
+  await d.shot('626_winter_free');
+  await d.eval('glimwake.session.state.party.forEach((g) => { g.hp = 1; })');
+  await b.use(11, 2);
+  await b.settle();
+  check(await d.eval<boolean>('glimwake.session.state.party.every((g) => g.hp > 1)'), 'the stove heals');
+  await b.goTo(18, 2);
+  await d.hold('ArrowUp', 400);
+  await arrive('lighthouse_3');
+  await b.goTo(12, 11).catch(() => {});
+  await log('Up to the third floor');
+}
+
+async function partSixtyThree(): Promise<void> {
+  await upTheTower('lighthouse_3', 12, 11, 'lh1_free', 'lh1_crossed', 'lh2_free', 'lh2_star');
+  await stepInto('One for the boats');
+  await d.wait(500);
+  await d.shot('630_five_lamps');
+  await d.press('z', 200);
+  await d.press('z', 200);
+  await d.until(uiShows('she could reach'), 30000, () => d.wait(100));
+  await d.wait(300);
+  await d.shot('631_the_last_one');
+  await b.settle();
+  const light = async (k: number) => { await b.use(LAST_LAMPS[k].x, LAST_LAMPS[k].y); await b.settle(); };
+  for (const k of [4, 3, 1]) await light(k);
+  check(!(await flag('lh3_lamp_4')), 'the wrong lamp puts them all out');
+  for (const k of [4, 3, 2, 1, 0]) await light(k);
+  check(await flag('lh3_lamps'), 'the other way round brings them back');
+  await d.shot('632_all_five');
+  await b.goTo(24, 11);
+  await b.settle();
+  check((await bag('starglass_lantern')) === 1, 'the last Starglass Lantern');
+  b.shots = { command: '633_two_agents' };
+  await b.use(11, 2);
+  await winUntil('lh3_free');
+  await d.shot('634_night_free');
+  await answer(20, 2, 'Tamsin is downstairs', 0, '635_rowan_on_the_stairs');
+  check((await quest('light'))?.stage === 6, 'Rowan needs a little longer');
+  await hear(20, 2, 'Not yet', '636_not_yet');
+  await d.press('m', 400);
+  await d.press('2', 500);
+  await d.shot('637_bag');
+  for (let i = 0; i < 2; i++) await d.press('x', 300);
+  writeFileSync(`${dir}/rowan-on-the-stairs.json`, await saveNow());
+  await log('At the top of the stairs');
+}
+
 /** In order: the first one is part 1. */
 const PARTS = [
   partOne, partTwo, partThree, partFour, partFive, partSix,
@@ -3577,6 +3742,7 @@ const PARTS = [
   partFortyThree, partFortyFour, partFortyFive, partFortySix, partFortySeven, partFortyEight,
   partFortyNine, partFifty, partFiftyOne, partFiftyTwo, partFiftyThree, partFiftyFour,
   partFiftyFive, partFiftySix, partFiftySeven, partFiftyEight, partFiftyNine, partSixty,
+  partSixtyOne, partSixtyTwo, partSixtyThree,
 ];
 
 try {

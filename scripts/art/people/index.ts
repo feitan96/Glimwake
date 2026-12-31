@@ -17,6 +17,7 @@ import { bree, camper, dunn, gil, hob, ivo, mara, nell, orlo, tobin, wenna } fro
 import { kestra } from './kestra';
 import { anders, birk, greta, mikkel, pia, runa, signe } from './snowFolk';
 import { frode, jonas, liv, marit, olaug, sten } from './seaRoad';
+import { keeper_young, lise } from './orloAndLise';
 import { astrid, henrik, ivar, maja, nils, saga } from './snowTravellers';
 import { ysolde } from './ysolde';
 
@@ -31,4 +32,5 @@ export const PEOPLE_ART: Record<string, PersonArt> = {
   ansel, cosmo, faye, nettie, otis, petra, rudi,
   astrid, henrik, ivar, maja, nils, saga,
   frode, jonas, liv, marit, olaug, sten,
+  keeper_young, lise,
 };

@@ -80,3 +80,40 @@ export const doorScene: Cmd[] = [
 export const doorAfter: Cmd[] = [
   say('The door is barred from the inside. Rowan is humming on the other side, and stops at the same line every time.'),
 ];
+
+const TAMSIN = 'Tamsin';
+
+/** At the inn: Tamsin hears where Rowan is. */
+export const tamsinHears: Cmd[] = [
+  { emote: 'tamsin', icon: 'alert' },
+  say(["He's WHERE? Behind a DOOR? And he hums it, and stops? Where does he stop? ...The spoon. He stops after the spoon!", "The last line was always his. I do the first three and he does the last one. He's waiting for his TURN!"], TAMSIN),
+  { set: 'tamsin_at_door' }, { quest: 'light', stage: 4 }, { wait: 300 },
+  say("I'm going. I'm going NOW. Meet me at that door! And if I'm singing when you get there, you are not allowed to laugh!", TAMSIN),
+  { move: 'tamsin', path: 'DD', speed: 7 }, { sfx: 'door' }, { hide: 'tamsin' }, { autosave: true },
+];
+
+/** The whole goose song, through a closed door. */
+const gooseSong: Cmd[] = [
+  { music: 'echo_rooms' }, { face: 'tamsin', dir: 'left' },
+  say("There you are! Okay. OKAY. I've sung this a thousand times. My knees are just cold.", TAMSIN),
+  { emote: 'tamsin', icon: 'note' }, { wait: 500 },
+  say('"The goose went down to the edge of the sea, and said to the tide, have you something for me? The tide gave a shell, and a shoe, and a spoon..."', TAMSIN),
+  { wait: 1200 }, { emote: 'tamsin', icon: 'dots' }, { wait: 900 },
+  say("\"And the goose said, how lovely. I'll be back soon.\" ...You are flat on 'spoon'. You are always flat on 'spoon'.", 'Rowan'),
+  { sfx: 'door' }, { shake: 250 }, { set: 'lighthouse_open' }, { quest: 'light', stage: 5 }, { sfx: 'step' }, { wait: 500 }, { sfx: 'step' }, { wait: 500 }, { emote: 'tamsin', icon: 'heart' },
+  { choice: ['He went up the stairs', 'Are you coming?'], into: 'tamsin_choice' }, { unset: 'tamsin_choice' },
+  say(["ALWAYS flat. He said ALWAYS! ...You go first. If I run at him now, he'll only run too.", "I'll stay at this door, and nobody gets out without a hug. Shout if you need me!"], TAMSIN),
+  { if: { night: true }, then: [{ music: 'sea_road_night' }], else: [{ music: 'sea_road' }] }, { autosave: true },
+];
+
+/** Tamsin and the open door, for the island's map. */
+export const atTheDoor: Required<Pick<MapData, 'npcs' | 'triggers'>> = {
+  npcs: [{
+    id: 'tamsin', sprite: 'tamsin', name: TAMSIN, x: 24, y: 50, facing: 'left', cond: { flag: 'tamsin_at_door' },
+    script: [{ if: at(4), then: gooseSong, else: [say("Nobody has come out yet. I'm not going anywhere. I've got half a sandwich, and all four lines.", TAMSIN)] }],
+  }],
+  triggers: [
+    { x: 22, y: 50, w: 2, cond: at(4), script: gooseSong },
+    { x: 22, y: 49, w: 2, cond: { flag: 'lighthouse_open' }, script: [{ sfx: 'door' }, { warp: 'lighthouse_1', x: 11, y: 14, facing: 'up' }] },
+  ],
+};

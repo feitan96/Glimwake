@@ -104,12 +104,12 @@ export function shadow(): Canvas {
   return c;
 }
 
-/** Tin, brass and silver, each unlit and lit. */
-export const LANTERN_FRAMES = 6;
+/** Tin, brass, silver and starglass, each unlit and lit. */
+export const LANTERN_FRAMES = 8;
 
 export function lanterns(): Canvas {
   const f: Canvas[] = [];
-  for (const ramp of ['slate', 'gold', 'frost'] as const)
+  for (const ramp of ['slate', 'gold', 'frost', 'blue'] as const)
     for (const lit of [false, true]) {
       const c = new Canvas(16, 16);
       c.shade(c.curve([5, 3], [8, -1], [11, 3], 0.8), ramp, { inner: 'none' });
@@ -147,7 +147,7 @@ export function disguises(): Canvas {
 }
 
 export function itemIcons(): { canvas: Canvas; order: string[] } {
-  const order = ['salve', 'big_salve', 'summit_salve', 'hot_cocoa', 'clear_tea', 'stamina_tonic', 'forge_tonic', 'rekindle', 'tin_lantern', 'brass_lantern', 'silver_lantern', 'lucky_float', 'lamplighter_badge', 'glowing_page', 'hearth_coal', 'old_bellows', 'bell_clapper', 'song_shell', 'old_compass', 'lost_ledger', 'lidless_kettle', 'mended_net', 'striped_scarf', 'storm_feather', 'name_tag', 'last_letter', 'ferry_ticket'];
+  const order = ['salve', 'big_salve', 'summit_salve', 'hot_cocoa', 'clear_tea', 'stamina_tonic', 'forge_tonic', 'rekindle', 'tin_lantern', 'brass_lantern', 'silver_lantern', 'starglass_lantern', 'lucky_float', 'lamplighter_badge', 'glowing_page', 'hearth_coal', 'old_bellows', 'bell_clapper', 'song_shell', 'old_compass', 'lost_ledger', 'lidless_kettle', 'mended_net', 'striped_scarf', 'storm_feather', 'name_tag', 'last_letter', 'ferry_ticket'];
   const f: Canvas[] = [];
   const jar = (ramp: 'green' | 'teal' | 'blue' | 'red' | 'gold', big: boolean) => {
     const c = new Canvas(16, 16);
@@ -181,7 +181,7 @@ export function itemIcons(): { canvas: Canvas; order: string[] } {
   c.outline(); f.push(c);
   // lanterns
   const L = lanterns();
-  for (const idx of [1, 3, 5]) { c = new Canvas(16, 16); for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) c.set(x, y, L.get(idx * 16 + x, y)); f.push(c); }
+  for (const idx of [1, 3, 5, 7]) { c = new Canvas(16, 16); for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) c.set(x, y, L.get(idx * 16 + x, y)); f.push(c); }
   // lucky float
   c = new Canvas(16, 16);
   c.shade(c.circle(8, 9, 5), 'red', { levels: [1, 2, 3, 4] });
@@ -315,7 +315,7 @@ function lighthouse(c: Canvas, x: number, base: number, h: number, body: number,
   c.fillRect(x - 1, base - h - 17, 2, 4, dark);
 }
 
-type BackdropArea = 'wickham' | 'mossback' | 'cindermouth' | 'market' | 'galehook' | 'palefrost' | 'lighthouse';
+type BackdropArea = 'wickham' | 'mossback' | 'cindermouth' | 'market' | 'galehook' | 'palefrost' | 'lighthouse' | 'tower';
 const PLATES: Record<BackdropArea, { ramp: 'brown' | 'green' | 'ink' | 'slate' | 'blue'; rim: number[]; top: number[] }> = {
   wickham: { ramp: 'brown', rim: [2, 3, 3, 4], top: [3, 4, 4, 5] },
   mossback: { ramp: 'green', rim: [0, 1, 2, 2], top: [1, 2, 3, 3] },
@@ -324,6 +324,7 @@ const PLATES: Record<BackdropArea, { ramp: 'brown' | 'green' | 'ink' | 'slate' |
   galehook: { ramp: 'green', rim: [2, 2, 3, 3], top: [3, 4, 4, 5] },
   palefrost: { ramp: 'blue', rim: [2, 3, 3, 4], top: [4, 5, 5, 5] },
   lighthouse: { ramp: 'blue', rim: [0, 1, 1, 2], top: [1, 2, 2, 3] },
+  tower: { ramp: 'slate', rim: [0, 0, 1, 1], top: [0, 1, 1, 2] },
 };
 
 export function battleBg(area: BackdropArea): Canvas {
@@ -433,6 +434,24 @@ export function battleBg(area: BackdropArea): Canvas {
     for (let x = 0; x < 480; x++) c.fillRect(x, 155 + Math.round(Math.sin(x / 17) * 2), 1, 5, INK(5));
     for (let i = 0; i < 90; i++) { const x = Math.floor(hash(i, 6) * 480); const y = 166 + Math.floor(hash(6, i) * 100); c.fillRect(x, y, 6 + Math.floor(hash(i, 7) * 8), 1, col('frost', y > 225 ? 1 : 0)); }
     for (let i = 0; i < 90; i++) c.fillRect(Math.floor(hash(i, 15) * 480), Math.floor(hash(15, i) * 150), i % 4 ? 1 : 2, i % 4 ? 1 : 2, INK(5));
+  } else if (area === 'tower') {
+    // inside the lighthouse: a round wall of blue plaster, tall windows on the night, and the stairs climbing past
+    for (let x = 0; x < 480; x++) { const k = Math.abs(x - 240) / 240; c.fillRect(x, 0, 1, 150, k > 0.82 ? INK(0) : k > 0.5 ? col('blue', 0) : hash(x, 9) > 0.5 && k > 0.4 ? col('blue', 0) : col('blue', 1)); }
+    for (let y = 6; y < 150; y += 12) for (let x = (y / 6) % 2 ? 0 : 14; x < 480; x += 28) if (hash(x, y) > 0.45) c.fillRect(x, y, 12, 1, col('blue', Math.abs(x - 240) > 130 ? 0 : 2));
+    for (const [x, w] of [[92, 26], [226, 34], [366, 26]] as const) {
+      c.shade(c.poly([[x - 4, 100], [x - 4, 34], [x + w / 2, 18], [x + w + 4, 34], [x + w + 4, 100]]), 'slate', { levels: [0, 1, 2], round: 3 });
+      c.flat(c.poly([[x, 96], [x, 36], [x + w / 2, 23], [x + w, 36], [x + w, 96]]), INK(0));
+      for (let i = 0; i < 16; i++) c.set(x + 2 + Math.floor(hash(i, x) * (w - 4)), 38 + Math.floor(hash(x, i) * 54), i % 3 ? col('blue', 4) : col('gold', 2));
+      c.fillRect(x + w / 2, 24, 1, 72, col('slate', 1)); c.fillRect(x, 62, w, 1, col('slate', 1));
+    }
+    for (let i = 0; i < 17; i++) { const [x, y] = [i * 30 - 10, 146 - i * 7]; c.shade(c.rect(x, y, 32, 6), 'slate', { levels: [0, 1, 2], round: 1 }); c.fillRect(x + 14, y - 16, 1, 16, col('gold', 0)); c.fillRect(x, y - 17, 32, 1, col('gold', 1)); }
+    // floorboards, with lamplight on them
+    for (let y = 150; y < 270; y++) for (let x = 0; x < 480; x++) {
+      const row = Math.floor((y - 150) / (6 + (y - 150) / 24)); const near = ((x - 240) / 230) ** 2 + ((y - 205) / 62) ** 2;
+      const seam = Math.floor(150 + row * (6 + (y - 150) / 24)) === y || (x + row * 47) % 118 === 0;
+      c.set(x, y, col('brown', Math.max(0, (near < 0.45 ? 3 : near < 1 ? 2 : 1) - (seam ? 1 : 0))));
+    }
+    c.fillRect(0, 148, 480, 4, col('slate', 0)); c.fillRect(0, 148, 480, 1, col('slate', 2));
   } else if (area === 'lighthouse') {
     // the longest night: stars, the frozen sea, and a tower with one small window lit
     bands(c, 0, 114, [INK(0), col('blue', 0), col('blue', 0), col('blue', 1), col('blue', 1)]);

@@ -1,12 +1,12 @@
 // Low tide opens some streets at night, and the sea round the lighthouse freezes over. At dawn the water comes back,
 // but never while that would strand anyone.
 import type { Cond, MapData } from '../data/mapSchema';
-import { buildMap, reachable } from './mapgrid';
+import { buildMap, isRoom, reachable } from './mapgrid';
 
 const TIDE_CHAR = 't';
 
 export function hasTide(map: MapData): boolean {
-  return map.tileset !== 'interior' && map.rows.some((r) => r.includes(TIDE_CHAR));
+  return !isRoom(map) && map.rows.some((r) => r.includes(TIDE_CHAR));
 }
 
 /** Whether someone standing here could still walk to an exit with the tide in. */

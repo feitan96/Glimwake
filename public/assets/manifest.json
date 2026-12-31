@@ -5061,6 +5061,41 @@
   ]
  },
  {
+  "path": "assets/chars/lise.png",
+  "group": "Characters (16x24, 4-direction walk)",
+  "name": "lise",
+  "frameW": 16,
+  "frameH": 24,
+  "frames": 12,
+  "cols": 3,
+  "anim": [
+   [
+    1,
+    0,
+    2,
+    0
+   ],
+   [
+    4,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    6,
+    8,
+    6
+   ],
+   [
+    10,
+    9,
+    11,
+    9
+   ]
+  ]
+ },
+ {
   "path": "assets/chars/wenna.png",
   "group": "Characters (16x24, 4-direction walk)",
   "name": "wenna",
@@ -6181,6 +6216,16 @@
   "name": "sten"
  },
  {
+  "path": "assets/portraits/keeper_young.png",
+  "group": "People — portraits (64x64)",
+  "name": "keeper_young"
+ },
+ {
+  "path": "assets/portraits/lise.png",
+  "group": "People — portraits (64x64)",
+  "name": "lise"
+ },
+ {
   "path": "assets/tiles/wickham.png",
   "group": "Tilesets (16x16)",
   "name": "wickham"
@@ -6219,6 +6264,11 @@
   "path": "assets/tiles/interior.png",
   "group": "Tilesets (16x16)",
   "name": "interior"
+ },
+ {
+  "path": "assets/tiles/tower.png",
+  "group": "Tilesets (16x16)",
+  "name": "tower"
  },
  {
   "path": "assets/ui/glim.png",
@@ -6292,8 +6342,8 @@
   "name": "bond lanterns",
   "frameW": 16,
   "frameH": 16,
-  "frames": 6,
-  "cols": 6
+  "frames": 8,
+  "cols": 8
  },
  {
   "path": "assets/ui/disguise.png",
@@ -6310,7 +6360,7 @@
   "name": "item icons",
   "frameW": 16,
   "frameH": 16,
-  "frames": 27,
+  "frames": 28,
   "cols": 8
  },
  {
@@ -6409,6 +6459,11 @@
   "path": "assets/bg/battle_palefrost.png",
   "group": "Backdrops",
   "name": "battle — Palefrost"
+ },
+ {
+  "path": "assets/bg/battle_tower.png",
+  "group": "Backdrops",
+  "name": "battle — Inside the lighthouse"
  },
  {
   "path": "assets/bg/battle_lighthouse.png",

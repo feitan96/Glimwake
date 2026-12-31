@@ -70,12 +70,15 @@ export const QUEST_LIST: QuestData[] = [
   },
   {
     id: 'light', name: 'The Light', kind: 'main', area: 'The Sea Road', after: 'snow',
-    at: ['wickham', 'palefrost', 'causeway', 'causeway'],
+    at: ['wickham', 'palefrost', 'causeway', 'palefrost', 'causeway', 'causeway', 'causeway'],
     stages: [
       'Tell Keeper Orlo what Warden Edda remembers. He is at the Lamp House in Wickham.',
       'Orlo has gone back to the lighthouse. Ask Birk, the watchman of Palefrost, how to get over the sea.',
       'Cross the frozen sea after dark, south-east of Palefrost, and knock on the lighthouse door.',
-      'Orlo is at the top of the lighthouse, and Rowan keeps the door barred from the inside until he has finished.',
+      'Rowan bars the lighthouse door, and hums the goose song without its last line. Tamsin knows all of it. She is at the inn in Palefrost.',
+      'Tamsin has gone ahead with the last line of the goose song. Meet her at the lighthouse door, over the frozen sea.',
+      'Climb the lighthouse. Every floor is a memory, held by a grey lantern, and Orlo is at the top.',
+      'Rowan is sitting on the stairs below the lamp room. He needs a little more time to remember.',
     ],
     doneText: 'The lighthouse is not dark any more.',
   },

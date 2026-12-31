@@ -26,7 +26,7 @@ function walkCmds(cmds: Cmd[], fn: (c: Cmd) => void) {
     if ('if' in c) {
       walkCmds(c.then, fn);
       if (c.else) walkCmds(c.else, fn);
-    }
+    } else if ('beam' in c) walkCmds(c.beam, fn);
   }
 }
 
@@ -61,6 +61,7 @@ function maxBoxes(cmds: Cmd[], run = 0): number {
       run += Array.isArray(c.say) ? c.say.length : 1;
       worst = Math.max(worst, run);
     } else if (INTERACTIVE(c)) run = 0;
+    else if ('beam' in c) worst = Math.max(worst, maxBoxes(c.beam, run));
     else if ('if' in c) {
       const rest = cmds.slice(i + 1);
       return Math.max(worst, maxBoxes([...c.then, ...rest], run), maxBoxes([...(c.else ?? []), ...rest], run));

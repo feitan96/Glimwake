@@ -61,4 +61,7 @@ export const REMATCH_LIST: RematchData[] = [
   { trainer: 'lamp_walkers', map: 'causeway', tab: LIGHTHOUSE },
   { trainer: 'olaug', map: 'causeway', tab: LIGHTHOUSE },
   { trainer: 'frode', map: 'causeway', tab: LIGHTHOUSE },
+  { trainer: 'hush_i', map: 'lighthouse_1', tab: LIGHTHOUSE },
+  { trainer: 'hush_j', map: 'lighthouse_2', tab: LIGHTHOUSE },
+  { trainer: 'hush_k', with: 'hush_l', map: 'lighthouse_3', tab: LIGHTHOUSE },
 ];

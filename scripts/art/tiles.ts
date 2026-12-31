@@ -3,6 +3,7 @@
 import { Canvas, col, INK } from './canvas';
 import { cliffTown, skyLift, skyTile } from './galehookTiles';
 import { lightIsle } from './lighthouseTiles';
+import { towerRooms } from './towerTiles';
 import { pine, snowCap, snowGround, snowTown } from './palefrostTiles';
 import type { RampName } from '../../src/data/palette';
 
@@ -806,11 +807,19 @@ function marketTown(b: Builder, p: AreaPal) {
 
 function interiorSet(): Tileset {
   const b = new Builder();
-  const names = ['i_floor', 'i_void', 'i_wall_top', 'i_wall', 'i_wall_window', 'i_wall_shelf', 'i_wall_picture', 'i_wall_clock', 'i_mat', 'i_rug', 'i_bed_t', 'i_bed_b', 'i_table_l', 'i_table_r', 'i_chair', 'i_shelf_t', 'i_shelf_b', 'i_hearth_t', 'i_hearth_b', 'i_hearth_b2', 'i_plant', 'i_counter', 'i_barrel', 'i_crate', 'i_pedestal', 'i_lantern_rack', 'i_stove', 'i_bread', 'i_desk', 'i_nets', 'i_anvil'];
-  for (const n of names) b.add(n, (c, x, y) => interior(c, x, y, n));
+  for (const n of INTERIOR_TILES) b.add(n, (c, x, y) => interior(c, x, y, n));
   return b.build();
 }
 
+/** The same furniture inside the lighthouse: blue plaster, darker boards, and what only the tower has. */
+function towerSet(): Tileset {
+  const b = new Builder();
+  towerRooms(b, INTERIOR_TILES, (c, n) => interior(c, 0, 0, n));
+  return b.build();
+}
+
+const INTERIOR_TILES = ['i_floor', 'i_void', 'i_wall_top', 'i_wall', 'i_wall_window', 'i_wall_shelf', 'i_wall_picture', 'i_wall_clock', 'i_mat', 'i_rug', 'i_bed_t', 'i_bed_b', 'i_table_l', 'i_table_r', 'i_chair', 'i_shelf_t', 'i_shelf_b', 'i_hearth_t', 'i_hearth_b', 'i_hearth_b2', 'i_plant', 'i_counter', 'i_barrel', 'i_crate', 'i_pedestal', 'i_lantern_rack', 'i_stove', 'i_bread', 'i_desk', 'i_nets', 'i_anvil'];
+
 export function buildTilesets(): Record<string, Tileset> {
-  return { wickham: outdoor('wickham'), mossback: outdoor('mossback'), cindermouth: outdoor('cindermouth'), market: outdoor('market'), galehook: outdoor('galehook'), palefrost: outdoor('palefrost'), lighthouse: outdoor('lighthouse'), interior: interiorSet() };
+  return { wickham: outdoor('wickham'), mossback: outdoor('mossback'), cindermouth: outdoor('cindermouth'), market: outdoor('market'), galehook: outdoor('galehook'), palefrost: outdoor('palefrost'), lighthouse: outdoor('lighthouse'), interior: interiorSet(), tower: towerSet() };
 }

@@ -1,4 +1,5 @@
 import type { Cmd, Cond, MapData } from '../mapSchema';
+import { tamsinHears } from './theLight';
 
 /** Act 5: Warden Edda, who is forgetting, the Hush she wrote to, and what is behind the last door. */
 const NEVER: Cond = { flag: '__never__' }; // people who only appear during a scene
@@ -183,8 +184,8 @@ export const snowInTown: MapData['npcs'] = [
 
 /** Tamsin by the fire at the inn, once Act 5 is over. */
 export const tamsinAtInn: MapData['npcs'][number] = {
-  id: 'tamsin', sprite: 'tamsin', name: 'Tamsin', x: 7, y: 3, facing: 'left', cond: { flag: 'chapter5' },
-  script: [say(["A lighthouse keeper? But there's only the one lighthouse, and it's been dark for a hundred years. He'd be ANCIENT.", "Anyway. I'm practising the goose song. Next time I find Rowan, he's getting ALL the verses."], 'Tamsin')],
+  id: 'tamsin', sprite: 'tamsin', name: 'Tamsin', x: 7, y: 3, facing: 'left', cond: { all: [{ flag: 'chapter5' }, { not: { flag: 'tamsin_at_door' } }] },
+  script: [{ if: { quest: 'light', stage: 3, done: false }, then: tamsinHears, else: [say(["A lighthouse keeper? But there's only the one lighthouse, and it's been dark for a hundred years. He'd be ANCIENT.", "Anyway. I'm practising the goose song. Next time I find Rowan, he's getting ALL the verses."], 'Tamsin')] }],
 };
 
 /** The note on the Almanac House. */
