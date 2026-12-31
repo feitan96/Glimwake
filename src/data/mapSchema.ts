@@ -17,6 +17,9 @@ export type Cond =
   | { bonded: string } // species ever bonded, even if it is in the Vault now
   | { night: boolean };
 
+/** The two ways the story can end. */
+export type EndingId = 'relit' | 'chosen';
+
 export type Cmd =
   | { say: string | string[]; who?: string }
   | { choice: string[]; into: string } // stores chosen index in a script variable
@@ -49,6 +52,9 @@ export type Cmd =
   | { autosave: true }
   | { beam: Cmd[] } // runs these once the map's beam reaches its goal
   | { race: string } // starts one of the map's races
+  | { watch: EndingId } // plays an epilogue; nothing in the journey changes. Needs a warp after it
+  | { theEnd: EndingId } // the last card, with the player's team
+  | { until: 'morning' } // lets time pass
   | { shake: number }
   | { flash: true }
   | { requireSpace: true }; // stop if party+vault full (unused guard)
@@ -164,6 +170,7 @@ export interface MapData {
   battleBg: string;
   indoor?: boolean;
   snowing?: boolean; // snow falls over the whole screen
+  beacon?: { x: number; y: number }; // where the lighthouse stands, in tiles, possibly off the map. Its beams pass at night once it is lit
   frozenSea?: boolean; // the tide tiles are sea ice: there after dark, open water by day
   glowingWater?: boolean; // lava lights up its surroundings after dark
   rows: string[];
@@ -174,7 +181,7 @@ export interface MapData {
   beam?: BeamDef;
   warps: WarpDef[];
   npcs: NpcDef[];
-  signs?: Array<{ x: number; y: number; text: string[] }>;
+  signs?: Array<{ x: number; y: number; text: string[]; later?: { cond: Cond; text: string[] } }>;
   interacts?: Array<{ x: number; y: number; script: Cmd[] }>;
   items?: ItemPickup[];
   triggers?: TriggerDef[];

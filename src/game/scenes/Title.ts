@@ -15,7 +15,9 @@ export class Title extends Phaser.Scene {
 
   create(): void {
     input.base = null;
-    this.add.image(0, 0, 'bg/title').setOrigin(0);
+    // Once a journey has reached its end, the lighthouse is lit here too.
+    const lit = [1, 2, 3].some((s) => session.saves.info(s).finished);
+    this.add.image(0, 0, lit ? 'bg/title_lit' : 'bg/title').setOrigin(0);
     // Drifting motes of light over the sea.
     for (let i = 0; i < 16; i++) {
       const p = this.add.image(Math.random() * W, 120 + Math.random() * 150, 'ui/particles', i % 4 ? 0 : 4).setTint(hex(i % 2 ? UI.accent : RAMPS.gold[1])).setAlpha(0);

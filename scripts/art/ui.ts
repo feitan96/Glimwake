@@ -512,7 +512,11 @@ export function battleBg(area: BackdropArea): Canvas {
   return c;
 }
 
-export function titleBg(): Canvas {
+/** The usual 4x4 order for even dithering. */
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+
+/** The title picture. `lit` once somebody has finished the story. */
+export function titleBg(lit = false): Canvas {
   const c = new Canvas(480, 270);
   bands(c, 0, 190, [col('ink', 0), col('purple', 0), col('blue', 0), col('blue', 1), col('purple', 1)]);
   for (let i = 0; i < 120; i++) {
@@ -526,10 +530,20 @@ export function titleBg(): Canvas {
   // sea
   bands(c, 190, 270, [col('blue', 1), col('blue', 0), col('ink', 0)]);
   for (let i = 0; i < 70; i++) { const x = Math.floor(hash(i, 7) * 480); const y = 192 + Math.floor(hash(7, i) * 70); c.fillRect(x, y, 3 + Math.floor(hash(i, 8) * 8), 1, col('blue', 2)); }
+  if (lit) for (let y = 0; y < 190; y++) for (let x = 0; x < 480; x++) {
+    // two beams from the lantern room, thinning out as they go
+    const [dx, dy] = [x - 400, y - 73];
+    const off = Math.abs(dy + dx * 0.3) / (6 + Math.abs(dx) * 0.12);
+    if (Math.abs(dx) < 8 || off > 1) continue;
+    const strength = (1 - off) * (1 - Math.abs(dx) / 460);
+    const grain = BAYER[(y % 4) * 4 + (x % 4)] / 16;
+    if (strength > 0.55 + grain * 0.3) c.set(x, y, col('gold', 2)); else if (strength > 0.12 + grain * 0.45) c.set(x, y, col('gold', 1)); else if (strength > grain * 0.3) c.set(x, y, col('purple', 2));
+  }
   // island + dark lighthouse
   c.flat(c.ellipse(400, 192, 70, 10), col('ink', 1));
   c.flat(c.ellipse(380, 186, 30, 9), col('ink', 1));
-  lighthouse(c, 400, 188, 110, col('ink', 1), col('ink', 0), false);
+  lighthouse(c, 400, 188, 110, col('ink', 1), col('ink', 0), lit);
+  if (lit) { c.flat(c.circle(400, 73, 5), INK(5)); for (let i = 0; i < 26; i++) c.fillRect(384 + Math.floor(hash(i, 31) * 30), 200 + i * 2, 4 + (i % 7), 1, col('gold', i % 3 ? 1 : 2)); }
   // harbour lights of Wickham on the left
   c.flat(c.ellipse(40, 196, 70, 8), col('ink', 1));
   for (const [x, y] of [[14, 186], [30, 184], [52, 188], [70, 186], [90, 190]] as const) {

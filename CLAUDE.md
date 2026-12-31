@@ -29,7 +29,8 @@ Original pixel-art monster-taming RPG: Phaser 3 + Vite + TypeScript, offline, 48
   the third night), `feat/vigil-long-watch` (merged: nights 4 and 5, 12 Glims, the endless Long Watch), `balance/vigil` (merged: final numbers, and Brannoc's extra
   starting light after two losses in a row).
 - **Milestone 5 has begun.** Branches, in order, each with its own short plan: `feat/m5-causeway` (merged: The Light begins, the
-  frozen sea and the lighthouse island), `-lighthouse-floors` (merged: three memory floors, up to Rowan on the stairs), `-warden-rowan` (merged: Tamsin comes up, the Echo thief battle, the shut hatch), `-orlo-and-phaross` (built: the lamp room, Orlo's story and the last battle), `-endings`, `-post-game`,
+  frozen sea and the lighthouse island), `-lighthouse-floors` (merged: three memory floors, up to Rowan on the stairs), `-warden-rowan` (merged: Tamsin comes up, the Echo thief battle, the shut hatch), `-orlo-and-phaross` (merged: the lamp room, Orlo's story and the last battle),
+  `-endings` (built: the choice, both epilogues, the echo at the crown, the changed world), `-post-game`,
   and `balance/m5-final-pass`.
 - **Later:** gamepad support. The user has no controller to test with right now, so do not start it until they ask.
 - **After Milestone 5:** Milestone 6 is balance and polish. The user wants frame rate work (a 120 fps cap, smoother movement) left alone for now.
@@ -39,6 +40,8 @@ Original pixel-art monster-taming RPG: Phaser 3 + Vite + TypeScript, offline, 48
 - Agreed for M4: 38 Glims (the 2 legendaries are Milestone 5); a town map and a wild map per
   area; required wind puzzles use steady wind and levers, timed gusts only guard secrets and
   shortcuts; Rowan talks and leaves without a battle.
+- Agreed for the endings: short scenes in towns the player knows, then a last card, then free play in Wickham. Afterwards the light and the
+  main people change (Orlo, Rowan, Tamsin, Bree, the Wardens); ordinary villagers keep their lines. No level cap after the story.
 - Agreed for M3: 27 Glims in total; a town map and a wild map per area; Wardens won about
   70% of the time on Normal by a careful player (Story over 90%, Hard about 45%).
 - Work goes one branch at a time; the user merges each before the next starts.
@@ -92,9 +95,9 @@ Original pixel-art monster-taming RPG: Phaser 3 + Vite + TypeScript, offline, 48
   a server of its own (port 5199). While building, run the affected parts with `--fast`.
   Before the user merges, run all parts with `--fast`. If timing changed (movement, wind, ice, races, animations), also run
   the affected parts without it. Run all parts without it once, at the end of each milestone (agreed with the user).
-- `npm run playtest -- <shots folder> [1 to 68]` (real browser; 2 needs the save from 1, 3
+- `npm run playtest -- <shots folder> [1 to 71]` (real browser; 2 needs the save from 1, 3
   the one from 2, 4 to 48 start from `tests/fixtures/` and can run side by side; 49 to 56 hold Vigils,
-  57 to 60 play the Sea Road, 61 to 65 the lighthouse, 66 to 68 the lamp room).
+  57 to 60 play the Sea Road, 61 to 65 the lighthouse, 66 to 68 the lamp room, 69 to 71 the endings).
 - Do not edit `src/` or `public/` during a playtest: a part would get half-changed code.
 - Art is generated: edit `scripts/art/`, then `npm run art`. Do not edit PNGs in `public/assets/`.
 - Existing saves must keep loading. Content lives in `src/data/`, not in the engine.

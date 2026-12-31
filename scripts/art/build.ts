@@ -106,6 +106,7 @@ write('bg/battle_tower.png', battleBg('tower'), { group: 'Backdrops', name: 'bat
 write('bg/battle_crown.png', battleBg('crown'), { group: 'Backdrops', name: 'battle — The lamp room' });
 write('bg/battle_lighthouse.png', battleBg('lighthouse'), { group: 'Backdrops', name: 'battle — Lighthouse' });
 write('bg/title.png', titleBg(), { group: 'Backdrops', name: 'title' });
+write('bg/title_lit.png', titleBg(true), { group: 'Backdrops', name: 'title, once the light is lit' });
 
 writeFileSync(join(ROOT, 'manifest.json'), JSON.stringify(manifest, null, 1));
 console.log(`wrote ${manifest.length} assets to public/assets`);

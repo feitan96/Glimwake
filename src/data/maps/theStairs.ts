@@ -8,6 +8,8 @@ const ROWAN = 'Rowan';
 const TAMSIN = 'Tamsin';
 /** Set when Rowan knows who he is. */
 const HOME: Cond = { flag: 'rowan_remembers' };
+/** From then on they wait by the stove, until the story ends. */
+const UPSTAIRS: Cond = { all: [HOME, { not: { flag: 'chapter6' } }] };
 
 const firstTalk: Cmd[] = [
   say(['You came up. I forgot to put the bar back. I forget most things, but I never used to forget that.', 'He asked me to sit on these stairs until he has finished. I said yes. I think I was very tired when I said it.'], ROWAN),
@@ -98,14 +100,14 @@ export const onTheStairs: Required<Pick<MapData, 'npcs' | 'triggers'>> = {
       }],
     },
     {
-      id: 'rowanHome', sprite: 'rowan', name: ROWAN, x: 3, y: 3, facing: 'left', cond: HOME,
+      id: 'rowanHome', sprite: 'rowan', name: ROWAN, x: 3, y: 3, facing: 'left', cond: UPSTAIRS,
       script: [{
         if: at(11), then: [say(['The whole tower is warmer. Did you do that? Did he?', 'I will go up and sit with him in a little while. I will bring tea. He forgets to drink it, but he likes to hold it.'], ROWAN)],
         else: [say(['I keep finding things. The smell of the ferry. A tooth I lost. It is like going through pockets.', 'Go up to him, please. He sat with me when I could not sleep. Somebody should sit with him.'], ROWAN)],
       }],
     },
     {
-      id: 'tamsinHome', sprite: 'tamsin', name: TAMSIN, x: 1, y: 3, facing: 'right', cond: HOME,
+      id: 'tamsinHome', sprite: 'tamsin', name: TAMSIN, x: 1, y: 3, facing: 'right', cond: UPSTAIRS,
       script: [{
         if: at(11), then: [say(["We heard it from down here! The whole ceiling lit up, and all my Glims cheered!", "Is he okay? Orlo? He gave me my first lantern. I'm furious with him. ...Tell him I said hi."], TAMSIN)],
         else: [say(["He's wearing it! He says it itches. He ALWAYS said it itches!", "We'll be right here. I'm teaching him the names of all my Glims. He got two wrong on purpose. I can tell."], TAMSIN)],

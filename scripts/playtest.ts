@@ -34,8 +34,9 @@
 // 63: the lamps of the Last Night, and Rowan on the stairs.
 // 64: Tamsin comes up, and Rowan is lost against once. 65: Rowan is won against, and what comes after.
 // 66: the hatch, Orlo's story, and a lost battle. 67: the last battle is won.
-// 68: Phaross falls early, another Glim stands in for it, and it comes back. Default: all.
-// Parts 1 and 4 to 68 need nothing from each other, so they can run side by side in separate folders:
+// 68: Phaross falls early, another Glim stands in for it, and it comes back.
+// 69: the light is lit fully, with a reload halfway. 70: people choose. 71: the echo at the crown and the changed world. Default: all.
+// Parts 1 and 4 to 71 need nothing from each other, so they can run side by side in separate folders:
 // npm run playtest:all does that. GLIMWAKE_SPEED=3 runs the game's clock three times as fast.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { Driver, PART_COUNT, URL_ } from './driver';
@@ -3904,7 +3905,7 @@ async function partSixtySeven(): Promise<void> {
   check((await quest('light'))?.stage === 11, 'Orlo puts his lantern down');
   await d.wait(500);
   await d.shot('678_afterwards');
-  await hear(9, 6, 'little goose', '679_orlo_after');
+  await hear(9, 6, 'second word', '679_orlo_after');
   await hear(11, 6, 'one wing', '67a_phaross_after');
   check(await d.eval<boolean>(`glimwake.session.state.journal.seen.includes('phaross')`), 'Phaross is in the journal');
   writeFileSync(`${dir}/lantern-down.json`, await saveNow());
@@ -3940,6 +3941,139 @@ async function partSixtyEight(): Promise<void> {
   await log('Phaross fell and came back');
 }
 
+const TITLES = { relit: 'The Light Came Home', chosen: 'The Light You Keep' };
+/** From the question at the lamp to the epilogue: `row` is the way the player lights it. */
+const lightTheLamp = async (row: number, shot: string) => {
+  await resume('m5-lantern-down', 'tests/fixtures');
+  await enter(CROWN, 9, 7, 'up');
+  await askSkipper(9, 6, 'How should I light it', 0);
+  await d.press('z', 400);
+  await d.until(uiShows('Let people choose'), 20000, () => d.press('z', 250));
+  await d.wait(400);
+  await d.shot(`${shot}0_two_ways`);
+  for (let i = 0; i < row; i++) await d.press('ArrowDown', 150);
+  await d.press('z', 400);
+  await d.until(uiShows('Light the lamp'), 20000, () => d.press('z', 250));
+  await d.wait(300);
+  await d.shot(`${shot}1_are_you_sure`);
+};
+const savedFlag = (f: string) => d.eval<boolean>(`/${f}\\W+true/.test(localStorage.getItem('glimwake.save.1'))`);
+const onMap = (map: string) => d.eval<boolean>(`${world}.map?.id === '${map}'`);
+
+async function partSixtyNine(): Promise<void> {
+  // Not yet is always possible, twice.
+  await resume('m5-lantern-down', 'tests/fixtures');
+  await enter(CROWN, 9, 7, 'up');
+  await answer(9, 6, 'Not yet', 1, '690_not_yet');
+  check(!(await flag('chapter6')) && (await quest('light'))?.stage === 11, 'waiting changes nothing');
+  await lightTheLamp(0, '69');
+  await d.press('z', 200);
+  await picture('steps into the flame', '692_into_the_flame');
+  await picture('how warm you were', '693_old_friend');
+  await picture('the big light goes round', '694_the_big_light');
+  await picture('Six eggs', '695_palefrost');
+  // Closing the game halfway loses nothing: the choice was saved before the epilogue.
+  check(await savedFlag('ending_relit'), 'the choice is saved before the epilogue');
+  await d.page.reload();
+  await d.until(`window.glimwake?.game?.scene?.isActive('Title')`, 20000);
+  await d.wait(900);
+  await d.shot('696_title_lit');
+  await d.press('z', 500);
+  await d.press('z', 1500);
+  await d.until(`glimwake.game.scene.isActive('World')`);
+  await b.settle();
+  check((await onMap(CROWN)) && (await flag('ending_relit')) && (await quest('light'))?.done === true, 'a journey closed halfway goes on in the lamp room');
+  await d.shot('697_crown_after_reload');
+  await lightTheLamp(0, '69');
+  await d.press('z', 200);
+  await picture('bring me a chair', '698_a_chair');
+  await picture('father whistled', '699_brannoc');
+  await picture('He let me win', '69a_ysolde');
+  await picture('MY snail', '69b_dock');
+  await picture('Her name was Lise', '69c_lise');
+  await picture('Nobody went to work', '69d_swarms');
+  await picture(TITLES.relit, '69e_end_card');
+  await d.until(uiShows('Chapter 6 complete'), 20000, () => d.press('z', 250));
+  await d.wait(900);
+  await d.shot('69f_chapter');
+  await b.settle();
+  check((await onMap('wickham')) && !(await flag('ending_chosen')), 'free play begins in Wickham');
+  await d.wait(500);
+  await d.shot('69g_wickham_morning');
+  writeFileSync(`${dir}/ended.json`, await saveNow());
+  await log('The light came home');
+}
+
+async function partSeventy(): Promise<void> {
+  await lightTheLamp(1, '70');
+  await d.press('z', 200);
+  await picture('hang up what', '702_palefrost');
+  await picture('put one down tonight', '703_ysolde');
+  await picture('grey year in the light', '704_dock');
+  await picture('REALLY far', '705_really_far');
+  await picture('Only the worst of it', '706_bree_asks');
+  await picture('small ones answer', '707_small_lights');
+  await picture(TITLES.chosen, '708_end_card');
+  await d.until(uiShows('Chapter 6 complete'), 20000, () => d.press('z', 250));
+  await b.settle();
+  check((await onMap('wickham')) && (await flag('ending_chosen')) && !(await flag('ending_relit')), 'the other choice leads home too');
+  await setHour(12);
+  await enter('palefrost', 20, 16, 'up');
+  await d.shot('709_kept_lanterns');
+  await hear(20, 13, 'leans a bit', '70a_edda');
+  await enter('lamp_house', 9, 5, 'up');
+  await hear(9, 3, 'I kept Lise', '70b_orlo_home');
+  await log('The light you keep');
+}
+
+async function partSeventyOne(): Promise<void> {
+  await resume('m5-lantern-down', 'tests/fixtures');
+  await setFlags('chapter6', 'ending_relit');
+  await d.eval('glimwake.session.state.quests.light = { stage: 11, done: true }');
+  await setHour(22);
+  await enter(CROWN, 10, 9, 'up');
+  await d.shot('710_the_lamp_burns');
+  await hear(8, 5, 'turns slowly', '711_phaross_in_the_lamp');
+  const before = await d.eval<string>('JSON.stringify([glimwake.session.state.flags, glimwake.session.state.party, glimwake.session.state.bag, glimwake.session.state.quests, glimwake.session.state.lastHeal])');
+  const day = await d.eval<number>('glimwake.session.state.clock');
+  await askSkipper(12, 5, 'The other way', 0);
+  await d.shot('712_the_echo');
+  await d.press('z', 200);
+  await picture('hang up what', '713_what_if');
+  check(!(await savedFlag('ending_chosen')), 'a what-if is never saved');
+  await picture('one you', '714_back_again');
+  await b.settle();
+  check(await onMap(CROWN), 'the echo leads back to the crown');
+  const after = await d.eval<string>('JSON.stringify([glimwake.session.state.flags, glimwake.session.state.party, glimwake.session.state.bag, glimwake.session.state.quests, glimwake.session.state.lastHeal])');
+  check(after === before, 'the what-if changed nothing');
+  check((await d.eval<number>('glimwake.session.state.clock')) - day < 60, 'the clock is back where it was');
+  await d.shot('715_crown_again');
+  await noWilds();
+  await enter('causeway', 23, 52, 'up');
+  await d.shot('716_lit_tower');
+  await enter('wickham', 29, 25, 'right');
+  await d.shot('717_wickham_night');
+  for (let i = 0; i < 3; i++) { await d.wait(2500); await d.shot(`718_beam_${i}`); }
+  await hear(31, 25, 'four evenings', '719_tamsin');
+  await hear(31, 26, 'like furniture', '71a_rowan');
+  await hear(32, 4, 'crossed out', '71b_sign');
+  await setHour(12);
+  await enter('bree_house', 6, 5, 'up');
+  await hear(6, 3, 'he STAYS', '71c_bree');
+  await enter('lamp_house', 9, 5, 'up');
+  await hear(9, 3, 'every evening now', '71d_orlo');
+  await d.eval('glimwake.session.state.quests.lost_ledger = { stage: 1, done: true }'); // Ysolde would offer it first
+  for (const [map, x, y, tx, ty, hour, words, shot] of [
+    ['cindermouth', 19, 18, 19, 17, 22, 'beg me to stop', '71e_brannoc'], ['drowned_market', 22, 19, 22, 18, 22, 'Full price', '71f_ysolde'],
+    ['galehook', 31, 24, 31, 23, 12, 'WINKED', '71g_kestra'], ['palefrost', 21, 14, 20, 13, 12, 'my handwriting', '71h_edda'],
+  ] as const) {
+    await setHour(hour);
+    await enter(map, x, y, 'up');
+    await hear(tx, ty, words, shot);
+  }
+  await log('The changed world');
+}
+
 const PARTS = [
   partOne, partTwo, partThree, partFour, partFive, partSix,
   partSeven, partEight, partNine, partTen, partEleven, partTwelve,
@@ -3952,6 +4086,7 @@ const PARTS = [
   partFortyNine, partFifty, partFiftyOne, partFiftyTwo, partFiftyThree, partFiftyFour,
   partFiftyFive, partFiftySix, partFiftySeven, partFiftyEight, partFiftyNine, partSixty,
   partSixtyOne, partSixtyTwo, partSixtyThree, partSixtyFour, partSixtyFive, partSixtySix, partSixtySeven, partSixtyEight,
+  partSixtyNine, partSeventy, partSeventyOne,
 ];
 
 try {

@@ -108,7 +108,7 @@ side. A tip explains this near the first wild Glim, and Journal > Sneaking keeps
   healing Hearth, starter choice), Fisher Dunn's shack, decorative cottages.
 - Habitats: beach sand, docks & crates, shoreline, cottage gardens.
 - Secret: a loose plank on the east pier hides a Tonic; a gap behind the
-  Lamp House leads to a lookout with a view of the dark lighthouse.
+  Lamp House leads to a lookout with a view of the dark lighthouse, whose beam passes over the town at night once it is lit.
 - After dark: Tobin sneaks to the lookout (a hint at the hedge gap), Mara waits
   under a street lamp, Old Gil sits at the end of the pier, Wenna goes home and
   Fisher Dunn is in his shack. Nell keeps her shop open.
@@ -277,7 +277,9 @@ Three floors ✅ (`src/data/maps/lighthouse.ts`) and the lamp room above them �
 - **The Lamp Room** ✅, the crown: tall windows on the night, five small lamps, and the great lamp with Phaross asleep in it. Once
   it has climbed out, Phaross heals the team whenever the player talks to it.
 - Music: "Hundred-Year Dark"; in the lamp room "Goodnight, Little Goose", which is Lise's lullaby lower and slower; in the last
-  battle "Five Lamps", the same tune at a run.
+  battle "Five Lamps", the same tune at a run; in the epilogues "The Big Light, Going Round", the tune at last in a major key.
+- After the story ✅ Phaross turns in the great lamp, and a pale echo of Lise sits by the window. She shows either epilogue as often as
+  the player likes. Nothing changes by watching. At night two beams sweep over the island and Wickham.
 
 ---
 
@@ -448,18 +450,28 @@ Built so far (`src/data/maps/theLight.ts`):
 11. ✅ **The last battle** (section 15). After a loss the team is healed on the spot and Orlo says that they can stop; talking to him
     again skips the story. After a win he puts his lantern down. The light can be lit again, but first he wants to tell Lise goodnight.
 
-Still to build: the ending.
+12. ✅ **The ending.** Orlo explains both ways to light the lamp, and that neither is wrong. "Not yet" is always possible, and the
+    choice is asked once more. It lasts, and is saved before the epilogue, so closing the game halfway loses nothing.
+13. ✅ The view travels through five short scenes in places the player knows, then a last card with the player's team. *Chapter 6 complete.*
+    Free play begins the next morning in Wickham, and the level cap is gone.
 
-**Ending choice:**
+**Ending choice** ✅ (`src/data/maps/theEnding.ts`):
 - **Relight fully** — every memory returns, painful ones too. Epilogue: the town
-  grieves together at the harbour; Orlo tells everyone about Lise; Glims return
+  grieves together at the harbor; Orlo tells everyone about Lise; Glims return
   in bright swarms; Tamsin and Rowan argue happily on a dock.
 - **Let people choose** — the light becomes a lantern of chosen memories; people
   may set some down. Epilogue: a quieter, gentler world; some Glims become
   guardian lights; Orlo chooses to keep Lise; Rowan keeps his too, and that is
   the point.
 
-Post-game: legendary Phaross at the lighthouse crown, Mournwell in the Drowned
+**Afterwards** ✅ Orlo is home in the Lamp House, and Rowan and Tamsin are on the Wickham dock. They, Aunt Bree and the other four Wardens
+have lines for each ending; other villagers keep theirs. Small lanterns hang in Palefrost if people may choose. The title screen
+shows the lit lighthouse once any save has finished the story. Orlo can be battled again from the Rebattle list.
+
+The epilogues are lists of commands that only show things (a test checks it). `watch` plays one with the player, the clock display and wild
+Glims hidden, and puts the clock and every flag back afterwards.
+
+Post-game, still to build: legendary Phaross at the lighthouse crown, Mournwell in the Drowned
 Market's deepest tide at night, Tamsin's final battle. (Warden rematches: see Rebattles in
 section 4.)
 
@@ -635,7 +647,7 @@ be outlevelled by much. Story has no cap.
 | Chapter 3 is done | Ysolde, 28 | 30 | 28 |
 | Chapter 4 is done | Kestra, 32 | 33 | 32 |
 | Chapter 5 is done | Edda, 37 | 38 | 37 |
-| Milestone 5 sets it | Rowan, 43 | 45 | 43 |
+| Chapter 6 is done | Rowan, 43 | 45 | 43 |
 
 - Normal's 2 spare levels became 1 from Chapter 4 on (agreed in `balance/m4-final-pass`). By then
   whole teams arrive at the cap, and with 2 no line-up for Kestra or Edda met both the Normal and
@@ -644,7 +656,7 @@ be outlevelled by much. Story has no cap.
   share, so weaker Glims catch up.
 - A Glim at the cap can still evolve: it is checked after every won battle it fought in. If the
   player stops the change, it is not asked again until the journey is loaded.
-- All steps so far are built. Milestone 5 decides when 45 / 43 ends.
+- After Chapter 6, the end of the story, there is no cap: only level 60 counts.
 - Nobody loses a level: Glims above the cap (older saves, or a switch from Story) wait for it.
 - Shown in the main menu, on the Glim pages, in battle when reached, and after a chapter ends.
 - Steps: `src/data/levelCaps.ts`. A test ties them to the Wardens' levels, so changing a Warden
@@ -815,7 +827,8 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
 | The lighthouse floors: rugs, mirrors and lamps, the Hush on the stairs, Starglass Lanterns | ✅ M5 |
 | Warden Rowan, the Echo thief, and his reunion with Tamsin | ✅ M5 |
 | The lamp room, Orlo's story, the last battle beside Phaross | ✅ M5 |
-| Endings, legendaries to bond with, post-game | ⬜ M5 |
+| Both endings, their epilogues, the echo at the crown, the lit lighthouse | ✅ M5 |
+| Legendaries to bond with, post-game | ⬜ M5 |
 
 ---
 
@@ -888,7 +901,7 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
 - `npm run simulate`: about 69,000 battles. Even matrices at levels 9, 16, 24 and 34 (evolved),
   then whole journeys through Acts 1 to 5, over the Sea Road and up the lighthouse for each starter, difficulty and skill level. Fails
   on engine errors or stalemates. Parts 1 to 5 can run side by side (`npm run simulate -- 2`).
-- `tests/fixtures/`: real saves from the end of Milestone 2 and of Chapters 2, 3, 4 and 5, from the barred lighthouse door, from Rowan on the stairs, and from under the hatch. They must
+- `tests/fixtures/`: real saves from the end of Milestone 2 and of Chapters 2, 3, 4 and 5, from the barred lighthouse door, from Rowan on the stairs, from under the hatch, and from after the last battle. They must
   always load and be able to continue.
 - `npm run playtest` (needs `npm run dev` and Microsoft Edge): a bot plays the
   chapter with real key presses, takes screenshots and fails on console errors.

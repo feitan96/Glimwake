@@ -59,7 +59,7 @@ const big = (draw: (t: Canvas) => void): Painter => (c) => { const t = new Canva
 const TOWER = { w: 3, h: 5 };
 
 /** The Unlit Lighthouse, 96x160. The door fills the bottom middle block. */
-function tower(open = false): Canvas {
+function tower(open = false, lit = false): Canvas {
   const t = new Canvas(96, 160);
   const half = (y: number) => 23 + ((y - 50) / 110) * 20; // it widens toward the ground
   const wall = t.poly([[48 - half(50), 50], [48 + half(50), 50], [48 + half(156), 156], [48 - half(156), 156]]);
@@ -80,9 +80,10 @@ function tower(open = false): Canvas {
   t.shade(t.poly([[18, 44], [78, 44], [72, 51], [24, 51]]), 'slate', { levels: [0, 1, 2, 2], round: 3 });
   t.fillRect(16, 36, 64, 1, col('gold', 1)); for (let x = 17; x < 80; x += 6) t.fillRect(x, 36, 1, 8, col('gold', 0));
   // the lantern room: tall panes with nothing behind them
-  t.shade(t.rect(29, 19, 38, 25), 'blue', { levels: [0, 0, 1], round: 4 });
+  t.shade(t.rect(29, 19, 38, 25), lit ? 'gold' : 'blue', { levels: lit ? [1, 2, 2] : [0, 0, 1], round: 4 });
+  if (lit) t.flat(t.ellipse(48, 32, 13, 9), WHITE);
   for (let x = 29; x <= 66; x += 9) t.fillRect(x, 19, 2, 25, col('slate', 1));
-  for (const x of [33, 42, 51]) t.line(x, 28, x + 4, 22, col('blue', 3));
+  for (const x of [33, 42, 51]) t.line(x, 28, x + 4, 22, lit ? WHITE : col('blue', 3));
   t.shade(t.poly([[24, 20], [32, 8], [48, 3], [64, 8], [72, 20]]), 'blue', { levels: [0, 1, 2, 3], round: 8 });
   t.fillRect(24, 19, 49, 1, col('gold', 1)); t.fillRect(47, 0, 2, 4, col('gold', 1));
   // the door, as tall as three people, with light under it
@@ -139,6 +140,10 @@ export function lightIsle(b: TileBuilder, water: Water): void {
   }));
   const openDoor = tower(true);
   b.add2x2('tower_open', (c) => { for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) c.set(x, y, openDoor.get(32 + x, 128 + y)); });
+  const shining = tower(false, true);
+  for (const by of [0, 1]) for (let bx = 0; bx < TOWER.w; bx++) b.add2x2(`tower_lit_${bx}_${by}`, (c) => {
+    for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) c.set(x, y, shining.get(bx * 32 + x, by * 32 + y));
+  });
   const whole = tower();
   for (let by = 0; by < TOWER.h; by++) for (let bx = 0; bx < TOWER.w; bx++) b.add2x2(`tower_${bx}_${by}`, (c) => {
     for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) c.set(x, y, whole.get(bx * 32 + x, by * 32 + y));

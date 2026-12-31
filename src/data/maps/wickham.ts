@@ -1,5 +1,6 @@
 import type { Cmd, MapData } from '../mapSchema';
 import { waylamp } from './waylamp';
+import { ENDED, endingInWickham } from './theEnding';
 
 const s = (n: number) => 's'.repeat(n);
 const w = (n: number) => '~'.repeat(n);
@@ -77,6 +78,7 @@ export const wickham: MapData = {
   tileset: 'wickham',
   music: 'wickham',
   nightMusic: 'wickham_night',
+  beacon: { x: 46, y: -5 },
   battleBg: 'wickham',
   rows: [
     'TTTTTTTT::TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
@@ -128,7 +130,7 @@ export const wickham: MapData = {
   ],
   signs: [
     { x: 10, y: 4, text: ['WICKHAM. Mind the gulls.', 'North: Mossback Trail.'] },
-    { x: 32, y: 4, text: ["LOOKOUT. On a clear night you can see the great lighthouse.", "It hasn't shone in a hundred years."] },
+    { x: 32, y: 4, text: ["LOOKOUT. On a clear night you can see the great lighthouse.", "It hasn't shone in a hundred years."], later: { cond: ENDED, text: ['LOOKOUT. On a clear night you can see the great lighthouse.', '"It hasn\'t shone in a hundred years" has been crossed out, three times, by somebody very happy.'] } },
     { x: 18, y: 22, text: ['WICKHAM PIER. Ferry to the Drowned Market. Tickets, please.'] },
   ],
   interacts: [
@@ -144,7 +146,7 @@ export const wickham: MapData = {
   npcs: [
     {
       id: 'tobin', sprite: 'tobin', name: 'Tobin', x: 10, y: 3, facing: 'down', night: { x: 33, y: 4, facing: 'up' },
-      script: [{ if: { night: true }, then: [{ say: ["Shh! There's a gap in the hedge. Don't tell my mum.", "You can almost see the big lighthouse from here. It's the bit with no stars in it."], who: 'Tobin' }], else: [{ if: { flag: 'got_starter' }, then: [{ say: "Bring me back a cool feather from Mossback! Or a cool rock. I'm not picky.", who: 'Tobin' }], else: [{ say: "Orlo's been waiting for you! The Lamp House is the big one with the green roof.", who: 'Tobin' }] }] }],
+      script: [{ if: { all: [ENDED, { night: true }] }, then: [{ say: "It goes round every twenty-four seconds! I counted! I'm allowed to stay up for it. I didn't even have to use the gap in the hedge.", who: 'Tobin' }], else: [{ if: { night: true }, then: [{ say: ["Shh! There's a gap in the hedge. Don't tell my mum.", "You can almost see the big lighthouse from here. It's the bit with no stars in it."], who: 'Tobin' }], else: [{ if: { flag: 'got_starter' }, then: [{ say: "Bring me back a cool feather from Mossback! Or a cool rock. I'm not picky.", who: 'Tobin' }], else: [{ say: "Orlo's been waiting for you! The Lamp House is the big one with the green roof.", who: 'Tobin' }] }] }] }],
     },
     {
       id: 'mara', sprite: 'mara', name: 'Mara', x: 13, y: 8, facing: 'down', wander: 2, night: { x: 12, y: 11, facing: 'down' },
@@ -167,6 +169,7 @@ export const wickham: MapData = {
       id: 'dunn', sprite: 'dunn', name: 'Fisher Dunn', x: 34, y: 21, facing: 'left', night: 'home',
       script: dunnScript,
     },
+    ...endingInWickham,
   ],
   triggers: [
     {

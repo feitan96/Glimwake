@@ -2,6 +2,7 @@ import type { Cmd, MapData } from '../mapSchema';
 import { birkOpens, birkWaits, seaRoad } from './theLight';
 import { almanacNote, snowInTown, tamsinAtInn } from './theSnow';
 import { waylamp } from './waylamp';
+import { endingInPalefrost, keptLanterns } from './theEnding';
 
 const BIRK = 'Birk';
 
@@ -126,6 +127,7 @@ export const palefrost: MapData = {
     { x: 30, y: 28, w: 6, h: 4, roof: 'B', door: 2, sign: 4 },
   ],
   objects: [
+    ...keptLanterns,
     ...waylamp('palefrost').objects, ...seaRoad.objects,
     { x: 21, y: 2, tile: 'snowgate', cond: { not: { flag: 'snow_ropes' } } },
     { x: 25, y: 22, tile: 'snowman', cond: { not: { flag: 'snowman_named' } } }, { x: 25, y: 22, tile: 'snowman_named', cond: { flag: 'snowman_named' } },
@@ -173,6 +175,7 @@ export const palefrost: MapData = {
   ],
   npcs: [
     ...snowInTown,
+    ...endingInPalefrost,
     {
       id: 'birk', sprite: 'birk', name: BIRK, x: 23, y: 5, facing: 'down', night: { x: 19, y: 25, facing: 'down' },
       script: [{

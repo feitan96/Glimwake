@@ -22,6 +22,8 @@ import { SaveError, SLOT_COUNT } from '../engine/save';
 import { trustOf } from '../engine/companion';
 import { clockText, countText, isNight, itemCount, markBonded, removeItem } from '../engine/state';
 import { MAPS } from '../data/maps';
+import { ENDINGS } from '../data/maps/theEnding';
+import type { EndingId } from '../data/mapSchema';
 import { audio } from './audio';
 import { areaName, save, session, STARTERS } from './session';
 import { glimList } from './glimList';
@@ -620,6 +622,31 @@ async function glimPages(): Promise<void> {
       ui.para(d, 182, below + 13, evolutionText(s), 278, RAMPS.brown[1]);
     },
   });
+  b.destroy();
+}
+
+/** The last card of the story: which ending it was, and who came along. */
+export async function endCard(id: EndingId): Promise<void> {
+  const s = session.state;
+  const b = ui.box(1050).setAlpha(0);
+  ui.image(b, 0, 0, 'bg/title_lit');
+  const { title, sub } = ENDINGS[id];
+  const t = ui.text(b, 0, 22, title, UI.accent).setScale(2);
+  t.x = Math.round(W / 2 - t.width / 2);
+  ui.text(b, W / 2, 46, sub, UI.text, 0.5);
+  ui.rect(b, 0, 148, W, 76, UI.bg, 0.8);
+  const step = 76;
+  s.party.forEach((g, i) => {
+    const x = Math.round(W / 2 + (i - (s.party.length - 1) / 2) * step);
+    idle(ui, ui.image(b, x - 32, 142, glimKey(ui, g.species, g.alt)), 420 + i * 40);
+    ui.text(b, x, 210, displayName(g), UI.text, 0.5);
+  });
+  ui.text(b, W / 2, 234, `${s.player.name}, Lamplighter. Thank you for playing.`, UI.text, 0.5);
+  audio.fanfare('chapter');
+  await new Promise<void>((done) => ui.tweens.add({ targets: b, alpha: 1, duration: 900, onComplete: () => done() }));
+  await ui.wait(1200);
+  await ui.key(['ok', 'back']);
+  await new Promise<void>((done) => ui.tweens.add({ targets: b, alpha: 0, duration: 500, onComplete: () => done() }));
   b.destroy();
 }
 
