@@ -18,9 +18,11 @@ export interface VigilSave {
   team: Array<{ uid: string; stance: Stance }>; // who came along last time
   crowd: Array<{ uid: string; stance: Stance }>; // the same, for the nights with room for more
   best: { score: number; seconds: number }; // of the Long Watch
+  losses: Record<string, number>; // of each night, since it was last won
+  helped: string[]; // nights with extra light from Brannoc, until they are won
 }
 
-export const newVigilSave = (): VigilSave => ({ stars: {}, cinders: 0, upgrades: {}, tips: [], team: [], crowd: [], best: { score: 0, seconds: 0 } });
+export const newVigilSave = (): VigilSave => ({ stars: {}, cinders: 0, upgrades: {}, tips: [], team: [], crowd: [], best: { score: 0, seconds: 0 }, losses: {}, helped: [] });
 
 /** How many can come along: on the first nights, and once more than that fit on the field. */
 export const MAX_BRING = 7;
@@ -91,8 +93,30 @@ export function buyUpgrade(s: VigilSave, id: UpgradeId): boolean {
 
 export const NO_BOONS: Boons = { hp: 1, power: 1, light: 0, flames: 0 };
 
-export function boonsOf(s: VigilSave): Boons {
-  return UPGRADE_LIST.reduce((all, u) => ({ ...all, ...u.levels[(s.upgrades[u.id] ?? 0) - 1]?.boons }), NO_BOONS);
+/** What the upgrades add, and on a night with Brannoc's help his light too. */
+export function boonsOf(s: VigilSave, night?: string): Boons {
+  const forged = UPGRADE_LIST.reduce((all, u) => ({ ...all, ...u.levels[(s.upgrades[u.id] ?? 0) - 1]?.boons }), NO_BOONS);
+  return { ...forged, light: forged.light + helpLight(s, night) };
+}
+
+// ── Brannoc's extra light ──────────────────────────────────
+
+/** Light that Brannoc adds to the beginning of a night that keeps going wrong. */
+export const HELP_LIGHT = 50;
+const LOSSES_BEFORE_HELP = 2;
+
+/** The extra light a night begins with. */
+export const helpLight = (s: VigilSave, night?: string): number => (night && s.helped.includes(night) ? HELP_LIGHT : 0);
+
+/** Counts a night that was lost. True if Brannoc now offers his light. */
+export function loseNight(s: VigilSave, night: VigilNight): boolean {
+  if (night.endless) return false;
+  s.losses[night.id] = (s.losses[night.id] ?? 0) + 1;
+  return s.losses[night.id] >= LOSSES_BEFORE_HELP && !s.helped.includes(night.id);
+}
+
+export function acceptHelp(s: VigilSave, night: VigilNight): void {
+  if (!s.helped.includes(night.id)) s.helped.push(night.id);
 }
 
 // ── In the morning ─────────────────────────────────────────
@@ -119,6 +143,8 @@ export function rewardNight(s: Pick<GameState, 'party' | 'vault' | 'vigil'>, v: 
   const cinders = CINDERS_PER_WIN + CINDERS_PER_STAR * Math.max(0, stars - best);
   s.vigil.cinders += cinders;
   s.vigil.stars[night.id] = Math.max(best, stars);
+  delete s.vigil.losses[night.id];
+  s.vigil.helped = s.vigil.helped.filter((id) => id !== night.id);
   const own = [...s.party, ...s.vault];
   const fought = v.roster.filter((r) => r.fought).flatMap((r) => own.filter((g) => g.uid === r.glim.uid));
   const mean = fought.reduce((sum, g) => sum + g.level, 0) / Math.max(1, fought.length);

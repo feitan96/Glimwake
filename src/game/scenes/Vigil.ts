@@ -15,7 +15,7 @@ import type { BuiltMap } from '../../engine/mapgrid';
 import { attackReach, stancesOf, type Stance } from '../../engine/vigil/moves';
 import { builtField, startVigil } from '../../engine/vigil/setup';
 import { levelCap } from '../../engine/levelCap';
-import { boonsOf, MAX_BRING, nightOpen, rewardNight, rewardWatch, type Volunteer } from '../../engine/vigil/progress';
+import { acceptHelp, boonsOf, HELP_LIGHT, helpLight, loseNight, MAX_BRING, nightOpen, rewardNight, rewardWatch, type Volunteer } from '../../engine/vigil/progress';
 import { GLOW_RANGE, LEASH, STEPS_PER_SECOND, type DimUnit, type GlimUnit, type Vigil, type VigilEvent } from '../../engine/vigil/vigil';
 import { audio } from '../audio';
 import { input, type Handler } from '../input';
@@ -315,7 +315,7 @@ export class VigilScene extends Phaser.Scene {
     this.buildImgs.clear();
     this.drawField(NIGHT_LIST[this.night].field);
     this.v = startVigil(NIGHT_LIST[this.night].id, this.names, this.team.map((p) => p.glim), {
-      difficulty: session.state.difficulty, seed: session.rng.int(1, 2 ** 30), boons: boonsOf(session.state.vigil), stances: this.team.map((p) => p.stance),
+      difficulty: session.state.difficulty, seed: session.rng.int(1, 2 ** 30), boons: boonsOf(session.state.vigil, NIGHT_LIST[this.night].id), stances: this.team.map((p) => p.stance),
     });
     this.drawTray();
     this.brannoc.setVisible(this.v.night.blows);
@@ -374,7 +374,7 @@ export class VigilScene extends Phaser.Scene {
     });
     if (i < 0) return false;
     const night = NIGHT_LIST[i];
-    await infoScreen([nightPage(night, i + 1), ...(vigil.stars[NIGHT_LIST[0].id] ? [] : [HELP_PAGE])]);
+    await infoScreen([nightPage(night, i + 1, helpLight(vigil, night.id)), ...(vigil.stars[NIGHT_LIST[0].id] ? [] : [HELP_PAGE])]);
     return this.prepare(i);
   }
 
@@ -631,12 +631,23 @@ export class VigilScene extends Phaser.Scene {
       await morningRewards(this.v, morning, field);
       return this.leave && morning.first && this.v.night.finale ? this.quit() : this.camp();
     }
+    const offer = loseNight(session.state.vigil, this.v.night);
     save();
+    if (offer) await this.offerLight();
     const i = await ui.menu({ x: 150, y: 167, w: 180, rowH: 16, cancel: false, parent: b, items: [{ label: 'Try again' }, { label: 'Change Glims' }, { label: 'Back to the anvil' }] });
     b.destroy();
     if (i === 1 && (await this.prepare(this.night))) return;
     if (i) return this.camp();
     this.begin();
+  }
+
+  /** Brannoc helps with a night that was lost again and again. It costs nothing. */
+  private async offerLight(): Promise<void> {
+    const question = `That one is stubborn. Shall I bring more coal? You begin with ${HELP_LIGHT} more light until you win it. It costs nothing.`;
+    if ((await ui.ask(question, ['Yes, please', 'No, thanks'], 'Warden Brannoc')) !== 0) return;
+    acceptHelp(session.state.vigil, this.v.night);
+    audio.sfx('confirm');
+    save();
   }
 
   /** The end of a Long Watch: the score, and whether it is the best so far. */

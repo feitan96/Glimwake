@@ -760,7 +760,7 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
 | Act 5: the Hush pair, Rowan, the Last Echo, Warden Edda | ✅ M4 |
 | The first Glim walks behind the player | ✅ before M5 |
 | All Wardens in doubles, battle info pages, menu number keys, status effects in the journal | ✅ M4 |
-| The Vigil: three nights, forge and rewards, required after Brannoc | 🟡 before M5 |
+| The Vigil: five nights, the Long Watch, forge and rewards; the first three are required after Brannoc | ✅ before M5 |
 | Areas 3–7, Wardens, endings, legendaries, post-game | ⬜ M3–M5 |
 
 ---
@@ -902,12 +902,12 @@ Aurorabbit wins 72% at 34, just above Foundrake (70%); Globbit wins 21% at 24, t
 
 ---
 
-## 16. The Vigil 🟡 (before Milestone 5)
+## 16. The Vigil ✅ (before Milestone 5)
 
 A tower defense mode with the Glims the player has caught. Agreed with the user: it comes before Milestone 5, and the
 first one is required after Warden Brannoc is beaten. Milestone 6 is balance and polish again, as in the brief.
 
-**Built so far ✅:** the three nights the story asks for, two more, the endless Long Watch, choosing who comes along, Brannoc's forge, the rewards, and
+**Built ✅:** the three nights the story asks for, two more, the endless Long Watch, choosing who comes along, Brannoc's forge, the rewards, and
 the quest that leads there. For testing, the dev server also has it at `/?vigil`, where it plays with a **copy** of a save, in a
 hidden slot of its own (`src/game/vigilDev.ts`). The player's saves never change there. The user played both real time and steps
 of 3 seconds, and chose real time.
@@ -957,8 +957,13 @@ shows reach, moves and which of tonight's Dims a Glim is strong against, and rem
   player never bonded with are offered first.
 
 **Brannoc's forge ✅** turns Cinders into upgrades that last (`src/data/vigil/upgrades.ts`): structures with 30 and 60% more HP,
-towers and Hearths 25 and 50% stronger, 25 and 50 more light to begin with, and an eleventh flame. Everything costs 65. Three stars
+towers and Hearths 25 and 50% stronger, 15 and 30 more light to begin with (it was 25 and 50, which alone all but won nights 4 and 5), and an eleventh flame. Everything costs 65. Three stars
 on the first three nights give 42 Cinders, and on all five 70.
+
+**Brannoc's light ✅** (`src/engine/vigil/progress.ts`). After two losses of the same night, with no win in between, he offers 50 more light to
+begin with. It is a yes or no question and costs nothing: stars, Cinders and XP count as usual (the user's decision). It lasts until that
+night is won, and the page before the night mentions it. After a no he asks again after the next loss. Leaving a night early is not a
+loss, and the Long Watch has no such help.
 
 **Time ✅** runs by itself. M pauses, orders can be given while paused, Shift makes it twice as fast, and it stands still while
 a menu or page is open. The rules move in 20 fixed steps a second.
@@ -1002,12 +1007,29 @@ tile back and shakes a little of the grey off it.
 attack them, sleepy ones nap, hidden ones stay unseen until a Glim or the lantern is near. Gale Dims fly over walls, and
 Stone Dims hit them twice as hard. The cursor is the player's **lantern**: Glims in its glow act 20% faster.
 
-**Planned ⬜:** in `balance/vigil`, final numbers, and Brannoc also offers extra starting
-light after two losses in a row. After
+**Planned ⬜:** after
 Milestone 5 the other towns can get a Vigil, with tides, wind and ice.
 
 **Code:** rules in `src/engine/vigil/`, data in `src/data/vigil/`, screen in `src/game/scenes/Vigil.ts`. `npm run simulate:vigil`
-holds every night with three kinds of player, without upgrades, and also with a starter and six lent Glims, which does about as well. A careful bot nearly always wins, and one who does nothing always loses. A careless one
-wins the first three about 90%, 55% and 13% on Normal, and 100%, 90% and 70% on Story, where Dims have less HP. On Hard they have more.
-The fourth and fifth are about 17% and 4% for a careless one on Normal, and 100% and 90% for a careful one. The careful bot keeps the
-Long Watch for about 6 minutes and 180 points. Difficulty is not balanced yet.
+holds every night with three kinds of player, and also with a starter and six lent Glims, with everything forged, and with Brannoc's light.
+
+**How hard it is ✅** (chosen by the user: a kind story, hard extras). Wins from 100 nights each, without upgrades:
+
+| Night | Normal, careless | Story, careless | Normal, careful | Hard, careful |
+|---|---|---|---|---|
+| 1 | 88% | 98% | 100% | 100% |
+| 2 | 81% | 97% | 100% | 100% |
+| 3 | 55% | 96% | 100% | 100% |
+| 4 | rarely | 59% | 90% | 66% |
+| 5 | rarely | 25% | 73% | 52% |
+
+- Doing nothing always loses. Lent Glims do about as well on the first three nights. On nights 4 and 5 a starter with only lent Glims wins
+  about 35% on Normal (careful), so those nights ask for a team of one's own.
+- Nights 4 and 5 have their own HP for Dims (`dimHp` in `nights.ts`). On Hard it is the same as on Normal there, because Dims also hit harder
+  on Hard, and more HP on top made both nights nearly impossible.
+- Night 3 on Hard was meant to be about 90%. A careful player still always wins it, but loses about 4 flames, so three stars are rare.
+- Brannoc's light lifts a careful player on Hard from 66 to 92% (night 4) and from 52 to 98% (night 5). It hardly helps the careless
+  bot, which loses because it puts Glims anywhere, not for want of light.
+- The careful bot keeps the Long Watch for about 6 minutes and 200 points.
+- The careful bot guards every road, follows hidden Dims with the lantern, and varies its pace and order. Before that it always opened the same
+  way, and 10 more light could turn a win into a loss.

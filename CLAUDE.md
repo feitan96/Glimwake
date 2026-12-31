@@ -7,7 +7,7 @@ Original pixel-art monster-taming RPG: Phaser 3 + Vite + TypeScript, offline, 48
 - `DESIGN.md`: the living design (what is built and what is planned). Keep it updated.
 - Where the user's later feedback differs from the brief, the feedback wins (listed below).
 
-## Status (2026-12-28)
+## Status (2026-12-31)
 
 - **Milestone 1 is done**, plus a feedback round.
 - **Milestone 2 is done** and tested by the user: day/night, Vault, shops and Bag,
@@ -26,7 +26,8 @@ Original pixel-art monster-taming RPG: Phaser 3 + Vite + TypeScript, offline, 48
 - **The Vigil comes next, before Milestone 5** (the user's decision; `DESIGN.md` section 16). Branches, in order:
   `feat/vigil-prototype` (merged; real time chosen, info pages added), `feat/vigil-nights` (merged),
   `feat/vigil-prep-and-forge` (merged), `feat/first-vigil-quest` (merged: the story leads there, and the ferry ticket comes after
-  the third night), `feat/vigil-long-watch` (built: nights 4 and 5, 12 Glims, the endless Long Watch), `balance/vigil` (also: extra starting light after two losses in a row). Then Milestone 5.
+  the third night), `feat/vigil-long-watch` (merged: nights 4 and 5, 12 Glims, the endless Long Watch), `balance/vigil` (built: final numbers, and Brannoc's extra
+  starting light after two losses in a row). Then Milestone 5.
 - **Later:** gamepad support. The user has no controller to test with right now, so do not start it until they ask.
 - **After Milestone 5:** Milestone 6 is balance and polish. The user wants frame rate work (a 120 fps cap, smoother movement) left alone for now.
 - Agreed for M4: 38 Glims (the 2 legendaries are Milestone 5); a town map and a wild map per
@@ -65,6 +66,8 @@ Original pixel-art monster-taming RPG: Phaser 3 + Vite + TypeScript, offline, 48
   others from a distance. It runs in real time with a pause (chosen over 3-second steps). Every choice explains itself
   before it is paid for. After a won night the player wakes up the next morning in the smithy; without a win, nothing moves.
   Nights 4 and 5 and the Long Watch are optional. From night 4 on 12 Glims can come: the last five have the keys Q, E, R, T, F.
+  The three story nights are kind (a careless player on Normal wins about 90, 75 and 50%), nights 4 and 5 are hard (careful: 90 and 75% on
+  Normal, 70 and 50% on Hard). Brannoc's extra light after two losses costs nothing: stars, Cinders and XP count as usual.
   The Long Watch gives Cinders by score, but no XP and no new Glims; one giant reminded is enough for the next morning.
 - Icons mark physical, magic and support moves in move lists and in battle.
 

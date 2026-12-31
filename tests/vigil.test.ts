@@ -13,7 +13,7 @@ import { baseDamage } from '../src/engine/damage';
 import { createGlim, defaultMoves } from '../src/engine/glim';
 import { Rng } from '../src/engine/rng';
 import { bestStance, moveRange, stanceAttacks, stancesOf } from '../src/engine/vigil/moves';
-import { boonsOf, buyUpgrade, kindsOf, lastTeam, MAX_BRING, MAX_CROWD, maxBring, newVigilSave, nightOpen, recruits, rememberTeam, rewardNight, rewardWatch, stays, whoMayStay } from '../src/engine/vigil/progress';
+import { acceptHelp, boonsOf, buyUpgrade, HELP_LIGHT, helpLight, kindsOf, loseNight, lastTeam, MAX_BRING, MAX_CROWD, maxBring, newVigilSave, nightOpen, recruits, rememberTeam, rewardNight, rewardWatch, stays, whoMayStay } from '../src/engine/vigil/progress';
 import { UPGRADE_LIST } from '../src/data/vigil/upgrades';
 import { newGameState } from '../src/engine/state';
 import { distanceMap, nextStep } from '../src/engine/vigil/paths';
@@ -420,6 +420,31 @@ describe('what lasts after a night', () => {
     expect([v.flames, v.light, v.buildHp('wall'), v.auraHeal('hearth')]).toEqual([11, 210, 300, 0.1]);
   });
 
+  it('Brannoc offers light after two losses of the same night, until it is won', () => {
+    const s = state(20);
+    const [first, second] = NIGHT_LIST;
+    expect(loseNight(s.vigil, first)).toBe(false);
+    expect(loseNight(s.vigil, second)).toBe(false);
+    expect(loseNight(s.vigil, first)).toBe(true);
+    expect(loseNight(s.vigil, first)).toBe(true); // after a no he asks again
+    acceptHelp(s.vigil, first);
+    expect(loseNight(s.vigil, first)).toBe(false);
+    expect([first, second].map((n) => helpLight(s.vigil, n.id))).toEqual([HELP_LIGHT, 0]);
+    s.vigil.upgrades.oil = 1;
+    expect([boonsOf(s.vigil, first.id).light, boonsOf(s.vigil, second.id).light]).toEqual([15 + HELP_LIGHT, 15]);
+    // It costs nothing: a win pays as usual, and then both are forgotten for this night only.
+    expect(rewardNight(s, won(bring(s), 3), 25)).toMatchObject({ first: true, cinders: 14 });
+    expect(s.vigil).toMatchObject({ helped: [], losses: { [second.id]: 1 } });
+    expect(helpLight(s.vigil, first.id)).toBe(0);
+    expect(loseNight(s.vigil, first)).toBe(false);
+  });
+
+  it('the Long Watch is never lost, so there is no help with it', () => {
+    const s = newVigilSave();
+    for (let i = 0; i < 3; i++) expect(loseNight(s, VIGIL_NIGHTS.cindermouth_watch)).toBe(false);
+    expect(s.losses).toEqual({});
+  });
+
   it('up to three different Dims offer to stay, new kinds first', () => {
     const v = playVigil(names, 'cindermouth_3', 'careful', 'normal', 3);
     const offer = whoMayStay(v, ['filamite', 'riggle', 'kitefinch', 'rivetoad'], rng);
@@ -436,6 +461,10 @@ describe('the later nights and the Long Watch', () => {
   const crowd = () => ['cocoil', 'puffkin', 'kitefinch', 'rivetoad', 'snailor', 'wickhound'].map((s) => glim(s, defaultMoves(SPECIES_LIST.find((q) => q.id === s)!, 24), 24));
   const watch = (seed = 5, glims = crowd()): Vigil => new Vigil({
     night: VIGIL_NIGHTS.cindermouth_watch, field: VIGIL_FIELDS.cindermouth_two_roads, grid: builtField('cindermouth_two_roads', names), glims, seed,
+  });
+
+  it('nobody who stays is stronger than the night itself', () => {
+    for (const n of NIGHT_LIST) for (const w of n.waves) if (!w.boss) expect(w.level).toBeLessThanOrEqual(n.level + 1);
   });
 
   it('use both ways in, and the first nights only one', () => {

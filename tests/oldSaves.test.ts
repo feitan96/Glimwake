@@ -27,6 +27,15 @@ describe('older saves', () => {
       expect(deserialize(serialize(s))).toEqual(s);
     });
 
+  it('from before Brannoc offered his light get none, and keep the rest of their Vigil', () => {
+    const s = load('m4-chapter5-done');
+    s.vigil.stars.cindermouth_1 = 2;
+    const { losses, helped, ...before } = s.vigil;
+    expect([losses, helped]).toEqual([{}, []]);
+    const old = deserialize(serialize({ ...s, vigil: before } as GameState));
+    expect(old.vigil).toEqual(s.vigil);
+  });
+
   it('stand where the names say in the story', () => {
     expect(load('m2-mid-chapter1').flags.chapter1).toBeUndefined();
     const done = load('m2-chapter1-done');
