@@ -145,12 +145,13 @@ export interface MapData {
   id: string;
   name: string;
   area: string; // area id for evolution/location rules
-  tileset: 'wickham' | 'mossback' | 'cindermouth' | 'market' | 'galehook' | 'palefrost' | 'interior';
+  tileset: 'wickham' | 'mossback' | 'cindermouth' | 'market' | 'galehook' | 'palefrost' | 'lighthouse' | 'interior';
   music: string;
   nightMusic?: string;
   battleBg: string;
   indoor?: boolean;
   snowing?: boolean; // snow falls over the whole screen
+  frozenSea?: boolean; // the tide tiles are sea ice: there after dark, open water by day
   glowingWater?: boolean; // lava lights up its surroundings after dark
   rows: string[];
   buildings?: BuildingDef[];

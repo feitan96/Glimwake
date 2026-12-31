@@ -377,6 +377,13 @@ export const CHARACTERS: Record<string, CharSpec> = {
   maja: { skin: BROWN, hair: ['ink', 1], style: 'bob', top: ['blue', 3], bottom: ['brown', 2], shoes: ['brown', 1], hat: { tone: ['pink', 1], kind: 'beanie' }, accent: { tone: ['frost', 0], kind: 'scarf' } },
   henrik: { skin: FAIR, hair: ['green', 2], style: 'curly', top: ['green', 2], bottom: ['green', 1], shoes: ['brown', 1], coat: true, hat: { tone: ['green', 2], kind: 'wide' } },
   astrid: { skin: BROWN, hair: ['red', 2], style: 'long', top: ['purple', 2], bottom: ['slate', 1], shoes: ['brown', 1], coat: true, hat: { tone: ['teal', 1], kind: 'beanie' }, accent: { tone: ['gold', 1], kind: 'scarf' } },
+  // The Sea Road
+  sten: { skin: TAN, hair: ['ink', 1], style: 'short', top: ['gold', 1], bottom: ['slate', 1], shoes: ['brown', 1], coat: true, beard: ['ink', 1], hat: { tone: ['blue', 2], kind: 'beanie' }, accent: { tone: ['brown', 2], kind: 'belt' } },
+  liv: { skin: DEEP, hair: ['ink', 1], style: 'long', top: ['blue', 1], bottom: ['slate', 1], shoes: ['brown', 1], coat: true, hat: { tone: ['purple', 2], kind: 'beanie' }, accent: { tone: ['gold', 1], kind: 'scarf' } },
+  marit: { skin: FAIR, hair: ['ink', 4], style: 'bun', top: ['red', 2], bottom: ['slate', 1], shoes: ['brown', 1], coat: true, accent: { tone: ['frost', 1], kind: 'scarf' } },
+  jonas: { skin: FAIR, hair: ['ink', 4], style: 'short', top: ['green', 2], bottom: ['brown', 2], shoes: ['brown', 1], beard: ['ink', 4], hat: { tone: ['red', 2], kind: 'beanie' }, accent: { tone: ['brown', 2], kind: 'satchel' } },
+  olaug: { skin: BROWN, hair: ['red', 2], style: 'bob', top: ['purple', 2], bottom: ['slate', 1], shoes: ['brown', 1], hat: { tone: ['slate', 1], kind: 'wide' }, glasses: true },
+  frode: { skin: BROWN, hair: ['ink', 1], style: 'short', top: ['teal', 1], bottom: ['teal', 1], shoes: ['brown', 1], hat: { tone: ['red', 2], kind: 'beanie' }, accent: { tone: ['gold', 1], kind: 'scarf' } },
   // Palefrost as it used to be, seen in the echo-rooms
   edda: { skin: FAIR, hair: ['frost', 0], style: 'bun', top: ['purple', 2], bottom: ['slate', 1], shoes: ['ink', 1], coat: true, glasses: true, accent: { tone: ['gold', 1], kind: 'scarf' } },
   rowan: { skin: FAIR, hair: ['red', 2], style: 'spiky', top: ['slate', 1], bottom: ['slate', 1], shoes: ['ink', 1], coat: true },

@@ -13,7 +13,7 @@ const tidal = Object.values(MAPS).filter(hasTide);
 
 describe('the tide', () => {
   it('only moves where there are tide streets', () => {
-    expect(tidal.map((m) => m.id)).toContain('sunken_streets');
+    expect(tidal.map((m) => m.id).sort()).toEqual(['causeway', 'sunken_streets']);
     expect(tideIsLow(MAPS.wickham, namesOf('wickham'), always, 19, 24, true)).toBe(false);
   });
 
@@ -49,6 +49,14 @@ describe('the tide', () => {
       expect(held).toBeGreaterThan(50);
       expect(canLeaveAtHighTide(m, names, always, start.x, start.y)).toBe(true);
     }, 30000); // checks hundreds of tiles, so give a busy computer time
+
+    if (m.frozenSea) it(`${m.id}: the far shore is only there after dark, and smooth ice only while the sea is frozen`, () => {
+      const door = 50 * low.w + 22;
+      expect([atNight[door], byDay[door]]).toEqual([1, 0]);
+      expect(low.slick.some(Boolean)).toBe(true);
+      expect(high.slick.some(Boolean)).toBe(false);
+      expect(tideIsLow(m, names, always, 22, 50, false)).toBe(true); // whoever is on the island at dawn can still walk home
+    });
 
     it(`${m.id}: nobody lives where the sea comes in`, () => {
       for (const n of m.npcs) for (const night of [false, true]) {

@@ -14,9 +14,9 @@ const namesOf = (tileset: string) => JSON.parse(readFileSync(join(process.cwd(),
 /** People who can be met here, so no echoes and nobody who only appears during a scene. */
 const standing = (m: MapData) => m.npcs.filter((n) => !n.echo && !(n.cond && 'flag' in n.cond && n.cond.flag === '__never__'));
 
-/** The map with story gates open and everybody standing in their place. */
+/** The map after dark, with story gates open and everybody standing in their place. */
 function peopled(m: MapData): BuiltMap {
-  const b = buildMap(m, namesOf(m.tileset), () => false);
+  const b = buildMap(m, namesOf(m.tileset), () => false, true);
   for (const n of standing(m)) b.solid[n.y * b.w + n.x] = 1;
   return b;
 }
@@ -52,7 +52,7 @@ describe('sliding', () => {
 });
 
 describe('ice', () => {
-  it('is in the Snowfields and the echo-rooms', () => expect(icy.map((m) => m.id).sort()).toEqual(['echo_rooms', 'snowfields']));
+  it('is in the Snowfields, the echo-rooms and on the frozen sea', () => expect(icy.map((m) => m.id).sort()).toEqual(['causeway', 'echo_rooms', 'snowfields']));
 
   for (const m of icy) {
     const b = peopled(m);
@@ -86,6 +86,16 @@ describe('ice', () => {
     for (const x of [6, 7]) b.solid[21 * b.w + x] = 1;
     const fewest = (from: number, to: number) => Math.min(...bank(to).map((i) => presses(b, bank(from)).get(i) ?? Infinity));
     for (const n of [fewest(28, 15), fewest(15, 28)]) {
+      expect(n).toBeGreaterThanOrEqual(3);
+      expect(n).toBeLessThanOrEqual(6);
+    }
+  });
+
+  it('lies across the whole Sea Road, and takes a little thought too', () => {
+    const b = peopled(MAPS.causeway);
+    const row = (y: number) => Array.from({ length: b.w }, (_, x) => y * b.w + x).filter((i) => !b.solid[i]);
+    const fewest = (from: number, to: number) => Math.min(...row(to).map((i) => presses(b, row(from)).get(i) ?? Infinity));
+    for (const n of [fewest(17, 27), fewest(27, 17)]) {
       expect(n).toBeGreaterThanOrEqual(3);
       expect(n).toBeLessThanOrEqual(6);
     }

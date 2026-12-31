@@ -179,7 +179,41 @@ describe('older saves', () => {
     expect(begin(s)).toEqual(['snow', 'first_vigil']);
     expect(currentQuest(s)?.quest.id).toBe('snow');
     expect(dueQuests(s)).toEqual([]);
-    expect(dueQuests(load('m4-chapter5-done'))).toEqual(['first_vigil']);
+  });
+
+  it('begin Act 6 once Chapter 5 is done, and get the rope to the sea taken down by Birk', () => {
+    const s = load('m4-chapter5-done');
+    expect(begin(s)).toEqual(['light', 'first_vigil']);
+    expect(currentQuest(s)?.quest.id).toBe('light');
+    const names = JSON.parse(readFileSync(join(process.cwd(), 'public', 'assets', 'tiles', 'palefrost.json'), 'utf8')) as Record<string, number>;
+    const town = MAPS.palefrost;
+    const check = (c: Cond): boolean => {
+      if ('flag' in c) return !!s.flags[c.flag];
+      if ('not' in c) return !check(c.not);
+      if ('all' in c) return c.all.every(check);
+      if ('any' in c) return c.any.some(check);
+      if (!('quest' in c)) return false;
+      const q = s.quests[c.quest];
+      return !!q && (c.stage === undefined || q.stage === c.stage) && (c.done === undefined || q.done === c.done);
+    };
+    const run = (cmds: Cmd[]): void => cmds.forEach((c) => {
+      if ('if' in c) run(check(c.if) ? c.then : c.else ?? []);
+      else if ('set' in c) s.flags[c.set] = true;
+      else if ('quest' in c) s.quests[c.quest] = { stage: c.stage ?? s.quests[c.quest].stage, done: !!c.done };
+    });
+    const birk = town.npcs.find((n) => n.id === 'birk')!.script!;
+    const open = () => {
+      const seen = reachable(buildMap(town, names, check), 21, 38);
+      return town.warps.filter((w) => w.to === 'causeway').map((w) => seen[w.y * town.rows[0].length + w.x] === 1);
+    };
+    run(birk);
+    expect(open()).toEqual([false, false]); // he has nothing to say about Orlo until the letter is read
+    expect(MAPS.lamp_house.npcs.filter((n) => n.id === 'orlo' && check(n.cond!))).toEqual([]);
+    run(MAPS.lamp_house.interacts!.find((i) => i.x === 11 && i.y === 4)!.script);
+    expect(s.quests.light).toEqual({ stage: 1, done: false });
+    run(birk);
+    expect(open()).toEqual([true, true]);
+    expect(s.quests.light).toEqual({ stage: 2, done: false });
   });
 
   it('meet Tamsin with a starter grown to its level', () => {

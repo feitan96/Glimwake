@@ -2,6 +2,7 @@
 // Output: one PNG per area plus a JSON name→index map the map builder uses.
 import { Canvas, col, INK } from './canvas';
 import { cliffTown, skyLift, skyTile } from './galehookTiles';
+import { lightIsle } from './lighthouseTiles';
 import { pine, snowCap, snowGround, snowTown } from './palefrostTiles';
 import type { RampName } from '../../src/data/palette';
 
@@ -30,6 +31,8 @@ interface AreaPal {
   sky?: boolean; // open sky below cliffs instead of water
   snowy?: boolean; // snow on the ground, the roofs and the pines
   frond?: [C, C, C]; // tall grass that is not the color of the ground
+  /** Trees stand alone here, on the same ground as everything else, instead of on a dark forest floor. */
+  openTrees?: boolean;
   bridge: { ramp: RampName; dark: number; light: number };
   wall: RampName;
   roofs: Record<'R' | 'T' | 'B', RampName>;
@@ -105,6 +108,18 @@ const PAL: Record<string, AreaPal> = {
     tree: { ramp: 'teal', trunk: [col('brown', 0), col('brown', 1)] },
     bankKind: 'grass', bush: [0, 0, 1, 2], hedge: [0, 1, 2, 2], snowy: true, frond: [col('teal', 0), col('teal', 1), col('teal', 2)],
     bridge: WOOD_BRIDGE, wall: 'brown', roofs: { R: 'red', T: 'purple', B: 'blue' },
+  },
+  lighthouse: {
+    grass: [col('slate', 0), col('slate', 1), col('slate', 2), col('gold', 2)],
+    path: [INK(2), INK(3), INK(4), col('slate', 0)],
+    pathStyle: 'cobble',
+    sand: [col('slate', 2), col('frost', 0), col('frost', 1)],
+    water: [col('blue', 0), col('blue', 1), col('blue', 2), col('blue', 4)],
+    bank: [col('slate', 0), col('slate', 2)],
+    flower: [col('gold', 1), INK(5), col('gold', 1)],
+    tree: { ramp: 'blue', trunk: [col('brown', 0), col('brown', 1)] },
+    bankKind: 'grass', bush: [0, 1, 1, 2], hedge: [0, 1, 2, 3], frond: [col('brown', 2), col('gold', 0), col('gold', 1)], openTrees: true,
+    bridge: WOOD_BRIDGE, wall: 'ink', roofs: { R: 'red', T: 'slate', B: 'blue' },
   },
 };
 
@@ -302,7 +317,7 @@ function tree(c: Canvas, p: AreaPal, ox: number, oy: number, variant: number) {
   const t = new Canvas(32, 32);
   t.fillRect(0, 0, 32, 32, 0);
   // shadow at base
-  t.shade(t.ellipse(16, 29, 12, 3.5), 'green', { levels: [0, 0, 1, 1], flat: true });
+  t.shade(t.ellipse(16, 29, 12, 3.5), p.openTrees ? 'slate' : 'green', { levels: [0, 0, 1, 1], flat: true });
   t.shade(t.rect(13, 20, 6, 10), 'brown', { levels: [0, 1, 2, 2], round: 2 });
   const lv = variant ? [1, 2, 3, 4] : [0, 1, 2, 3];
   t.shade(Canvas.union(t.circle(16, 12, 12), t.circle(8, 16, 7), t.circle(24, 16, 7), t.circle(16, 6, 8)), p.tree.ramp, { levels: lv });
@@ -315,7 +330,8 @@ function tree(c: Canvas, p: AreaPal, ox: number, oy: number, variant: number) {
   t.outline({ lit: true });
   // forest floor beneath
   const bg = new Canvas(32, 32);
-  for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) bg.set(x, y, (hash(x, y, 77) < 0.1) !== !!p.sky ? p.grass[1] : p.grass[0]);
+  if (p.openTrees) for (let i = 0; i < 4; i++) grass(bg, p, (i % 2) * T, Math.floor(i / 2) * T, 0, i);
+  else for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) bg.set(x, y, (hash(x, y, 77) < 0.1) !== !!p.sky ? p.grass[1] : p.grass[0]);
   bg.blit(t, 0, 0);
   c.blit(bg, ox, oy);
 }
@@ -612,6 +628,7 @@ function outdoor(area: string): Tileset {
   if (area === 'market') { marketTown(b, p); skyLift(b); }
   if (area === 'galehook') cliffTown(b);
   if (area === 'palefrost') snowTown(b);
+  if (area === 'lighthouse') lightIsle(b, (c, x, y, frame) => waterTile(c, p, x, y, 15, frame, bankKind));
   if (area === 'market' || area === 'wickham') ferry(b);
   return b.build();
 }
@@ -795,5 +812,5 @@ function interiorSet(): Tileset {
 }
 
 export function buildTilesets(): Record<string, Tileset> {
-  return { wickham: outdoor('wickham'), mossback: outdoor('mossback'), cindermouth: outdoor('cindermouth'), market: outdoor('market'), galehook: outdoor('galehook'), palefrost: outdoor('palefrost'), interior: interiorSet() };
+  return { wickham: outdoor('wickham'), mossback: outdoor('mossback'), cindermouth: outdoor('cindermouth'), market: outdoor('market'), galehook: outdoor('galehook'), palefrost: outdoor('palefrost'), lighthouse: outdoor('lighthouse'), interior: interiorSet() };
 }
