@@ -385,6 +385,56 @@ export const TRAINER_LIST: TrainerData[] = [
     after: ['That boat brought supplies for two. The last crate was full of children\'s books. I put it back where I found it.'],
   },
 
+  // ── The Unlit Lighthouse ─────────────────────────────────
+  {
+    id: 'hush_i', name: 'Hush Agent', title: 'The Hush', sprite: 'hush', ai: 'trainer', reward: 1200, music: 'hush',
+    team: [
+      { species: 'belfright', level: 44, moves: ['midnight_toll', 'arc_lash', 'night_peal', 'gloom_bite'] },
+      { species: 'samovarr', level: 43, moves: ['ember_spray', 'kettle_shriek', 'high_tea', 'kiln_breath'] },
+      { species: 'yarnulf', level: 44, moves: ['cold_snap', 'headbutt', 'snow_pounce', 'unravel'] },
+      { species: 'shroudsail', level: 45, moves: ['night_peal', 'tidal_ring', 'bottle_rocket', 'hex_whisper'] },
+      { species: 'foundrake', level: 43, moves: ['ladle_pour', 'rockfall', 'bellows_blast', 'rivet_ram'] },
+    ],
+    intro: ['We had a kitchen like this. There were five of us at the table, and then there were four. I asked him to take the table.'],
+    defeat: ['There was a green jug. I had forgotten the green jug.'],
+    after: ['...'],
+  },
+  {
+    id: 'hush_j', name: 'Hush Agent', title: 'The Hush', sprite: 'hush2', ai: 'trainer', reward: 1200, music: 'hush',
+    team: [
+      { species: 'figurehaunt', level: 44, moves: ['long_lament', 'night_peal', 'tidal_ring', 'bottle_rocket'] },
+      { species: 'aurorabbit', level: 44, moves: ['northern_ribbon', 'kite_string', 'drift_ride', 'snow_pounce'] },
+      { species: 'conchord', level: 44, moves: ['tidal_ring', 'undertow', 'sea_shanty', 'brine_slap'] },
+      { species: 'hollowstag', level: 45, moves: ['dusk_charge', 'thorn_lash', 'quick_dash', 'gloom_bite'] },
+      { species: 'foundrake', level: 43, moves: ['ladle_pour', 'rockfall', 'bellows_blast', 'rivet_ram'] },
+    ],
+    intro: ['I sat beside a bed for a whole winter. I do not know whose. I only know that I would do it again, and I cannot say why.'],
+    defeat: ['She had cold hands. She always had such cold hands.'],
+    after: ['...'],
+  },
+  {
+    id: 'hush_k', name: 'Hush Agent', title: 'The Hush', sprite: 'hush', ai: 'trainer', reward: 1300, music: 'hush',
+    team: [
+      { species: 'belfright', level: 41, moves: ['midnight_toll', 'arc_lash', 'night_peal', 'gloom_bite'] },
+      { species: 'moorwhal', level: 40, moves: ['homecoming', 'anchor_drop', 'tidal_ring', 'undertow'] },
+      { species: 'foundrake', level: 41, moves: ['ladle_pour', 'rockfall', 'bellows_blast', 'rivet_ram'] },
+    ],
+    intro: ['You have lit them all again. Do you know how long it took us to get used to the dark?'],
+    defeat: ['It is so bright. I can see how old my hands are.'],
+    after: ['...'],
+  },
+  {
+    id: 'hush_l', name: 'Hush Agent', title: 'The Hush', sprite: 'hush2', ai: 'trainer', reward: 1300, music: 'hush',
+    team: [
+      { species: 'shroudsail', level: 40, moves: ['night_peal', 'tidal_ring', 'bottle_rocket', 'hex_whisper'] },
+      { species: 'yarnulf', level: 40, moves: ['cold_snap', 'headbutt', 'snow_pounce', 'unravel'] },
+      { species: 'verdantome', level: 41, moves: ['page_cut', 'last_chapter', 'thorn_lash', 'gust_lane'] },
+    ],
+    intro: ['...Gently.'],
+    defeat: ['...'],
+    after: ['...'],
+  },
+
   // ── Act 4 ────────────────────────────────────────────────
   {
     id: 'hush_e', name: 'Hush Agent', title: 'The Hush', sprite: 'hush', ai: 'trainer', reward: 900, music: 'hush',

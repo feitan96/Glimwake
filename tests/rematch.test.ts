@@ -39,7 +39,7 @@ describe('rebattle list', () => {
   });
 
   it('knows which battles are doubles', () => {
-    expect(REMATCH_LIST.filter(isDouble).map((r) => r.trainer)).toEqual(['brannoc', 'ysolde', 'kestra', 'edda', 'twins', 'hush_a', 'haul_crew', 'lamp_patrol', 'rope_team', 'hush_e', 'firewood_crew', 'hush_g', 'lamp_walkers']);
+    expect(REMATCH_LIST.filter(isDouble).map((r) => r.trainer)).toEqual(['brannoc', 'ysolde', 'kestra', 'edda', 'twins', 'hush_a', 'haul_crew', 'lamp_patrol', 'rope_team', 'hush_e', 'firewood_crew', 'hush_g', 'lamp_walkers', 'hush_k']);
   });
 });
 

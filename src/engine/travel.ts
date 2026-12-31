@@ -8,9 +8,10 @@ import type { Facing, GameState } from './state';
 /** Set once a save knows about the map, so old saves are only filled in a single time. */
 const MAP_READY = 'travel_map';
 
-/** The marker a map belongs to. Houses count as the town around them. */
+/** The marker a map belongs to. Houses count as the town around them, and the lighthouse as its island. */
 export function placeOf(map: string): PlaceData | undefined {
-  return PLACES[map] ?? PLACES[MAPS[map]?.area];
+  const area = MAPS[map]?.area;
+  return PLACES[map] ?? PLACES[area] ?? PLACE_LIST.find((p) => MAPS[p.map].area === area);
 }
 
 export const isFound = (s: Pick<GameState, 'flags'>, map: string): boolean => !!s.flags[foundFlag(map)];

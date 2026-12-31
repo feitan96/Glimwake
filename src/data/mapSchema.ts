@@ -1,5 +1,7 @@
 import type { Facing, TimeOfDay } from '../engine/state';
 
+export type { Facing };
+
 export type Habitat = 'fern' | 'floor' | 'grass' | 'garden' | 'sand' | 'dock' | 'shore' | 'water' | 'shallows' | 'rock' | 'ice';
 
 export type Cond =
@@ -45,6 +47,7 @@ export type Cmd =
   | { quest: string; stage?: number; done?: boolean }
   | { chapter: string; sub?: string }
   | { autosave: true }
+  | { beam: Cmd[] } // runs these once the map's beam reaches its goal
   | { race: string } // starts one of the map's races
   | { shake: number }
   | { flash: true }
@@ -141,11 +144,20 @@ export interface RaceDef {
   lose: Cmd[];
 }
 
+/** Light that mirrors carry through a room. Each mirror leans one way, or the other while its flag is set. */
+export interface BeamDef {
+  x: number; // where the light comes in
+  y: number;
+  dir: Facing;
+  goal: { x: number; y: number };
+  mirrors: Array<{ x: number; y: number; flag: string }>;
+}
+
 export interface MapData {
   id: string;
   name: string;
   area: string; // area id for evolution/location rules
-  tileset: 'wickham' | 'mossback' | 'cindermouth' | 'market' | 'galehook' | 'palefrost' | 'lighthouse' | 'interior';
+  tileset: 'wickham' | 'mossback' | 'cindermouth' | 'market' | 'galehook' | 'palefrost' | 'lighthouse' | 'interior' | 'tower';
   music: string;
   nightMusic?: string;
   battleBg: string;
@@ -158,6 +170,7 @@ export interface MapData {
   objects?: Array<{ x: number; y: number; tile: string; frames?: string[]; cond?: Cond; small?: boolean; walk?: boolean }>; // 2x2 tiles, or one if small. frames: more tiles to cycle through. walk: open along the bottom
   winds?: WindDef[];
   races?: RaceDef[];
+  beam?: BeamDef;
   warps: WarpDef[];
   npcs: NpcDef[];
   signs?: Array<{ x: number; y: number; text: string[] }>;

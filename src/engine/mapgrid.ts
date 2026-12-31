@@ -126,10 +126,17 @@ const IN: Record<string, CharDef> = {
   D: { kind: 'interior', tile: 'i_desk', solid: true },
   N: { kind: 'interior', tile: 'i_nets', solid: true },
   A: { kind: 'interior', tile: 'i_anvil', solid: true },
+  // The lighthouse: Lise's rugs, and the stairs between the floors.
+  ...Object.fromEntries([1, 2, 3, 4].map((n) => [String(n), { kind: 'interior', tile: `i_patch_${n}` } as CharDef])),
+  U: { kind: 'interior', tile: 'i_stairs_up' },
+  V: { kind: 'interior', tile: 'i_stairs_down' },
 };
 
+/** Rooms use other tile letters than the world outside. */
+export const isRoom = (map: Pick<MapData, 'tileset'>): boolean => map.tileset === 'interior' || map.tileset === 'tower';
+
 export function charDefs(map: MapData): Record<string, CharDef> {
-  return map.tileset === 'interior' ? IN : OUT;
+  return isRoom(map) ? IN : OUT;
 }
 
 const PATH_SAME = new Set([':', 'l', 'B', 's', 'e', 'x', '=', 'i', 'd', 'S', 'H', 't']);
@@ -333,7 +340,7 @@ export function buildMap(map: MapData, names: Record<string, number>, check: (c:
           if (c === '~') nearWater = true;
           if (c === 'r') nearRock = true;
         }
-      if (nearWater && map.rows[y][x] !== 'w' && map.rows[y][x] !== 't' && map.tileset !== 'interior') habitats[i].push('shore');
+      if (nearWater && map.rows[y][x] !== 'w' && map.rows[y][x] !== 't' && !isRoom(map)) habitats[i].push('shore');
       if (nearRock) habitats[i].push('rock');
     }
 

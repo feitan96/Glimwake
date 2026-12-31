@@ -59,7 +59,7 @@ const big = (draw: (t: Canvas) => void): Painter => (c) => { const t = new Canva
 const TOWER = { w: 3, h: 5 };
 
 /** The Unlit Lighthouse, 96x160. The door fills the bottom middle block. */
-function tower(): Canvas {
+function tower(open = false): Canvas {
   const t = new Canvas(96, 160);
   const half = (y: number) => 23 + ((y - 50) / 110) * 20; // it widens toward the ground
   const wall = t.poly([[48 - half(50), 50], [48 + half(50), 50], [48 + half(156), 156], [48 - half(156), 156]]);
@@ -91,6 +91,10 @@ function tower(): Canvas {
   for (const x of [42, 47, 48, 54]) t.fillRect(x, 133, 1, 24, col('brown', 0));
   for (const y of [139, 150]) t.fillRect(37, y, 23, 2, col('gold', 0));
   t.fillRect(45, 145, 2, 3, col('gold', 2)); t.fillRect(50, 145, 2, 3, col('gold', 2)); t.fillRect(37, 157, 23, 2, col('gold', 2));
+  if (open) { // stairs going up, and light from the first landing
+    t.flat(t.poly([[36, 158], [36, 138], [41, 132], [48, 130], [55, 132], [60, 138], [60, 158]]), INK(0));
+    for (let i = 0; i < 6; i++) t.fillRect(38 + i, 155 - i * 4, 21 - i * 2, 3, col(i < 3 ? 'gold' : 'brown', i < 3 ? 1 - (i >> 1) : 2)); t.fillRect(38, 157, 21, 2, col('gold', 2));
+  }
   t.outline();
   return t;
 }
@@ -133,6 +137,8 @@ export function lightIsle(b: TileBuilder, water: Water): void {
     t.shade(t.poly([[3, 15], [3, 6], [5, 2], [8, 1], [11, 2], [13, 6], [13, 15]]), 'slate', { levels: [0, 1, 2, 2], round: 3 });
     t.fillRect(6, 7, 5, 1, col('slate', 0)); t.fillRect(6, 9, 4, 1, col('slate', 0)); t.fillRect(7, 4, 2, 2, col('gold', 1)); t.fillRect(5, 1, 5, 1, WHITE); t.fillRect(2, 14, 3, 1, WHITE);
   }));
+  const openDoor = tower(true);
+  b.add2x2('tower_open', (c) => { for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) c.set(x, y, openDoor.get(32 + x, 128 + y)); });
   const whole = tower();
   for (let by = 0; by < TOWER.h; by++) for (let bx = 0; bx < TOWER.w; bx++) b.add2x2(`tower_${bx}_${by}`, (c) => {
     for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) c.set(x, y, whole.get(bx * 32 + x, by * 32 + y));

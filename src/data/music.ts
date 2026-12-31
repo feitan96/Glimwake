@@ -301,6 +301,17 @@ export const SONGS: Record<string, SongData> = {
     ],
   },
 
+  // The Unlit Lighthouse — "Hundred-Year Dark": the lullaby's first notes, far apart, over a bass that climbs like stairs.
+  lighthouse: {
+    bpm: 72, stepsPerBeat: 4, loop: true,
+    tracks: [
+      { wave: 'triangle', vol: 0.16, notes: 'A4:4 C5:4 B4:8 | .:16 | A4:4 C5:4 E5:8 | .:16 | F5:6 E5:2 C5:8 | .:16 | D5:4 C5:4 B4:8 | .:16' },
+      { wave: 'pulse12', vol: 0.03, notes: ['A3 E4 A4 B4', 'A3 E4 C5 B4', 'F3 C4 A4 C5', 'F3 C4 G4 A4', 'D3 A3 F4 A4', 'D3 A3 E4 F4', 'E3 B3 E4 G#4', 'E3 B3 D4 E4'].map((n) => arp(n, 16)).join(' ') },
+      { wave: 'triangle', vol: 0.15, notes: 'A2:8 B2:8 C3:8 E3:8 F2:8 G2:8 A2:8 C3:8 D2:8 E2:8 F2:8 A2:8 E2:8 G#2:8 B2:16' },
+      { wave: 'noise', vol: 0.012, notes: rep('h:1 .:15', 8) },
+    ],
+  },
+
   // The last echo — "The Big Light Goes Round": the humming tune with all its notes, and the words left out.
   lullaby: {
     bpm: 72, stepsPerBeat: 4, loop: true,

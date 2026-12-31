@@ -99,7 +99,7 @@ side. A tip explains this near the first wild Glim, and Journal > Sneaking keeps
 | 4 | Drowned Market and Sunken Streets ✅ | blue-green, rust, lantern gold | "Coins Under Water" (swung) | 16–23 | Ysolde |
 | 5 | Galehook and its cliffs ✅ | pale sky, slate, straw yellow | "Kites at the Edge" (bright, fast) | 26–32 | Kestra |
 | 6 | Palefrost (town ✅, snowfields ✅, echo-rooms ✅) | white, ice blue, lavender shade | "What Was Her Name" (sparse waltz) | 31–37 | Edda |
-| 7 | The Sea Road ✅ and the Unlit Lighthouse ⬜[M5] | ink blue, gold light | "The Long Way Over", then "Hundred-Year Dark" | 37–47 | Rowan |
+| 7 | The Sea Road ✅ and the Unlit Lighthouse (three floors ✅, crown ⬜[M5]) | ink blue, gold light | "The Long Way Over", then "Hundred-Year Dark" | 37–47 | Rowan |
 
 ### Area details
 
@@ -263,8 +263,18 @@ experiments), so everything and everybody wears a paper name tag.
 - Secrets: a gap in the bushes north-east of the tower, one in the south-west, and something in the snow of the north beach.
 - Music: "The Long Way Over", and "Hard as a Plate" at night.
 
-**The Unlit Lighthouse** [M5] — final dungeon, climbing floors of memory:
-each floor is a remembered room of Orlo's life.
+**The Unlit Lighthouse** — final dungeon, climbing floors of memory: each floor is a remembered room of Orlo's life.
+Three floors are built ✅ (`src/data/maps/lighthouse.ts`), the crown is not [M5]. No wild Glims live here.
+- Every floor works the same way: a puzzle, then a Hush battle beside a grey lantern, then a memory, and the mist on the
+  stairs clears. A stove on every floor heals. One Starglass Lantern lies on each; there are only these three.
+- **The Summer Kitchen** ✅: the floor is the sea, and some rugs are crocodiles. Lise's echo shows the way over them, and shows it
+  again at the chalk footprints. A wrong rug puts the player back on the shore.
+- **The Long Winter** ✅: eight mirrors carry the winter sun to the glass star by Lise's bed. Each mirror leans one way or the
+  other. The beam is worked out in `src/engine/beam.ts`; it can take one way only, and two mirrors are not needed.
+- **The Last Night** ✅: young Orlo puts out five lamps. They only come back in the opposite order, and a mistake puts them all
+  out. The keeper's log shows the memory again.
+- `tests/lighthouse.test.ts` proves that every puzzle can be solved, from any mess.
+- Music: "Hundred-Year Dark".
 
 ---
 
@@ -417,9 +427,14 @@ Built so far (`src/data/maps/theLight.ts`):
 3. ✅ Over the ice at night to the lighthouse door. Rowan keeps it for Orlo, politely, and bars it from the inside. He
    hums three lines of the goose song; the fourth does not come.
 
-Still to build: the Lighthouse itself. Each floor is a memory: Orlo and Lise, Lise's illness, the night
-Orlo put out the light so no one would have to remember her. Warden **Rowan**
-blocks the stairs (Tamsin talks him down after the battle). At the top, Orlo,
+4. ✅ Tamsin, at the inn in Palefrost, knows all four lines and goes ahead. She sings the song at the door, flat on "spoon".
+   Rowan finishes it from inside, forgets the bar, and wanders back up. She stays at the door, so that nobody leaves
+   without a hug. Saves from before the tower was built go on from here.
+5. ✅ Three floors of memory: Orlo and Lise, Lise's illness, and the night Orlo put out the light so no one would have
+   to miss her. The Hush agents came to him by their own choice, and each says what they wanted to forget.
+6. ✅ Rowan sits on the stairs under the lamp room. The last line hurts, and he would like to keep it. He needs more time.
+
+Still to build: Warden **Rowan** blocks the stairs (Tamsin talks him down after the battle). At the top, Orlo,
 gently: "I only wanted it to stop hurting." Final battle beside the legendary.
 
 **Ending choice:**
@@ -565,7 +580,7 @@ level can be learned or relearned any time outside battle, later ones show their
 `chance = (1 − ⅔·hp/maxHp) · rate/255 · lantern · status · timing · difficulty`,
 clamped to 1–100%. Status: Sleep ×2, others ×1.5. Timing input: a shrinking ring;
 press Z when it meets the lantern. Perfect ×1.25, Good ×1.1, Miss ×1.0.
-Lanterns: Tin ×1.0, Brass ×1.5, Silver ×2.0 (Lenna, 1000), Starglass ×3.5 [M5].
+Lanterns: Tin ×1.0, Brass ×1.5, Silver ×2.0 (Lenna, 1000), Starglass ×3.5 (three, in the lighthouse).
 Tin Lanterns are endless on Story and Normal (shown as ∞) and counted on Hard.
 
 ### Enemy AI
@@ -784,7 +799,8 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
 | All Wardens in doubles, battle info pages, menu number keys, status effects in the journal | ✅ M4 |
 | The Vigil: five nights, the Long Watch, forge and rewards; the first three are required after Brannoc | ✅ before M5 |
 | The Sea Road: a sea that freezes at night, the lighthouse island, the start of Act 6 | ✅ M5 |
-| The lighthouse floors, Warden Rowan, Orlo, endings, legendaries, post-game | ⬜ M5 |
+| The lighthouse floors: rugs, mirrors and lamps, the Hush on the stairs, Starglass Lanterns | ✅ M5 |
+| Warden Rowan, Orlo, endings, legendaries, post-game | ⬜ M5 |
 
 ---
 
@@ -855,9 +871,9 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
 - `npm test`: rules (damage, types, capture, XP, evolution, saves) and data
   references (every move, item, map, script and sprite id must exist).
 - `npm run simulate`: about 69,000 battles. Even matrices at levels 9, 16, 24 and 34 (evolved),
-  then whole journeys through Acts 1 to 5 and over the Sea Road for each starter, difficulty and skill level. Fails
+  then whole journeys through Acts 1 to 5, over the Sea Road and up the lighthouse for each starter, difficulty and skill level. Fails
   on engine errors or stalemates. Parts 1 to 5 can run side by side (`npm run simulate -- 2`).
-- `tests/fixtures/`: real saves from the end of Milestone 2 and of Chapters 2, 3, 4 and 5. They must
+- `tests/fixtures/`: real saves from the end of Milestone 2 and of Chapters 2, 3, 4 and 5, and from the barred lighthouse door. They must
   always load and be able to continue.
 - `npm run playtest` (needs `npm run dev` and Microsoft Edge): a bot plays the
   chapter with real key presses, takes screenshots and fails on console errors.
@@ -913,6 +929,7 @@ Tamsin 2 98% / 90%.
 | Snowfields trainers | 90-93% | 27-65% | 100% | 56-76% |
 | Hush pair (Act 5) | 91% | 65% | 100% | 72% |
 | Sea Road trainers | 85-94% | 19-70% | 99-100% | 54-73% |
+| Lighthouse Hush agents | 85-89% | 37-45% | 99-100% | 41-48% |
 
 Toadstoic is kept out of late single battles: with it Sedge took 25 turns. Frode and Nettie have the longest now (22 and 21).
 On Hard Tamsin 1 is won 20% of the time, but losing to her is allowed.

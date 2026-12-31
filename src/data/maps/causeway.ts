@@ -1,5 +1,5 @@
 import type { Cmd, Cond, MapData } from '../mapSchema';
-import { doorScene, doorAfter } from './theLight';
+import { atTheDoor, doorAfter, doorScene } from './theLight';
 
 const tag = (x: number, y: number, text: string | string[]): { x: number; y: number; script: Cmd[] } => ({ x, y, script: [{ say: text }] });
 
@@ -134,7 +134,9 @@ export const causeway: MapData = {
     '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
   ],
   objects: [
-    ...[0, 1, 2, 3, 4].flatMap((by) => [0, 1, 2].map((bx) => ({ x: TOWER_AT.x + bx * 2, y: TOWER_AT.y + by * 2, tile: `tower_${bx}_${by}` }))),
+    ...[0, 1, 2, 3, 4].flatMap((by) => [0, 1, 2].map((bx) => ({ x: TOWER_AT.x + bx * 2, y: TOWER_AT.y + by * 2, tile: `tower_${bx}_${by}` }))).filter((o) => o.tile !== 'tower_1_4'),
+    { x: TOWER_AT.x + 2, y: TOWER_AT.y + 8, tile: 'tower_1_4', cond: { not: { flag: 'lighthouse_open' } } },
+    { x: TOWER_AT.x + 2, y: TOWER_AT.y + 8, tile: 'tower_open', walk: true, cond: { flag: 'lighthouse_open' } },
     ...WAY_LAMPS.flatMap(([flag, x, y]) => [
       { x, y, small: true, tile: 'marklamp', cond: { not: { flag } } }, { x, y, small: true, tile: 'marklamp_lit', cond: { flag } },
     ]),
@@ -162,7 +164,7 @@ export const causeway: MapData = {
     tag(25, 56, '"INGE. Keeper for thirty winters. She painted the stripes, and then painted them again."'),
     tag(28, 56, ['The last stone had a name too. Somebody has rubbed it away, slowly, the way you would wash a cup.', 'A mug of tea stands in front of it, frozen solid. It smells burnt.']),
   ],
-  triggers: [{ x: 22, y: 50, w: 2, cond: { quest: 'light', stage: 2, done: false }, script: doorScene }],
+  triggers: [{ x: 22, y: 50, w: 2, cond: { quest: 'light', stage: 2, done: false }, script: doorScene }, ...atTheDoor.triggers],
   items: [
     { id: 'cw_wreck', x: 33, y: 14, item: 'silver_lantern', n: 3 },
     { id: 'cw_rock', x: 14, y: 24, item: 'forge_tonic', n: 3 },
@@ -179,6 +181,7 @@ export const causeway: MapData = {
     { id: 'jonas', sprite: 'jonas', name: 'Jonas', x: 13, y: 47, facing: 'left', script: jonas },
     { id: 'olaug', sprite: 'olaug', name: 'Olaug', x: 19, y: 50, facing: 'down', trainer: 'olaug', sight: 2 },
     { id: 'frode', sprite: 'frode', name: 'Frode', x: 32, y: 58, facing: 'left', trainer: 'frode', sight: 5 },
+    ...atTheDoor.npcs,
   ],
   spawns: [
     { species: 'conchord', habitat: ['sand', 'shore'], levels: [38, 40], weight: 16, time: ['morning', 'day', 'evening'] },

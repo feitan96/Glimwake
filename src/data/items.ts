@@ -20,6 +20,7 @@ export const ITEM_LIST: ItemData[] = [
   { id: 'tin_lantern', name: 'Tin Lantern', pocket: 'lantern', price: 150, description: 'A basic lantern for bonding with wild Glims.', use: { kind: 'lantern', multiplier: 1 }, usableInBattle: true },
   { id: 'brass_lantern', name: 'Brass Lantern', pocket: 'lantern', price: 500, description: 'A warm brass lantern. Bonding is 1.5x as likely.', use: { kind: 'lantern', multiplier: 1.5 }, usableInBattle: true },
   { id: 'silver_lantern', name: 'Silver Lantern', pocket: 'lantern', price: 1000, description: 'A bright silver lantern from the Drowned Market. Bonding is twice as likely.', use: { kind: 'lantern', multiplier: 2 }, usableInBattle: true },
+  { id: 'starglass_lantern', name: 'Starglass Lantern', pocket: 'lantern', price: 0, description: 'Made from the glass of the great lighthouse. Bonding is 3.5x as likely. There are only three.', use: { kind: 'lantern', multiplier: 3.5 }, usableInBattle: true },
   { id: 'lucky_float', name: 'Lucky Float', pocket: 'key', price: 0, description: "Fisher Dunn's lucky float. Painted with a smiling fish." },
   { id: 'lamplighter_badge', name: 'Lamplighter Pin', pocket: 'key', price: 0, description: 'A brass pin shaped like a flame. Proof you are a Lamplighter.' },
   { id: 'glowing_page', name: 'Glowing Page', pocket: 'key', price: 0, description: "A page of an old newspaper. It soaked up the lighthouse's light and shines after dark." },

@@ -394,5 +394,6 @@ export const CHARACTERS: Record<string, CharSpec> = {
   anders_young: { skin: FAIR, hair: ['brown', 2], style: 'short', top: ['slate', 1], bottom: ['slate', 1], shoes: ['ink', 1], coat: true, accent: { tone: ['purple', 2], kind: 'scarf' } },
   greta_small: { skin: FAIR, hair: ['gold', 2], style: 'bob', top: ['blue', 3], bottom: ['blue', 1], shoes: ['ink', 1], coat: true, accent: { tone: ['frost', 1], kind: 'scarf' } },
   emil_small: { skin: FAIR, hair: ['gold', 1], style: 'curly', top: ['green', 2], bottom: ['brown', 1], shoes: ['ink', 1], hat: { tone: ['red', 2], kind: 'beanie' } },
+  lise: { skin: TAN, hair: ['brown', 2], style: 'ponytail', top: ['gold', 1], bottom: ['gold', 0], shoes: ['red', 2], coat: true, accent: { tone: ['blue', 3], kind: 'scarf' } },
   wenna: { skin: FAIR, hair: ['ink', 4], style: 'bun', top: ['purple', 1], bottom: ['purple', 1], shoes: ['ink', 1], coat: true, glasses: true },
 };

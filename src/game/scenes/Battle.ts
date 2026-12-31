@@ -50,7 +50,7 @@ interface Mon {
 
 const BACK = Symbol('back');
 /** First of the two frames (unlit, lit) in ui/lanterns; tin is 0. */
-const LANTERN_FRAME: Record<string, number> = { brass_lantern: 2, silver_lantern: 4 };
+const LANTERN_FRAME: Record<string, number> = { brass_lantern: 2, silver_lantern: 4, starglass_lantern: 6 };
 /** Particle frame used by each type. */
 const PFRAME: Record<TypeId, number> = { ember: 2, tide: 3, grove: 2, stone: 0, volt: 4, gale: 6, frost: 1, shade: 3, plain: 4 };
 const EFF_COLOR = { strong: UI.hpGood, weak: UI.hpLow, neutral: UI.textDim };
