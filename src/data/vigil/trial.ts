@@ -8,3 +8,9 @@ export const TRIAL_TEAM: Array<{ species: string; level: number; moves: string[]
   { species: 'mimicrate', level: 20, moves: ['crate_slam', 'pebble_toss', 'iron_hide', 'rockfall'] },
   { species: 'snailor', level: 20, moves: ['splash_shot', 'brine_slap', 'bubble_veil', 'shelter'] },
 ];
+
+/** Five more with their usual moves, for the nights with room for twelve. */
+export const TRIAL_CROWD = [
+  { species: 'rivetoad', level: 19 }, { species: 'teakit', level: 19 }, { species: 'scarfox', level: 19 },
+  { species: 'buzzbat', level: 19 }, { species: 'kitefinch', level: 19 },
+];

@@ -6,16 +6,16 @@ import { hex, RAMPS, UI } from '../../data/palette';
 import { SPECIES } from '../../data/species';
 import { REACTIONS, TYPE_INFO } from '../../data/types';
 import { BUILD_LIST, BUILDS } from '../../data/vigil/builds';
-import type { BuildId, VigilField } from '../../data/vigil/schema';
+import { GATE_NAME, type BuildId, type VigilField } from '../../data/vigil/schema';
 import { NIGHT_LIST } from '../../data/vigil/nights';
 import { TIPS, type TipId } from '../../data/vigil/words';
 import { VIGIL_FIELDS } from '../../data/vigil/fields';
-import { displayName } from '../../engine/glim';
+import { displayName, type GlimInstance } from '../../engine/glim';
 import type { BuiltMap } from '../../engine/mapgrid';
 import { attackReach, stancesOf, type Stance } from '../../engine/vigil/moves';
 import { builtField, startVigil } from '../../engine/vigil/setup';
 import { levelCap } from '../../engine/levelCap';
-import { boonsOf, nightOpen, rewardNight, type Volunteer } from '../../engine/vigil/progress';
+import { boonsOf, MAX_BRING, nightOpen, rewardNight, rewardWatch, type Volunteer } from '../../engine/vigil/progress';
 import { GLOW_RANGE, LEASH, STEPS_PER_SECOND, type DimUnit, type GlimUnit, type Vigil, type VigilEvent } from '../../engine/vigil/vigil';
 import { audio } from '../audio';
 import { input, type Handler } from '../input';
@@ -28,13 +28,15 @@ import { vigilForge } from '../vigilForge';
 import { vigilPrep } from '../vigilPrep';
 import { morningRewards } from '../vigilRewards';
 import {
-  BUILD_FRAMES, buildCard, CARD_W, glimCard, HELP_PAGE, nightPage, REACTIONS_PAGE, STANCE_NAME, strongAgainst, structuresPage, summary, tipsFor, TRAY_KEYS, vigilPages, waveCard,
+  BUILD_FRAMES, buildCard, CARD_W, clockText, glimCard, HELP_PAGE, nightPage, REACTIONS_PAGE, STANCE_NAME, strongAgainst, structuresPage, summary, tipsFor, TRAY_KEYS, vigilPages, waveCard,
 } from '../vigilInfo';
 
 const TILE = 16;
 const TOP = 14; // height of the bar above the field
 const TRAY_Y = 222;
-const CELL = W / TRAY_KEYS.length;
+/** Structures and the first Glims share one row of cells. With more Glims, theirs are half as high and in two rows. */
+const CELL = W / (BUILD_LIST.length + MAX_BRING);
+const TRAY_H = 48;
 const MAX_STEPS = 12; // per frame, so a slow moment does not turn into a jump
 const FAST = 2;
 const HOLD_DELAY = 200; // ms before a held arrow repeats
@@ -72,6 +74,7 @@ interface Cell {
   note: Phaser.GameObjects.BitmapText;
   icon: Phaser.GameObjects.Image;
   strong: Phaser.GameObjects.BitmapText;
+  small?: boolean;
 }
 
 /** Comes from the world. Without it the Vigil is a test on the dev server, with a copy of a save. */
@@ -93,6 +96,8 @@ export class VigilScene extends Phaser.Scene {
   private busy = true;
   private acc = 0;
   private built!: BuiltMap;
+  private fieldId = '';
+  private gateMarks: Phaser.GameObjects.BitmapText[] = [];
   private names!: Record<string, number>;
   private layers: Phaser.Tilemaps.TilemapLayer[] = [];
   private views = new Map<number, View>();
@@ -106,6 +111,7 @@ export class VigilScene extends Phaser.Scene {
   private flames: Phaser.GameObjects.Rectangle[] = [];
   private texts!: Record<'time' | 'light' | 'slots' | 'blows' | 'next' | 'state' | 'line', Phaser.GameObjects.BitmapText>;
   private nightBar!: Phaser.GameObjects.Rectangle;
+  private nightBack!: Phaser.GameObjects.Rectangle;
   private tray!: Box;
   private buildCells = new Map<BuildId, Cell>();
   private glimCells: Cell[] = [];
@@ -118,7 +124,7 @@ export class VigilScene extends Phaser.Scene {
   private waves!: Box;
   private wavesKey = '';
   private plan: Plan | null = null;
-  private planRoute: Array<{ x: number; y: number }> = [];
+  private planRoutes: Array<Array<{ x: number; y: number }>> = [];
   private labels: Phaser.GameObjects.BitmapText[] = [];
   private moving: number | null = null;
   private held = 0;
@@ -138,6 +144,8 @@ export class VigilScene extends Phaser.Scene {
     this.views.clear();
     this.buildImgs.clear();
     this.layers = [];
+    this.gateMarks = [];
+    this.fieldId = '';
     this.flames = [];
     this.labels = [];
     this.hoverKey = this.wavesKey = '';
@@ -153,8 +161,7 @@ export class VigilScene extends Phaser.Scene {
       this.tipBox.destroy();
     });
     this.names = this.cache.json.get('tiles/cindermouth') as Record<string, number>;
-    this.built = builtField('cindermouth', this.names);
-    this.drawField();
+    this.drawScene();
     this.drawHud();
     this.begin();
     this.showHud(false);
@@ -163,13 +170,25 @@ export class VigilScene extends Phaser.Scene {
 
   // ── Setting up ──────────────────────────────────────────
 
-  private drawField(): void {
-    const b = this.built;
+  /** The ground of a night. Later nights have another way in. */
+  private drawField(id: string): void {
+    if (id === this.fieldId) return;
+    this.fieldId = id;
+    for (const l of this.layers) l.tilemap.destroy();
+    this.layers = [];
+    const b = this.built = builtField(id, this.names);
     ([[b.ground, 0], [b.deco, 1], [b.over, 900]] as const).forEach(([arr, depth]) => {
       const data = Array.from({ length: b.h }, (_, y) => Array.from(arr.slice(y * b.w, (y + 1) * b.w)));
       const tm = this.make.tilemap({ data, tileWidth: TILE, tileHeight: TILE });
       this.layers.push(tm.createLayer(0, tm.addTilesetImage('t', 'tiles/cindermouth', TILE, TILE, 0, 0)!, 0, 0)!.setDepth(depth) as Phaser.Tilemaps.TilemapLayer);
     });
+    for (const t of this.gateMarks) t.destroy();
+    const gates = Object.entries(VIGIL_FIELDS[id].gates);
+    this.gateMarks = gates.length < 2 ? [] : gates.map(([gate, [at]]) =>
+      this.add.bitmapText(Math.min(at.x * TILE + 12, W - 6), at.y * TILE - 6, 'glim', GATE_NAME[gate].letter, 9).setOrigin(1, 0).setTint(hex(RAMPS.teal[2])).setDepth(1100));
+  }
+
+  private drawScene(): void {
     this.ground = this.add.graphics().setDepth(3);
     this.tint = this.add.rectangle(0, 0, W, 13 * TILE, NIGHT_TINT).setOrigin(0).setDepth(1000).setBlendMode(Phaser.BlendModes.MULTIPLY);
     this.glowTexture();
@@ -200,7 +219,7 @@ export class VigilScene extends Phaser.Scene {
     this.tipBox = ui.box(63);
     ui.rect(this.hud, 0, 0, W, TOP, UI.bg);
     const t = (x: number, y: number, color: string, align: 0 | 0.5 | 1 = 0) => ui.text(this.hud, x, y, '', color).setOrigin(align, 0);
-    ui.rect(this.hud, 104, 5, 80, 4, UI.panelLight);
+    this.nightBack = ui.rect(this.hud, 104, 5, 80, 4, UI.panelLight);
     this.nightBar = ui.rect(this.hud, 104, 5, 1, 4, RAMPS.gold[1]);
     ui.rect(this.hud, 0, TRAY_Y, W, 48, UI.bg);
     this.texts = {
@@ -217,7 +236,7 @@ export class VigilScene extends Phaser.Scene {
       const x = Math.round(i * CELL);
       const w = Math.round((i + 1) * CELL) - x;
       const mid = x + Math.round(w / 2);
-      ui.panel(this.tray, x, TRAY_Y, w, 48, 'dark');
+      ui.panel(this.tray, x, TRAY_Y, w, TRAY_H, 'dark');
       ui.text(this.tray, x + 5, TRAY_Y + 5, TRAY_KEYS[i], UI.accent);
       return {
         icon: this.addTo(this.tray, mid, TRAY_Y + 20, key, frame),
@@ -230,12 +249,33 @@ export class VigilScene extends Phaser.Scene {
     BUILD_LIST.forEach((d, i) => {
       if (builds.includes(d.id)) this.buildCells.set(d.id, cell(i, 'ui/builds', buildFrame(d.id), d.name));
     });
-    this.glimCells = this.v.roster.map(({ glim: g }, i) => cell(BUILD_LIST.length + i, glimKey(this, g.species, g.alt, true), 0, ''));
+    const crowd = this.v.roster.length > MAX_BRING;
+    this.glimCells = this.v.roster.map(({ glim: g }, i) => (crowd ? this.smallCell(i, g) : cell(BUILD_LIST.length + i, glimKey(this, g.species, g.alt, true), 0, '')));
     for (const f of this.flames) f.destroy();
     this.flames = Array.from({ length: this.v.maxFlames }, (_, i) => ui.rect(this.hud, 5 + i * 6, 3, 4, 8, RAMPS.red[4]));
     // The free space of the first nights reminds of the other keys.
     const from = builds.length * CELL + 10;
     if (builds.length < BUILD_LIST.length) ['Z  Choose', 'I  Explain', 'M  Pause'].forEach((s, i) => ui.text(this.tray, from, TRAY_Y + 7 + i * 12, s, UI.textDim));
+  }
+
+  /** A Glim's cell when there are two rows of them. */
+  private smallCell(i: number, g: GlimInstance): Cell {
+    const n = BUILD_LIST.length + (i % MAX_BRING);
+    const x = Math.round(n * CELL);
+    const w = Math.round((n + 1) * CELL) - x;
+    const h = TRAY_H / 2;
+    const y = TRAY_Y + Math.floor(i / MAX_BRING) * h;
+    ui.panel(this.tray, x, y, w, h, 'dark');
+    const icon = this.addTo(this.tray, x + 20, y + 12, glimKey(this, g.species, g.alt, true), 0);
+    ui.text(this.tray, x + 4, y + 3, TRAY_KEYS[BUILD_LIST.length + i], UI.accent);
+    if (icon.height > 16) icon.setScale(16 / icon.height);
+    return {
+      icon,
+      cost: ui.text(this.tray, x + w - 4, y + 3, '', RAMPS.gold[2]).setOrigin(1, 0),
+      note: ui.text(this.tray, x + w - 4, y + 13, '', UI.textDim).setOrigin(1, 0),
+      strong: ui.text(this.tray, x + 4, y + 13, '', UI.hpGood),
+      small: true,
+    };
   }
 
   private addTo(parent: Box, x: number, y: number, key: string, frame: number): Phaser.GameObjects.Image {
@@ -273,6 +313,7 @@ export class VigilScene extends Phaser.Scene {
     for (const b of this.buildImgs.values()) b.destroy();
     this.views.clear();
     this.buildImgs.clear();
+    this.drawField(NIGHT_LIST[this.night].field);
     this.v = startVigil(NIGHT_LIST[this.night].id, this.names, this.team.map((p) => p.glim), {
       difficulty: session.state.difficulty, seed: session.rng.int(1, 2 ** 30), boons: boonsOf(session.state.vigil), stances: this.team.map((p) => p.stance),
     });
@@ -326,7 +367,10 @@ export class VigilScene extends Phaser.Scene {
     const open = NIGHT_LIST.filter((_, k) => nightOpen(vigil, k)).length;
     const i = await ui.menu({
       x: 130, y: 84, w: 220, rowH: 16, title: 'Which night?', cursor: open - 1,
-      items: NIGHT_LIST.map((n, k) => ({ label: `${k + 1}. ${n.name}`, right: k >= open ? 'Locked' : vigil.stars[n.id] ? `Stars ${vigil.stars[n.id]}/3` : 'New', disabled: k >= open })),
+      items: NIGHT_LIST.map((n, k) => {
+        const done = n.endless ? vigil.best.score && `Best ${vigil.best.score}` : vigil.stars[n.id] && `Stars ${vigil.stars[n.id]}/3`;
+        return { label: n.endless ? n.name : `${k + 1}. ${n.name}`, right: k >= open ? 'Locked' : done || 'New', disabled: k >= open };
+      }),
     });
     if (i < 0) return false;
     const night = NIGHT_LIST[i];
@@ -456,6 +500,7 @@ export class VigilScene extends Phaser.Scene {
     const i = await ui.menu({ x: x < 15 ? 316 : 12, y: 20, w: 152, rows: 10, items, onMove: (n) => this.preview(card, items[n].plan ?? null) });
     card.destroy();
     this.plan = null;
+    this.planRoutes = [];
     items[i]?.run();
   }
 
@@ -464,17 +509,17 @@ export class VigilScene extends Phaser.Scene {
     const { x, y } = this.cursor;
     const [px, py] = [x < 15 ? W - CARD_W - 4 : 4, 175];
     this.plan = plan;
-    this.planRoute = [];
+    this.planRoutes = [];
     card.removeAll(true);
     if (!plan) return;
     if ('slot' in plan) return glimCard(card, px, py, plan.slot, plan.stance, this.v, !!this.v.buildAt(x, y), this.v.placeBlock(plan.slot, x, y, plan.stance));
     const refused = this.v.buildBlock(plan.kind, x, y);
     let note = '';
     if (!refused) {
-      this.planRoute = this.v.route('east', { kind: plan.kind, x, y });
-      const further = this.planRoute.length - this.v.route('east').length;
+      this.planRoutes = this.v.gates.map((g) => this.v.route(g, { kind: plan.kind, x, y }));
+      const further = Math.max(...this.planRoutes.map((r, i) => r.length - this.v.route(this.v.gates[i]).length));
       const partner = this.v.partners({ kind: plan.kind, x, y })[0];
-      const through = this.planRoute.some((p) => (p.x === x && p.y === y) || this.v.buildAt(p.x, p.y));
+      const through = this.planRoutes.flat().some((p) => (p.x === x && p.y === y) || this.v.buildAt(p.x, p.y));
       if (partner) note = `Makes ${partner.reaction.name} with the ${BUILDS[partner.build.kind].name}.`;
       else if (through) note = 'Dims will break through here.';
       else note = further > 0 ? `Dims walk ${further} tiles further.` : 'Does not make their way longer.';
@@ -498,10 +543,21 @@ export class VigilScene extends Phaser.Scene {
   }
 
   private async pauseMenu(): Promise<void> {
+    if (this.v.night.endless) return this.watchMenu();
     const i = await ui.menu({ x: 165, y: 80, w: 150, rowH: 16, title: 'Vigil', items: [{ label: 'Go on' }, { label: 'Start over' }, { label: 'Change Glims' }, { label: 'Back to the anvil' }] });
     if (i === 1) this.begin();
     else if (i === 2) await this.prepare(this.night);
     else if (i === 3) await this.camp();
+  }
+
+  /** The Long Watch has no dawn, so the player says when it is enough. */
+  private async watchMenu(): Promise<void> {
+    const begun = this.v.time > 0;
+    const i = await ui.menu({ x: 165, y: 80, w: 150, rowH: 16, title: 'The Long Watch', items: [{ label: 'Go on' }, { label: begun ? 'End the watch' : 'Back to the anvil' }] });
+    if (i !== 1) return;
+    if (!begun) return this.camp();
+    this.v.endWatch();
+    return this.finish();
   }
 
   private async quit(): Promise<void> {
@@ -550,6 +606,7 @@ export class VigilScene extends Phaser.Scene {
   private async finish(): Promise<void> {
     const { won } = this.v.result!;
     this.tipBox.removeAll(true);
+    if (this.v.night.endless) return this.finishWatch();
     if (won) {
       audio.sfx('dawn');
       ui.flash(UI.accent, 900, 0.6);
@@ -576,6 +633,25 @@ export class VigilScene extends Phaser.Scene {
     }
     save();
     const i = await ui.menu({ x: 150, y: 167, w: 180, rowH: 16, cancel: false, parent: b, items: [{ label: 'Try again' }, { label: 'Change Glims' }, { label: 'Back to the anvil' }] });
+    b.destroy();
+    if (i === 1 && (await this.prepare(this.night))) return;
+    if (i) return this.camp();
+    this.begin();
+  }
+
+  /** The end of a Long Watch: the score, and whether it is the best so far. */
+  private async finishWatch(): Promise<void> {
+    audio.sfx('faint');
+    this.tint.setFillStyle(hex(RAMPS.slate[0]));
+    this.draw(0);
+    await ui.wait(1200);
+    const end = rewardWatch(session.state.vigil, this.v);
+    audio.fanfare(end.record ? 'victory' : 'chapter');
+    if (this.v.stats.giants) this.morning = VIGIL_FIELDS[this.v.night.field].morning;
+    save();
+    const b = ui.box(190);
+    summary(b, this.v, 60, 18, 360, end.cinders, end);
+    const i = await ui.menu({ x: 150, y: 167, w: 180, rowH: 16, cancel: false, parent: b, items: [{ label: 'Keep another watch' }, { label: 'Change Glims' }, { label: 'Back to the anvil' }] });
     b.destroy();
     if (i === 1 && (await this.prepare(this.night))) return;
     if (i) return this.camp();
@@ -665,11 +741,14 @@ export class VigilScene extends Phaser.Scene {
         this.tip('broke');
         return audio.sfx('crumble');
       case 'wave': {
-        if (!this.v.night.waves[e.index].boss) return audio.sfx('alert');
+        if (!e.boss) return audio.sfx('alert');
         audio.sfx('giant');
         shakeScreen(this, 700, 0.008);
         return this.say('The ground shakes...');
       }
+      case 'relit':
+        audio.sfx('relight');
+        return this.say(`A flame burns again! ${e.left} are lit.`);
       default: return;
     }
   }
@@ -763,10 +842,10 @@ export class VigilScene extends Phaser.Scene {
   /** Small dots show the way the Dims will take. */
   private drawRoute(): void {
     const phase = Math.floor(this.time.now / 250) % 4;
-    const planned = this.planRoute.length > 0;
+    const planned = this.planRoutes.length > 0;
     const size = planned ? 3 : 2;
     const color = hex(planned ? RAMPS.teal[2] : UI.accent);
-    (planned ? this.planRoute : this.v.route('east')).forEach((p, i) =>
+    for (const route of planned ? this.planRoutes : this.v.gates.map((g) => this.v.route(g))) route.forEach((p, i) =>
       this.ground.fillStyle(color, (i + phase) % 4 === 0 ? 0.9 : planned ? 0.5 : 0.2).fillRect(p.x * TILE + 7, p.y * TILE + 7, size, size));
   }
 
@@ -866,20 +945,23 @@ export class VigilScene extends Phaser.Scene {
     const next = this.v.nextWaves(WAVES_SHOWN);
     // Out of the way of the menu, which opens on the side the lantern is not on.
     const left = this.busy && this.cursor.x < 15;
-    const key = `${left}${next.map((n) => `${n.wave.at}/${Math.ceil(n.in)}`).join()}`;
+    const key = `${left}${next.map((n) => `${n.wave.at}${n.wave.gate}/${Math.ceil(n.in)}`).join()}`;
     if (key === this.wavesKey) return;
     this.wavesKey = key;
     this.waves.removeAll(true);
-    next.forEach(({ wave, in: wait }, i) => waveCard(this.waves, left ? 2 + i * (WAVE_W + 2) : W - 2 - (next.length - i) * (WAVE_W + 2), TOP, WAVE_W, wave, wait));
+    next.forEach(({ wave, in: wait }, i) => waveCard(this.waves, left ? 2 + i * (WAVE_W + 2) : W - 2 - (next.length - i) * (WAVE_W + 2), TOP, WAVE_W, wave, wait, this.v.gates.length > 1));
   }
 
   private drawTexts(): void {
     const { v } = this;
     this.flames.forEach((r, i) => r.setFillStyle(hex(i < v.flames ? RAMPS.red[4] : UI.panelLight)));
+    const endless = !!v.night.endless;
+    this.nightBar.setVisible(!endless);
+    this.nightBack.setVisible(!endless);
     const part = Math.min(1, v.time / v.night.seconds);
     const at = DUSK * 60 + part * NIGHT_HOURS * 60;
     const m = Math.floor(at / 10) * 10;
-    this.texts.time.setText(`${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`);
+    this.texts.time.setText(endless ? `${clockText(v.time)}   Score ${v.score}` : `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`);
     this.nightBar.setSize(Math.max(1, Math.round(80 * part)), 4);
     this.texts.light.setText(`Light ${Math.floor(v.light)}`);
     this.texts.slots.setText(`Glims ${v.glims.length}/${v.night.slots}`);
@@ -897,7 +979,8 @@ export class VigilScene extends Phaser.Scene {
       const busy = r.unit !== null;
       c.cost.setText(busy ? '' : `${r.cost}`);
       c.strong.setText(!busy && next && strongAgainst(r.glim, r.stance, SPECIES[next.wave.species].types) ? '^' : '');
-      c.note.setText(busy ? 'Out' : r.rest > 0 ? `Rest ${Math.ceil(r.rest)}` : STANCE_NAME[r.stance]);
+      const rest = Math.ceil(r.rest);
+      c.note.setText(busy ? 'Out' : rest > 0 ? (c.small ? `${rest}` : `Rest ${rest}`) : c.small ? STANCE_NAME[r.stance][0] : STANCE_NAME[r.stance]);
       c.icon.setAlpha(busy ? 0.3 : r.rest > 0 || v.light < r.cost || v.slotsLeft <= 0 ? 0.45 : 1);
     });
   }

@@ -13,10 +13,11 @@ import { baseDamage } from '../src/engine/damage';
 import { createGlim, defaultMoves } from '../src/engine/glim';
 import { Rng } from '../src/engine/rng';
 import { bestStance, moveRange, stanceAttacks, stancesOf } from '../src/engine/vigil/moves';
-import { boonsOf, buyUpgrade, lastTeam, MAX_BRING, newVigilSave, nightOpen, recruits, rewardNight, stays, whoMayStay } from '../src/engine/vigil/progress';
+import { boonsOf, buyUpgrade, kindsOf, lastTeam, MAX_BRING, MAX_CROWD, maxBring, newVigilSave, nightOpen, recruits, rememberTeam, rewardNight, rewardWatch, stays, whoMayStay } from '../src/engine/vigil/progress';
 import { UPGRADE_LIST } from '../src/data/vigil/upgrades';
 import { newGameState } from '../src/engine/state';
 import { distanceMap, nextStep } from '../src/engine/vigil/paths';
+import { watchGroup } from '../src/engine/vigil/watch';
 import { builtField } from '../src/engine/vigil/setup';
 import { STEPS_PER_SECOND, Vigil, type DimUnit, type VigilEvent } from '../src/engine/vigil/vigil';
 import { playVigil } from '../scripts/vigilBot';
@@ -313,8 +314,8 @@ describe('what the nights add', () => {
     }
   });
 
-  it('every night brings one more Glim', () => {
-    expect(NIGHT_LIST.map((n) => n.slots)).toEqual([4, 5, 6]);
+  it('every night has room for more Glims', () => {
+    expect(NIGHT_LIST.map((n) => n.slots)).toEqual([4, 5, 6, 8, 10, 12]);
     for (const n of NIGHT_LIST) expect(Math.max(...n.waves.map((w) => w.at + w.gap * w.n))).toBeLessThan(n.seconds);
   });
 });
@@ -374,6 +375,19 @@ describe('what lasts after a night', () => {
     expect([0, 1, 2].map((i) => nightOpen(s, i))).toEqual([true, true, false]);
   });
 
+  it('the later nights have room for twelve, and remember them apart from the first seven', () => {
+    expect(NIGHT_LIST.map(maxBring)).toEqual([7, 7, 7, 12, 12, 12]);
+    const many = state(...Array.from({ length: 14 }, () => 20));
+    const list = recruits(many, rng);
+    const s = newVigilSave();
+    const seven = lastTeam(s, list);
+    rememberTeam(s, seven, MAX_BRING);
+    expect(lastTeam(s, list, MAX_CROWD)).toHaveLength(7);
+    rememberTeam(s, list.slice(2, 14).map((r) => ({ glim: r.glim, stance: 'back' })), MAX_CROWD);
+    expect(lastTeam(s, list, MAX_CROWD)).toHaveLength(12);
+    expect(lastTeam(s, list)).toEqual(seven);
+  });
+
   it('people lend Glims only to those who have too few', () => {
     const few = state(20);
     const list = recruits(few, rng);
@@ -415,5 +429,115 @@ describe('what lasts after a night', () => {
     const g = stays(offer[0], 'cindermouth', rng);
     expect(g).toMatchObject({ species: offer[0].species, level: offer[0].level, metAt: 'cindermouth' });
     expect(g.uid).not.toBe(offer[0].uid);
+  });
+});
+
+describe('the later nights and the Long Watch', () => {
+  const crowd = () => ['cocoil', 'puffkin', 'kitefinch', 'rivetoad', 'snailor', 'wickhound'].map((s) => glim(s, defaultMoves(SPECIES_LIST.find((q) => q.id === s)!, 24), 24));
+  const watch = (seed = 5, glims = crowd()): Vigil => new Vigil({
+    night: VIGIL_NIGHTS.cindermouth_watch, field: VIGIL_FIELDS.cindermouth_two_roads, grid: builtField('cindermouth_two_roads', names), glims, seed,
+  });
+
+  it('use both ways in, and the first nights only one', () => {
+    for (const n of NIGHT_LIST) {
+      const v = new Vigil({ night: n, field: VIGIL_FIELDS[n.field], grid: builtField(n.field, names), glims: [] });
+      expect(v.gates).toEqual(NIGHT_LIST.indexOf(n) < 3 ? ['east'] : ['east', 'south']);
+      for (const g of v.gates) expect(v.route(g).at(-1)!.x).toBe(6);
+    }
+  });
+
+  it('nothing can be built where they come in', () => {
+    const v = watch();
+    for (const [x, y] of [[16, 12], [17, 11], [29, 6], [28, 7]]) expect(v.buildBlock('wall', x, y)).toMatch(/come in/);
+    expect(v.buildBlock('wall', 16, 10)).toBeNull();
+  });
+
+  it('every kind in it exists and its info page has room for all of them', () => {
+    for (const n of NIGHT_LIST) {
+      const kinds = [...kindsOf(n), ...(n.endless?.giants ?? [])];
+      expect(kinds.every((id) => SPECIES_LIST.some((s) => s.id === id)), n.id).toBe(true);
+      expect(kindsOf(n).length, n.id).toBeLessThanOrEqual(9);
+    }
+  });
+
+  it('groups never end, get stronger, and every fifth is a giant', () => {
+    const { endless } = VIGIL_NIGHTS.cindermouth_watch;
+    let last = 0;
+    const groups = Array.from({ length: 200 }, (_, i) => {
+      const g = watchGroup(i + 1, last, endless!, ['east', 'south'], rng);
+      expect(g.at).toBeGreaterThan(last);
+      last = g.at;
+      return g;
+    });
+    expect(groups.filter((g) => g.boss)).toHaveLength(40);
+    expect(groups.slice(0, 5).map((g) => !!g.boss)).toEqual([false, false, false, false, true]);
+    for (let i = 5; i < 200; i++) {
+      expect(groups[i].level).toBeGreaterThanOrEqual(groups[i - 5].level);
+      expect(groups[i].hp!).toBeGreaterThan(groups[i - 5].hp!);
+    }
+    expect(groups[199].level).toBeLessThanOrEqual(60);
+  });
+
+  it('always knows the next groups and never sees a dawn', () => {
+    const v = watch(5, []);
+    for (let i = 0; i < 20 * STEPS_PER_SECOND; i++) {
+      v.step();
+      expect(v.nextWaves(3)).toHaveLength(3);
+    }
+    run(v, 600);
+    expect(v.result).toEqual({ won: false, stars: 0 });
+    expect(v.flames).toBe(0);
+  });
+
+  it('a giant is worth five points and lights a flame again, but never more than there were', () => {
+    const v = watch(5, []);
+    const giant = (flames: number): VigilEvent[] => {
+      run(v, 200, (e) => e.some((q) => q.t === 'spawn'));
+      v.flames = flames;
+      Object.assign(v.dims[0], { boss: true, hp: 0.001, status: { id: 'burn', left: 5 } });
+      const all = v.step();
+      v.dims = [];
+      return all;
+    };
+    expect(giant(4)).toContainEqual({ t: 'relit', left: 5 });
+    expect([v.flames, v.score]).toEqual([5, 5]);
+    expect(giant(10).some((e) => e.t === 'relit')).toBe(false);
+    expect([v.flames, v.score, v.stats.giants]).toEqual([10, 10, 2]);
+  });
+
+  it('a giant on another night lights nothing', () => {
+    const v = night([wave('bellowtoad', { boss: true })]);
+    run(v, 1);
+    v.flames = 4;
+    v.dims[0].hp = 0.001;
+    v.dims[0].status = { id: 'burn', left: 5 };
+    run(v, 1);
+    expect([v.stats.giants, v.flames]).toEqual([1, 4]);
+  });
+
+  it('the player can end it, and only the best score is kept', () => {
+    const s = newVigilSave();
+    const v = watch();
+    v.stats.reminded = 60;
+    v.time = 200.7;
+    v.endWatch();
+    expect(v.result).toEqual({ won: false, stars: 0 });
+    expect(rewardWatch(s, v)).toEqual({ record: true, before: { score: 0, seconds: 0 }, cinders: 2 });
+    expect(s).toMatchObject({ best: { score: 60, seconds: 200 }, cinders: 2, stars: {} });
+    v.stats.reminded = 40;
+    expect(rewardWatch(s, v)).toMatchObject({ record: false, cinders: 1 });
+    expect(s.best).toEqual({ score: 60, seconds: 200 });
+  });
+
+  it('an ordinary night cannot be ended early', () => {
+    const v = night([wave('puffkin')]);
+    v.endWatch();
+    expect(v.result).toBeNull();
+  });
+
+  it('nobody holds it forever', () => {
+    const v = playVigil(names, 'cindermouth_watch', 'careful', 'story', 2);
+    expect(v.flames).toBe(0);
+    expect(v.score).toBeGreaterThan(20);
   });
 });

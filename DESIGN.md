@@ -907,7 +907,7 @@ Aurorabbit wins 72% at 34, just above Foundrake (70%); Globbit wins 21% at 24, t
 A tower defense mode with the Glims the player has caught. Agreed with the user: it comes before Milestone 5, and the
 first one is required after Warden Brannoc is beaten. Milestone 6 is balance and polish again, as in the brief.
 
-**Built so far ✅:** the three nights the story will ask for, choosing who comes along, Brannoc's forge, the rewards, and
+**Built so far ✅:** the three nights the story asks for, two more, the endless Long Watch, choosing who comes along, Brannoc's forge, the rewards, and
 the quest that leads there. For testing, the dev server also has it at `/?vigil`, where it plays with a **copy** of a save, in a
 hidden slot of its own (`src/game/vigilDev.ts`). The player's saves never change there. The user played both real time and steps
 of 3 seconds, and chose real time.
@@ -917,6 +917,9 @@ of 3 seconds, and chose real time.
 | 1. First light | Front and Back Glims, Echo | 4 | slow and simple ones |
 | 2. The long wall | Wall, Brazier | 5 | Stone Dims that smash walls, flyers |
 | 3. Eleven blows | Bellows, Hearth, the eleven blows | 6 | hidden and aggressive ones, a giant Bellowtoad |
+| 4. Two roads | a second way in, from the south | 8 | from the east and the south in turn, a giant |
+| 5. The whole town | both ways at the same time | 10 | two giants, one on each road |
+| The Long Watch | no dawn | 12 | more and stronger, without an end |
 
 **Story ✅.** Brannoc's forge roars awake, and its light draws **Dims**: memories the Hush drained, now grey Glims that
 forgot what they were. Nobody kills a Dim. It is reminded, gets its color back and runs home. Three nights by the Great
@@ -930,12 +933,20 @@ have the ticket keep it, and the Vigil is optional for them.
   catches up.
 - In scripts: `{ vigil: true }` opens it, and the condition `{ held: '<night>' }` is true once a night was won.
 
+**The Long Watch ✅** opens after the fifth night (`src/engine/vigil/watch.ts`). Groups keep coming, larger, stronger and faster,
+and every fifth is a giant. Reminding a giant lights one flame again. It ends when the fire goes out or when the player ends it
+with X. Every Dim is one point and a giant five; the best score and its time are saved. It pays 1 Cinder for every 25 points, and no
+XP or new Glims. After at least one giant the player wakes up the next morning, as after a win.
+
+**Two ways in ✅.** Nights 4, 5 and the Long Watch use a second field (`cindermouth_two_roads`). The dots show both ways, and E or
+S on each card and at the edge of the field tells which one a group takes. These nights use only Glims from Acts 1 and 2.
+
 **A night ✅.** One screen of 30 x 13 tiles. Dims walk to the fire, which has 10 flames; each one that arrives puts out one, a
 giant three. Dawn brings back the color of every Dim still there. No flames left: try again, nothing is lost.
 Three stars with at most 1 flame lost, two with at most 5. Each night opens when the one before it is won.
 
-**Who comes along ✅.** Up to 7 Glims from the team and the Vault, one for each key, each at the Front or the Back. The screen
-shows reach, moves and which of tonight's Dims a Glim is strong against, and remembers the last choice. Somebody with fewer than
+**Who comes along ✅.** Up to 7 Glims from the team and the Vault, and up to 12 from the fourth night on, one for each key, each at the Front or the Back. The screen
+shows reach, moves and which of tonight's Dims a Glim is strong against, and remembers the last choice, apart for 7 and for 12. Somebody with fewer than
 7 Glims gets the rest lent by the people of Cindermouth (`src/data/vigil/lent.ts`).
 
 **Rewards ✅** (`src/engine/vigil/progress.ts`)
@@ -946,8 +957,8 @@ shows reach, moves and which of tonight's Dims a Glim is strong against, and rem
   player never bonded with are offered first.
 
 **Brannoc's forge ✅** turns Cinders into upgrades that last (`src/data/vigil/upgrades.ts`): structures with 30 and 60% more HP,
-towers and Hearths 25 and 50% stronger, 25 and 50 more light to begin with, and an eleventh flame. All nights with three stars
-give 42 Cinders and everything costs 65, so the last upgrades take more wins (or the later nights).
+towers and Hearths 25 and 50% stronger, 25 and 50 more light to begin with, and an eleventh flame. Everything costs 65. Three stars
+on the first three nights give 42 Cinders, and on all five 70.
 
 **Time ✅** runs by itself. M pauses, orders can be given while paused, Shift makes it twice as fast, and it stands still while
 a menu or page is open. The rules move in 20 fixed steps a second.
@@ -964,7 +975,7 @@ a menu or page is open. The rules move in 20 fixed steps a second.
 - Before a night: what is new, what can be built and which Dims come. The giant is only hinted at.
 - One line of advice the first time something new happens (kept in the save).
 - In the morning: stars, who reminded the most Dims, the best reaction, and who put out flames. After a loss, one thing to try.
-- Structures always have keys 1 to 4 and Glims 5 to 0 and -, so a key means the same every night.
+- Structures always have keys 1 to 4 and Glims 5 to 0 and -, then Q, E, R, T and F, so a key means the same every night.
 
 **Glims ✅**
 - Contact decides who fights where. The 24 moves with `contact` are for the **Front**, all other attacks for the **Back**. A Glim
@@ -991,10 +1002,12 @@ tile back and shakes a little of the grey off it.
 attack them, sleepy ones nap, hidden ones stay unseen until a Glim or the lantern is near. Gale Dims fly over walls, and
 Stone Dims hit them twice as hard. The cursor is the player's **lantern**: Glims in its glow act 20% faster.
 
-**Planned ⬜:** nights 4 and 5 and an endless Long Watch, up to 12 slots. In `balance/vigil`, Brannoc also offers extra starting
+**Planned ⬜:** in `balance/vigil`, final numbers, and Brannoc also offers extra starting
 light after two losses in a row. After
 Milestone 5 the other towns can get a Vigil, with tides, wind and ice.
 
 **Code:** rules in `src/engine/vigil/`, data in `src/data/vigil/`, screen in `src/game/scenes/Vigil.ts`. `npm run simulate:vigil`
-holds every night with three kinds of player, without upgrades, and also with a starter and six lent Glims, which does about as well. A careful bot always wins, and one who does nothing always loses. A careless one
-wins about 90%, 60% and 13% on Normal, and 100%, 90% and 70% on Story, where Dims have less HP. On Hard they have more. Difficulty is not balanced yet.
+holds every night with three kinds of player, without upgrades, and also with a starter and six lent Glims, which does about as well. A careful bot nearly always wins, and one who does nothing always loses. A careless one
+wins the first three about 90%, 55% and 13% on Normal, and 100%, 90% and 70% on Story, where Dims have less HP. On Hard they have more.
+The fourth and fifth are about 17% and 4% for a careless one on Normal, and 100% and 90% for a careful one. The careful bot keeps the
+Long Watch for about 6 minutes and 180 points. Difficulty is not balanced yet.

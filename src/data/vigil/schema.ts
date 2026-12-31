@@ -17,6 +17,12 @@ export interface VigilField {
   gates: Record<string, Tile[]>;
 }
 
+/** Names of the gates, and the letter that marks them on the field and on the cards. */
+export const GATE_NAME: Record<string, { letter: string; name: string }> = {
+  east: { letter: 'E', name: 'east' },
+  south: { letter: 'S', name: 'south' },
+};
+
 export type BuildId = 'wall' | 'brazier' | 'bellows' | 'hearth';
 
 export interface BuildData {
@@ -42,6 +48,7 @@ export interface VigilWave {
   n: number;
   gap: number; // seconds between them
   boss?: boolean;
+  hp?: number; // times the usual HP
 }
 
 export interface VigilNight {
@@ -50,7 +57,7 @@ export interface VigilNight {
   field: string;
   level: number; // Glims below this are raised to it for the night
   slots: number; // how many Glims can stand on the field at once
-  seconds: number; // from dusk to dawn
+  seconds: number; // from dusk to dawn, or Infinity
   light: number; // to begin with
   xp: number; // for each Glim that fought, the first time
   builds: BuildId[]; // what can be built
@@ -58,4 +65,6 @@ export interface VigilNight {
   lesson: string[]; // what is new tonight
   finale?: boolean; // the story goes on right after the first win
   waves: VigilWave[];
+  /** Without a dawn: groups are made up from these kinds and never stop coming. */
+  endless?: { kinds: string[]; giants: string[] };
 }
