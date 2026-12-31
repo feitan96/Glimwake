@@ -16,17 +16,23 @@ export interface VigilSave {
   upgrades: Partial<Record<UpgradeId, number>>;
   tips: string[]; // already told
   team: Array<{ uid: string; stance: Stance }>; // who came along last time
+  crowd: Array<{ uid: string; stance: Stance }>; // the same, for the nights with room for more
+  best: { score: number; seconds: number }; // of the Long Watch
 }
 
-export const newVigilSave = (): VigilSave => ({ stars: {}, cinders: 0, upgrades: {}, tips: [], team: [] });
+export const newVigilSave = (): VigilSave => ({ stars: {}, cinders: 0, upgrades: {}, tips: [], team: [], crowd: [], best: { score: 0, seconds: 0 } });
 
-/** As many as the tray has keys for. */
+/** How many can come along: on the first nights, and once more than that fit on the field. */
 export const MAX_BRING = 7;
+export const MAX_CROWD = 12;
+export const maxBring = (night: VigilNight): number => (night.slots > MAX_BRING ? MAX_CROWD : MAX_BRING);
 const CINDERS_PER_WIN = 2;
 const CINDERS_PER_STAR = 4;
 /** Part of the XP that a night gives when it is held again, and only to those who lag behind. */
 const REPEAT_XP = 0.4;
 const FRIENDS_OFFERED = 3;
+/** Points in the Long Watch that are worth one of Cinders. */
+const POINTS_PER_CINDER = 25;
 
 type Storage = Pick<GameState, 'party' | 'vault'>;
 
@@ -57,13 +63,17 @@ export interface Volunteer {
 }
 
 /** The same Glims as last time, or the first ones for somebody new. */
-export function lastTeam(s: VigilSave, list: Recruit[]): Volunteer[] {
-  const known = s.team.flatMap(({ uid, stance }): Volunteer[] => {
+export function lastTeam(s: VigilSave, list: Recruit[], max = MAX_BRING): Volunteer[] {
+  const known = (max > MAX_BRING && s.crowd.length ? s.crowd : s.team).flatMap(({ uid, stance }): Volunteer[] => {
     const r = list.find((q) => q.glim.uid === uid);
     return r ? [{ glim: r.glim, stance: stancesOf(r.glim).includes(stance) ? stance : bestStance(r.glim) }] : [];
   });
-  if (known.length) return known.slice(0, MAX_BRING);
-  return list.slice(0, MAX_BRING).map(({ glim }) => ({ glim, stance: bestStance(glim) }));
+  if (known.length) return known.slice(0, max);
+  return list.slice(0, max).map(({ glim }) => ({ glim, stance: bestStance(glim) }));
+}
+
+export function rememberTeam(s: VigilSave, team: Volunteer[], max: number): void {
+  s[max > MAX_BRING ? 'crowd' : 'team'] = team.map((p) => ({ uid: p.glim.uid, stance: p.stance }));
 }
 
 // ── Brannoc's forge ────────────────────────────────────────
@@ -120,6 +130,22 @@ export function rewardNight(s: Pick<GameState, 'party' | 'vault' | 'vigil'>, v: 
   return { first: !best, cinders, growth };
 }
 
+export interface WatchEnd {
+  record: boolean;
+  before: VigilSave['best'];
+  cinders: number;
+}
+
+/** Writes the end of a Long Watch into the save. */
+export function rewardWatch(s: VigilSave, v: Vigil): WatchEnd {
+  const before = s.best;
+  const cinders = Math.floor(v.score / POINTS_PER_CINDER);
+  const record = v.score > before.score;
+  s.cinders += cinders;
+  if (record) s.best = { score: v.score, seconds: Math.floor(v.time) };
+  return { record, before, cinders };
+}
+
 /** Up to three of the Dims that were reminded and may want to stay. Kinds the player never bonded with come first. */
 export function whoMayStay(v: Vigil, bonded: string[], rng: Rng): GlimInstance[] {
   const kinds = new Map(v.friends.map((g) => [g.species, g]));
@@ -131,4 +157,4 @@ export function whoMayStay(v: Vigil, bonded: string[], rng: Rng): GlimInstance[]
 export const stays = (g: GlimInstance, metAt: string, rng: Rng): GlimInstance => createGlim(g.species, g.level, rng, { ivs: g.ivs, metAt });
 
 /** The kinds of Dims a night brings, without its giant. */
-export const kindsOf = (night: VigilNight): string[] => [...new Set(night.waves.filter((w) => !w.boss).map((w) => w.species))];
+export const kindsOf = (night: VigilNight): string[] => night.endless?.kinds ?? [...new Set(night.waves.filter((w) => !w.boss).map((w) => w.species))];

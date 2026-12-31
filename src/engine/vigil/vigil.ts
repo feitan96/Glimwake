@@ -16,12 +16,17 @@ import {
   stanceAttacks, stancesOf, statusSeconds, TURN_SECONDS, WALL_RANGE, type Stance,
 } from './moves';
 import { distanceMap, nextStep, UNREACHABLE, type PathGrid } from './paths';
+import { watchGroup } from './watch';
 
 export const STEPS_PER_SECOND = 20;
 const DT = 1 / STEPS_PER_SECOND;
 
 const FLAMES = 10;
 const BOSS_FLAMES = 3;
+/** What a giant counts in the Long Watch. Every other Dim is one point. */
+const BOSS_POINTS = 5;
+/** How many groups of the Long Watch are known in advance. */
+const GROUPS_AHEAD = 4;
 /** Flames that may go out for three and for two stars. */
 const STARS = [1, 5];
 
@@ -138,7 +143,8 @@ export type VigilEvent =
   | { t: 'flame'; id: number; left: number }
   | { t: 'buildHit'; build: number }
   | { t: 'broke'; build: number }
-  | { t: 'wave'; index: number }
+  | { t: 'wave'; boss: boolean }
+  | { t: 'relit'; left: number }
   | { t: 'blow'; n: number }
   | { t: 'dawn'; stars: number }
   | { t: 'dark' };
@@ -189,7 +195,7 @@ export class Vigil {
   result: { won: boolean; stars: number } | null = null;
   /** What the summary in the morning tells. Lists are by place in the roster, by build, by reaction and by species. */
   stats = {
-    reminded: 0, reactions: 0, fainted: 0,
+    reminded: 0, giants: 0, reactions: 0, fainted: 0,
     byGlim: {} as Record<number, number>, byBuild: {} as Partial<Record<BuildId, number>>,
     byReaction: {} as Record<string, number>, flamesTo: {} as Record<string, number>,
   };
@@ -200,7 +206,10 @@ export class Vigil {
   private field: VigilField;
   private events: VigilEvent[] = [];
   private nextId = 1;
-  private queue: Array<{ at: number; wave: VigilWave; first: number | null }>;
+  private queue: Array<{ at: number; wave: VigilWave; first: boolean }>;
+  /** Groups of the Long Watch so far, and when the last one came. */
+  private groups = 0;
+  private lastGroup = 0;
   private at: Map<number, Build> = new Map();
   private maps: { ground: Float64Array; air: Float64Array; timid: Float64Array };
   private chase = new Map<number, Float64Array>();
@@ -226,11 +235,43 @@ export class Vigil {
       g.level = Math.max(g.level, o.night.level);
       return { glim: g, stance, cost: glimCost(g), unit: null, rest: 0, fought: false };
     });
-    this.queue = o.night.waves
-      .flatMap((wave, w) => Array.from({ length: wave.n }, (_, i) => ({ at: wave.at + i * wave.gap, wave, first: i ? null : w })))
-      .sort((a, b) => a.at - b.at);
+    this.queue = [];
+    this.enqueue(o.night.waves);
+    this.planAhead();
     this.maps = { ground: new Float64Array(), air: new Float64Array(), timid: new Float64Array() };
     this.remap();
+  }
+
+  private enqueue(waves: VigilWave[]): void {
+    this.queue.push(...waves.flatMap((wave) => Array.from({ length: wave.n }, (_, i) => ({ at: wave.at + i * wave.gap, wave, first: !i }))));
+    this.queue.sort((a, b) => a.at - b.at);
+  }
+
+  /** The Long Watch never runs out of groups. */
+  private planAhead(): void {
+    const { endless } = this.night;
+    if (!endless) return;
+    while (this.queue.filter((q) => q.first).length < GROUPS_AHEAD) {
+      const wave = watchGroup(++this.groups, this.lastGroup, endless, this.gates, this.rng);
+      this.lastGroup = wave.at;
+      this.enqueue([wave]);
+    }
+  }
+
+  /** The ways in that are used tonight. */
+  get gates(): string[] {
+    const all = Object.keys(this.field.gates);
+    return this.night.endless ? all : all.filter((g) => this.night.waves.some((w) => w.gate === g));
+  }
+
+  /** Points in the Long Watch. */
+  get score(): number {
+    return this.stats.reminded + this.stats.giants * (BOSS_POINTS - 1);
+  }
+
+  /** Ends the Long Watch before the fire goes out. */
+  endWatch(): void {
+    if (this.night.endless && !this.result) this.result = { won: false, stars: 0 };
   }
 
   // ── The player's orders ─────────────────────────────────
@@ -266,7 +307,7 @@ export class Vigil {
   private groundBlock(x: number, y: number): string | null {
     if (x < 0 || y < 0 || x >= this.grid.w || y >= this.grid.h || this.grid.solid[this.tile(x, y)]) return 'Nothing can stand there.';
     if (this.fire.includes(this.tile(x, y))) return 'Too close to the fire.';
-    if (Object.values(this.field.gates).flat().some((g) => Math.abs(g.x - x) <= 1 && g.y === y)) return 'That is where they come in.';
+    if (Object.values(this.field.gates).flat().some((g) => Math.abs(g.x - x) + Math.abs(g.y - y) <= 1)) return 'That is where they come in.';
     return null;
   }
 
@@ -383,7 +424,7 @@ export class Vigil {
 
   /** The next groups of Dims, and the seconds until each arrives. */
   nextWaves(n: number): Array<{ wave: VigilWave; in: number }> {
-    return this.queue.filter((e) => e.first !== null).slice(0, n).map((q) => ({ wave: q.wave, in: q.at - this.time }));
+    return this.queue.filter((e) => e.first).slice(0, n).map((q) => ({ wave: q.wave, in: q.at - this.time }));
   }
 
   /** About what one hit of a tower does to an average Dim. */
@@ -463,11 +504,14 @@ export class Vigil {
   private spawn(): void {
     while (this.queue.length && this.queue[0].at <= this.time) {
       const { wave, first } = this.queue.shift()!;
-      if (first !== null) this.events.push({ t: 'wave', index: first });
+      if (first) {
+        this.events.push({ t: 'wave', boss: !!wave.boss });
+        this.planAhead();
+      }
       const gate = this.rng.pick(this.field.gates[wave.gate]);
       const f = this.fighter(createGlim(wave.species, wave.level, this.rng), gate.x, gate.y);
       const o = speciesOf(f.glim).overworld;
-      f.hp = f.maxHp = Math.round(f.maxHp * DIM_HP[this.difficulty] * (wave.boss ? BOSS_HP : 1));
+      f.hp = f.maxHp = Math.round(f.maxHp * DIM_HP[this.difficulty] * (wave.hp ?? 1) * (wave.boss ? BOSS_HP : 1));
       this.dims.push({
         ...f, side: 'dim', boss: !!wave.boss, flies: f.types.includes('gale'), echo: null, hidden: o.behavior === 'hidden', seenFor: 0,
         nap: -NAP.every * this.rng.next(), heldBy: null, weary: 0, lastHit: null, lane: (this.rng.next() - 0.5) * 0.5,
@@ -1047,6 +1091,10 @@ export class Vigil {
     }
     this.stats.reminded++;
     if (!f.boss) this.friends.push(f.glim);
+    else {
+      this.stats.giants++;
+      if (this.night.endless && this.flames < this.maxFlames) this.events.push({ t: 'relit', left: ++this.flames });
+    }
     const owner = this.owners.get(by ?? f.lastHit?.by ?? 0);
     if (typeof owner === 'number') this.stats.byGlim[owner] = (this.stats.byGlim[owner] ?? 0) + 1;
     else if (owner) this.stats.byBuild[owner] = (this.stats.byBuild[owner] ?? 0) + 1;

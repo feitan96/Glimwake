@@ -5,8 +5,8 @@ import { STATUSES } from '../data/statuses';
 import type { MoveData, TypeId } from '../data/schema';
 import { REACTIONS, TYPE_INFO } from '../data/types';
 import { BUILD_LIST, BUILDS } from '../data/vigil/builds';
-import type { BuildData, BuildId, VigilNight, VigilWave } from '../data/vigil/schema';
-import { kindsOf } from '../engine/vigil/progress';
+import { GATE_NAME, type BuildData, type BuildId, type VigilNight, type VigilWave } from '../data/vigil/schema';
+import { kindsOf, type WatchEnd } from '../engine/vigil/progress';
 import { SPECIES } from '../data/species';
 import { BEHAVIOR_TRAITS, GIANT_TRAIT, LOSS_HINTS, TYPE_TRAITS, VIGIL_REACTIONS, type TipId, type Trait } from '../data/vigil/words';
 import { displayName, speciesOf, type GlimInstance } from '../engine/glim';
@@ -16,13 +16,13 @@ import type { DimUnit, GlimUnit, Vigil } from '../engine/vigil/vigil';
 import { typeRow } from './fieldPage';
 import { TYPE_PAGE, type InfoPage } from './infoPages';
 import { dimKey, glimKey } from './sprites';
-import { NUMBER_KEYS } from './input';
+import { EXTRA_KEYS, NUMBER_KEYS } from './input';
 import { ui, W, type Box } from './ui';
 
 export const STANCE_NAME: Record<Stance, string> = { front: 'Front', back: 'Back' };
 export const CARD_W = 214;
 /** Structures always have the first keys and Glims the rest, whatever a night allows. */
-export const TRAY_KEYS = `${NUMBER_KEYS}-`;
+export const TRAY_KEYS = `${NUMBER_KEYS}-${EXTRA_KEYS}`;
 export const GLIM_KEYS = TRAY_KEYS.slice(BUILD_LIST.length);
 const LINE = 11;
 /** Frames of one structure in ui/builds: two whole, two cracked. */
@@ -242,7 +242,7 @@ export function vigilPages(v: Vigil, unit: GlimUnit | DimUnit | undefined, onBui
 }
 
 /** One group of Dims that is on its way. */
-export function waveCard(b: Box, x: number, y: number, w: number, wave: VigilWave, wait: number): void {
+export function waveCard(b: Box, x: number, y: number, w: number, wave: VigilWave, wait: number, showGate: boolean): void {
   const s = speciesOf({ species: wave.species } as GlimInstance);
   ui.panel(b, x, y, w, 32);
   const { size } = s.overworld;
@@ -250,6 +250,7 @@ export function waveCard(b: Box, x: number, y: number, w: number, wave: VigilWav
   if (size > 24) img.setScale(0.75);
   b.add(img);
   ui.text(b, x + 31, y + 6, `x${wave.n}`);
+  if (showGate) ui.text(b, x + 5, y + 5, GATE_NAME[wave.gate].letter, RAMPS.teal[2]);
   const tag = traitsOf(s, wave.boss)[0]?.tag;
   if (tag) ui.text(b, x + w - 7, y + 6, tag, UI.accent, 1);
   s.types.forEach((t, i) => ui.typeTag(b, x + 31 + i * 23, y + 17, t));
@@ -261,9 +262,9 @@ const COMING_W = 154;
 /** Before a night: what is new, and who is on the way. */
 export function nightPage(night: VigilNight, number: number): InfoPage {
   return {
-    title: `Night ${number}: ${night.name}`,
+    title: night.endless ? night.name : `Night ${number}: ${night.name}`,
     draw(b) {
-      ui.text(b, 14, 30, 'New tonight', UI.accent);
+      ui.text(b, 14, 30, night.endless ? 'How it goes' : 'New tonight', UI.accent);
       night.lesson.forEach((l, i) => ui.text(b, 14, 43 + i * 12, l));
       ui.text(b, 14, 86, 'You have', UI.accent);
       ui.text(b, 14, 99, `Room for ${night.slots} Glims at once, and ${night.light} light to begin with.`);
@@ -284,20 +285,27 @@ export function nightPage(night: VigilNight, number: number): InfoPage {
   };
 }
 
+/** Minutes and seconds, as on a stopwatch. */
+export const clockText = (s: number): string => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
 /** The entry with the highest number, if there is one. */
 const most = <T extends [string, number]>(list: T[]): T | undefined => list.sort((a, b) => b[1] - a[1])[0];
 
 /** The panel in the morning: how it went, who did it, and what to try next. */
-export function summary(b: Box, v: Vigil, x: number, y: number, w: number, cinders: number): void {
+export function summary(b: Box, v: Vigil, x: number, y: number, w: number, cinders: number, watch?: WatchEnd): void {
   const { won, stars } = v.result!;
   const { stats } = v;
   const mid = x + w / 2;
   ui.panel(b, x, y, w, 146);
-  ui.text(b, mid, y + 10, won ? 'Dawn!' : 'The fire went out', UI.accent, 0.5);
+  ui.text(b, mid, y + 10, won ? 'Dawn!' : watch && v.flames ? 'You end the watch' : 'The fire went out', UI.accent, 0.5);
   if (won) for (let i = 0; i < 3; i++) {
     b.add(ui.add.image(mid - 22 + i * 22, y + 32, 'ui/particles', 4).setScale(2).setTint(hex(i < stars ? RAMPS.gold[2] : UI.panelLight)));
   }
-  else ui.text(b, mid, y + 27, 'It can be lit again. Nothing is lost.', UI.text, 0.5);
+  else if (watch) {
+    ui.text(b, mid, y + 24, `Score ${v.score} in ${clockText(v.time)}`, UI.text, 0.5);
+    const { score, seconds: held } = watch.before;
+    ui.text(b, mid, y + 36, watch.record ? 'Your best watch so far!' : score ? `Your best is ${score} in ${clockText(held)}` : 'No Dim was reminded.', watch.record ? UI.hpGood : UI.textDim, 0.5);
+  } else ui.text(b, mid, y + 27, 'It can be lit again. Nothing is lost.', UI.text, 0.5);
   const line = (n: number, label: string, text: string, color: string = UI.text) => {
     ui.text(b, x + 14, y + 50 + n * 14, label, UI.textDim);
     ui.text(b, x + 120, y + 50 + n * 14, text, color);
@@ -314,8 +322,8 @@ export function summary(b: Box, v: Vigil, x: number, y: number, w: number, cinde
   const lost = Object.entries(stats.flamesTo).sort((p, q) => q[1] - p[1]);
   line(3, 'Flames lost', lost.length ? lost.slice(0, 3).map(([id, n]) => `${SPECIES[id].name} ${n}`).join(', ') : 'none!', lost.length ? UI.text : UI.hpGood);
   line(4, 'Glims fainted', `${stats.fainted}`);
-  if (won) ui.text(b, mid, y + 126, `Cinders for the forge: +${cinders}`, RAMPS.red[4], 0.5);
-  if (won || !lost.length) return;
+  if (won || watch) ui.text(b, mid, y + 126, `Cinders for the forge: +${cinders}`, RAMPS.red[4], 0.5);
+  if (won || watch || !lost.length) return;
   const why = stats.reminded ? tipsFor(lost[0][0]).find((t) => LOSS_HINTS[t]) : undefined;
   ui.text(b, mid, y + 126, (why && LOSS_HINTS[why]) ?? LOSS_HINTS.other, RAMPS.teal[2], 0.5);
 }

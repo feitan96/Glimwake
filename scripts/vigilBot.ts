@@ -1,5 +1,6 @@
 // Plays a Vigil without a screen. The careful player sets up one good spot; the careless one puts things anywhere near the way.
-import { TRIAL_TEAM } from '../src/data/vigil/trial';
+import { TRIAL_CROWD, TRIAL_TEAM } from '../src/data/vigil/trial';
+import { VIGIL_NIGHTS } from '../src/data/vigil/nights';
 import type { Difficulty } from '../src/engine/battle';
 import { createGlim } from '../src/engine/glim';
 import { Rng } from '../src/engine/rng';
@@ -8,7 +9,7 @@ import { startVigil } from '../src/engine/vigil/setup';
 import type { Vigil } from '../src/engine/vigil/vigil';
 import { STEPS_PER_SECOND } from '../src/engine/vigil/vigil';
 import type { BuildId } from '../src/data/vigil/schema';
-import { recruits } from '../src/engine/vigil/progress';
+import { MAX_BRING, maxBring, recruits } from '../src/engine/vigil/progress';
 
 export type Skill = 'careful' | 'careless' | 'idle';
 /** People look at the field about this often, in seconds. */
@@ -17,6 +18,9 @@ const LOOKS = { careful: 1.5, careless: 5, idle: Infinity };
 export function trialGlims(rng: Rng) {
   return TRIAL_TEAM.map((t) => createGlim(t.species, t.level, rng, { moves: t.moves }));
 }
+
+/** Nobody holds the Long Watch longer than this, in seconds. */
+const LONGEST = 3600;
 
 /** Tiles around a spot, nearest first. */
 function near(x: number, y: number, r: number): Array<[number, number]> {
@@ -56,7 +60,7 @@ function careful(v: Vigil): void {
 
 function careless(v: Vigil, rng: Rng): void {
   const way = v.route('east');
-  const p = rng.pick(way);
+  const p = rng.pick(v.gates.length > 1 ? v.route(rng.pick(v.gates)) : way);
   const at = rng.pick(near(p.x, p.y, 2));
   if (rng.chance(0.3)) v.build(rng.pick<BuildId>(['wall', 'wall', 'brazier', 'bellows']), ...at);
   else v.place(rng.int(0, v.roster.length - 1), ...at);
@@ -65,13 +69,14 @@ function careless(v: Vigil, rng: Rng): void {
 export function playVigil(names: Record<string, number>, night: string, skill: Skill, difficulty: Difficulty, seed: number, team: 'ready' | 'lent' = 'ready'): Vigil {
   const rng = new Rng(seed);
   // Somebody who comes with a starter and nothing else gets the rest lent.
-  const glims = team === 'ready' ? trialGlims(rng) : recruits({ party: trialGlims(rng).slice(0, 1), vault: [] }, rng).map((r) => r.glim);
+  const glims = team === 'ready' ? [...trialGlims(rng), ...(maxBring(VIGIL_NIGHTS[night]) > MAX_BRING ? TRIAL_CROWD.map((t) => createGlim(t.species, t.level, rng)) : [])] : recruits({ party: trialGlims(rng).slice(0, 1), vault: [] }, rng).map((r) => r.glim);
   // One tough Glim up front and a second to help it, the rest behind.
   const v = startVigil(night, names, glims, { difficulty, seed, stances: skill === 'careless' ? glims.map((g) => rng.pick(stancesOf(g))) : undefined });
   const every = LOOKS[skill] * STEPS_PER_SECOND;
   for (let i = 0; !v.result; i++) {
     if (i % every === 0 && skill !== 'idle') skill === 'careful' ? careful(v) : careless(v, rng);
     v.step();
+    if (v.time > LONGEST) v.endWatch();
   }
   return v;
 }

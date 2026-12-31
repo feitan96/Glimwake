@@ -1,6 +1,6 @@
 import type { VigilNight } from './schema';
 
-/** The three nights by the Great Anvil, in order. */
+/** The nights by the Great Anvil, in order. The story asks for the first three. */
 export const NIGHT_LIST: VigilNight[] = [
   {
     id: 'cindermouth_1', name: 'First light', field: 'cindermouth',
@@ -56,6 +56,70 @@ export const NIGHT_LIST: VigilNight[] = [
       { at: 128, gate: 'east', species: 'riggle', level: 19, n: 5, gap: 2 },
       { at: 142, gate: 'east', species: 'teakit', level: 19, n: 7, gap: 1.4 },
     ],
+  },
+  {
+    id: 'cindermouth_4', name: 'Two roads', field: 'cindermouth_two_roads',
+    level: 22, slots: 8, seconds: 210, light: 180, xp: 1700, builds: ['wall', 'brazier', 'bellows', 'hearth'], blows: true,
+    lesson: [
+      'The lava in the south has cooled, and there is a second way to the fire.',
+      'E and S on the cards at the top tell you which way a group will take.',
+      'Up to 12 Glims can come along now. The last five have the keys Q, E, R, T and F.',
+    ],
+    waves: [
+      { at: 8, gate: 'east', species: 'scarfox', level: 19, n: 5, gap: 2 },
+      { at: 24, gate: 'south', species: 'puffkin', level: 19, n: 4, gap: 2.5 },
+      { at: 40, gate: 'east', species: 'rivetoad', level: 19, n: 5, gap: 2.5 },
+      { at: 54, gate: 'south', species: 'teakit', level: 19, n: 6, gap: 1.8 },
+      { at: 70, gate: 'east', species: 'kitefinch', level: 20, n: 6, gap: 1.8 },
+      { at: 84, gate: 'south', species: 'cocoil', level: 20, n: 5, gap: 2.5 },
+      { at: 100, gate: 'east', species: 'mimicrate', level: 20, n: 5, gap: 2.5 },
+      { at: 114, gate: 'south', species: 'buzzbat', level: 20, n: 7, gap: 1.6 },
+      { at: 128, gate: 'south', species: 'bellowtoad', level: 22, n: 1, gap: 0, boss: true },
+      { at: 136, gate: 'east', species: 'snailor', level: 20, n: 5, gap: 2.5 },
+      { at: 152, gate: 'south', species: 'rivetoad', level: 21, n: 5, gap: 2.2 },
+      { at: 166, gate: 'east', species: 'scarfox', level: 21, n: 7, gap: 1.4 },
+    ],
+  },
+  {
+    id: 'cindermouth_5', name: 'The whole town', field: 'cindermouth_two_roads',
+    level: 24, slots: 10, seconds: 240, light: 200, xp: 1900, builds: ['wall', 'brazier', 'bellows', 'hearth'], blows: true,
+    lesson: [
+      'They come from the east and the south at the same time.',
+      'Two giants are out there tonight, one on each road.',
+      'Hold this night, and Brannoc lets you keep the Long Watch.',
+    ],
+    waves: [
+      { at: 8, gate: 'south', species: 'filamite', level: 20, n: 6, gap: 1.8 },
+      { at: 10, gate: 'east', species: 'riggle', level: 20, n: 4, gap: 2.5 },
+      { at: 30, gate: 'east', species: 'kitefinch', level: 21, n: 6, gap: 1.8 },
+      { at: 34, gate: 'south', species: 'rivetoad', level: 21, n: 5, gap: 2.5 },
+      { at: 54, gate: 'south', species: 'mimicrate', level: 21, n: 5, gap: 2.5 },
+      { at: 58, gate: 'east', species: 'teakit', level: 21, n: 6, gap: 1.8 },
+      { at: 78, gate: 'east', species: 'toadstoic', level: 23, n: 1, gap: 0, boss: true },
+      { at: 84, gate: 'south', species: 'buzzbat', level: 21, n: 7, gap: 1.6 },
+      { at: 104, gate: 'east', species: 'cocoil', level: 22, n: 6, gap: 2.2 },
+      { at: 108, gate: 'south', species: 'riggle', level: 22, n: 5, gap: 2 },
+      { at: 128, gate: 'south', species: 'kitefinch', level: 22, n: 7, gap: 1.6 },
+      { at: 134, gate: 'east', species: 'rivetoad', level: 22, n: 6, gap: 2.2 },
+      { at: 152, gate: 'south', species: 'bellowtoad', level: 24, n: 1, gap: 0, boss: true },
+      { at: 160, gate: 'east', species: 'scarfox', level: 22, n: 8, gap: 1.4 },
+      { at: 178, gate: 'south', species: 'teakit', level: 22, n: 8, gap: 1.4 },
+      { at: 186, gate: 'east', species: 'buzzbat', level: 22, n: 7, gap: 1.6 },
+    ],
+  },
+  {
+    id: 'cindermouth_watch', name: 'The Long Watch', field: 'cindermouth_two_roads',
+    level: 24, slots: 12, seconds: Infinity, light: 220, xp: 0, builds: ['wall', 'brazier', 'bellows', 'hearth'], blows: true,
+    lesson: [
+      'There is no dawn. They keep coming, more and stronger, until the fire goes out.',
+      'Every fifth group is a giant. Remind it, and one flame burns again.',
+      'Every Dim is a point, and a giant is five. X: end the watch and keep your score.',
+    ],
+    waves: [],
+    endless: {
+      kinds: ['filamite', 'scarfox', 'puffkin', 'teakit', 'kitefinch', 'rivetoad', 'cocoil', 'mimicrate', 'buzzbat'],
+      giants: ['bellowtoad', 'toadstoic'],
+    },
   },
 ];
 

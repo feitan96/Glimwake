@@ -3,11 +3,13 @@
 import { runNode, TSX } from './runChild';
 
 const SIMULATOR_PARTS = [1, 2, 3, 4, 5];
+/** Nights of the Vigil that take about as long together as each other group. The last one is the Long Watch. */
+const VIGIL_PARTS = ['1,2,3', '4', '5', '6'];
 const JOBS: Array<{ name: string; args: string[]; report?: boolean }> = [
   { name: 'typecheck', args: ['node_modules/typescript/bin/tsc', '--noEmit'] },
   { name: 'tests', args: ['node_modules/vitest/vitest.mjs', 'run'] },
   ...SIMULATOR_PARTS.map((n) => ({ name: `simulate ${n}`, args: [TSX, 'scripts/simulate.ts', String(n)], report: true })),
-  { name: 'simulate vigil', args: [TSX, 'scripts/simulateVigil.ts'], report: true },
+  ...VIGIL_PARTS.map((n) => ({ name: `simulate vigil ${n}`, args: [TSX, 'scripts/simulateVigil.ts', '24', n], report: true })),
 ];
 
 const results = await Promise.all(JOBS.map(async (job) => ({ ...job, ...(await runNode(job.args)) })));

@@ -5,7 +5,7 @@ import type { VigilNight } from '../data/vigil/schema';
 import { MOVES } from '../data/moves';
 import { displayName, speciesOf } from '../engine/glim';
 import { attackReach, bestStance, blockCount, glimCost, stanceAttacks, stancesOf, type Stance } from '../engine/vigil/moves';
-import { kindsOf, lastTeam, MAX_BRING, recruits, type Recruit, type Volunteer } from '../engine/vigil/progress';
+import { kindsOf, lastTeam, maxBring, recruits, rememberTeam, type Recruit, type Volunteer } from '../engine/vigil/progress';
 import { audio } from './audio';
 import { live, page } from './page';
 import { session } from './session';
@@ -21,9 +21,10 @@ const TRAY = { y: 207, h: 44 };
 export async function vigilPrep(night: VigilNight): Promise<Volunteer[] | null> {
   const { vigil } = session.state;
   const list = recruits(session.state, session.rng);
-  const picks = lastTeam(vigil, list);
+  const max = maxBring(night);
+  const picks = lastTeam(vigil, list, max);
   const b = page(`${night.name}: who comes along?`, 'Z: Choose or leave out   Shift: Front or Back   M: Start   X: Back');
-  ui.text(b, W - 12, 7, `Room for ${night.slots} at once, bring up to ${MAX_BRING}`, UI.textDim, 1);
+  ui.text(b, W - 12, 7, `Room for ${night.slots} at once, bring up to ${max}`, UI.textDim, 1);
   const d = live(b);
   let at = 0;
   const finish = (result: Volunteer[] | null): Volunteer[] | null => {
@@ -34,7 +35,7 @@ export async function vigilPrep(night: VigilNight): Promise<Volunteer[] | null> 
     d.removeAll(true);
     drawGrid(d, list, picks, at);
     drawInfo(d, list[at], picks, night);
-    drawPicks(d, picks);
+    drawPicks(d, picks, max);
     const key = await ui.key(['up', 'down', 'left', 'right', 'ok', 'run', 'menu', 'back'], true);
     const { glim } = list[at];
     const i = picks.findIndex((p) => p.glim === glim);
@@ -49,13 +50,13 @@ export async function vigilPrep(night: VigilNight): Promise<Volunteer[] | null> 
         continue;
       }
       audio.sfx('confirm');
-      vigil.team = picks.map((p) => ({ uid: p.glim.uid, stance: p.stance }));
+      rememberTeam(vigil, picks, max);
       return finish(picks);
     }
     if (key === 'ok') {
-      if (i < 0 && picks.length >= MAX_BRING) {
+      if (i < 0 && picks.length >= max) {
         audio.sfx('deny');
-        ui.toast(`Only ${MAX_BRING} can come along. Leave somebody out first.`);
+        ui.toast(`Only ${max} can come along. Leave somebody out first.`);
         continue;
       }
       if (i >= 0) picks.splice(i, 1);
@@ -131,9 +132,9 @@ function drawInfo(b: Box, r: Recruit, picks: Volunteer[], night: VigilNight): vo
 }
 
 /** The chosen ones, with the keys they will have. */
-function drawPicks(b: Box, picks: Volunteer[]): void {
-  const w = (W - 12) / MAX_BRING;
-  for (let i = 0; i < MAX_BRING; i++) {
+function drawPicks(b: Box, picks: Volunteer[], max: number): void {
+  const w = (W - 12) / max;
+  for (let i = 0; i < max; i++) {
     const x = Math.round(6 + i * w);
     const p = picks[i];
     ui.panel(b, x, TRAY.y, Math.round(w) - 1, TRAY.h, p ? 'select' : 'dark');

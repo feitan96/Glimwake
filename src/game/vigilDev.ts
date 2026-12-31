@@ -1,6 +1,6 @@
-// Only for the dev server: the Vigil is not part of the story yet, so it is played with a copy of a save.
+// Only for the dev server: tries the Vigil out with a copy of a save, without playing up to it.
 // The copy lives in a slot of its own. The player's three slots are read and never written.
-import { TRIAL_TEAM } from '../data/vigil/trial';
+import { TRIAL_CROWD, TRIAL_TEAM } from '../data/vigil/trial';
 import { createGlim } from '../engine/glim';
 import { SLOT_COUNT } from '../engine/save';
 import { newGameState, type GameState } from '../engine/state';
@@ -11,7 +11,10 @@ const TEST_SLOT = 0;
 
 function readyMade(): GameState {
   const s = newGameState('Wick', 0);
-  const team = TRIAL_TEAM.map((t) => createGlim(t.species, t.level, session.rng, { moves: t.moves }));
+  const team = [
+    ...TRIAL_TEAM.map((t) => createGlim(t.species, t.level, session.rng, { moves: t.moves })),
+    ...TRIAL_CROWD.map((t) => createGlim(t.species, t.level, session.rng)),
+  ];
   s.party = team.slice(0, 6);
   s.vault = team.slice(6);
   s.flags.chapter1 = true;

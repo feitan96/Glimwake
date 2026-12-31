@@ -28,7 +28,7 @@
 // 45: number keys and the status page. 46: the battle info pages. 47: Brannoc and Edda ask for two Glims.
 // 48: the Glim that walks behind the player. 49 to 52: the Vigil.
 // 53: the story leads into the Vigil and out again, up to the ferry ticket. 54: the same with an older save. Default: all.
-// Parts 1 and 4 to 54 need nothing from each other, so they can run side by side in separate folders:
+// Parts 1 and 4 to 56 need nothing from each other, so they can run side by side in separate folders:
 // npm run playtest:all does that. GLIMWAKE_SPEED=3 runs the game's clock three times as fast.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { Driver, PART_COUNT, URL_ } from './driver';
@@ -2939,7 +2939,7 @@ async function openVigil(night: number, shot: number): Promise<void> {
   await d.until(uiShows('Whose Glims'), 30000);
   await d.wait(500);
   await d.press('z', 500);
-  await d.eval(`void Object.assign(${vigilSave}.stars, ${JSON.stringify(Object.fromEntries([1, 2].filter((n) => n < night).map((n) => [`cindermouth_${n}`, 1])))})`);
+  await d.eval(`void Object.assign(${vigilSave}.stars, ${JSON.stringify(Object.fromEntries([1, 2, 3, 4, 5].filter((n) => n < night).map((n) => [`cindermouth_${n}`, 1])))})`);
   if (night === 1) await d.shot(`${shot}0_camp`);
   await toFirstOrders(`${shot}1`);
   check((await d.eval(`${vigil}.night`)) === night - 1, `night ${night} is open`);
@@ -3008,7 +3008,7 @@ async function partFortyNine(): Promise<void> {
   });
   check(seen.has('friend'), 'three Dims offered to stay');
   const total = 'glimwake.session.state.party.length + glimwake.session.state.vault.length';
-  check((await d.eval(total)) === 8, 'one of them joined');
+  check((await d.eval(total)) === 13, 'one of them joined');
   const stars = await d.eval<number>(`${vigilSave}.stars.cindermouth_1`);
   check((await d.eval(`${vigilSave}.cinders`)) === 2 + 4 * stars, 'Cinders for every star');
   await d.press('ArrowDown', 150);
@@ -3267,6 +3267,110 @@ async function partFiftyFour(): Promise<void> {
   await log('Held the Vigil with an older save');
 }
 
+/** The fourth and fifth night: two ways in, and room for twelve. */
+async function partFiftyFive(): Promise<void> {
+  await openVigil(4, 55);
+  check(await d.eval(`${vigil}.v.roster.length === 12 && ${vigil}.v.gates.length === 2`), 'twelve Glims and two ways in');
+  await d.shot('552_two_roads');
+  await d.eval(`void (${vigil}.v.light = 900)`);
+  for (const [key, x, y] of [['5', 14, 6], ['1', 11, 5], ['6', 11, 5], ['q', 13, 8], ['e', 12, 4], ['r', 15, 9], ['t', 12, 8], ['f', 10, 5]] as const) await vigilPut(key, x, y);
+  check(await d.eval(`[7, 8, 9, 10, 11].every((i) => ${vigil}.v.roster[i].unit !== null) && ${vigil}.v.slotsLeft === 1`), 'Q, E, R, T and F place the last five');
+  await vigilPut('w', 10, 8);
+  check(await d.eval(`${vigil}.v.glims.length === 7`), 'W only moves the lantern');
+  await lanternTo(16, 10);
+  await d.press('z', 300);
+  await d.shot('553_wall_on_the_south_road');
+  await d.press('x', 200);
+  check(await d.eval(`${vigil}.planRoutes.length === 0`), 'the preview of the ways goes away');
+  await d.press('m', 50);
+  await vigilAt(30);
+  await lanternTo(14, 8);
+  check(await d.eval(`${vigil}.v.dims.some((m) => m.y > 8) || ${vigil}.v.stats.reminded > 0`), 'they come from the south too');
+  await d.shot('554_both_ways');
+  await vigilAt(60);
+  await d.shot('555_later');
+  await d.eval(`void (${vigil}.v.time = ${vigil}.v.night.seconds - 0.5)`);
+  await d.until(vigilOver, 20000);
+  await d.wait(2600);
+  check(await d.eval(`${vigil}.v.result.won`), 'the fourth night is won');
+  await d.until(uiShows('By the Great Anvil'), 90000, async () => d.press((await d.eval<boolean>(uiShows('a nickname?'))) ? 'x' : 'z', 350));
+
+  await toFirstOrders('556');
+  check(await d.eval(`${vigil}.night === 4 && ${vigil}.v.night.slots === 10`), 'the fifth night opens');
+  check(await d.eval(`${vigilSave}.crowd.length === 12`), 'it remembers all twelve');
+  await d.eval(`void (${vigil}.v.flames = 1)`);
+  await d.press('m', 50);
+  await d.until(vigilOver, 120000);
+  await d.wait(2600);
+  await d.shot('557_lost');
+  check(await d.eval(`!${vigil}.v.result.won`), 'nobody stood in the way');
+  // The first nights still have room for seven, on the same ground as before.
+  await d.press('ArrowUp', 100);
+  await d.press('z', 500);
+  await d.press('z', 400);
+  for (let i = 0; i < 4; i++) await d.press('ArrowUp', 80);
+  await d.press('z', 500);
+  await d.press('z', 500);
+  await d.press('m', 600);
+  check(await d.eval(`${vigil}.night === 0 && ${vigil}.v.roster.length === 7 && ${vigil}.v.gates.length === 1`), 'the first night is as it was');
+  await d.shot('558_first_night_again');
+  console.log('Held the fourth night');
+}
+
+/** The Long Watch on a real save: a score, a flame that burns again, and the morning after. */
+async function partFiftySix(): Promise<void> {
+  await resume('m3-chapter2-done', 'tests/fixtures');
+  await d.eval(`(() => { const s = glimwake.session.state; s.quests.first_vigil = { stage: 2, done: true }; s.vigil.stars = { cindermouth_1: 1, cindermouth_2: 1, cindermouth_3: 1, cindermouth_4: 1 }; })()`);
+  await setHour(10);
+  await enter('cinder_smithy', 6, 6, 'up');
+  await b.use(6, 3);
+  await acceptVigil('560');
+  await d.press('z', 400);
+  check(await d.eval(uiShows('Locked')), 'the Long Watch waits for the fifth night');
+  await d.press('x', 300);
+  await d.eval(`void (${vigilSave}.stars.cindermouth_5 = 1)`);
+  await toFirstOrders('561');
+  check(await d.eval(`!!${vigil}.v.night.endless && ${vigil}.v.slotsLeft === 12`), 'the Long Watch begins');
+  await d.eval(`void (${vigil}.v.light = 900)`);
+  for (const [key, x, y] of [['5', 14, 6], ['6', 11, 5], ['7', 13, 8], ['2', 12, 8], ['3', 12, 5]] as const) await vigilPut(key, x, y);
+  await lanternTo(14, 7);
+  await d.press('m', 50);
+  await vigilAt(35);
+  await d.shot('562_score');
+  // The first giant: two flames are out, and it is almost reminded.
+  await d.eval(`void (${vigil}.v.flames = 8)`);
+  await d.until(`${vigil}.v.dims.some((m) => m.boss) || ${vigilOver}`, 120000, async () => { await d.eval(`void (${vigil}.v.flames = 8)`); await d.wait(100); });
+  await d.wait(500);
+  await d.shot('563_giant');
+  await d.eval(`{ const g = ${vigil}.v.dims.find((m) => m.boss); ${vigil}.v.flames = 8; Object.assign(g, { hp: 0.01, status: { id: 'burn', left: 5 } }); }`);
+  await d.until(`${vigil}.v.stats.giants === 1`, 5000);
+  await d.shot('564_a_flame_again');
+  check(((await d.eval(`${vigil}.v.flames`)) as number) >= 8, 'a flame burns again');
+  await d.press('x', 300);
+  await d.shot('565_end_it');
+  await d.press('ArrowDown', 100);
+  await d.press('z', 2600);
+  await d.shot('566_the_score');
+  const score = await d.eval<number>(`${vigil}.v.score`);
+  check(score >= 5 && (await d.eval(`${vigilSave}.best.score`)) === score, 'the best score is kept');
+  check(await d.eval(uiShows('Your best watch so far')), 'and the player hears about it');
+  await d.press('ArrowUp', 100);
+  await d.press('z', 500);
+  await d.press('z', 400);
+  await d.shot('567_best_in_the_list');
+  check(await d.eval(uiShows(`Best ${score}`)), 'the list shows it');
+  await d.press('x', 300);
+  await leaveCamp();
+  await d.shot('568_morning');
+  check((await b.st()).map === 'cinder_smithy' && (await hour()) === 6, 'after a giant it is the next morning');
+  await b.settle();
+  check((await bag('ferry_ticket')) === 1, 'the story is where it was');
+  writeFileSync(`${dir}/long-watch-done.json`, await d.eval<string>(`localStorage.getItem('glimwake.save.1')`));
+  await resume('long-watch-done');
+  check((await d.eval(`${vigilSave}.best.score`)) === score, 'and still there after a reload');
+  await log('Kept the Long Watch');
+}
+
 /** In order: the first one is part 1. */
 const PARTS = [
   partOne, partTwo, partThree, partFour, partFive, partSix,
@@ -3278,6 +3382,7 @@ const PARTS = [
   partThirtySeven, partThirtyEight, partThirtyNine, partForty, partFortyOne, partFortyTwo,
   partFortyThree, partFortyFour, partFortyFive, partFortySix, partFortySeven, partFortyEight,
   partFortyNine, partFifty, partFiftyOne, partFiftyTwo, partFiftyThree, partFiftyFour,
+  partFiftyFive, partFiftySix,
 ];
 
 try {

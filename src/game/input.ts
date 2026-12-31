@@ -11,6 +11,9 @@ const KEYS: Record<string, Action> = {
 };
 /** Number keys for menu entries, in keyboard order. The digit pressed is in `input.digit`. */
 export const NUMBER_KEYS = '1234567890';
+/** Letters that place Glims in a Vigil, where there are more things to choose than numbers. They are 'num' actions too. */
+export const EXTRA_KEYS = 'QERTF';
+for (const k of EXTRA_KEYS) KEYS[`Key${k}`] = 'num';
 for (const n of NUMBER_KEYS) KEYS[`Digit${n}`] = KEYS[`Numpad${n}`] = 'num';
 KEYS.Minus = KEYS.NumpadSubtract = 'num';
 
@@ -20,7 +23,7 @@ class Input {
   code = '';
   /** Directions in the order they were pressed; the latest wins. */
   dirs: Action[] = [];
-  /** The number behind the latest 'num' action, or '-' for the key after 0. */
+  /** The number or letter behind the latest 'num' action, or '-' for the key after 0. */
   get digit(): string {
     return this.code === 'Minus' || this.code === 'NumpadSubtract' ? '-' : this.code.slice(-1);
   }

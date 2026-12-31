@@ -25,8 +25,8 @@ Original pixel-art monster-taming RPG: Phaser 3 + Vite + TypeScript, offline, 48
   `feat/lead-glim-follows` (merged), `fix/following-glim-overlap` (merged).
 - **The Vigil comes next, before Milestone 5** (the user's decision; `DESIGN.md` section 16). Branches, in order:
   `feat/vigil-prototype` (merged; real time chosen, info pages added), `feat/vigil-nights` (merged),
-  `feat/vigil-prep-and-forge` (merged), `feat/first-vigil-quest` (built: the story leads there, and the ferry ticket comes after
-  the third night), `feat/vigil-long-watch`, `balance/vigil` (also: extra starting light after two losses in a row). Then Milestone 5.
+  `feat/vigil-prep-and-forge` (merged), `feat/first-vigil-quest` (merged: the story leads there, and the ferry ticket comes after
+  the third night), `feat/vigil-long-watch` (built: nights 4 and 5, 12 Glims, the endless Long Watch), `balance/vigil` (also: extra starting light after two losses in a row). Then Milestone 5.
 - **Later:** gamepad support. The user has no controller to test with right now, so do not start it until they ask.
 - **After Milestone 5:** Milestone 6 is balance and polish. The user wants frame rate work (a 120 fps cap, smoother movement) left alone for now.
 - Agreed for M4: 38 Glims (the 2 legendaries are Milestone 5); a town map and a wild map per
@@ -64,6 +64,8 @@ Original pixel-art monster-taming RPG: Phaser 3 + Vite + TypeScript, offline, 48
   duplicates). Light pays during a night, Cinders for permanent upgrades, never money. Contact moves fight up close,
   others from a distance. It runs in real time with a pause (chosen over 3-second steps). Every choice explains itself
   before it is paid for. After a won night the player wakes up the next morning in the smithy; without a win, nothing moves.
+  Nights 4 and 5 and the Long Watch are optional. From night 4 on 12 Glims can come: the last five have the keys Q, E, R, T, F.
+  The Long Watch gives Cinders by score, but no XP and no new Glims; one giant reminded is enough for the next morning.
 - Icons mark physical, magic and support moves in move lists and in battle.
 
 ## Working here
@@ -78,8 +80,8 @@ Original pixel-art monster-taming RPG: Phaser 3 + Vite + TypeScript, offline, 48
   a server of its own (port 5199). While building, run the affected parts with `--fast`.
   Before the user merges, run all parts with `--fast`. If timing changed (movement, wind, ice, races, animations), also run
   the affected parts without it. Run all parts without it once, at the end of each milestone (agreed with the user).
-- `npm run playtest -- <shots folder> [1 to 54]` (real browser; 2 needs the save from 1, 3
-  the one from 2, 4 to 48 start from `tests/fixtures/` and can run side by side; 49 to 54 hold Vigils).
+- `npm run playtest -- <shots folder> [1 to 56]` (real browser; 2 needs the save from 1, 3
+  the one from 2, 4 to 48 start from `tests/fixtures/` and can run side by side; 49 to 56 hold Vigils).
 - Do not edit `src/` or `public/` during a playtest: a part would get half-changed code.
 - Art is generated: edit `scripts/art/`, then `npm run art`. Do not edit PNGs in `public/assets/`.
 - Existing saves must keep loading. Content lives in `src/data/`, not in the engine.
