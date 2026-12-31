@@ -16,7 +16,7 @@ export interface GlimTimes {
 
 /** When a Glim appears on a map, or null if it does not live there. */
 export function glimTimes(spawns: SpawnRule[], species: string): GlimTimes | null {
-  const rules = spawns.filter((r) => r.species === species);
+  const rules = spawns.filter((r) => r.species === species && !r.quiet);
   if (!rules.length) return null;
   const weight = (t: TimeOfDay) => rules.reduce((n, r) => n + (!r.time || r.time.includes(t) ? r.weight : 0), 0);
   const times = TIMES.filter((t) => weight(t) > 0);

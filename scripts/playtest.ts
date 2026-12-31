@@ -35,8 +35,9 @@
 // 64: Tamsin comes up, and Rowan is lost against once. 65: Rowan is won against, and what comes after.
 // 66: the hatch, Orlo's story, and a lost battle. 67: the last battle is won.
 // 68: Phaross falls early, another Glim stands in for it, and it comes back.
-// 69: the light is lit fully, with a reload halfway. 70: people choose. 71: the echo at the crown and the changed world. Default: all.
-// Parts 1 and 4 to 71 need nothing from each other, so they can run side by side in separate folders:
+// 69: the light is lit fully, with a reload halfway. 70: people choose. 71: the echo at the crown and the changed world.
+// 72: Phaross is asked to come along. 73: the Low Well and Mournwell. 74: Tamsin's last battle and the grown wild Glims. Default: all.
+// Parts 1 and 4 to 74 need nothing from each other, so they can run side by side in separate folders:
 // npm run playtest:all does that. GLIMWAKE_SPEED=3 runs the game's clock three times as fast.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { Driver, PART_COUNT, URL_ } from './driver';
@@ -4074,6 +4075,156 @@ async function partSeventyOne(): Promise<void> {
   await log('The changed world');
 }
 
+/** In a battle against a legend: waits for the first choice, takes a picture, and makes the next lantern work. */
+const facing = async (species: string, shot: string) => {
+  for (;;) {
+    const s = await b.st();
+    if (s.battle && s.stage === 'command') break;
+    await d.press('z', 120);
+  }
+  await d.wait(500);
+  await d.shot(shot);
+  check(await d.eval<boolean>(`glimwake.game.scene.getScene('Battle').engine.foesOf(glimwake.game.scene.getScene('Battle').engine.playerControlled()[0])[0].glim.species === '${species}'`), `${species} is here`);
+};
+const sureBond = async (species: string) => {
+  b.bondWanted = new Set([species]);
+  await d.eval(`(() => { const e = glimwake.game.scene.getScene('Battle').engine; e.foesOf(e.playerControlled()[0])[0].glim.hp = 5; e.rng.next = () => 0; })()`);
+};
+const hasBonded = (species: string) => d.eval<boolean>(`glimwake.session.state.journal.bonded.includes('${species}')`);
+const levelAll = (level: number) => d.eval(`glimwake.session.state.party.forEach((g) => { g.level = ${level}; g.xp = Math.floor(0.8 * g.level ** 3); g.hp = 40; })`);
+
+async function partSeventyTwo(): Promise<void> {
+  await resume('m5-story-done', 'tests/fixtures');
+  await noWilds();
+  await enter(CROWN, 8, 6, 'up');
+  await answer(8, 5, 'Let it shine', 1, '720_ask_phaross');
+  check(!(await hasBonded('phaross')), 'letting it shine changes nothing');
+  await levelAll(5);
+  await askSkipper(8, 5, 'Ask it to come along', 0);
+  await d.press('z', 300);
+  await facing('phaross', '721_phaross_battle');
+  await picture('breathes on your Glims', '722_lost');
+  await b.settle();
+  const after = await b.st();
+  check(after.map === CROWN && (await d.eval<boolean>('glimwake.session.state.party.every((g) => g.hp > 1)')), 'a loss heals the team on the spot');
+  await surelyWins();
+  await askSkipper(8, 5, 'Ask it to come along', 0);
+  await d.press('z', 300);
+  await facing('phaross', '723_again');
+  await sureBond('phaross');
+  for (let i = 0; i < 400 && !(await hasBonded('phaross')); i++) {
+    const s = await b.st();
+    if (s.battle) await b.battleStep(s);
+    else if (s.raw) await d.press('Escape');
+    else await d.press('z', 100);
+  }
+  check(await hasBonded('phaross'), 'Phaross comes along');
+  await b.settle();
+  await d.wait(400);
+  await d.shot('724_the_flame_stays');
+  await hear(8, 5, 'two places', '725_two_places');
+  await enter('causeway', 23, 47, 'down');
+  await setHour(22);
+  await d.shot('726_the_tower_is_still_lit');
+  writeFileSync(`${dir}/with-phaross.json`, await saveNow());
+  await log('Phaross came along');
+}
+
+async function partSeventyThree(): Promise<void> {
+  const [W, S] = ['low_well', 'sunken_streets'];
+  await resume('m5-story-done', 'tests/fixtures');
+  await surelyWins();
+  await noWilds();
+  await setHour(12);
+  await enter('drowned_market', 35, 15, 'up');
+  check((await quest('deep_tide'))?.stage === 0, 'the quest began by itself');
+  await hear(35, 14, 'It cries', '730_corvin');
+  check((await quest('deep_tide'))?.stage === 1, 'Corvin sends the player down');
+  await setHour(22);
+  await enter(S, 4, 33, 'up');
+  await noWilds();
+  await d.shot('731_the_stair');
+  await d.hold('ArrowUp', 700);
+  await d.until(`${world}.map?.id === '${W}' && !${world}.busy`, 10000);
+  await d.wait(600);
+  await d.shot('732_the_low_well');
+  check((await quest('deep_tide'))?.stage === 2, 'the well is found');
+  await hear(14, 7, 'crying at the bottom', '733_the_rim');
+  await hear(3, 8, 'laughing', '734_key');
+  await hear(26, 8, 'teacher', '735_bell');
+  await hear(8, 18, 'plums', '736_tin');
+  await b.use(14, 7);
+  await picture('great dark shape', '737_mournwell_rises');
+  await d.until(uiShows('Stay with it'), 20000, () => d.press('z', 250));
+  await d.press('ArrowDown', 150);
+  await d.press('z', 300);
+  await b.settle();
+  await d.wait(300);
+  await d.shot('738_it_waits');
+  await askSkipper(14, 7, 'Stay with it', 0);
+  await d.press('z', 300);
+  await facing('mournwell', '739_mournwell_battle');
+  await sureBond('mournwell');
+  for (let i = 0; i < 400 && !(await hasBonded('mournwell')); i++) {
+    const s = await b.st();
+    if (s.battle) await b.battleStep(s);
+    else if (s.raw) await d.press('Escape');
+    else await d.press('z', 100);
+  }
+  await b.settle();
+  check((await quest('deep_tide'))?.done === true, 'the quest is done');
+  await hear(14, 7, 'quiet and clear', '73a_quiet');
+  // It is day by now: the water waits until the player is out.
+  await setHour(12);
+  await b.goTo(14, 19);
+  await d.hold('ArrowDown', 400);
+  await d.until(`${world}.map?.id === '${S}' && !${world}.busy`, 10000);
+  await d.wait(400);
+  await d.shot('73b_up_by_day');
+  await enter('drowned_market', 35, 15, 'up');
+  await hear(35, 14, 'MY door key', '73c_corvin_key');
+  await log('Mournwell came along');
+}
+
+async function partSeventyFour(): Promise<void> {
+  await resume('m5-story-done', 'tests/fixtures');
+  await levelAll(5);
+  await enter('wickham', 30, 25, 'right');
+  await answer(31, 25, 'Later', 1, '740_right_now');
+  check(!(await flag('beat_tamsin_4')), 'later is fine');
+  await askSkipper(31, 25, 'Right now', 0);
+  await d.press('z', 300);
+  await picture('three hundred', '741_lost');
+  await b.settle();
+  check((await b.st()).map === 'wickham' && !(await flag('beat_tamsin_4')), 'a loss costs nothing');
+  await surelyWins();
+  const { money } = await b.st();
+  await askSkipper(31, 25, 'Right now', 0);
+  await d.press('z', 300);
+  await winAgainst('tamsin_4');
+  await picture('only cry if I lost', '742_won');
+  await b.settle();
+  check((await b.st()).money === money + 8000, 'the first win pays');
+  await openRebattle();
+  await d.press('z', 500);
+  check(await d.eval<boolean>(uiShows('Tamsin')), 'Tamsin is on the Rebattle list');
+  await d.shot('743_rebattle_list');
+  await d.press('x', 300);
+  await d.press('x', 300);
+  await b.settle();
+  // Riggle only lives in the streets by night, so it stays as small as it was.
+  const levels = async () => (await d.eval<number[]>(`${world}.wild.list.filter((g) => g.species !== 'riggle').map((g) => g.level)`));
+  await levelAll(50);
+  for (const [map, x, y, shot] of [['causeway', 23, 52, '744_sea_road'], ['sunken_streets', 25, 10, '745_streets_at_night']] as const) {
+    await setHour(22);
+    await enter(map, x, y, 'down');
+    const now = await levels();
+    check(now.length > 0 && Math.min(...now) >= (map === 'causeway' ? 46 : 45), `strong wild Glims in ${map}: ${now}`);
+    await d.shot(shot);
+  }
+  await log('Tamsin and the grown Glims');
+}
+
 const PARTS = [
   partOne, partTwo, partThree, partFour, partFive, partSix,
   partSeven, partEight, partNine, partTen, partEleven, partTwelve,
@@ -4086,7 +4237,7 @@ const PARTS = [
   partFortyNine, partFifty, partFiftyOne, partFiftyTwo, partFiftyThree, partFiftyFour,
   partFiftyFive, partFiftySix, partFiftySeven, partFiftyEight, partFiftyNine, partSixty,
   partSixtyOne, partSixtyTwo, partSixtyThree, partSixtyFour, partSixtyFive, partSixtySix, partSixtySeven, partSixtyEight,
-  partSixtyNine, partSeventy, partSeventyOne,
+  partSixtyNine, partSeventy, partSeventyOne, partSeventyTwo, partSeventyThree, partSeventyFour,
 ];
 
 try {

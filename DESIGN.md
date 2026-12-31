@@ -471,9 +471,21 @@ shows the lit lighthouse once any save has finished the story. Orlo can be battl
 The epilogues are lists of commands that only show things (a test checks it). `watch` plays one with the player, the clock display and wild
 Glims hidden, and puts the clock and every flag back afterwards.
 
-Post-game, still to build: legendary Phaross at the lighthouse crown, Mournwell in the Drowned
-Market's deepest tide at night, Tamsin's final battle. (Warden rematches: see Rebattles in
-section 4.)
+### After the story [M5] ✅
+
+Everything here is optional and opens once the story has ended, in either way.
+- **Phaross** (`theCrown.ts`): touch the great lamp and ask it to come along. It battles at level 50, and is bonded with like any wild Glim.
+  A flame stays in the lamp, so the lighthouse stays lit.
+- **The Deepest Tide** (`lowWell.ts`), a quest that starts by itself. Diver Corvin hears crying under Low Street. At low tide a stair there
+  leads to the Low Well, the oldest square of the drowned city. Three things people lost lie there (a key, a school bell, a pie tin). Laid
+  on the rim, in any order found, they call Mournwell, level 52. Corvin and Ysolde have a line about it afterwards.
+- Both always come back: after a win, a loss or an escape they can be asked again at once, and a loss heals the team on the spot. The
+  `legend` command does this. There is only one of each, so they cannot be released.
+- **Tamsin's last battle**, on the Wickham dock: one against one, six Glims at 45 with her starter at 48. A loss costs nothing. The first
+  win pays 8000, then she is on the Rebattle list.
+- **Stronger wild Glims:** level 46 to 51 on the Sea Road (`later` on a spawn rule), and 45 to 52 in the Sunken Streets at night, where
+  evolved ones come up. The journal pages stay as they were. Riggle stays small there, because it only lives by night.
+- Songs: "There Is Only One" for both legendary battles, "What the Water Kept" in the Low Well.
 
 ---
 
@@ -676,6 +688,7 @@ be outlevelled by much. Story has no cap.
 | Kestra | 32-33 (hers 30 to 32) |
 | Edda | 37-38 (hers 35 to 37) |
 | Rowan / Orlo | 43 / 47 |
+| Tamsin 4 | 50 (hers 45, and 48) |
 | Post-game | 45–60 |
 
 Starters evolve at 12 and 32, so the first starter evolution lands around
@@ -782,8 +795,8 @@ Bellwether on the Galehook Cliffs, and the Globbit family in the Snowfields.
 | 36 | **Hollowstag** ✅ | Grove/Shade | deer whose body is a hollow log full of fireflies | Mossback hidden glade, dusk, after Act 2 · Timid |
 | 37 | **Lampret** ✅ | Volt/Tide | lamprey of drowned lamplight | Drowned Market deep water · Hidden (ripple) |
 | 38 | **Bellwether** ✅ | Gale/Plain | cloud-sheep with a storm bell | Galehook summit · Sleepy |
-| 39 | **Phaross** ✅ (fights beside the player; bonding with it is still to come) | Ember/Gale | the lighthouse's own light, a winged beacon bird | Lighthouse crown, post-game |
-| 40 | **Mournwell** ⬜[M5] | Shade/Tide | a well of grief shaped like a drowned whale-moth | Deep tide at night, post-game |
+| 39 | **Phaross** ✅ | Ember/Gale | the lighthouse's own light, a winged beacon bird | Lighthouse crown, post-game |
+| 40 | **Mournwell** ✅ | Shade/Tide | a well of grief shaped like a drowned whale-moth | The Low Well, post-game |
 
 Evolution trigger mix: level (20 transitions), item (Snailor, Teakit,
 Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
@@ -828,7 +841,7 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
 | Warden Rowan, the Echo thief, and his reunion with Tamsin | ✅ M5 |
 | The lamp room, Orlo's story, the last battle beside Phaross | ✅ M5 |
 | Both endings, their epilogues, the echo at the crown, the lit lighthouse | ✅ M5 |
-| Legendaries to bond with, post-game | ⬜ M5 |
+| Phaross and Mournwell to bond with, the Low Well, Tamsin's last battle, stronger wild Glims | ✅ M5 |
 
 ---
 
@@ -898,10 +911,10 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
 
 - `npm test`: rules (damage, types, capture, XP, evolution, saves) and data
   references (every move, item, map, script and sprite id must exist).
-- `npm run simulate`: about 69,000 battles. Even matrices at levels 9, 16, 24 and 34 (evolved),
-  then whole journeys through Acts 1 to 5, over the Sea Road and up the lighthouse for each starter, difficulty and skill level. Fails
+- `npm run simulate`: about 150,000 battles. Even matrices at levels 9, 16, 24 and 34 (evolved),
+  then whole journeys through Acts 1 to 5, over the Sea Road, up the lighthouse and on to Tamsin's last battle for each starter, difficulty and skill level. Fails
   on engine errors or stalemates. Parts 1 to 5 can run side by side (`npm run simulate -- 2`).
-- `tests/fixtures/`: real saves from the end of Milestone 2 and of Chapters 2, 3, 4 and 5, from the barred lighthouse door, from Rowan on the stairs, from under the hatch, and from after the last battle. They must
+- `tests/fixtures/`: real saves from the end of Milestone 2 and of Chapters 2, 3, 4 and 5, from the barred lighthouse door, from Rowan on the stairs, from under the hatch, from after the last battle, and from after the story. They must
   always load and be able to continue.
 - `npm run playtest` (needs `npm run dev` and Microsoft Edge): a bot plays the
   chapter with real key presses, takes screenshots and fails on console errors.
@@ -944,6 +957,9 @@ While it is down, the player sends another Glim in its place (the user's decisio
 bench); the stand-in steps back when Phaross gets up, and may return if it falls again. Phaross is sturdy rather than strong, so that it
 falls before waking in about 17% of battles on Normal (careful); it was 58%. All of Orlo's Glims are level 47 and Phaross is 45.
 Two Glims at all times make this a little easier than a Warden, so each dark lamp weighs more than it first did.
+
+**Tamsin's last battle** (team at level 50): 74% on Normal (careful), 96% on Story, about 35 to 40% on Hard. With all six at 50 it was 14%.
+From level 45 it takes about 22 wild battles on the grown Sea Road to get there. The simulator plays both after Orlo.
 
 The level cap came later. Side by side (100 journeys per starter) it changes nothing on Normal
 and moves Ysolde on Hard from 51% to 49%, so it only holds back teams that train far ahead.

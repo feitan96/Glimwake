@@ -138,7 +138,7 @@ export class WildManager {
   }
 
   create(r: SpawnRule, x: number, y: number, alt = session.rng.chance(1 / ALT_PALETTE_ODDS)): Wild {
-    const g = new Wild(this.w, r.species, wildLevel(r.levels, session.state.party, session.rng), alt, x, y, r);
+    const g = new Wild(this.w, r.species, wildLevel(r.later && check(r.later.cond) ? r.later.levels : r.levels, session.state.party, session.rng), alt, x, y, r);
     this.list.push(g);
     return g;
   }

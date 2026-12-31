@@ -32,7 +32,7 @@ describe('when a Glim appears', () => {
 
 describe('finishing an area', () => {
   it('has a page with a real gift for every map with wild Glims', () => {
-    expect(AREA_LIST.map((a) => a.map).sort()).toEqual(Object.values(MAPS).filter((m) => m.spawns?.length).map((m) => m.id).sort());
+    expect(AREA_LIST.map((a) => a.map).sort()).toEqual(Object.values(MAPS).filter((m) => m.spawns?.some((r) => !r.visitor)).map((m) => m.id).sort());
     for (const a of AREA_LIST) expect(ITEMS[a.reward.item], a.map).toBeDefined();
   });
 

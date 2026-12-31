@@ -1,4 +1,5 @@
 import type { Cmd, Cond, MapData } from '../mapSchema';
+import { meet } from './legends';
 import { afterwards, ENDED, theChoice, whatIf } from './theEnding';
 
 /** The lamp room at the top of the lighthouse: Orlo, the last flame, and the last battle of the story. */
@@ -106,6 +107,27 @@ const orloTalks: Cmd[] = [{
   else: [{ if: { flag: 'orlo_lost_once' }, then: [say("Again? You're as stubborn as she was.", ORLO)], else: [say("You're still here. So am I. Shall we?", ORLO)] }, ...ask],
 }];
 
+const WITH_YOU: Cond = { bonded: 'phaross' };
+/** After the story Phaross can be asked to come along, as often as it takes. */
+const askPhaross: Cmd[] = [
+  { choice: ['Ask it to come along', 'Let it shine'], into: 'crown_choice' },
+  {
+    if: { var: 'crown_choice', eq: 0 },
+    then: [
+      { unset: 'crown_choice' }, { sfx: 'relight' }, { flash: true },
+      say('Phaross steps out of the lamp and shakes the sparks from its wings. It wants to see how strong you have become.'),
+      ...meet({
+        species: 'phaross', level: 50,
+        bonded: [say('Phaross looks back once. In the great lamp a flame still burns, just as bright. A light can be in two places.')],
+        beaten: [say('Phaross folds its wings and hops back into the lamp, very pleased with both of you. It would do that again.')],
+        lost: [say('Phaross breathes on your Glims until they are warm again, and hops back into the lamp. It would do that again.')],
+        left: [say('Phaross tilts its head, and hops back into the lamp. Whenever you like.')],
+      }),
+    ],
+    else: [{ unset: 'crown_choice' }],
+  },
+];
+
 export const lighthouseCrown: MapData = {
   id: 'lighthouse_crown', name: 'The Lamp Room', area: 'lighthouse', tileset: 'tower', music: 'crown', battleBg: 'crown', indoor: true,
   rows: [
@@ -119,7 +141,7 @@ export const lighthouseCrown: MapData = {
   ],
   objects: [
     ...[3, 6, 10, 13].map((x) => ({ x, y: 1, tile: 'nightwindow' })),
-    { x: 8, y: 2, tile: 'greatlamp_asleep', cond: { not: TOLD } }, { x: 8, y: 2, tile: 'greatlamp', cond: { all: [TOLD, { not: ENDED }] } }, { x: 8, y: 2, tile: 'greatlamp_lit', cond: ENDED },
+    { x: 8, y: 2, tile: 'greatlamp_asleep', cond: { not: TOLD } }, { x: 8, y: 2, tile: 'greatlamp', cond: { all: [TOLD, { not: ENDED }] } }, { x: 8, y: 2, tile: 'greatlamp_lit', cond: { all: [ENDED, { not: WITH_YOU }] } }, { x: 8, y: 2, tile: 'greatlamp_flame', cond: { all: [ENDED, WITH_YOU] } },
     { x: 8, y: 4, tile: 'greatlamp_foot' },
     ...LAMPS.map(([x, y]) => ({ x, y, tile: 'floorlamp_lit', small: true })),
   ],
@@ -128,7 +150,7 @@ export const lighthouseCrown: MapData = {
     ...LAMPS.slice(0, 4).map(([x, y]) => ({ x, y, script: [say('A small lamp, polished every day. There is a boat scratched into its foot.')] })),
     { x: 10, y: 6, script: [say('The smallest lamp, low enough for a child to reach. A goose is scratched into its foot.')] },
     ...[8, 9].map((x) => ({
-      x, y: 5, script: [{ if: ENDED, then: afterwards('', ['Phaross turns slowly in the great lamp, bright as noon. When it sees you, the beam wobbles for a moment.'], ['Phaross turns slowly in the great lamp, burning low and gold. When it sees you, the beam wobbles for a moment.']), else: [say('The great lamp stands open and empty. The glass is still warm.')] }],
+      x, y: 5, script: [{ if: WITH_YOU, then: [say('The flame burns on by itself, as bright as ever. A light can be in two places. That is what light is for.')], else: [{ if: ENDED, then: [...afterwards('', ['Phaross turns slowly in the great lamp, bright as noon. When it sees you, the beam wobbles for a moment.'], ['Phaross turns slowly in the great lamp, burning low and gold. When it sees you, the beam wobbles for a moment.']), ...askPhaross], else: [say('The great lamp stands open and empty. The glass is still warm.')] }] }],
     })),
     ...[3, 4, 6, 7, 10, 11, 13, 14].map((x) => ({ x, y: 2, script: [say('The frozen sea, and all the stars. Far off there is one small light. That must be Palefrost.')] })),
   ],

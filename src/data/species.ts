@@ -490,6 +490,18 @@ export const SPECIES_LIST: SpeciesData[] = [
     journal: 'For three hundred years it flew in a circle, so that nobody at sea would ever be alone. When a small girl could not sleep, it folded its wings and shone through her window instead.',
     overworld: { behavior: 'curious', size: 32, speed: 4, sight: 6 },
   },
+  {
+    id: 'mournwell', num: 40, name: 'Mournwell', types: ['shade', 'tide'], rarity: 'legendary',
+    concept: 'A well of grief in the shape of a drowned whale-moth. It carries the old stone rim round its neck, and the water in it never spills.',
+    base: { hp: 122, atk: 62, def: 104, mag: 100, spi: 112, spe: 46 },
+    ability: 'cozy',
+    learnset: [[1, 'splash_shot'], [1, 'hex_whisper'], [1, 'bubble_veil'], [1, 'gill_glow'], [18, 'night_peal'], [24, 'tidal_ring'], [30, 'long_lament'], [36, 'bottle_rocket'], [40, 'homecoming'], [45, 'midnight_toll'], [50, 'low_water']],
+    habitat: 'The oldest well of the drowned city. There is only one.',
+    catchRate: 12, baseXp: 300,
+    evolutions: [],
+    journal: 'When the water came, people had no time to be sad, so Mournwell went from house to house and picked up what they left behind. It has kept every bit of it safe, and never once complained of the weight.',
+    overworld: { behavior: 'curious', size: 32, speed: 1, sight: 6 },
+  },
 ];
 
 export const SPECIES: Record<string, SpeciesData> = Object.fromEntries(SPECIES_LIST.map((s) => [s.id, s]));

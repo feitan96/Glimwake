@@ -193,7 +193,11 @@ async function release(g: GlimInstance): Promise<void> {
   const why = releaseBlock(s, g);
   if (why) {
     audio.sfx('deny');
-    await ui.say(why === 'starter' ? `${name} was your very first partner. It will not leave you.` : `${name} is the only one who can battle right now.`);
+    await ui.say({
+      starter: `${name} was your very first partner. It will not leave you.`,
+      only: `There is only one ${speciesOf(g).name} in the world, and it chose you. It is staying.`,
+      last: `${name} is the only one who can battle right now.`,
+    }[why]);
     return;
   }
   if ((await ui.ask(`Release ${name} (Lv ${g.level})? It goes home for good.`, ['Release', 'Keep'], undefined, 1)) !== 0) return;
