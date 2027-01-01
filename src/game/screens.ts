@@ -18,7 +18,7 @@ import { currentQuest } from '../engine/quests';
 import { availableRematches } from '../engine/rematch';
 import { isFound, isLit, nextPlace, placeOf, questPlace, travelBlock } from '../engine/travel';
 import { evolutionTarget, evolve, learnableMoves, tryLearn } from '../engine/progression';
-import { SaveError, SLOT_COUNT } from '../engine/save';
+import { backupDue, SaveError, SLOT_COUNT } from '../engine/save';
 import { trustOf } from '../engine/companion';
 import { clockText, countText, isNight, itemCount, markBonded, removeItem } from '../engine/state';
 import { MAPS } from '../data/maps';
@@ -881,8 +881,30 @@ async function saveScreen(): Promise<boolean> {
   if (ok) {
     audio.sfx('save');
     ui.toast('Journey saved.');
+    await remindBackup();
   } else await ui.say('The browser would not store the save. Use Save files on the title screen to export a copy.');
   return ok;
+}
+
+/** After enough play since the last copy, offers to export the current journey. */
+export async function remindBackup(): Promise<void> {
+  const s = session.state;
+  if (!backupDue(s)) return;
+  const text = 'Saves live only in this browser, and clearing its data deletes them. Keep a copy as a file? Save files on the title screen can load it again.';
+  const pick = await ui.ask(text, ['Export a copy', 'Later']);
+  s.backupAt = s.playTime;
+  save();
+  if (pick === 0) exportSlot(session.slot);
+}
+
+function exportSlot(slot: number): void {
+  const url = URL.createObjectURL(new Blob([session.saves.exportText(slot)!], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `glimwake-slot${slot}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  ui.toast('Save file exported.');
 }
 
 /** First empty slot, or let the player choose one to replace. */
@@ -904,15 +926,8 @@ export async function saveFiles(): Promise<number> {
     const has = !info.empty && !info.corrupt;
     const act = await ui.menu({ x: 180, y: 90, w: 130, title: `Slot ${slot}`, items: [{ label: 'Load', disabled: !has }, { label: 'Export to file', disabled: info.empty }, { label: 'Import from file' }, { label: 'Delete', disabled: info.empty }, { label: 'Back' }] });
     if (act === 0) return slot;
-    if (act === 1) {
-      const url = URL.createObjectURL(new Blob([session.saves.exportText(slot)!], { type: 'application/json' }));
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `glimwake-slot${slot}.json`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 5000);
-      ui.toast('Save file exported.');
-    } else if (act === 2) {
+    if (act === 1) exportSlot(slot);
+    else if (act === 2) {
       const text = await openFile();
       if (text === null) continue;
       if (!info.empty && (await ui.ask(`Replace the journey in slot ${slot}?`, ['Replace', 'Cancel'])) !== 0) continue;

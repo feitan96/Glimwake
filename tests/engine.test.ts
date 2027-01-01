@@ -8,9 +8,9 @@ import { Battle, type Action, type BattleSetup, type Difficulty, type PartyRef }
 import { MOVES } from '../src/data/moves';
 import { SPECIES } from '../src/data/species';
 import { bondChance, bondShakes, catchUpFactor, evolutionTarget, evolve, gainXp, learnableMoves, mayEvolve, xpShare, xpYield } from '../src/engine/progression';
-import { MemoryStore, SaveManager, serialize, deserialize, SaveError } from '../src/engine/save';
+import { BACKUP_EVERY, backupDue, MemoryStore, SaveManager, serialize, deserialize, SaveError } from '../src/engine/save';
 import { bondSteps } from '../src/engine/quests';
-import { countText, isInfinite, itemCount, newGameState } from '../src/engine/state';
+import { countText, isInfinite, itemCount, newGameState, type GameState } from '../src/engine/state';
 import type { TypeId } from '../src/data/schema';
 
 const rng = () => new Rng(1234);
@@ -780,6 +780,27 @@ describe('saving', () => {
     const tampered = JSON.parse(text);
     tampered.data = tampered.data.replace('Ash', 'Bob');
     expect(() => deserialize(JSON.stringify(tampered))).toThrow(/damaged/);
+  });
+  it('asks for a backup after enough play, and an export counts as one', () => {
+    const m = new SaveManager(new MemoryStore());
+    const s = newGameState('Ash', 1);
+    s.playTime = BACKUP_EVERY - 1;
+    expect(backupDue(s)).toBe(false);
+    s.playTime = BACKUP_EVERY;
+    expect(backupDue(s)).toBe(true);
+    m.save(1, s);
+    const text = m.exportText(1)!;
+    expect(backupDue(m.load(1)!)).toBe(false);
+    expect(backupDue(deserialize(text))).toBe(false);
+    expect(m.load(1)!.savedAt).toBe(s.savedAt);
+  });
+  it('gives saves from before the backup reminder a default, and still exports damaged ones', () => {
+    const store = new MemoryStore();
+    const old: Partial<GameState> = newGameState('Ash', 1);
+    delete old.backupAt;
+    expect(deserialize(serialize(old as GameState)).backupAt).toBe(0);
+    store.setItem('glimwake.save.1', 'damaged');
+    expect(new SaveManager(store).exportText(1)).toBe('damaged');
   });
   it('rejects saves that reference unknown content', () => {
     const s = newGameState('X', 0);

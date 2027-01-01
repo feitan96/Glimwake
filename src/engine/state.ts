@@ -21,6 +21,7 @@ export interface GameState {
   lastHeal: { map: string; x: number; y: number };
   clock: number; // in-game minutes, 0 = day 1 00:00
   playTime: number; // seconds
+  backupAt: number; // play time when a copy was last exported or offered
   journal: { seen: string[]; bonded: string[] };
   quests: Record<string, QuestState>;
   pinned: string | null; // quest the player chose to follow
@@ -48,6 +49,7 @@ export function newGameState(name: string, look: number, difficulty: Difficulty 
     lastHeal: { map: 'lamp_house', x: 6, y: 6 },
     clock: START_CLOCK,
     playTime: 0,
+    backupAt: 0,
     journal: { seen: [], bonded: [] },
     quests: {},
     pinned: null,

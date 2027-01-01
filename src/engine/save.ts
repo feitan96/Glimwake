@@ -9,6 +9,8 @@ import { newVigilSave } from './vigil/progress';
 export const SLOT_COUNT = 3;
 const KEY = (slot: number) => `glimwake.save.${slot}`;
 const MAGIC = 'GLIMWAKE-SAVE';
+/** Seconds of play between two reminders to export a copy. */
+export const BACKUP_EVERY = 60 * 60;
 
 export interface KeyValueStore {
   getItem(k: string): string | null;
@@ -104,7 +106,13 @@ function migrate(s: GameState): void {
   s.journal ??= { seen: [], bonded: [] };
   s.vigil = { ...newVigilSave(), ...s.vigil };
   s.difficulty ??= 'normal';
+  s.backupAt ??= 0;
   s.version = SAVE_VERSION;
+}
+
+/** Browsers can clear their storage, so a journey is worth a copy every now and then. */
+export function backupDue(s: Pick<GameState, 'playTime' | 'backupAt'>): boolean {
+  return s.playTime - s.backupAt >= BACKUP_EVERY;
 }
 
 export interface SlotInfo {
@@ -159,8 +167,20 @@ export class SaveManager {
     }
   }
 
+  /** The save as text for a file. Counts as a backup. A damaged save is handed over as it is. */
   exportText(slot: number): string | null {
-    return this.store.getItem(KEY(slot));
+    const t = this.store.getItem(KEY(slot));
+    if (!t) return null;
+    let text = t;
+    try {
+      const s = deserialize(t);
+      s.backupAt = s.playTime;
+      text = serialize(s);
+      this.store.setItem(KEY(slot), text);
+    } catch {
+      // Damaged, or the storage is full: the copy matters more than the note about it.
+    }
+    return text;
   }
 
   importText(slot: number, text: string): GameState {

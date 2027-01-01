@@ -4,7 +4,7 @@ import type { Difficulty } from '../../engine/battle';
 import { newGameState } from '../../engine/state';
 import { audio } from '../audio';
 import { input } from '../input';
-import { DIFF_TEXT, newGameSlot, optionsScreen, saveFiles } from '../screens';
+import { DIFF_TEXT, newGameSlot, optionsScreen, remindBackup, saveFiles } from '../screens';
 import { areaName, session } from '../session';
 import { ui, W, H, type Box } from '../ui';
 
@@ -60,10 +60,12 @@ export class Title extends Phaser.Scene {
       try {
         session.state = session.saves.load(slot)!;
         session.slot = slot;
-        return await this.go();
       } catch {
         await ui.say('This save could not be read.');
+        continue;
       }
+      await remindBackup();
+      return this.go();
     }
   }
 
