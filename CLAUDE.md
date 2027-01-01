@@ -28,11 +28,12 @@ Original pixel-art monster-taming RPG: Phaser 3 + Vite + TypeScript, offline, 48
   `feat/vigil-prep-and-forge` (merged), `feat/first-vigil-quest` (merged: the story leads there, and the ferry ticket comes after
   the third night), `feat/vigil-long-watch` (merged: nights 4 and 5, 12 Glims, the endless Long Watch), `balance/vigil` (merged: final numbers, and Brannoc's extra
   starting light after two losses in a row).
-- **Milestone 5 is built.** Branches, in order, each with its own short plan: `feat/m5-causeway` (merged: The Light begins, the
+- **Milestone 5 is built and merged**, and passed the full playtest at normal speed (2027-01-01).
+  The user's feedback on it comes next, before Milestone 6. Branches, in order, each with its own short plan: `feat/m5-causeway` (merged: The Light begins, the
   frozen sea and the lighthouse island), `-lighthouse-floors` (merged: three memory floors, up to Rowan on the stairs), `-warden-rowan` (merged: Tamsin comes up, the Echo thief battle, the shut hatch), `-orlo-and-phaross` (merged: the lamp room, Orlo's story and the last battle),
   `-endings` (merged: the choice, both epilogues, the echo at the crown, the changed world), `-post-game` (merged: Phaross, Mournwell and the Low Well,
   Tamsin's last battle, stronger wild Glims),
-  and `balance/m5-final-pass` (built: Orlo as the hardest battle, easier bonds, faster leveling after the story).
+  and `balance/m5-final-pass` (merged: Orlo as the hardest battle, easier bonds, faster leveling after the story).
 - **Later:** gamepad support. The user has no controller to test with right now, so do not start it until they ask.
 - **After Milestone 5:** Milestone 6 is balance and polish. The user wants frame rate work (a 120 fps cap, smoother movement) left alone for now.
 - Agreed for M5: a wild causeway, then a tower with three memory floors and the crown. The last battle is Orlo in doubles, with one Glim

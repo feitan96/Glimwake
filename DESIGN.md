@@ -423,8 +423,8 @@ and has written to the Hush.
 Afterwards Edda is by the statue (at home after dark), Tamsin practises by the fire at the inn, and
 Birk and Orlo have new lines. Orlo's full confession waits for Act 6. Script: `src/data/maps/theSnow.ts`.
 
-### Act 6 — The Light [M5]
-Built so far (`src/data/maps/theLight.ts`):
+### Act 6 — The Light ✅ (Milestone 5)
+In order (`src/data/maps/theLight.ts`):
 1. ✅ Quest **The Light** starts by itself once Act 5 is done, in older saves too. The Lamp House is empty. The hearth
    burns, Lise's photo stands upright, and a letter says Orlo has gone back to put something right. Healing and the
    Vault work without him, and Aunt Bree worries.
@@ -471,7 +471,7 @@ shows the lit lighthouse once any save has finished the story. Orlo can be battl
 The epilogues are lists of commands that only show things (a test checks it). `watch` plays one with the player, the clock display and wild
 Glims hidden, and puts the clock and every flag back afterwards.
 
-### After the story [M5] ✅
+### After the story ✅ (Milestone 5)
 
 Everything here is optional and opens once the story has ended, in either way.
 - **Phaross** (`theCrown.ts`): touch the great lamp and ask it to come along. It battles at level 50, and is bonded with like any wild Glim.
