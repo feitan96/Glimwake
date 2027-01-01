@@ -71,7 +71,7 @@ interface Npc extends Actor {
   def: NpcDef;
 }
 
-type FightOpts = Pick<BattleSetup, 'kind' | 'format' | 'enemies' | 'ambush' | 'ally' | 'practice' | 'lamps'> & {
+type FightOpts = Pick<BattleSetup, 'kind' | 'format' | 'enemies' | 'ambush' | 'ally' | 'practice' | 'lamps' | 'xpRate'> & {
   music: string;
   bg?: string;
   intro: string;
@@ -938,7 +938,7 @@ export class World extends Phaser.Scene {
       const glims = group.map((q) => createGlim(q.species, q.level, session.rng, { alt: q.alt, metAt: this.map.name }));
       const name = SPECIES[g.species].name;
       const res = await this.fight({
-        kind: 'wild', format: pal ? 'double' : 'single', ambush, music: 'battle',
+        kind: 'wild', format: pal ? 'double' : 'single', ambush, music: 'battle', xpRate: Math.min(...group.map((q) => q.xpRate)),
         enemies: [{ name: 'Wild', glims, controller: 'ai', ai: 'wild' }],
         intro: pal ? `Two wild ${pal.species === g.species ? `${name} are` : 'Glims are'} travelling together!` : `A wild ${name} appeared!`,
       });
@@ -972,7 +972,7 @@ export class World extends Phaser.Scene {
         bg: `bg/battle_${o.bg ?? this.map.battleBg}`,
         done: resolve,
         setup: {
-          kind: o.kind, format: o.format, enemies: o.enemies, ally: o.ally, ambush: o.ambush, practice: o.practice, lamps: o.lamps, levelCap: levelCap(s),
+          kind: o.kind, format: o.format, enemies: o.enemies, ally: o.ally, ambush: o.ambush, practice: o.practice, lamps: o.lamps, xpRate: o.xpRate, levelCap: levelCap(s),
           player: { name: s.player.name, glims: team, controller: 'player', ai: 'trainer' },
           difficulty: s.difficulty, seed: Math.floor(Math.random() * 2 ** 31), night: isNight(s.clock), bag: o.practice ? {} : s.bag, infinite: o.practice ? [] : INFINITE_ITEMS.filter((i) => isInfinite(s, i)),
         },

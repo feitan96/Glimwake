@@ -154,6 +154,7 @@ export interface LampRule {
   count: number;
   every: number; // turns between one lamp going out and the next
   loss: number; // share of damage lost for each dark lamp
+  storyLoss?: number; // the same on Story, if it is gentler there
   says?: { out: string; back: string }; // what the trainer says the first time
 }
 

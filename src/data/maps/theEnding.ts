@@ -3,6 +3,8 @@ import type { Cmd, Cond, EndingId, MapData, NpcDef } from '../mapSchema';
 /** The end of the story: the choice at the lamp, what it brings, and what people say about it afterwards. */
 const NEVER: Cond = { flag: '__never__' }; // these people only appear while an epilogue plays
 export const ENDED: Cond = { flag: 'chapter6' };
+/** How much more XP the grown wild Glims give: there is nothing else left to train on. */
+export const GROWN_XP = 2;
 const say = (text: string | string[], who?: string): Cmd => ({ say: text, who });
 const ORLO = 'Keeper Orlo';
 const EDDA = 'Warden Edda';
