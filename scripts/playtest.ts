@@ -486,6 +486,26 @@ async function partThree(): Promise<void> {
   await d.shot('37_imported');
   const same = await d.eval<boolean>(`localStorage.getItem('glimwake.save.2') !== null && glimwake.session.saves.load(2).name === glimwake.session.saves.load(1).name`);
   check(same, 'an exported save can be imported');
+
+  // A long journey without a copy gets a reminder, once. Slot 2 goes first: at 3x its date can be ahead, and Continue takes the newest.
+  await d.eval(`(() => { const m = glimwake.session.saves; m.delete(2); const s = m.load(1); s.playTime = s.backupAt + 4000; m.save(1, s); })()`);
+  const toReminder = async () => {
+    await d.page.reload();
+    await d.until(`window.glimwake?.game?.scene?.isActive('Title')`, 20000);
+    await d.wait(900);
+    await d.press('z', 500);
+    await d.press('z', 1500);
+  };
+  await toReminder();
+  await d.until(uiShows('Export a copy'), 8000);
+  await d.wait(3000);
+  await d.shot('38_backup_reminder');
+  const [copy] = await Promise.all([d.page.waitForEvent('download'), d.press('z', 500)]);
+  check(copy.suggestedFilename() === 'glimwake-slot1.json', 'the reminder exports the journey');
+  await d.until(`glimwake.game.scene.isActive('World')`);
+  await toReminder();
+  await d.until(`glimwake.game.scene.isActive('World')`);
+  check(true, 'the reminder stays away after a copy');
   console.log('Save files done');
 }
 
