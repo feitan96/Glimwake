@@ -8,9 +8,11 @@ import { causeway } from '../src/data/maps/causeway';
 import { lowWell } from '../src/data/maps/lowWell';
 import { sunkenStreets } from '../src/data/maps/sunkenStreets';
 import { lighthouseCrown } from '../src/data/maps/theCrown';
+import { GROWN_XP } from '../src/data/maps/theEnding';
 import type { Cmd, Cond, MapData } from '../src/data/mapSchema';
 import { SPECIES, SPECIES_LIST } from '../src/data/species';
-import { createGlim } from '../src/engine/glim';
+import { Battle, type PartyRef } from '../src/engine/battle';
+import { createGlim, MAX_LEVEL } from '../src/engine/glim';
 import { spawnsAt } from '../src/engine/daytime';
 import { glimsOf, placesOf } from '../src/engine/journal';
 import { buildMap, reachable } from '../src/engine/mapgrid';
@@ -164,15 +166,43 @@ describe('the only ones of their kind', () => {
   it('are hard to bond with, but a good lantern and a sleeping foe help', () => {
     for (const id of ['phaross', 'mournwell']) {
       const chance = (item: string) => bondChance({ hp: 10, maxHp: 200, catchRate: SPECIES[id].catchRate, lantern: lanternMultiplier(item), status: 'sleep', timing: 'good' });
-      expect(chance('silver_lantern')).toBeGreaterThan(0.15);
-      expect(chance('silver_lantern')).toBeLessThan(0.25);
-      expect(chance('starglass_lantern')).toBeGreaterThan(0.3);
-      expect(chance('starglass_lantern')).toBeLessThan(0.4);
+      expect(chance('silver_lantern')).toBeGreaterThan(0.25);
+      expect(chance('silver_lantern')).toBeLessThan(0.35);
+      expect(chance('starglass_lantern')).toBeGreaterThan(0.45);
+      expect(chance('starglass_lantern')).toBeLessThan(0.6);
     }
   });
 });
 
 describe('wild Glims after the story', () => {
+  it('give more XP once they have grown, and only then', () => {
+    const rates = (s: GameState, m: MapData) => m.spawns!.filter((r) => holds(s, r.cond)).map((r) => (r.later && holds(s, r.later.cond) ? r.later.xp : r.xp) ?? 1);
+    const [before, now] = [load('m5-lantern-down'), after()];
+    before.clock = now.clock = 23 * 60;
+    for (const m of [causeway, sunkenStreets]) expect(new Set(rates(before, m))).toEqual(new Set([1]));
+    expect(new Set(rates(now, causeway))).toEqual(new Set([GROWN_XP]));
+    for (const r of sunkenStreets.spawns!) expect(r.xp ?? 1, r.species).toBe(r.levels[0] >= 45 ? GROWN_XP : 1);
+  });
+
+  it('never lift a Glim past the highest level', () => {
+    const gained = (level: number, xpRate?: number) => {
+      const mine = createGlim('hearthorn', level, new Rng(2));
+      const foe = createGlim('kitefinch', 50, new Rng(3));
+      foe.hp = 1;
+      const xp = mine.xp;
+      const party = (name: string, g: typeof mine): PartyRef => ({ name, glims: [g], controller: 'ai', ai: 'trainer' });
+      const b = new Battle({ kind: 'wild', format: 'single', seed: 4, xpRate, player: party('P', mine), enemies: [party('Wild', foe)] });
+      b.start();
+      for (let i = 0; i < 60 && !b.result; i++) b.submitTurn(new Map());
+      expect(b.result?.winner).toBe(0);
+      return { xp: mine.xp - xp, level: mine.level };
+    };
+    const plain = gained(52).xp;
+    expect(plain).toBeGreaterThan(0);
+    expect(Math.abs(gained(52, 2).xp - 2 * plain)).toBeLessThanOrEqual(1);
+    expect(gained(MAX_LEVEL, 2)).toEqual({ xp: 0, level: MAX_LEVEL });
+  });
+
   const levels = (s: GameState, m: MapData) => m.spawns!.filter((r) => spawnsAt(r, s.clock) && holds(s, r.cond)).map((r) => (r.later && holds(s, r.later.cond) ? r.later.levels : r.levels));
 
   it('grow on the Sea Road at any hour, and in the Sunken Streets at night', () => {

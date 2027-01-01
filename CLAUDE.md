@@ -7,7 +7,7 @@ Original pixel-art monster-taming RPG: Phaser 3 + Vite + TypeScript, offline, 48
 - `DESIGN.md`: the living design (what is built and what is planned). Keep it updated.
 - Where the user's later feedback differs from the brief, the feedback wins (listed below).
 
-## Status (2026-12-31)
+## Status (2027-01-01)
 
 - **Milestone 1 is done**, plus a feedback round.
 - **Milestone 2 is done** and tested by the user: day/night, Vault, shops and Bag,
@@ -28,11 +28,11 @@ Original pixel-art monster-taming RPG: Phaser 3 + Vite + TypeScript, offline, 48
   `feat/vigil-prep-and-forge` (merged), `feat/first-vigil-quest` (merged: the story leads there, and the ferry ticket comes after
   the third night), `feat/vigil-long-watch` (merged: nights 4 and 5, 12 Glims, the endless Long Watch), `balance/vigil` (merged: final numbers, and Brannoc's extra
   starting light after two losses in a row).
-- **Milestone 5 has begun.** Branches, in order, each with its own short plan: `feat/m5-causeway` (merged: The Light begins, the
+- **Milestone 5 is built.** Branches, in order, each with its own short plan: `feat/m5-causeway` (merged: The Light begins, the
   frozen sea and the lighthouse island), `-lighthouse-floors` (merged: three memory floors, up to Rowan on the stairs), `-warden-rowan` (merged: Tamsin comes up, the Echo thief battle, the shut hatch), `-orlo-and-phaross` (merged: the lamp room, Orlo's story and the last battle),
-  `-endings` (merged: the choice, both epilogues, the echo at the crown, the changed world), `-post-game` (built: Phaross, Mournwell and the Low Well,
+  `-endings` (merged: the choice, both epilogues, the echo at the crown, the changed world), `-post-game` (merged: Phaross, Mournwell and the Low Well,
   Tamsin's last battle, stronger wild Glims),
-  and `balance/m5-final-pass`.
+  and `balance/m5-final-pass` (built: Orlo as the hardest battle, easier bonds, faster leveling after the story).
 - **Later:** gamepad support. The user has no controller to test with right now, so do not start it until they ask.
 - **After Milestone 5:** Milestone 6 is balance and polish. The user wants frame rate work (a 120 fps cap, smoother movement) left alone for now.
 - Agreed for M5: a wild causeway, then a tower with three memory floors and the crown. The last battle is Orlo in doubles, with one Glim
@@ -43,8 +43,9 @@ Original pixel-art monster-taming RPG: Phaser 3 + Vite + TypeScript, offline, 48
   shortcuts; Rowan talks and leaves without a battle.
 - Agreed for the endings: short scenes in towns the player knows, then a last card, then free play in Wickham. Afterwards the light and the
   main people change (Orlo, Rowan, Tamsin, Bree, the Wardens); ordinary villagers keep their lines. No level cap after the story.
-- Agreed for after the story: wild Glims on the Sea Road, and in the Sunken Streets at night, grow to about 45 to 55; rebattles stay without XP.
+- Agreed for after the story: wild Glims on the Sea Road, and in the Sunken Streets at night, grow to about 45 to 55 and give twice the XP; rebattles stay without XP.
   Phaross and Mournwell are battled and bonded with a lantern, can always be tried again, and cannot be released.
+  A Silver Lantern works about 30% of the time on a weak, sleeping one, a Starglass one about half the time (raised by the user).
 - Agreed for M3: 27 Glims in total; a town map and a wild map per area; Wardens won about
   70% of the time on Normal by a careful player (Story over 90%, Hard about 45%).
 - Work goes one branch at a time; the user merges each before the next starts.
@@ -65,12 +66,13 @@ Original pixel-art monster-taming RPG: Phaser 3 + Vite + TypeScript, offline, 48
   below the player's strongest.
 - Level cap (approved by the user): Story none. Normal / Hard: 15 / 13 until
   Chapter 1 is done, 25 / 23 until Chapter 2, 30 / 28 until Chapter 3, 33 / 32 until Chapter 4,
-  38 / 37 until Chapter 5, then 45 / 43 (Normal's 33 and 38 were 34 and 39 until the M4 final pass). Glims at the cap gain no XP but can
+  38 / 37 until Chapter 5, then 45 / 44 (Normal's 33 and 38 were 34 and 39 until the M4 final pass, Hard's 44 was 43 until the M5 one). Glims at the cap gain no XP but can
   still evolve; nobody ever loses a level.
 - From Act 3 on, a careful player on Normal beats ordinary trainers 85 to 90% of the time.
 - The first healthy Glim walks behind the player (an option, on by default). It never blocks the way, stays away in wind,
   on ice and in scenes, and talking to it does not raise friendship.
 - Every Warden battle is a double battle, Rowan's too.
+- Orlo is the hardest battle of the game: a careful player wins 60 to 65% on Normal, 35 to 40% on Hard, and Story stays above 90%.
 - Orlo puts out a lamp every second turn, and the player's side hits weaker for each dark one; Echo reactions light them again.
   Phaross fights beside the player half asleep, and wakes once Orlo is down to three Glims. If it falls, the player sends another Glim in its place
   until it gets up again: never two against one while somebody is on the bench. After a loss the team is healed on the spot.

@@ -47,6 +47,8 @@ export interface BattleSetup {
   lamps?: LampRule;
   /** The player's Glims gain no XP from this level on. */
   levelCap?: number;
+  /** How much more XP the foes give than usual. */
+  xpRate?: number;
 }
 
 export type Action =
@@ -851,7 +853,13 @@ export class Battle {
   /** How hard the player's side hits by the light that is left. */
   lampPower(): number {
     const l = this.setup.lamps;
-    return l ? 1 - l.loss * (l.count - this.lampsLit) : 1;
+    return l ? 1 - this.lampLoss() * (l.count - this.lampsLit) : 1;
+  }
+
+  /** The share of damage each dark lamp takes. */
+  lampLoss(): number {
+    const l = this.setup.lamps;
+    return (this.difficulty === 'story' ? l?.storyLoss : undefined) ?? l?.loss ?? 0;
   }
 
   private lampGoesOut(): void {
@@ -1120,7 +1128,7 @@ export class Battle {
   private awardXp(foe: GlimInstance): void {
     const party = this.setup.player.glims;
     const cap = this.setup.levelCap ?? MAX_LEVEL;
-    const base = xpYield(foe, this.setup.kind === 'trainer');
+    const base = Math.floor(xpYield(foe, this.setup.kind === 'trainer') * (this.setup.xpRate ?? 1));
     const fought = this.participants.get(foe.uid) ?? new Set<string>();
     const diffMult = this.difficulty === 'story' ? 1.2 : 1;
     for (const g of party) {

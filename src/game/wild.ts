@@ -31,6 +31,7 @@ export class Wild extends Actor {
   sight: number;
   pace: number;
   home: Set<string>;
+  xpRate = 1;
 
   constructor(private w: World, public species: string, public level: number, public alt: boolean, x: number, y: number, rule: SpawnRule) {
     super(w, glimKey(w, species, alt, true), x, y, ALL[Math.floor(Math.random() * 4)], 2);
@@ -138,7 +139,9 @@ export class WildManager {
   }
 
   create(r: SpawnRule, x: number, y: number, alt = session.rng.chance(1 / ALT_PALETTE_ODDS)): Wild {
-    const g = new Wild(this.w, r.species, wildLevel(r.later && check(r.later.cond) ? r.later.levels : r.levels, session.state.party, session.rng), alt, x, y, r);
+    const now = r.later && check(r.later.cond) ? r.later : r;
+    const g = new Wild(this.w, r.species, wildLevel(now.levels, session.state.party, session.rng), alt, x, y, r);
+    g.xpRate = now.xp ?? 1;
     this.list.push(g);
     return g;
   }

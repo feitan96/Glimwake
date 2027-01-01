@@ -4,7 +4,7 @@ import { STRONG_AGAINST, TYPES, REACTIONS } from '../src/data/types';
 import { Rng } from '../src/engine/rng';
 import { createGlim, wildLevel, calcStats, xpForLevel, maxHp } from '../src/engine/glim';
 import { TRAINERS } from '../src/data/trainers';
-import { Battle, type Action, type BattleSetup, type PartyRef } from '../src/engine/battle';
+import { Battle, type Action, type BattleSetup, type Difficulty, type PartyRef } from '../src/engine/battle';
 import { MOVES } from '../src/data/moves';
 import { SPECIES } from '../src/data/species';
 import { bondChance, bondShakes, catchUpFactor, evolutionTarget, evolve, gainXp, learnableMoves, mayEvolve, xpShare, xpYield } from '../src/engine/progression';
@@ -383,6 +383,18 @@ describe('battle flow', () => {
     const rule = { count: 5, every: 2, loss: 0.06 };
     const rest = (...ids: string[]) => new Map<string, Action>(ids.map((id) => [id, { kind: 'rest' }]));
     const quiet = (lamps?: typeof rule) => battle({ seed: 5, format: 'double', lamps, player: party('P', [['cindle', 45, ['cinder']], ['kitefinch', 45, ['gust']]], 'player'), enemies: [party('E', [['cargolem', 45, ['glare']], ['cargolem', 45, ['glare']]], 'ai', 'trainer')] });
+
+    it('a dark lamp weighs less on Story, and never takes all the damage', () => {
+      const lamps = TRAINERS.orlo.lamps!;
+      const power = (difficulty: Difficulty) => {
+        const b = battle({ seed: 5, format: 'single', lamps, difficulty, player: party('P', [['cindle', 45, ['cinder']]], 'player'), enemies: [party('E', [['cargolem', 45, ['glare']]], 'ai', 'trainer')] });
+        b.lampsLit = 0;
+        return b.lampPower();
+      };
+      expect(power('hard')).toBe(power('normal'));
+      expect(power('normal')).toBeGreaterThanOrEqual(0.2);
+      expect(power('story')).toBeGreaterThan(power('normal'));
+    });
 
     it('a lamp goes out every second turn, down to none, and each takes its share of the player\'s damage only', () => {
       const b = quiet(rule);

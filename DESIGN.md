@@ -99,7 +99,7 @@ side. A tip explains this near the first wild Glim, and Journal > Sneaking keeps
 | 4 | Drowned Market and Sunken Streets ✅ | blue-green, rust, lantern gold | "Coins Under Water" (swung) | 16–23 | Ysolde |
 | 5 | Galehook and its cliffs ✅ | pale sky, slate, straw yellow | "Kites at the Edge" (bright, fast) | 26–32 | Kestra |
 | 6 | Palefrost (town ✅, snowfields ✅, echo-rooms ✅) | white, ice blue, lavender shade | "What Was Her Name" (sparse waltz) | 31–37 | Edda |
-| 7 | The Sea Road ✅ and the Unlit Lighthouse ✅ | ink blue, gold light | "The Long Way Over", then "Hundred-Year Dark", then "Goodnight, Little Goose" | 37–47 | Rowan |
+| 7 | The Sea Road ✅ and the Unlit Lighthouse ✅ | ink blue, gold light | "The Long Way Over", then "Hundred-Year Dark", then "Goodnight, Little Goose" | 37–48 | Rowan |
 
 ### Area details
 
@@ -483,7 +483,8 @@ Everything here is optional and opens once the story has ended, in either way.
   `legend` command does this. There is only one of each, so they cannot be released.
 - **Tamsin's last battle**, on the Wickham dock: one against one, six Glims at 45 with her starter at 48. A loss costs nothing. The first
   win pays 8000, then she is on the Rebattle list.
-- **Stronger wild Glims:** level 46 to 51 on the Sea Road (`later` on a spawn rule), and 45 to 52 in the Sunken Streets at night, where
+- **Stronger wild Glims:** level 46 to 55 on the Sea Road (`later` on a spawn rule), and 45 to 55 in the Sunken Streets at night, never more
+  than one above the player's best. They give twice the XP (`GROWN_XP`, also in the Low Well). In the streets,
   evolved ones come up. The journal pages stay as they were. Riggle stays small there, because it only lives by night.
 - Songs: "There Is Only One" for both legendary battles, "What the Water Kept" in the Low Well.
 
@@ -659,7 +660,7 @@ be outlevelled by much. Story has no cap.
 | Chapter 3 is done | Ysolde, 28 | 30 | 28 |
 | Chapter 4 is done | Kestra, 32 | 33 | 32 |
 | Chapter 5 is done | Edda, 37 | 38 | 37 |
-| Chapter 6 is done | Rowan, 43 | 45 | 43 |
+| Chapter 6 is done | Rowan, 44 | 45 | 44 |
 
 - Normal's 2 spare levels became 1 from Chapter 4 on (agreed in `balance/m4-final-pass`). By then
   whole teams arrive at the cap, and with 2 no line-up for Kestra or Edda met both the Normal and
@@ -687,7 +688,7 @@ be outlevelled by much. Story has no cap.
 | Tamsin 3 | 31-33 (hers 31, 31, 31, 32) |
 | Kestra | 32-33 (hers 30 to 32) |
 | Edda | 37-38 (hers 35 to 37) |
-| Rowan / Orlo | 43 / 47 |
+| Rowan / Orlo | 44 / 48 |
 | Tamsin 4 | 50 (hers 45, and 48) |
 | Post-game | 45–60 |
 
@@ -911,7 +912,7 @@ Shroudsail), friendship (Scarfox), location (Kitefinch, Driftlop), time of day
 
 - `npm test`: rules (damage, types, capture, XP, evolution, saves) and data
   references (every move, item, map, script and sprite id must exist).
-- `npm run simulate`: about 150,000 battles. Even matrices at levels 9, 16, 24 and 34 (evolved),
+- `npm run simulate`: about 180,000 battles. Even matrices at levels 9, 16, 24 and 34 (evolved),
   then whole journeys through Acts 1 to 5, over the Sea Road, up the lighthouse and on to Tamsin's last battle for each starter, difficulty and skill level. Fails
   on engine errors or stalemates. Parts 1 to 5 can run side by side (`npm run simulate -- 2`).
 - `tests/fixtures/`: real saves from the end of Milestone 2 and of Chapters 2, 3, 4 and 5, from the barred lighthouse door, from Rowan on the stairs, from under the hatch, from after the last battle, and from after the story. They must
@@ -928,7 +929,8 @@ the careless one accepts every new move and drops the oldest. Neither uses items
 end of Milestone 3 they never learned a fifth move, so older win rates were too low.)
 
 Warden targets: about 70% on Normal (careful), over 90% on Story (careless), about 45% on
-Hard (careful). From 400 journeys per starter, all four after `balance/late-trainers`:
+Hard (careful). From 400 journeys per starter, all four after `balance/late-trainers`;
+Rowan and Orlo from 300 per starter, after `balance/m5-final-pass`:
 
 | | Normal, careful | Normal, careless | Story, careless | Hard, careful |
 |---|---|---|---|---|
@@ -936,8 +938,8 @@ Hard (careful). From 400 journeys per starter, all four after `balance/late-trai
 | Ysolde | 75% | 40% | 95% | 46% |
 | Kestra | 74% | 43% | 100% | 41% |
 | Edda | 78% | 26% | 100% | 38% |
-| Rowan (100 journeys per starter) | 80% | 37% | 100% | 31% |
-| Orlo (100 journeys per starter) | 83% | 53% | 98% | 60% |
+| Rowan | 79% | 33% | 100% | 41% |
+| Orlo | 61% | 27% | 98% | 37% |
 
 Kestra, Edda and Rowan sit a little above the Normal target and below the Hard one, on purpose: teams of
 five or six at the cap make the gap between Normal and Hard wider than the 25 points aimed for, so
@@ -950,16 +952,20 @@ Rowan's tactic is `tactic: 'echoThief'` on the trainer, so the engine does not k
 is beaten a little more often than without. That is accepted, because it can be seen and played around.
 
 **The last battle.** Two rules on the trainers, so the engine names nobody. `lamps` on Orlo: five lamps burn, every second turn one goes
-out, and each dark one takes 12% off the damage of the player's side; an Echo reaction by that side lights one again. The lamps and the loss
+out, and each dark one takes 15% off the damage of the player's side (12% on Story, `storyLoss`); an Echo reaction by that side lights one again. The lamps and the loss
 stand at the top of the screen and on the first info page. `wakes` on Phaross: it begins dim with gentle moves, and when three foes are left it
 gets half its HP back, all its stamina and its real moves. A fallen Phaross gets up again at that point, but only that once.
 While it is down, the player sends another Glim in its place (the user's decision: never two against one while there is somebody on the
 bench); the stand-in steps back when Phaross gets up, and may return if it falls again. Phaross is sturdy rather than strong, so that it
-falls before waking in about 17% of battles on Normal (careful); it was 58%. All of Orlo's Glims are level 47 and Phaross is 45.
-Two Glims at all times make this a little easier than a Warden, so each dark lamp weighs more than it first did.
+falls before waking in about 17% of battles on Normal (careful); it was 58%. All of Orlo's Glims are level 48 and Phaross is 45.
+The user chose this as the hardest battle of the game: 60 to 65% on Normal and 35 to 40% on Hard. The losses of the lamps add up, so five
+dark ones must never come near 100%: at 20% each the numbers looked right, but the player could do nothing at all in the dark.
 
-**Tamsin's last battle** (team at level 50): 74% on Normal (careful), 96% on Story, about 35 to 40% on Hard. With all six at 50 it was 14%.
-From level 45 it takes about 22 wild battles on the grown Sea Road to get there. The simulator plays both after Orlo.
+**Tamsin's last battle** (team at level 50): 70% on Normal (careful), 16% careless, 98% on Story, 50% on Hard. With all six at 50 it was 14% on Normal.
+From level 45 it takes about 10 to 12 wild battles on the grown Sea Road to get there, and about 37 more to level 60. The simulator plays them.
+
+**Bonding with the two legendaries:** one throw at a weak, sleeping one works about 30% of the time with a Silver Lantern and about half the time
+with a Starglass one (`catchRate` 18; it was 12, which the user found too hard).
 
 The level cap came later. Side by side (100 journeys per starter) it changes nothing on Normal
 and moves Ysolde on Hard from 51% to 49%, so it only holds back teams that train far ahead.
@@ -988,7 +994,7 @@ Tamsin 2 98% / 90%.
 | Snowfields trainers | 90-93% | 27-65% | 100% | 56-76% |
 | Hush pair (Act 5) | 91% | 65% | 100% | 72% |
 | Sea Road trainers | 85-94% | 19-70% | 99-100% | 54-73% |
-| Lighthouse Hush agents | 85-89% | 37-45% | 99-100% | 41-48% |
+| Lighthouse Hush agents | 82-89% | 35-40% | 100% | 55-61% |
 
 Toadstoic is kept out of late single battles: with it Sedge took 25 turns. Frode and Nettie have the longest now (22 and 21).
 On Hard Tamsin 1 is won 20% of the time, but losing to her is allowed.

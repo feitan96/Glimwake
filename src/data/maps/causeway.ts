@@ -1,6 +1,6 @@
 import type { Cmd, Cond, MapData } from '../mapSchema';
 import { atTheDoor, doorAfter, doorScene } from './theLight';
-import { ENDED } from './theEnding';
+import { ENDED, GROWN_XP } from './theEnding';
 
 const tag = (x: number, y: number, text: string | string[]): { x: number; y: number; script: Cmd[] } => ({ x, y, script: [{ say: text }] });
 
@@ -57,8 +57,9 @@ const jonas: Cmd[] = [{
 }];
 
 /** Wild levels on the Sea Road: once the light is back, stronger Glims come to see it. */
-const sea = (from: number, to: number) => ({ levels: [from, to] as [number, number], later: { cond: ENDED, levels: [from + GROWTH, to + GROWTH + 1] as [number, number] } });
+const sea = (from: number, to: number) => ({ levels: [from, to] as [number, number], later: { cond: ENDED, levels: [from + GROWTH, to + TOP_GROWTH] as [number, number], xp: GROWN_XP } });
 const GROWTH = 9;
+const TOP_GROWTH = 14; // no wild Glim is ever more than a level above the player's best, so a team at 45 does not meet these yet
 
 const TOWER_AT = { x: 20, y: 40 };
 

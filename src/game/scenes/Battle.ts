@@ -334,7 +334,7 @@ export class BattleScene extends Phaser.Scene {
     const x = W - 10 - count * 17;
     ui.rect(b, x - 4, 5, count * 17 + 7, 33, UI.bg, 0.85);
     for (let i = 0; i < count; i++) b.add(ui.add.image(x + i * 17, 7, 'tiles/tower', i < lit ? 'floorlamp_lit' : 'floorlamp').setOrigin(0));
-    const loss = Math.round((count - lit) * this.d.setup.lamps!.loss * 100);
+    const loss = Math.round((count - lit) * this.engine.lampLoss() * 100);
     ui.text(b, x + (count * 17) / 2, 27, loss ? `Your side -${loss}%` : 'All lit', loss ? UI.hpLow : UI.accent, 0.5);
   }
 

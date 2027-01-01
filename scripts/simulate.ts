@@ -3,10 +3,11 @@
 // Part 1: every Glim against every other. 2 to 5: one journey each (thoughtful, random-ish, Story, Hard). Default: all.
 // Parts can run side by side.
 import { Battle, type BattleSetup, type PartyRef, type Action, type AiLevel, type Difficulty } from '../src/engine/battle';
-import { createGlim, healFull, wildLevel, type GlimInstance } from '../src/engine/glim';
+import { createGlim, healFull, MAX_LEVEL, wildLevel, type GlimInstance } from '../src/engine/glim';
 import { levelCap } from '../src/engine/levelCap';
 import { Rng } from '../src/engine/rng';
 import { evolutionTarget, evolve, formAtLevel, learnableMoves } from '../src/engine/progression';
+import { GROWN_XP } from '../src/data/maps/theEnding';
 import { MOVES } from '../src/data/moves';
 import { SPECIES } from '../src/data/species';
 import { TRAINERS, RIVAL_PICK } from '../src/data/trainers';
@@ -95,7 +96,7 @@ if (playing(1)) for (const level of [16, 24, 34]) evenMatrix([...new Set(firstFo
 interface Stat { w: number; n: number; turns: number; re: number; lv: number }
 
 /** Beats needed in story order; wild numbers are how many a typical player meets first. */
-const ROUTE: Array<{ wild?: number; first?: boolean; depths?: boolean; streets?: boolean; cliffs?: boolean; snow?: boolean; sea?: boolean; late?: boolean; night?: boolean; id?: string; with?: string; ally?: string }> = [
+const ROUTE: Array<{ wild?: number; first?: boolean; depths?: boolean; streets?: boolean; cliffs?: boolean; snow?: boolean; sea?: boolean; late?: number; night?: boolean; id?: string; with?: string; ally?: string }> = [
   { id: 'tamsin_1' }, { wild: 1, first: true }, { wild: 3 }, { id: 'pip' }, { wild: 3 }, { id: 'lyle' }, { wild: 2 }, { id: 'jory', with: 'sel' }, { wild: 2 }, { id: 'twins' }, { id: 'hush_a', with: 'hush_b', ally: 'tamsin_ally' },
   { wild: 3, depths: true }, { id: 'dell' }, { wild: 2, depths: true }, { id: 'torv' }, { id: 'vera' }, { wild: 2, depths: true }, { id: 'isolde' }, { wild: 2, depths: true }, { id: 'haul_crew' }, { wild: 1, depths: true }, { id: 'hush_c' }, { wild: 1, depths: true }, { id: 'tamsin_2' }, { id: 'brannoc' },
   { wild: 2, streets: true }, { id: 'clem' }, { wild: 1, streets: true }, { id: 'sedge' }, { wild: 1, streets: true }, { id: 'odo' }, { wild: 1, streets: true }, { id: 'perla' }, { wild: 1, streets: true }, { id: 'lamp_patrol' }, { id: 'hush_d' }, { id: 'ysolde' },
@@ -103,10 +104,9 @@ const ROUTE: Array<{ wild?: number; first?: boolean; depths?: boolean; streets?:
   { wild: 2, snow: true }, { id: 'henrik' }, { wild: 2, snow: true }, { id: 'firewood_crew' }, { id: 'ivar' }, { wild: 2, snow: true, night: true }, { id: 'saga' }, { wild: 1, snow: true }, { id: 'astrid' }, { wild: 1, snow: true }, { id: 'hush_g', with: 'hush_h', ally: 'tamsin_ally_2' }, { id: 'edda' },
   { wild: 2, sea: true, night: true }, { id: 'sten' }, { wild: 1, sea: true, night: true }, { id: 'liv' }, { wild: 2, sea: true }, { id: 'lamp_walkers' }, { id: 'olaug' }, { wild: 1, sea: true, night: true }, { id: 'frode' },
   { id: 'hush_i' }, { id: 'hush_j' }, { id: 'hush_k', with: 'hush_l' }, { id: 'rowan' }, { id: 'orlo', ally: 'phaross_ally' },
-  { wild: 24, late: true, night: true }, { id: 'tamsin_4' },
+  // `late`: wild battles until the strongest Glim has this level. Tamsin's last battle is made for a team at 50.
+  { wild: 150, late: 50, night: true }, { id: 'tamsin_4' }, { wild: 150, late: MAX_LEVEL, night: true },
 ];
-/** Tamsin's last battle is made for a team of this level, so the late wild battles go on until then. */
-const LATE_LEVEL = 50;
 /** The battle that ends each chapter, and so raises the level cap. */
 const CHAPTER_ENDS: Record<string, string> = { hush_a: 'chapter1', brannoc: 'chapter2', ysolde: 'chapter3', kestra: 'chapter4', edda: 'chapter5', orlo: 'chapter6' };
 const wildPool = ['filamite', 'puffkin', 'kitefinch', 'scarfox', 'rivetoad'];
@@ -151,15 +151,15 @@ function journey(starter: string, difficulty: Difficulty, policy: AiLevel, out: 
     }
   };
   for (const step of ROUTE) {
-    const key = step.first ? 'first_wild' : step.id ?? (step.late ? 'wild_late' : step.sea ? 'wild_sea' : step.snow ? 'wild_snow' : step.cliffs ? 'wild_clif' : step.streets ? 'wild_sunk' : step.depths ? 'wild_deep' : 'wild');
+    const key = step.first ? 'first_wild' : step.id ?? (step.late ? `wild_to_${step.late}` : step.sea ? 'wild_sea' : step.snow ? 'wild_snow' : step.cliffs ? 'wild_clif' : step.streets ? 'wild_sunk' : step.depths ? 'wild_deep' : 'wild');
     if (step.cliffs) area = 'galehook';
     if (step.snow) area = 'palefrost';
     if (step.sea) area = 'lighthouse';
     const pool = step.sea || step.late ? seaPool : step.snow ? snowPool : step.cliffs ? cliffsPool : step.streets ? streetsPool : step.depths ? depthsPool : wildPool;
-    const range: [number, number] = step.late ? [46, 50] : step.sea ? [37, 40] : step.snow ? [30, 34] : step.cliffs ? [26, 31] : step.streets ? [16, 20] : step.depths ? [11, 15] : [3, 8];
+    const range: [number, number] = step.late ? [46, 55] : step.sea ? [37, 40] : step.snow ? [30, 34] : step.cliffs ? [26, 31] : step.streets ? [16, 20] : step.depths ? [11, 15] : [3, 8];
     const count = step.wild ?? 1;
     for (let i = 0; i < count; i++) {
-      if (step.late && Math.max(...party.map((g) => g.level)) >= LATE_LEVEL) break;
+      if (step.late && Math.max(...party.map((g) => g.level)) >= step.late) break;
       // Two bonds along the way, like most players.
       if (step.wild && !step.first && party.length < 3 && i === 0) party.push(createGlim(rng.pick(wildPool.filter((q) => !party.some((p) => p.species === q))), wildLevel([3, 7], party, rng), rng));
       if (step.depths && party.length < 4) party.push(createGlim(rng.pick(pool.filter((q) => !party.some((p) => p.species === q))), wildLevel(range, party, rng), rng));
@@ -169,7 +169,7 @@ function journey(starter: string, difficulty: Difficulty, policy: AiLevel, out: 
       const order = step.wild ? [party[lead], ...party.filter((_, q) => q !== lead)] : [...party].sort((a, b) => b.level - a.level);
       const enemies = step.id ? [foeTeam(step.id), ...(step.with ? [foeTeam(step.with)] : [])] : [side('Wild', [createGlim(rng.pick(pool), wildLevel(range, party, rng), rng)], 'wild')];
       const double = !!step.with || !!step.ally || !!(step.id && TRAINERS[step.id].doublesSpecialist);
-      const r = run({ kind: step.id ? 'trainer' : 'wild', format: double ? 'double' : 'single', player: side('You', order, policy), enemies, ally: step.ally ? foeTeam(step.ally) : undefined, lamps: step.id ? TRAINERS[step.id].lamps : undefined, difficulty, levelCap: levelCap({ difficulty, flags }) });
+      const r = run({ kind: step.id ? 'trainer' : 'wild', format: double ? 'double' : 'single', player: side('You', order, policy), enemies, ally: step.ally ? foeTeam(step.ally) : undefined, lamps: step.id ? TRAINERS[step.id].lamps : undefined, difficulty, levelCap: levelCap({ difficulty, flags }), xpRate: step.late ? GROWN_XP : 1 });
       const s = (out[key] ??= { w: 0, n: 0, turns: 0, re: 0, lv: 0 });
       s.n++;
       if (r.win) s.w++;
@@ -196,9 +196,9 @@ for (const [n, difficulty, policy, label] of [[2, 'normal', 'trainer', 'Normal, 
       const a = (all[k] ??= { w: 0, n: 0, turns: 0, re: 0, lv: 0 });
       for (const f of ['w', 'n', 'turns', 're', 'lv'] as const) a[f] += v[f];
     }
-    byStarter.push(`${st}: ${['tamsin_1', 'first_wild', 'pip', 'lyle', 'jory', 'twins', 'hush_a', 'dell', 'torv', 'vera', 'isolde', 'haul_crew', 'hush_c', 'tamsin_2', 'brannoc', 'clem', 'sedge', 'odo', 'perla', 'lamp_patrol', 'hush_d', 'ysolde', 'ansel', 'petra', 'rope_team', 'cosmo', 'nettie', 'hush_e', 'tamsin_3', 'kestra', 'henrik', 'firewood_crew', 'ivar', 'saga', 'astrid', 'hush_g', 'edda', 'sten', 'liv', 'lamp_walkers', 'olaug', 'frode', 'hush_i', 'hush_j', 'hush_k', 'rowan', 'orlo'].map((k) => `${k} ${pct(mine[k].w, mine[k].n)}`).join('  ')}`);
+    byStarter.push(`${st}: ${['tamsin_1', 'first_wild', 'pip', 'lyle', 'jory', 'twins', 'hush_a', 'dell', 'torv', 'vera', 'isolde', 'haul_crew', 'hush_c', 'tamsin_2', 'brannoc', 'clem', 'sedge', 'odo', 'perla', 'lamp_patrol', 'hush_d', 'ysolde', 'ansel', 'petra', 'rope_team', 'cosmo', 'nettie', 'hush_e', 'tamsin_3', 'kestra', 'henrik', 'firewood_crew', 'ivar', 'saga', 'astrid', 'hush_g', 'edda', 'sten', 'liv', 'lamp_walkers', 'olaug', 'frode', 'hush_i', 'hush_j', 'hush_k', 'rowan', 'orlo', 'tamsin_4'].map((k) => `${k} ${pct(mine[k].w, mine[k].n)}`).join('  ')}`);
   }
-  for (const [k, v] of Object.entries(all)) console.log(`  ${k.padEnd(9)} ${pct(v.w, v.n)}  ${(v.turns / v.n).toFixed(1).padStart(5)}  ${(v.re / v.n).toFixed(1)}  L${(v.lv / v.n).toFixed(1)}`);
+  for (const [k, v] of Object.entries(all)) console.log(`  ${k.padEnd(9)} ${pct(v.w, v.n)}  ${(v.turns / v.n).toFixed(1).padStart(5)}  ${(v.re / v.n).toFixed(1)}  L${(v.lv / v.n).toFixed(1)}${k.startsWith('wild_to') ? `  ${(v.n / 300).toFixed(0)} battles` : ''}`);
   console.log(`  ends at level ${(endLv / 300).toFixed(1)}`);
   for (const l of byStarter) console.log(`    ${l}`);
 }

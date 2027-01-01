@@ -107,7 +107,8 @@ export interface SpawnRule {
   cond?: Cond;
   pair?: number; // chance this spawn travels with a partner
   region?: { x: number; y: number; w: number; h: number };
-  later?: { cond: Cond; levels: [number, number] }; // it has grown once this holds
+  later?: { cond: Cond; levels: [number, number]; xp?: number }; // it has grown once this holds
+  xp?: number; // how much more XP it gives, 1 if left out
   quiet?: boolean; // the journal does not say that it lives here
   visitor?: boolean; // roams here but does not count toward the area's journal page
 }

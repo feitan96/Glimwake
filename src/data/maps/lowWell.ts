@@ -1,5 +1,6 @@
 import type { Cmd, Cond, MapData } from '../mapSchema';
 import { meet } from './legends';
+import { GROWN_XP } from './theEnding';
 
 /** The oldest square of the drowned city, and the quest that leads down to it. */
 const say = (text: string | string[], who?: string): Cmd => ({ say: text, who });
@@ -130,10 +131,10 @@ export const lowWell: MapData = {
   ],
   npcs: [{ id: 'mournwell', glim: 'mournwell', name: 'Mournwell', x: 14, y: 5, facing: 'down', cond: { all: [CALLED, { not: HOME }] }, script: atTheWell }],
   spawns: [
-    { species: 'shroudsail', habitat: ['floor', 'shallows'], levels: [47, 50], weight: 14, visitor: true, quiet: true, cond: flag('chapter6') },
-    { species: 'lampret', habitat: ['shallows'], levels: [47, 50], weight: 12, visitor: true, quiet: true, cond: flag('chapter6') },
-    { species: 'conchord', habitat: ['shallows'], levels: [48, 51], weight: 12, visitor: true, quiet: true, cond: flag('chapter6') },
-    { species: 'figurehaunt', habitat: ['floor', 'shallows'], levels: [50, 53], weight: 6, visitor: true, quiet: true, cond: flag('chapter6') },
+    { species: 'shroudsail', habitat: ['floor', 'shallows'], levels: [47, 50], weight: 14, visitor: true, quiet: true, cond: flag('chapter6'), xp: GROWN_XP },
+    { species: 'lampret', habitat: ['shallows'], levels: [47, 50], weight: 12, visitor: true, quiet: true, cond: flag('chapter6'), xp: GROWN_XP },
+    { species: 'conchord', habitat: ['shallows'], levels: [48, 51], weight: 12, visitor: true, quiet: true, cond: flag('chapter6'), xp: GROWN_XP },
+    { species: 'figurehaunt', habitat: ['floor', 'shallows'], levels: [50, 53], weight: 6, visitor: true, quiet: true, cond: flag('chapter6'), xp: GROWN_XP },
   ],
   maxWild: 4,
 };

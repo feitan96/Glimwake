@@ -1,11 +1,11 @@
 import type { Cond, MapData } from '../mapSchema';
-import { ENDED } from './theEnding';
+import { ENDED, GROWN_XP } from './theEnding';
 import { wellStairs } from './lowWell';
 
 /** After the story, bigger Glims come up the streets at night. The small ones keep to the day, except those that only live by night. */
 const GROWN: Cond = { all: [ENDED, { night: true }] };
 const SMALL: Cond = { not: GROWN };
-const grown = { visitor: true, quiet: true, cond: GROWN } as const;
+const grown = { visitor: true, quiet: true, cond: GROWN, xp: GROWN_XP } as const;
 
 const hushHere: Cond = { quest: 'low_tide', stage: 1, done: false };
 
@@ -168,11 +168,11 @@ export const sunkenStreets: MapData = {
     { species: 'lampret', habitat: ['shallows'], levels: [19, 22], weight: 7, time: ['night'], cond: SMALL },
     { species: 'riggle', habitat: ['shallows'], levels: [16, 17], weight: 30, time: ['night'], pair: 0.3 },
     { species: 'shroudsail', habitat: ['dock'], levels: [19, 22], weight: 12, time: ['evening', 'night'], cond: SMALL },
-    { species: 'conchord', habitat: ['shallows', 'shore'], levels: [45, 48], weight: 26, pair: 0.2, ...grown },
-    { species: 'cargolem', habitat: ['floor', 'dock'], levels: [45, 49], weight: 26, ...grown },
-    { species: 'shroudsail', habitat: ['dock', 'floor'], levels: [46, 49], weight: 22, ...grown },
-    { species: 'lampret', habitat: ['shallows'], levels: [46, 50], weight: 24, ...grown },
-    { species: 'figurehaunt', habitat: ['dock', 'shallows'], levels: [48, 52], weight: 10, ...grown },
+    { species: 'conchord', habitat: ['shallows', 'shore'], levels: [45, 52], weight: 26, pair: 0.2, ...grown },
+    { species: 'cargolem', habitat: ['floor', 'dock'], levels: [45, 53], weight: 26, ...grown },
+    { species: 'shroudsail', habitat: ['dock', 'floor'], levels: [46, 53], weight: 22, ...grown },
+    { species: 'lampret', habitat: ['shallows'], levels: [46, 54], weight: 24, ...grown },
+    { species: 'figurehaunt', habitat: ['dock', 'shallows'], levels: [48, 55], weight: 10, ...grown },
   ],
   maxWild: 8,
 };
